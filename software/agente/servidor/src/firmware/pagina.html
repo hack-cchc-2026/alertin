@@ -433,6 +433,7 @@ html[data-tema="oscuro"] .toast-ic{color:#0F0E15}
    <a href="#probar" data-i="3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 5.5v13l10-6.5Z" fill="currentColor"/></svg><span>Probar</span></a>
    <a href="#eventos" data-i="4"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="15" rx="3.2"/><path d="m7.5 9.5 3 2.5-3 2.5M12.5 15h4"/></svg><span>Eventos</span></a>
    <a href="#contrato" data-i="5"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.6 12a8.4 8.4 0 1 0 2.5-6"/><path d="M3.2 3.8v4.3h4.3"/><path d="M12 7.8v4.4l3 1.8"/></svg><span>Contrato</span></a>
+   <a href="/firmware/esquema" class="nav-ext"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="8" cy="9" r="1.4"/><circle cx="16" cy="15" r="1.4"/><path d="M9.4 9H13v6h1.6"/></svg><span>Esquema</span></a>
   </nav>
 
   <div class="conn">
@@ -547,6 +548,7 @@ html[data-tema="oscuro"] .toast-ic{color:#0F0E15}
 'use strict';
 // ── acceso: igual que /demo (?token= solo para abrir; después va en la cabecera) ──
 const TOKEN = (() => { const q = new URLSearchParams(location.search).get('token'); if (q) { sessionStorage.setItem('alertin-token', q); history.replaceState(null, '', location.pathname + location.hash); } return sessionStorage.getItem('alertin-token') || ''; })();
+for (const a of document.querySelectorAll('.nav-ext')) if (TOKEN) a.href = a.getAttribute('href') + '?token=' + encodeURIComponent(TOKEN);
 const api = (u, o = {}) => fetch(u, { ...o, headers: { ...(o.headers || {}), ...(TOKEN ? { 'x-alertin-token': TOKEN } : {}) } });
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -581,7 +583,7 @@ $('#tema').onclick = cambiarTema;
 addEventListener('keydown', (e) => { if (e.shiftKey && (e.key === 'D' || e.key === 'd') && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName)) cambiarTema(); });
 
 // ── navegación: marca la sección visible y el título de la barra ──
-const NAV = [...document.querySelectorAll('.nav a')];
+const NAV = [...document.querySelectorAll('.nav a[data-i]')];
 const SECS = NAV.map((a) => document.querySelector(a.getAttribute('href')));
 const main = $('#main');
 function spy() {
