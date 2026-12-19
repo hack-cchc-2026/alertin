@@ -137,3 +137,7 @@
 .al-obra-corta { font-weight: 800; font-size: 14.5px; white-space: nowrap; }
 @media (max-width: 1180px) { .al-yo-txt span { display: none; } }
 @media (max-width: 640px) { .al-yo-txt { display: none; } .al-yo > summary { padding: 3px; } }
+.mc-chip.is-on .mc-punto { background: var(--brand-on); box-shadow: none; }
+@media (max-width: 760px) { .mc-estado li:first-child { grid-column: 1 / -1; } }
+@media (max-width: 760px) { .mc-av-alertin { display: none; } }
+.mc model-viewer::part(default-progress-bar) { display: none; }

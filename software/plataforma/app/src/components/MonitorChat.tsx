@@ -81,7 +81,7 @@ function Burbuja({ m, radio }: { m: MensajeChat; radio: string | null }) {
 function estadoRadio(l: LecturaRadioOficial): { clase: 'en_linea' | 'sin_senal' | 'esperando'; texto: string } {
   if (l.estado === 'sin_configurar') return { clase: 'esperando', texto: 'Sin conectar' };
   if (l.estado === 'sin_respuesta') return { clase: 'sin_senal', texto: 'Agente sin respuesta' };
-  if (!l.radio) return { clase: 'esperando', texto: 'Esperando módulo' };
+  if (!l.radio) return { clase: 'esperando', texto: 'Esperando' };
   return l.radio.enLinea ? { clase: 'en_linea', texto: 'En línea' } : { clase: 'sin_senal', texto: 'Sin señal' };
 }
 
