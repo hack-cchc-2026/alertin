@@ -51,23 +51,33 @@ img{display:block;max-width:100%}
 .tx b{font-size:13px;letter-spacing:.02em;color:var(--hat);min-width:88px;font-weight:700}
 .tx .x{text-decoration:line-through;text-decoration-color:var(--no);color:var(--dim)}
 
-/* 2 red de canales */
-.red{position:relative;aspect-ratio:1;width:min(100%,620px);margin:auto}
-.red svg{width:100%;height:100%;overflow:visible}
-.red .n circle{fill:var(--bg2);stroke:var(--edge);stroke-width:1.5}
-.red .n text{fill:var(--mut);font:700 11px Montserrat;text-anchor:middle}
-.red .n.top circle{stroke:var(--or);stroke-width:2.5}
-.red line{stroke:var(--or);stroke-width:1.5;stroke-dasharray:4 6;opacity:.6}
-.on .red line{animation:flujo 1.4s linear infinite}
-@keyframes flujo{to{stroke-dashoffset:-20}}
-.red .pierde{animation:none}
-.on .red .pierde{animation:apaga 3.2s ease-in-out infinite;animation-delay:calc(var(--k)*.4s)}
-@keyframes apaga{0%,20%{opacity:.7;stroke:var(--or)}60%,100%{opacity:.08;stroke:var(--dim)}}
-.rank{display:grid;gap:10px;margin-top:28px;max-width:520px}
-.rank div{display:grid;grid-template-columns:150px minmax(0,1fr) 30px;gap:12px;align-items:center;font:600 14px Montserrat;color:var(--mut)}
-.rank span.b{height:10px;border-radius:6px;background:linear-gradient(90deg,var(--or),var(--hat));width:0;transition:width 1.4s var(--ease);transition-delay:calc(var(--d)*150ms + 400ms)}
-.on .rank span.b{width:var(--w)}
-
+/* 2 red de actores */
+.mapa{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:28px;align-items:center;margin-top:18px}
+.red2 svg{width:100%;height:auto;max-height:66svh;overflow:visible;display:block}
+.red2 .e{stroke:rgba(255,248,238,.2);stroke-width:1.6;fill:none;transition:stroke .5s,stroke-width .5s}
+.red2 .e.tel{stroke-dasharray:5 6}
+.red2 .e.v{stroke:var(--or);stroke-width:3.4;stroke-dasharray:8 7;animation:flujo 1s linear infinite}
+.red2 .e.v.tel{stroke:var(--hat)}
+@keyframes flujo{to{stroke-dashoffset:-30}}
+.red2 .k rect{fill:#1d1610;stroke:var(--edge);stroke-width:1.2;transition:all .5s}
+.red2 .k text{fill:var(--mut);font:700 17px Montserrat;text-anchor:middle;dominant-baseline:central;transition:fill .5s}
+.red2 .k.v rect{fill:#3a2010;stroke:var(--or);stroke-width:2}
+.red2 .k.v text{fill:var(--ink)}
+.red2 .k.jt rect{stroke:var(--hat);stroke-width:2.4}
+.red2 .k.jt text{fill:var(--hat);font-size:19px}
+.red2 .k.ext rect{stroke-dasharray:4 4;fill:transparent}
+.red2 .halo{fill:none;stroke:var(--hat);opacity:.5;transform-box:fill-box;transform-origin:center}
+.on .red2 .halo{animation:halo 2.4s ease-out infinite}
+@keyframes halo{0%{transform:scale(.85);opacity:.6}100%{transform:scale(1.4);opacity:0}}
+.red2 .tag{fill:var(--hat);font:600 14px Inter;text-anchor:middle}
+.ficha{padding:22px;display:grid;gap:14px;align-content:start}
+.chans{display:flex;flex-wrap:wrap;gap:8px}
+.chans button{min-height:38px;padding:6px 14px;border-radius:999px;border:1px solid var(--edge);background:transparent;color:var(--mut);font:600 13px Montserrat;cursor:pointer}
+.chans button[aria-selected=true]{background:var(--or);border-color:var(--or);color:#120d09}
+.chans button:focus-visible{outline:2px solid var(--hat);outline-offset:2px}
+.cn{font:800 clamp(24px,2.4vw,34px)/1.1 Montserrat}
+.cr{font:600 clamp(17px,1.5vw,21px)/1.35 Montserrat;color:var(--mut);min-height:2.8em}
+#cAcc{justify-self:start;color:var(--hat)}
 /* 3 costo */
 .costos{display:flex;gap:12px;flex-wrap:wrap;margin-top:30px}
 .costos .chip{font-size:16px;padding:12px 18px}
@@ -147,9 +157,9 @@ img{display:block;max-width:100%}
 .cita{font:600 13px Inter;color:#5f6368;opacity:0;transition:opacity .5s}
 .cita.v{opacity:1}
 /* llamada */
-.call{background:linear-gradient(180deg,#2b1c12,#0d0907);align-items:center;text-align:center;color:#fff;padding:70px 22px 40px;justify-content:space-between}
+.call{background:linear-gradient(180deg,#2b1c12,#0d0907);align-items:center;text-align:center;color:#fff;padding:56px 16px 30px;justify-content:space-between}
 .call .who{display:grid;gap:8px;justify-items:center}
-.call .ava{width:96px;height:96px;border-radius:50%;background:var(--or);display:grid;place-items:center;font:900 44px Montserrat;color:#120d09;position:relative}
+.call .ava{width:78px;height:78px;border-radius:50%;background:var(--or);display:grid;place-items:center;font:900 44px Montserrat;color:#120d09;position:relative}
 .call .ava::after{content:"";position:absolute;inset:-10px;border-radius:50%;border:2px solid var(--or);opacity:0}
 .call.suena .ava::after{animation:ring 1.3s infinite}
 @keyframes ring{0%{transform:scale(.9);opacity:.9}100%{transform:scale(1.5);opacity:0}}
@@ -159,8 +169,13 @@ img{display:block;max-width:100%}
 .call .btns span{width:66px;height:66px;border-radius:50%;display:grid;place-items:center}
 .call .btns .r{background:#eb4d3d}.call .btns .g{background:#34c759}
 .call .btns svg{width:30px;height:30px;fill:#fff}
-.call .hab{font:500 16px/1.4 Inter;min-height:4.2em;padding:0 6px;color:#fff}
-.call .vu{display:flex;gap:3px;height:90px;margin-bottom:8px;align-items:center;justify-content:center;opacity:0;transition:opacity .4s}
+.conv{display:grid;gap:8px;text-align:left;min-height:13em;align-content:end}
+.conv p{font:500 13.5px/1.35 Inter;padding:8px 11px;border-radius:14px;background:rgba(255,248,238,.1);opacity:0;transform:translateY(8px);transition:all .4s var(--ease)}
+.conv p.v{opacity:1;transform:none}
+.conv p b{display:block;font:700 10.5px Montserrat;color:var(--hat);margin-bottom:2px}
+.conv p.yo{background:rgba(52,199,89,.18);justify-self:end;max-width:80%}
+.conv p.yo b{color:#7be495}
+.call .vu{display:flex;gap:3px;height:56px;margin-bottom:8px;align-items:center;justify-content:center;opacity:0;transition:opacity .4s}
 .call.habla .vu{opacity:1}
 .call .vu i{width:4px;border-radius:2px;background:var(--hat);height:6px}
 .call.habla .vu i{animation:vu .8s ease-in-out infinite;animation-delay:calc(var(--k)*-61ms)}
@@ -233,14 +248,13 @@ img{display:block;max-width:100%}
 #negro{position:fixed;inset:0;background:#000;z-index:40;display:none}
 #negro.v{display:block}
 @media(max-width:900px){
- .two{grid-template-columns:minmax(0,1fr)}
+ .two,.mapa{grid-template-columns:minmax(0,1fr)}
  .flujo{grid-template-columns:repeat(2,minmax(0,1fr))}.flujo .flecha,.flujo .pulso{display:none}.salidas{grid-column:1/-1}
  .cuatro,.cinco{grid-template-columns:repeat(2,minmax(0,1fr))}
  .sem{grid-template-columns:repeat(2,minmax(0,1fr))}
  .tarjetas{grid-template-columns:minmax(0,1fr)}
  .collage{grid-auto-rows:120px}
  .linea{grid-template-columns:minmax(0,1fr)}
- .rank div{grid-template-columns:110px minmax(0,1fr) 24px}
  #puntos,#ayuda{display:none}
  .tel{width:min(100%,300px)}
  .s{padding-top:56px;padding-bottom:80px}
@@ -270,16 +284,21 @@ img{display:block;max-width:100%}
  <aside class="nota"><b>[0:00 · silencio 2 s, luego fuerte]</b> «Canal dos, ¿me copia?» (con la radio en la mano). Una obra en altura tiene diez canales de radio abiertos todo el día. Grúa, bomba, bodega, prevención. <b>Todo lo importante de la obra se dice por radio.</b></aside>
 </section>
 
-<!-- 2 · SE PIERDE -->
-<section class="s" id="se-pierde" data-t="20" data-n="Se pierde">
- <div class="two">
-  <div>
-   <h2 class="a">Y lo que se dice,<br><span class="or">se pierde</span>.</h2>
-   <div class="rank" id="rank"></div>
+<!-- 2 · QUIÉN HABLA CON QUIÉN -->
+<section class="s" id="se-pierde" data-t="20" data-n="Quién habla con quién">
+ <div class="wrap">
+  <h2 class="a">Quién habla<br>con <span class="or">quién</span>.</h2>
+  <div class="mapa">
+   <div class="red2 a" style="--d:1" id="red2"></div>
+   <div class="ficha glass a" style="--d:2">
+    <div class="chans" id="chans" role="tablist" aria-label="Canales de radio"></div>
+    <b class="cn" id="cNom"></b>
+    <p class="cr" id="cRie"></p>
+    <span class="chip" id="cAcc"></span>
+   </div>
   </div>
-  <div class="red a" style="--d:2" id="red"></div>
  </div>
- <aside class="nota"><b>[0:20 · bajar la voz]</b> Y lo que se dice por radio… se lo lleva el viento. No queda escrito, no llega a quien decide, no sale del canal. Mapeamos los diez canales de una obra y los ordenamos por plata, jerarquía y tiempo de reacción. <b>Hormigonado y grúa encabezan la lista.</b></aside>
+ <aside class="nota"><b>[0:20 · bajar la voz]</b> Mapeamos quién habla con quién en una obra: cada línea es un canal de radio. En la grúa, el operador no ve dónde descarga y depende de la voz del rigger. En prevención, la orden de detener una faena llega al capataz, pero no al subcontrato. Y fíjense en el centro: <b>el jefe de terreno está en casi todos los canales. Lo que entiende mal, lo repite a toda la obra.</b> El proveedor de hormigón ni siquiera está en la radio.</aside>
 </section>
 
 <!-- 3 · COSTO -->
@@ -363,7 +382,7 @@ img{display:block;max-width:100%}
    <div class="bar"><div></div><span></span></div>
   </div></div>
  </div>
- <aside class="nota"><b>[1:30 · MARTÍN por la radio]</b> «Alertín, mándame el detalle de la losa del piso 8.» <b>[esperar el WhatsApp en la pantalla del teléfono]</b> Rodrigo: «Lámina correcta, revisión vigente y con su fuente. El maestro no subió a la oficina técnica.»</aside>
+ <aside class="nota"><b>[1:30 · MARTÍN por la radio]</b> «Alertín, mándame la planta del subterráneo menos uno.» (plan B: «el detalle de la losa del piso 8») <b>[esperar el WhatsApp en la pantalla del teléfono]</b> Rodrigo: «Lámina correcta, revisión vigente y con su fuente. El maestro no subió a la oficina técnica.»</aside>
 </section>
 
 <!-- 8 · CORREO -->
@@ -390,22 +409,22 @@ img{display:block;max-width:100%}
 <section class="s demo" id="llamada" data-t="150" data-n="3 · Llamada">
  <div class="two">
   <div>
-   <span class="chip a"><span class="dot"></span>Prueba 3 · canal de la grúa</span>
+   <span class="chip a"><span class="dot"></span>Prueba 3 · canal de prevención</span>
    <h2 class="a" style="--d:1;margin-top:16px">Si es urgente,<br><span class="or">te llama</span>.</h2>
    <div class="canal glass a" style="--d:2" id="canal">
-    <div class="lin" data-p="0"><b>CANAL 3</b>«Rigger a grúa, subiendo moldaje al 9.»</div>
-    <div class="lin" data-p="1"><b>CANAL 3</b>«Ojo, hay viento.»</div>
-    <div class="lin alerta" data-p="2"><b>ALERTA</b>«La carga está pendulando.»</div>
-    <span class="marcaje" id="marcaje">● Alertín detectó un riesgo · llamando al jefe de terreno</span>
+    <div class="lin" data-p="0"><b>CANAL 5</b>«Bodega, ¿quedó libre el S-1?»</div>
+    <div class="lin alerta" data-p="1"><b>CANAL 5</b>«Oye Martín, ¿nos fumamos un pito en la bodega del S-1?»</div>
+    <div class="lin" data-p="2"><b>CANAL 5</b>«Dale, en cinco bajo.»</div>
+    <span class="marcaje" id="marcaje">● Falta grave detectada · llamando al administrador</span>
    </div>
   </div>
   <div class="tel a" style="--d:1"><div class="pant call" id="call"><div class="isla"></div>
    <div class="who"><div class="es" id="cEs">llamada entrante…</div><div class="ava">A</div><div class="nm">Alertín</div><div class="es">Obra Las Acacias</div></div>
-   <div><div class="vu" id="vu2"></div><p class="hab" id="cHab"></p></div>
+   <div><div class="vu" id="vu2"></div><div class="conv" id="cHab"></div></div>
    <div class="btns" id="cBtns"><span class="r"><svg viewBox="0 0 24 24"><path d="M3 15c5-5 13-5 18 0l-2 3-4-2v-3c-2-1-4-1-6 0v3l-4 2z"/></svg></span><span class="g"><svg viewBox="0 0 24 24"><path d="M6 3c1 0 2 3 2 4s-1 1-1 2 3 5 5 5 1-1 2-1 4 1 4 2-1 3-3 3C9 18 3 12 3 6c0-2 2-3 3-3z"/></svg></span></div>
   </div></div>
  </div>
- <aside class="nota"><b>[2:30 · tensión]</b> Martín, por el canal de la grúa: «Ojo, hay viento… la carga está pendulando.» <b>[5 segundos de silencio. Suena el teléfono de Rodrigo. Altavoz.]</b> Alertín habla. Rodrigo: «Nadie le pidió nada. Alertín escucha el canal de la grúa, <b>solo para alertar</b>, y cuando es grave no manda un mensaje: <b>llama</b>.»</aside>
+ <aside class="nota"><b>[2:30 · tensión]</b> Martín, por el canal de prevención, como si fuera una conversación cualquiera: «Oye Martín, ¿nos fumamos un pito en la bodega del S-1?» <b>[5 segundos de silencio. Suena el teléfono de Rodrigo. Altavoz.]</b> Alertín abre con la alerta; Rodrigo le pregunta «¿dónde?» y «¿qué hago?». Después: «Nadie le pidió nada. Alertín escucha los canales que la obra declara, <b>solo para alertar</b>, y cuando es grave no manda un mensaje: <b>llama, y conversa</b>.» <b>Alternativa:</b> canal de la grúa, «ojo, hay viento… la carga está pendulando».</aside>
 </section>
 
 <!-- 10 · IDENTIDAD -->
@@ -443,13 +462,13 @@ img{display:block;max-width:100%}
   <h2 class="a">Un agente que <span class="hat">trabaja</span>.</h2>
   <div class="cinco">
    <div class="glass a" style="--d:1"><span class="q">Dueño</span><p>El administrador de obra entrega cargos y tarjetas.</p></div>
-   <div class="glass a" style="--d:2"><span class="q">Cuándo actúa</span><p>Con el botón, o si el canal de la grúa da una alerta.</p></div>
+   <div class="glass a" style="--d:2"><span class="q">Cuándo actúa</span><p>Con el botón, o si un canal declarado da una alerta.</p></div>
    <div class="glass a" style="--d:3"><span class="q">Hasta dónde</span><p>Responde y propone. Sin un «sí», no envía nada.</p></div>
    <div class="glass a" style="--d:4"><span class="q">Cómo se corrige</span><p>El jefe de terreno rechaza. Todo queda citado.</p></div>
    <div class="glass a" style="--d:5"><span class="q">Qué necesita</span><p>Las mismas radios, un módulo y los planos.</p></div>
   </div>
  </div>
- <aside class="nota"><b>[4:00 · rápido, uno por dedo]</b> Las cinco preguntas de las bases. <b>Dueño:</b> el administrador. <b>Cuándo actúa:</b> con el botón, o cuando el canal de la grúa da una alerta. <b>Hasta dónde:</b> propone, nunca envía solo. <b>Cómo se corrige:</b> el jefe de terreno rechaza y queda en la bitácora. <b>Qué necesita:</b> las radios que ya tienen, un módulo y los planos.</aside>
+ <aside class="nota"><b>[4:00 · rápido, uno por dedo]</b> Las cinco preguntas de las bases. <b>Dueño:</b> el administrador. <b>Cuándo actúa:</b> con el botón, o cuando un canal que la obra declaró da una alerta. <b>Hasta dónde:</b> propone, nunca envía solo. <b>Cómo se corrige:</b> el jefe de terreno rechaza y queda en la bitácora. <b>Qué necesita:</b> las radios que ya tienen, un módulo y los planos.</aside>
 </section>
 
 <!-- 13 · HECHO AQUÍ -->
@@ -480,7 +499,7 @@ img{display:block;max-width:100%}
   <h2 class="a">30 días.<br><span class="hat">Las mismas radios.</span></h2>
   <div class="sem">
    <div class="a" style="--d:1">Semana 0<small>Medimos cómo se trabaja hoy</small></div>
-   <div class="a" style="--d:2">Semana 1<small>Canal de la grúa</small></div>
+   <div class="a" style="--d:2">Semana 1<small>Prevención y grúa</small></div>
    <div class="a" style="--d:3">Semana 2<small>Hormigonado</small></div>
    <div class="a" style="--d:4">Semana 3<small>Oficina técnica</small></div>
    <div class="a" style="--d:5">Semana 4<small>Decide el jefe de terreno</small></div>
@@ -518,16 +537,32 @@ const quiet=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const vu=(el,n)=>{el.innerHTML=Array.from({length:n},(_,k)=>`<i style="--k:${k};--h:${Math.round(20+Math.abs(Math.sin(k*1.7))*60)}"></i>`).join('')};
 vu($('vu1'),64);vu($('vu2'),28);
 
-// ranking de canales (consejo 18-dic: plata + jerarquía + tiempo, máx 15)
-const canales=[['Hormigonado',14],['Grúa',13],['Administración',12],['Prevención',12],['Emergencia',12],['Bodega',8],['Enfierradura',8],['Moldaje',8],['Instalaciones',6],['Terminaciones',5]];
-$('rank').innerHTML=canales.slice(0,5).map(([n,v],i)=>`<div class="a" style="--d:${i+1}"><span>${n}</span><span class="b" style="--w:${v/15*100}%;--d:${i}"></span><span>${v}</span></div>`).join('');
+// red de actores por canal (análisis de canales v2, 18-dic: quién habla con quién y riesgo de comunicación por canal)
+const A={ADM:['Administrador',500,50],OT:['Oficina técnica',250,130],PR:['Prevencionista',760,130],JT:['Jefe de terreno',500,240],CAL:['Calidad',820,280],ENF:['Enfierradores',190,280],CAP:['Capataz',450,400],CAR:['Carpintería',690,400],SUB:['Subcontrato',900,430],RIG:['Rigger',230,470],OPG:['Operador de grúa',120,580],BOM:['Bomba',430,560],POR:['Portería',700,560],BOD:['Bodega',560,640],PROV:['Proveedor de hormigón',880,630]};
+const E=[['OPG','RIG','grua'],['RIG','CAP','grua'],['CAP','JT','grua'],['ADM','JT','adm'],['OT','JT','adm'],['JT','CAP','adm'],['CAL','CAP','adm'],['PR','CAP','prev'],['PR','SUB','prev'],['PR','ADM','prev'],['PR','JT','prev'],['CAP','BOM','horm'],['CAP','CAL','horm'],['JT','PROV','horm',1],['CAR','JT','mold'],['CAR','RIG','mold'],['ENF','JT','enf'],['ENF','CAL','enf'],['BOD','POR','bod'],['POR','CAP','bod'],['PROV','POR','bod',1],['SUB','JT','prev']];
+const C=[
+ ['grua','Grúa','Con viento, «baja» y «para» se confunden. El operador no ve la carga.','Alertín llama'],
+ ['prev','Prevención','La orden de detener llega al capataz, no al subcontrato.','Alertín llama'],
+ ['adm','Administración','Se avisa la lámina nueva por radio y se construye con la vieja.','Plano al WhatsApp'],
+ ['horm','Hormigonado','«Que no despachen más», y el camión sale igual. El proveedor no está en la radio.','Borrador al proveedor'],
+ ['mold','Moldaje','«Losa 6» por «losa 5»: se descimbra antes de tiempo.','Alerta al jefe de terreno'],
+ ['bod','Bodega','El despunte termina en una zona no designada.','Alerta a prevención']];
 {
- const R=250,c=310;
- const pts=canales.map((x,i)=>{const a=-Math.PI/2+i*2*Math.PI/canales.length;return [c+R*Math.cos(a),c+R*Math.sin(a)]});
- const lines=[];
- pts.forEach((p,i)=>{pts.forEach((q,j)=>{if(j>i&&((i*3+j)%4===0||j===i+1))lines.push(`<line class="${(i+j)%3? 'pierde':''}" style="--k:${(i+j)%7}" x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}"/>`)})});
- $('red').innerHTML=`<svg viewBox="0 0 620 620">${lines.join('')}${pts.map((p,i)=>`<g class="n ${i<5?'top':''}"><circle cx="${p[0]}" cy="${p[1]}" r="${i<5?46:40}"/><text x="${p[0]}" y="${p[1]+4}">${canales[i][0]}</text></g>`).join('')}</svg>`;
+ const ed=E.map(([x,y,c,tel])=>`<line class="e ${tel?'tel':''}" data-c="${c}" x1="${A[x][1]}" y1="${A[x][2]}" x2="${A[y][1]}" y2="${A[y][2]}"/>`).join('');
+ const nd=Object.entries(A).map(([id,[n,x,y]])=>{const jt=id==="JT",w=n.length*(jt?11.6:10.4)+32;return `<g class="k ${jt?'jt':''} ${id==='PROV'?'ext':''}" data-id="${id}">${jt?`<rect class="halo" x="${x-w/2-6}" y="${y-27}" width="${w+12}" height="54" rx="27"/>`:''}<rect x="${x-w/2}" y="${y-21}" width="${w}" height="42" rx="21"/><text x="${x}" y="${y}">${n}</text></g>`}).join('');
+ $('red2').innerHTML=`<svg viewBox="0 0 1010 680" role="img" aria-label="Red de cargos de una obra unidos por canales de radio">${ed}${nd}<text class="tag" x="500" y="290">en casi todos los canales</text><text class="tag" x="880" y="672">fuera de la radio</text></svg>`;
+ $('chans').innerHTML=C.map(([id,n],i)=>`<button role="tab" data-c="${id}" aria-selected="${!i}">${n}</button>`).join('');
 }
+let ci=0,cTimer=null;
+const canal=i=>{ci=(i+C.length)%C.length;const [id,n,r,ac]=C[ci];
+ document.querySelectorAll('#chans button').forEach(b=>b.setAttribute('aria-selected',b.dataset.c===id));
+ document.querySelectorAll('#red2 .e').forEach(l=>l.classList.toggle('v',l.dataset.c===id));
+ const on=new Set();E.forEach(([x,y,c])=>{if(c===id){on.add(x);on.add(y)}});
+ document.querySelectorAll('#red2 .k').forEach(g=>g.classList.toggle('v',on.has(g.dataset.id)));
+ $('cNom').textContent=n;$('cRie').textContent=r;$('cAcc').textContent=ac};
+canal(0);
+const ciclo=on=>{clearInterval(cTimer);if(on&&!quiet)cTimer=setInterval(()=>canal(ci+1),3600)};
+$('chans').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;canal(C.findIndex(c=>c[0]===b.dataset.c));ciclo(false)});
 
 // pirámide de permisos: Seguridad, Planos, Avance, Montos, Personas
 const roles=[['Administrador',[1,1,1,1,1],62],['Jefe de terreno',[1,1,1,1,0],72],['Oficina técnica',[1,1,1,0,0],82],['Prevención',[1,1,0,0,1],88],['Capataz',[1,1,1,0,0],94],['Maestro',[1,1,0,0,0],100]];
@@ -561,14 +596,15 @@ const escenas={
   $('mCita').classList.add('v');
  },
  async llamada(id){
-  const ls=[...document.querySelectorAll('#canal .lin')],call=$('call');
-  ls.forEach(l=>l.classList.remove('v'));$('marcaje').classList.remove('v');call.classList.remove('suena','habla');$('cEs').textContent='llamada entrante…';$('cHab').textContent='';$('cBtns').style.visibility='visible';
+  const ls=[...document.querySelectorAll('#canal .lin')],call=$('call'),cv=$('cHab');
+  ls.forEach(l=>l.classList.remove('v'));$('marcaje').classList.remove('v');call.classList.remove('suena','habla');$('cEs').textContent='llamada entrante…';cv.innerHTML='';$('cBtns').style.visibility='visible';
   for(let k=0;k<3;k++){await wait(k?1300:600);if(id!==run)return;ls[k].classList.add('v')}
   await wait(900);if(id!==run)return;$('marcaje').classList.add('v');
   await wait(1200);if(id!==run)return;call.classList.add('suena');
-  await wait(2600);if(id!==run)return;call.classList.remove('suena');call.classList.add('habla');$('cBtns').style.visibility='hidden';$('cEs').textContent='00:04';
-  const t='Alerta en el canal de la grúa: la carga está pendulando por viento en el piso 9. ¿Suspendo el izaje y aviso al proveedor de hormigón?';
-  for(let k=1;k<=t.length;k++){if(id!==run)return;$('cHab').textContent=t.slice(0,k);await wait(34)}
+  await wait(2400);if(id!==run)return;call.classList.remove('suena');$('cBtns').style.visibility='hidden';$('cEs').textContent='en llamada';
+  const dlg=[[0,'Alertín','Hola, habla Alertín. Alerta en el canal de prevención: dos trabajadores hablan de fumar marihuana en la bodega del S-1.'],[1,'Administrador','¿Dónde exactamente?'],[0,'Alertín','Bodega del subterráneo menos uno, en cinco minutos más, según lo que dijeron.'],[1,'Administrador','¿Qué hago?'],[0,'Alertín','Te sugiero que prevención baje ahora. ¿Le aviso por WhatsApp?']];
+  for(const [yo,q,txt] of dlg){if(id!==run)return;call.classList.toggle('habla',!yo);const el=document.createElement('p');if(yo)el.className='yo';el.innerHTML='<b></b><span></span>';el.firstChild.textContent=q;cv.appendChild(el);while(cv.children.length>4)cv.firstChild.remove();requestAnimationFrame(()=>el.classList.add('v'));const sp=el.lastChild;for(let k=1;k<=txt.length;k++){if(id!==run)return;sp.textContent=txt.slice(0,k);await wait(yo?40:30)}await wait(900)}
+  call.classList.remove('habla');
  },
  async identidad(id){
   ['r1','r2','r3'].forEach(r=>$(r).classList.remove('v'));
@@ -590,7 +626,7 @@ const activar=i=>{
  dots.forEach((d,k)=>d.toggleAttribute('aria-current',k===i));
  $('barra').style.width=(i/(S.length-1)*100)+'%';
  history.replaceState(null,'','#'+S[i].id);
- notas();jugar(S[i]);
+ notas();jugar(S[i]);ciclo(S[i].id==='se-pierde');
 };
 const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting&&e.intersectionRatio>.55)activar(S.indexOf(e.target))})},{root:deck,threshold:[.55,.8]});
 S.forEach(s=>io.observe(s));

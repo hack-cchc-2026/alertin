@@ -29,9 +29,9 @@ la animación de la escena, **B** pantalla negra.
 
 | # | Disparador (lo que se dice) | Quién | Qué hace Alertín | Qué ve el jurado | Si no llega en 8 s |
 |---|---|---|---|---|---|
-| 1 | «Alertín, mándame el detalle de la losa del piso 8.» | Martín, tarjeta de maestro, botón CONSULTA | Busca la lámina vigente en la plataforma de planos y la manda por WhatsApp con su fuente | Llega la imagen del plano al WhatsApp espejado | Vicente la dispara desde el panel; si tampoco, escena 7 |
+| 1 | «Alertín, mándame la planta del subterráneo menos uno.» (plan B: «el detalle de la losa del piso 8», obra ficticia Las Acacias, lámina E-08 rev C) | Martín, tarjeta de maestro, botón CONSULTA | Busca la planta S-1 de la sede en la plataforma de planos (lámina y revisión por confirmar cuando responda el endpoint) y la manda por WhatsApp con su fuente | Llega la imagen del plano al WhatsApp espejado | Vicente la dispara desde el panel; si tampoco, escena 7 |
 | 2 | «Alertín, avísale al proveedor de hormigón que el camión de las once se atrasa por viento.» | Vicente, tarjeta de jefe de terreno | Elige el contacto de despacho del proveedor (ficticio) y deja el correo escrito, sin enviarlo | Aparece el borrador en Gmail, con destinatario y asunto | Panel; si no, escena 8 |
-| 3 | Por el canal de la grúa: «Ojo, hay viento… la carga está pendulando.» | Martín, sin botón (oyente del canal) | Detecta el riesgo en el canal declarado y llama al jefe de terreno con voz | Suena el teléfono de Rodrigo; en altavoz se escucha la alerta | Panel («llamar ahora»); si no, escena 9 con su audio |
+| 3 | Por el canal de prevención: «Oye Martín, ¿nos fumamos un pito en la bodega del S-1?» (alternativa: canal de la grúa, «ojo, hay viento… la carga está pendulando») | Martín, sin botón (oyente del canal) | Detecta la falta grave en un canal declarado y llama al administrador. La llamada es conversacional (agente de voz sobre el número de Twilio): abre con la alerta y responde «¿dónde?» y «¿qué hago?» | Suena el teléfono de Rodrigo; en altavoz se escucha la conversación | Panel («llamar ahora»); si no, escena 9 con su audio |
 | 4 | Tarjeta de capataz: «¿Cuánto cuesta la partida de moldaje?» → tarjeta de administrador, misma pregunta → por el canal, sin tarjeta: «Cancela el camión de hormigón.» | Martín | Niega al capataz, responde al administrador por WhatsApp, no ejecuta la orden sin identidad | Respuesta por voz + registro en el monitor | Escena 10 |
 
 **Regla de canal que se dice en voz alta:** grave o urgente → llamada · plano o detalle → WhatsApp · formal → borrador
@@ -46,10 +46,18 @@ de correo.
 | Pasarela de permisos por cargo | Rodrigo | La prueba 4 niega y permite según la tarjeta |
 | WhatsApp (Twilio) | Rodrigo | El plano llega al teléfono del jefe de terreno. Plan: número propio aprobado; si Meta no lo aprueba, el número del equipo; último recurso, sandbox |
 | Borrador de correo (Gmail) | Rodrigo | El borrador aparece con el contacto correcto, nunca se envía |
-| Llamada (Twilio + voz) | Rodrigo | La llamada entra al teléfono de Rodrigo y se entiende en altavoz |
-| Oyente del canal de la grúa | Vicente, Rodrigo | La frase del viento dispara la llamada en 5 s o menos |
+| Llamada conversacional (Twilio + agente de voz) | Rodrigo | La llamada entra al teléfono de Rodrigo, se entiende en altavoz y responde al menos «¿dónde?» y «¿qué hago?». Apertura: «Hola, habla Alertín. Alerta en el canal de prevención: dos trabajadores hablan de fumar marihuana en la bodega del S-1.» |
+| Oyente de canal (prevención; grúa como alternativa) | Vicente, Rodrigo | La frase dispara la llamada en 5 s o menos |
 | Panel de demo con botones manuales para cada paso | Rodrigo | Cada prueba se puede disparar a mano |
 | Datos ficticios: obra Las Acacias, lámina E-08 rev C, proveedor de hormigón ficticio | Rodrigo | Están en `software/agente/datos/` |
+
+## Ojo con la prueba 3
+
+Por el canal, Alertín **no sabe quién habla** (no hay tarjeta). Por eso la llamada dice dónde y qué se dijo, pero no
+nombra personas, y no ejecuta nada desde el canal: solo alerta y propone. Si el jurado pregunta «¿quiénes son?», la
+respuesta es esa. Si se quiere que diga quiénes son, tiene que venir de una tarjeta identificada, no del canal.
+
+Habrá además un número chileno real al que el público puede llamar en vivo (se agrega aquí cuando esté comprado).
 
 ## Ensayos
 
@@ -71,7 +79,7 @@ anota y se arregla después del ensayo.
 - [ ] WhatsApp espejado y abierto en el chat de Alertín; notificaciones de otras apps apagadas.
 - [ ] Gmail de la obra abierto en borradores; se borran los borradores de los ensayos.
 - [ ] Tarjetas en orden en el bolsillo de Martín: maestro, capataz, administrador.
-- [ ] Radio cargada, en el canal de la grúa; módulo encendido y en el monitor.
+- [ ] Radio cargada, en el canal de prevención; módulo encendido y en el monitor.
 - [ ] Red: la del evento y un hotspot de respaldo ya probado.
 - [ ] Presentación abierta en la escena 1, a pantalla completa, con las notas apagadas en la pantalla grande.
 - [ ] Nada en pantalla con marcas de las empresas de los integrantes, datos reales o llaves.
