@@ -14,7 +14,7 @@ main  ← lo que se presenta al jurado (solo entra desde dev)
 2. Trabaja solo dentro de tu carpeta (`hardware/`, `firmware/` o `software/`). Si tienes que tocar la de otro, avísale.
 3. Commits chicos y seguidos: la hora del commit es la prueba de que se hizo en el evento.
 4. Cuando algo funciona: `git push` y abre un PR de tu rama a `dev`. Otro del equipo lo mira y lo aprueba.
-5. Cuando `dev` funciona de punta a punta, se abre un PR de `dev` a `main`.
+5. Cuando todo funciona junto en `dev`, se abre un PR de `dev` a `main`.
 
 Si dos ramas tocan el mismo archivo hay un conflicto: se resuelve en el PR, con calma, mirando qué cambió cada uno.
 
