@@ -175,3 +175,9 @@ export async function correoContacto(ctx, { texto }) {
   const base = { herramienta: 'correo.contacto', contacto: contacto.nombre, llamar: contacto.llamar, contacto_rol: contacto.rol, empresa: contacto.empresa, para, asunto, motivo };
   return guardarBorrador(raw, base, `${contacto.llamar} (${contacto.rol})`, asunto, { ctx, para, cuerpo });
 }
+
+/** Borrador ya redactado (propuesta confirmada, ver propuestas.mjs). Mismo camino que los demás: nunca envía. */
+export async function borradorRedactado(ctx, { para, asunto, cuerpo, base }) {
+  const raw = eml({ de: process.env.GMAIL_REMITENTE, para, asunto: limpio(asunto), cuerpo });
+  return guardarBorrador(raw, { herramienta: 'correo.propuesta', para, asunto: limpio(asunto), ...base }, `${base.llamar || base.contacto} (${base.contacto_rol})`, limpio(asunto), { ctx, para, cuerpo });
+}
