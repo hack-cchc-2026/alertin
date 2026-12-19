@@ -1,5 +1,6 @@
 import { Encabezado } from '@/components/Encabezado';
-import { ListaPropuestas } from '@/components/ListaPropuestas';
+import { BorradoresListos } from '@/components/BorradoresListos';
+import { borradoresEjemplo, desdePropuestas } from '@/lib/borradores';
 import { SinAcceso } from '@/components/SinAcceso';
 import { datosPropuestas } from '@/lib/datos';
 import { resolverPagina } from '@/lib/pagina';
@@ -24,15 +25,18 @@ export default async function Propuestas({ searchParams }: { searchParams: Promi
     );
   }
   const datos = await datosPropuestas(ctx.obra.id, ctx.modo);
+  // En modo ejemplo se ven los borradores de la demo (correo a Fabián, WhatsApp, compra…). En modo real, las filas de
+  // public.propuestas; aprobar o descartar lo decide la base (public.decidir_propuesta).
+  const borradores = ctx.modo === 'ejemplo' ? borradoresEjemplo() : desdePropuestas(datos.propuestas, datos.personas);
   return (
     <>
       <Encabezado activo="propuestas" modo={ctx.modo} obra={ctx.obra} obras={ctx.obras} correo={ctx.correo} />
-      <main className="pagina">
-        <div className="titulo-pagina">
+      <main className="pagina pp-pagina">
+        <div className="pp-titulo">
           <h1>Propuestas</h1>
-          <p className="meta">Alertín propone; una persona decide. Nada cambia la obra sin un «sí».</p>
+          {ctx.modo === 'ejemplo' ? <span className="pp-demo">Demo</span> : null}
         </div>
-        <ListaPropuestas key={ctx.obra.id} modo={ctx.modo} {...datos} />
+        <BorradoresListos key={ctx.obra.id} modo={ctx.modo} borradores={borradores} miCargo={datos.miCargo} />
       </main>
     </>
   );

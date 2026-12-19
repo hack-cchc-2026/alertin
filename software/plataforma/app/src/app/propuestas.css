@@ -1,0 +1,120 @@
+/* Propuestas como «borrador listo». Prefijo pp-. Usa los tokens de al-vidrio.css (claro y oscuro). */
+
+.pp-titulo { display: flex; align-items: center; gap: 12px }
+.pp-titulo h1 { font: 700 var(--g-t-h1)/1.05 var(--g-font-display); letter-spacing: var(--g-track); color: var(--g-ink) }
+.pp-demo { font: 700 11.5px/1 var(--g-font); padding: 6px 10px; border-radius: var(--g-r-pill); background: var(--g-warn-bg);
+  color: var(--g-warn); border: 1px solid var(--g-warn-line) }
+.pp-barra { display: flex; align-items: center; gap: 10px }
+.pp-barra .g-num { opacity: .8; margin-left: 2px }
+
+.pp-grilla { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)) }
+.pp-grilla > li { min-width: 0; display: flex }
+
+.pp-tarjeta { width: 100%; display: grid; gap: 14px; align-content: start; padding: 16px; text-align: left; color: inherit;
+  font: inherit; cursor: pointer; transition: transform var(--g-dur-1) var(--g-ease), border-color var(--g-dur-1) var(--g-ease) }
+.pp-tarjeta:hover { border-color: var(--brand-ink); transform: translateY(-2px) }
+.pp-tarjeta:focus-visible { outline: 2px solid var(--brand-ink); outline-offset: 2px }
+.pp-tarjeta.pp-aprobada, .pp-tarjeta.pp-rechazada { opacity: .72 }
+
+.pp-cab { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: center }
+.pp-cab-txt { display: grid; gap: 5px; min-width: 0 }
+.pp-cab-txt b { font: 700 15.5px/1.25 var(--g-font); color: var(--g-ink) }
+.pp-quien { display: inline-flex; align-items: center; gap: 7px; font: 500 13px/1.2 var(--g-font); color: var(--g-ink-2); min-width: 0 }
+.pp-quien .avatar { flex: none; border-radius: 50%; object-fit: cover }
+
+.pp-logo { flex: none; display: grid; place-items: center; border-radius: 12px; background: #fff;
+  box-shadow: 0 1px 0 rgba(0, 0, 0, .06), 0 0 0 1px var(--g-line) }
+.pp-logo img { display: block }
+.pp-logo-alertin { background: var(--brand); color: var(--brand-on); box-shadow: 0 6px 18px var(--brand-glow) }
+
+.pp-chip { flex: none; align-self: start; font: 700 11.5px/1 var(--g-font); padding: 6px 10px; border-radius: var(--g-r-pill);
+  border: 1px solid var(--g-line-2); color: var(--g-ink-2) }
+.pp-chip-pendiente { color: var(--brand-ink); border-color: color-mix(in srgb, var(--brand) 55%, transparent);
+  background: color-mix(in srgb, var(--brand) 12%, transparent) }
+.pp-chip-aprobada { color: var(--g-pos); border-color: var(--g-pos-line); background: var(--g-pos-bg) }
+.pp-chip-rechazada { color: var(--g-neg); border-color: var(--g-neg-line); background: var(--g-neg-bg) }
+
+/* Miniatura del borrador: una «hoja» chica, como la vista previa de un documento. */
+.pp-mini { position: relative; display: grid; gap: 6px; padding: 12px 14px; border-radius: 12px; overflow: hidden;
+  background: #fff; color: #1f2329; border: 1px solid rgba(14, 20, 50, .08); max-height: 124px }
+.pp-mini::after { content: ""; position: absolute; inset: auto 0 0 0; height: 30px; background: linear-gradient(transparent, #fff); pointer-events: none }
+.pp-mini-asunto { font: 700 13.5px/1.3 var(--g-font); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.pp-mini-cuerpo { font: 500 12.5px/1.45 var(--g-font); color: #4a4f57; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden }
+.pp-mini-adjunto { position: relative; z-index: 1; justify-self: start; display: inline-flex; align-items: center; gap: 5px;
+  font: 600 11.5px/1 var(--g-font); padding: 5px 8px; border-radius: 7px; background: #f1f3f4; color: #3c4043 }
+.pp-mini-whatsapp { background: #efeae2; border-color: transparent }
+.pp-mini-whatsapp::after { display: none }
+.pp-mini-burbuja { justify-self: end; max-width: 92%; padding: 8px 10px; border-radius: 10px 10px 3px 10px; background: #d9fdd3;
+  font: 500 12.5px/1.4 var(--g-font); color: #111b21; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden }
+.pp-mini-alertin { background: color-mix(in srgb, var(--brand) 9%, #fff) }
+.pp-mini-alertin::after { display: none }
+.pp-mini-alertin .pp-mini-asunto { color: #9a4210; font-size: 12px }
+.pp-mini-alertin .pp-mini-cuerpo { font-size: 14.5px; font-weight: 700; color: #1f2329 }
+
+.pp-vacio { display: grid; justify-items: center; gap: 12px; padding: 48px 16px; font-size: 16px }
+
+/* Hoja de vista previa */
+.pp-hoja { --g-sheet-w: 680px }
+.pp-hoja-cab { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; gap: 14px; align-items: center;
+  padding: 18px 18px 16px 22px; border-bottom: 1px solid var(--g-line);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--brand-glow) 28%, transparent), transparent 70%) }
+.pp-hoja-cab-txt { display: grid; gap: 6px; min-width: 0 }
+.pp-hoja-cab h2 { font: 700 21px/1.2 var(--g-font-display); letter-spacing: -.015em; color: var(--g-ink); text-transform: none; margin: 0 }
+.pp-x { width: 36px; height: 36px }
+.pp-hoja-cuerpo { padding: 18px 22px; overflow-y: auto; display: grid; gap: 10px }
+.pp-hoja-pie { display: grid; gap: 10px; padding: 14px 22px 18px; border-top: 1px solid var(--g-line) }
+.pp-botones { display: flex; gap: 8px; flex-wrap: wrap }
+.pp-botones .g-btn--pri { flex: 1 1 160px }
+.pp-regla { display: inline-flex; align-items: center; gap: 7px; font: 600 13px/1.3 var(--g-font); color: var(--g-ink-2) }
+.pp-fuente { font: 500 12.5px/1.3 var(--g-font); color: var(--g-ink-2) }
+
+/* Hoja tipo correo (siempre clara: se lee como un correo de verdad) */
+.pp-correo { border-radius: 14px; overflow: hidden; background: #fff; color: #1f2329; border: 1px solid rgba(14, 20, 50, .1);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .18) }
+.pp-correo-barra { display: flex; align-items: center; gap: 8px; padding: 10px 16px; background: #f2f6fc; font: 700 13px/1 var(--g-font); color: #3c4043 }
+.pp-correo-fila { display: grid; grid-template-columns: 62px auto minmax(0, 1fr); gap: 10px; align-items: baseline; padding: 10px 16px;
+  border-bottom: 1px solid #eceef1; font: 500 14px/1.35 var(--g-font) }
+.pp-correo-fila > span { color: #5f6368; font-size: 13px }
+.pp-correo-fila > b { font-weight: 700 }
+.pp-correo-fila > em { font-style: normal; color: #5f6368; font-size: 12.5px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis }
+.pp-correo-fila:nth-child(3) { grid-template-columns: 62px minmax(0, 1fr) }
+.pp-correo-texto { padding: 16px; white-space: pre-wrap; font: 500 14.5px/1.55 var(--g-font); max-height: 42vh; overflow-y: auto }
+.pp-adjunto { display: inline-flex; align-items: center; gap: 6px; margin: 0 16px 16px; padding: 8px 12px; border-radius: 10px;
+  border: 1px solid #dadce0; font: 600 13px/1 var(--g-font); color: #3c4043 }
+
+/* Vista tipo WhatsApp */
+.pp-wa { border-radius: 14px; overflow: hidden; border: 1px solid rgba(14, 20, 50, .1) }
+.pp-wa-barra { display: flex; align-items: center; gap: 9px; padding: 10px 14px; background: #075e54; color: #fff; font: 500 13px/1.2 var(--g-font) }
+.pp-wa-barra img { background: #fff; border-radius: 50%; padding: 2px }
+.pp-wa-barra span { opacity: .85; overflow: hidden; white-space: nowrap; text-overflow: ellipsis }
+.pp-wa-fondo { display: grid; padding: 22px 16px; background: #efeae2; min-height: 150px; align-content: end }
+.pp-wa-burbuja { justify-self: end; max-width: 86%; padding: 9px 12px 6px; border-radius: 12px 12px 3px 12px; background: #d9fdd3;
+  color: #111b21; font: 500 15px/1.45 var(--g-font); box-shadow: 0 1px 1px rgba(0, 0, 0, .1) }
+.pp-wa-burbuja span { display: block; text-align: right; font-size: 11px; color: #667781; margin-top: 2px }
+.pp-wa-fondo .pp-editor { background: #fff; color: #111b21; border-radius: 10px }
+
+.pp-alertin { display: grid; gap: 8px; padding: 22px; border-radius: 14px; background: color-mix(in srgb, var(--brand) 10%, var(--g-row));
+  border: 1px solid color-mix(in srgb, var(--brand) 40%, transparent) }
+.pp-alertin-t { font: 700 12.5px/1 var(--g-font); color: var(--brand-ink) }
+.pp-alertin p { font: 700 20px/1.35 var(--g-font-display); color: var(--g-ink) }
+
+.pp-editor { width: 100%; padding: 14px 16px; border: 0; border-top: 2px solid var(--brand); outline: none; resize: vertical;
+  font: 500 14.5px/1.55 var(--g-font); background: #fffaf5; color: #1f2329 }
+.pp-alertin .pp-editor { border-radius: 10px; border: 2px solid var(--brand); background: var(--g-field); color: var(--g-ink) }
+
+.pp-toast svg { color: var(--g-pos) }
+
+@media (max-width: 640px) {
+  .pp-hoja { top: auto; bottom: 0; left: 0; transform: none; width: 100%; max-height: 92dvh; border-radius: var(--g-r-xl) var(--g-r-xl) 0 0;
+    animation: pp-sube var(--g-dur-2) var(--g-ease) }
+  .pp-hoja-cab { grid-template-columns: auto minmax(0, 1fr) auto; padding: 16px 14px 14px 16px }
+  .pp-hoja-cab .pp-chip { display: none }
+  .pp-hoja-cab h2 { font-size: 18px }
+  .pp-hoja-cuerpo { padding: 14px }
+  .pp-hoja-pie { padding: 12px 14px 18px }
+  .pp-botones .g-btn { flex: 1 1 auto }
+  .pp-correo-fila { grid-template-columns: 52px minmax(0, 1fr) }
+  .pp-correo-fila > em { grid-column: 2 }
+}
+@keyframes pp-sube { from { transform: translateY(24px); opacity: 0 } to { transform: none; opacity: 1 } }
