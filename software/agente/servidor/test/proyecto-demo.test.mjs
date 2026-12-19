@@ -91,3 +91,12 @@ test('el respaldo local cuadra con la app: domingo 20 = 42, sábado 19 sin faena
   assert.equal(local.revisionLocal('S01').revision, 'R03');
   assert.equal(local.incidenciasLocal(-1).abiertas, 4);
 });
+
+test('con OBRA_DEMO=CCHC Alertín atiende solo la obra demo: tarjeta y WhatsApp de otra obra no entran', async () => {
+  const { resolverTelefono } = await import('../src/pasarela.mjs');
+  assert.equal(ctx(ADMIN).obra_id, 'CCHC');
+  const t = resolverTarjeta('04E521');
+  assert.equal(t.ok, false); assert.equal(t.motivo, 'fuera_de_obra_demo');
+  const w = resolverTelefono('whatsapp:+56955550201');
+  assert.equal(w.ok, false); assert.equal(w.motivo, 'fuera_de_obra_demo');
+});
