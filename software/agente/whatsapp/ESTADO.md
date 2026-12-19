@@ -37,11 +37,19 @@ Archivos fuera del repo (en `.gitignore`): `.env`, `personas.local.json`, `plano
 Para regenerar los planos y los pilares desde el modelo: `preparar_planos_bim.py` y `extraer_pilares.py`
 (IfcOpenShell 0.9 + Pillow), con `MODELO_SEDE_DIR` (carpeta del modelo) y `REEMPLAZOS_JSON` (textos del rótulo de origen → rótulo del equipo), ambos fuera del repo.
 
+## Convive con
+
+- **Servidor del agente** (`software/agente/servidor`): también usa el puerto 8790 por defecto. En el mismo PC, levántalo
+  con otro `PORT` (o el bot con otro `BOT_PORT`).
+- **Buscador de contexto del equipo** (`docs/contexto/rag/ctx.py`): este archivo, `SEGURIDAD.md` y `bot.mjs` están en su
+  ranking. Para preguntar por el bot: `python3 docs/contexto/rag/ctx.py buscar "<pregunta>"`.
+- **Plataforma de agentes**: `espejo-agents.mjs` ya cargó el historial (4 contactos, 59 mensajes, 7 alertas, 1 llamada).
+  Es idempotente: se puede volver a correr después de `historial.mjs` para sumar lo nuevo.
+
 ## Pendiente, en orden
 
-1. **Correr el espejo en la plataforma de agentes** (`espejo-agents.mjs`): quedó listo y probado en seco
-   (59 eventos, 4 contactos). Falta la primera escritura, que necesita autorización. Después, sincronizar solo
-   (cada N minutos o al registrar un evento).
+1. **Sincronizar solo el espejo** (hoy se corre a mano `historial.mjs` + `espejo-agents.mjs`): cada N minutos o al
+   registrar un evento.
 2. **Hospedaje fijo**: hoy corre en un PC con túnel rápido. Si se apaga, Alertín deja de responder.
 3. **Entrenar la lectura de planos**: que Alertín responda preguntas sobre el contenido de la lámina (recintos,
    superficies, ejes, cotas) leyendo el manifiesto y el IFC, no solo mandar la imagen. Evaluar con preguntas reales.
