@@ -773,7 +773,7 @@ addEventListener('escena',e=>{const prev=id;id=e.detail;cur=EST[id]||OFF;
  etq.classList.toggle('v',id==='por-dentro')});
 let mx=0,my=0;addEventListener('pointermove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5},{passive:true});
 const L=new GLTFLoader();L.setMeshoptDecoder(MeshoptDecoder);
-L.load('img/modulo.glb',g=>{
+import('./img/modulo-glb.js').then(md=>{const bin=Uint8Array.from(atob(md.default),c=>c.charCodeAt(0));L.parse(bin.buffer,'',g=>{
  const m=g.scene;const box=new THREE.Box3().setFromObject(m),c=box.getCenter(new THREE.Vector3()),sz=box.getSize(new THREE.Vector3());
  const k=.16/Math.max(sz.x,sz.y,sz.z);m.scale.multiplyScalar(k);m.position.copy(c).multiplyScalar(-k);rot.add(m);
  m.traverse(o=>{if(EX[o.name])piezas.push({o,a:o.position.clone(),b:new THREE.Vector3(...EX[o.name])});if(/^Cables/.test(o.name))cables.push(o)});
@@ -796,7 +796,7 @@ L.load('img/modulo.glb',g=>{
   requestAnimationFrame(loop)};
  requestAnimationFrame(loop);
  const ini=location.hash.slice(1);if(EST[ini]){id=ini;cur=EST[ini];etq.classList.toggle('v',id==='por-dentro')}
-},undefined,()=>{});
+},()=>{})}).catch(()=>{});
 }
 }
 </script>

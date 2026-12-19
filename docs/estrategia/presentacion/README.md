@@ -24,7 +24,7 @@ son ficticios (obra Las Acacias, lámina E-08, proveedor de hormigón ficticio).
 
 ## Versión 3 (19-dic): 3D y fotos reales
 
-- **Módulo en 3D**: `img/modulo.glb` es `hardware/modulo-cintura/modulo.glb` recomprimido con meshopt (three.js lo
+- **Módulo en 3D**: `img/modulo-glb.js` es `hardware/modulo-cintura/modulo.glb` recomprimido con meshopt y guardado en base64 (el visor de artifacts no sirve `.glb`) (three.js lo
   descomprime sin pedir archivos afuera). Se arma al entrar a «Alertín», se abre en la escena nueva «Por dentro» con
   etiquetas y vuelve en el cierre. Si el navegador no tiene WebGL, se ven los renders (`modulo-heroe.webp`,
   `modulo-explotado.webp`).
