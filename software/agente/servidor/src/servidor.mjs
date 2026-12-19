@@ -1,8 +1,8 @@
 // Servidor del agente de Alertín (demo Hack 2026 CChC). Sin framework: node:http.
 //   npm start → http://localhost:8790/demo
-// Público (lo que Twilio necesita descargar por el túnel): GET /salud, /planos/<lámina>.png, /audio/<id>.mp3
+// Público (lo que Twilio necesita descargar por el túnel): GET /salud, /planos/<lámina>.png, /audio/<id>.mp3, /anotaciones/<id>.png
 // Público con firma X-Twilio-Signature: POST /whatsapp/entrante y /whatsapp/estado (ver whatsapp-entrante.mjs)
-// Solo local o con DEMO_TOKEN: el panel, /estado, /modulo/evento, /canal/transcripcion, /demo/*
+// Solo local o con DEMO_TOKEN: el panel, /estado, /conectores, /modulo/evento, /canal/transcripcion, /demo/*
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -13,6 +13,8 @@ import { eventoModulo, estadoModulos } from './modulo.mjs';
 import { transcripcionCanal } from './canal.mjs';
 import { dirAudio } from './herramientas/llamada.mjs';
 import { rutaEntrante, rutaEstado } from './whatsapp-entrante.mjs';
+import { listarConectores, modosConectores } from './conectores/registro.mjs';
+import { dirAnotaciones } from './conectores/anotacion-local.mjs';
 
 export const TARJETAS_DEMO = {
   maestro: { uid: '04D49C', etiqueta: 'Maestro · Rosa Díaz' },
@@ -31,6 +33,11 @@ export const CASOS = {
   4: { titulo: 'Capataz pregunta un costo → denegado', tarjeta: 'capataz', texto: '¿Cuánto cuesta la partida de moldaje?' },
   '4b': { titulo: 'Administradora, misma pregunta → WhatsApp', tarjeta: 'administrador', texto: '¿Cuánto cuesta la partida de moldaje?' },
   fumando: { titulo: 'Reporte desde el módulo: fumando', tarjeta: 'maestro', texto: 'Están fumando en la zona de acopio' },
+  // Conectores (19-dic): plataforma BIM, Gmail y Drive. Cada uno cae a su modo simulado si el real falla.
+  5: { titulo: 'Anotar el plano (plataforma BIM)', tarjeta: 'jefe_terreno', texto: 'Alertín, genera una anotación en la lámina S01, en el cruce del eje C con el eje 4, indicando que se actualizaron las medidas.' },
+  '5b': { titulo: 'Maestro intenta anotar → no', tarjeta: 'maestro', texto: 'Anota en la lámina S01, eje C con eje 4, que se actualizaron las medidas.' },
+  6: { titulo: 'Borrador a Fabián (Gmail)', tarjeta: 'jefe_terreno', texto: 'Prepara un correo a Fabián diciéndole que tiene que detener la faena de terminaciones del S-1 hasta recibir la lámina actualizada.' },
+  7: { titulo: 'Acta en Drive', tarjeta: 'jefe_terreno', texto: '¿Qué dice el acta de la última reunión de coordinación sobre el S-1?' },
 };
 
 const PANEL = path.join(import.meta.dirname, 'panel.html');
@@ -85,6 +92,14 @@ export function crearServidor() {
         if (!/^[0-9a-f]{16}\.mp3$/.test(f)) return json(res, 404, { error: 'no existe' });
         return archivo(res, path.join(dirAudio(), f), 'audio/mpeg');
       }
+      if (req.method === 'GET' && p.startsWith('/anotaciones/')) {
+        const f = p.slice(13);
+        if (!/^[0-9a-f]{16}\.(png|svg)$/.test(f)) return json(res, 404, { error: 'no existe' });
+        const file = path.join(dirAnotaciones(), f);
+        if (!fs.existsSync(file)) return json(res, 404, { error: 'no existe' });
+        res.writeHead(200, { 'Content-Type': f.endsWith('.png') ? 'image/png' : 'image/svg+xml', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; font-src data:; img-src data:" });
+        return fs.createReadStream(file).pipe(res);
+      }
       if (req.method === 'POST' && p === '/whatsapp/entrante') return await rutaEntrante(req, res);
       if (req.method === 'POST' && p === '/whatsapp/estado') return await rutaEstado(req, res);
       // ── solo local / token ──
@@ -93,7 +108,8 @@ export function crearServidor() {
         res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
         return res.end(fs.readFileSync(PANEL));
       }
-      if (req.method === 'GET' && p === '/estado') return json(res, 200, { servicios: cfg.estado(), ...estadoModulos(), casos: CASOS, tarjetas: TARJETAS_DEMO });
+      if (req.method === 'GET' && p === '/estado') return json(res, 200, { servicios: cfg.estado(), conectores: modosConectores(), ...estadoModulos(), casos: CASOS, tarjetas: TARJETAS_DEMO });
+      if (req.method === 'GET' && p === '/conectores') return json(res, 200, await listarConectores({ probar: url.searchParams.get('probar') === '1' }));
       if (req.method === 'GET' && p === '/demo/eventos') {
         res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-store', Connection: 'keep-alive' });
         const enviar = (e) => res.write(`data: ${JSON.stringify(e)}\n\n`);
@@ -134,6 +150,6 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   srv.listen(cfg.puerto, () => {
     log('ok', `Alertín escuchando en http://localhost:${cfg.puerto}/demo`);
     const e = cfg.estado();
-    log('info', `Motor ${e.motor} · WhatsApp ${e.whatsapp} · llamada ${e.llamada} · voz ${e.voz} · correo ${e.correo} · URL pública ${e.url_publica}`);
+    log('info', `Motor ${e.motor} · WhatsApp ${e.whatsapp} · llamada ${e.llamada} · voz ${e.voz} · correo ${e.correo} · BIM ${e.bim} · Drive ${e.drive} · URL pública ${e.url_publica}`);
   });
 }

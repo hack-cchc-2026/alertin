@@ -7,6 +7,7 @@ import { datos } from '../datos.mjs';
 import { normalizar } from '../clasificar.mjs';
 import { cfg } from '../config.mjs';
 import { log } from '../bitacora.mjs';
+import { tokenGoogle } from '../conectores/google.mjs';
 
 export function elegirContacto(texto) {
   const t = normalizar(texto);
@@ -61,18 +62,6 @@ function eml({ de, para, asunto, cuerpo }) {
   ].join('\r\n');
 }
 
-async function tokenGmail() {
-  const r = await fetch('https://oauth2.googleapis.com/token', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    body: new URLSearchParams({ grant_type: 'refresh_token', client_id: process.env.GMAIL_CLIENT_ID, client_secret: process.env.GMAIL_CLIENT_SECRET, refresh_token: process.env.GMAIL_REFRESH_TOKEN }),
-    signal: AbortSignal.timeout(6000),
-  });
-  const j = await r.json();
-  if (!r.ok) throw new Error(`OAuth ${r.status}: ${j.error || 'sin detalle'}`);
-  return j.access_token;
-}
-
 export async function correoBorrador(ctx, { texto, hora = null }) {
   const eleccion = elegirContacto(texto);
   if (!eleccion) return { ok: false, motivo: 'sin_proveedor', texto: 'No sé a qué proveedor. Repite con el nombre del material.' };
@@ -80,16 +69,22 @@ export async function correoBorrador(ctx, { texto, hora = null }) {
   const para = cfg.correoDestino || eleccion.contacto.correo;
   const raw = eml({ de: process.env.GMAIL_REMITENTE, para, asunto, cuerpo });
   const base = { herramienta: 'correo.borrador', empresa: eleccion.empresa.nombre, contacto_rol: eleccion.contacto.rol, contacto: eleccion.contacto.nombre, para, asunto, motivo: eleccion.motivo };
-  if (cfg.modo('correo') !== 'real') {
+  return guardarBorrador(raw, base, `${eleccion.contacto.rol} de ${eleccion.empresa.nombre}`, asunto);
+}
+
+/** Deja el borrador: Gmail (real) o .eml en salida/correos/ (simulado). Nunca envía. */
+async function guardarBorrador(raw, base, aQuien, asunto) {
+  const local = (modo) => {
     const dir = path.join(cfg.dirSalida, 'correos');
     fs.mkdirSync(dir, { recursive: true });
     const archivo = path.join(dir, `${new Date().toISOString().replace(/[:.]/g, '-')}-${crypto.randomBytes(2).toString('hex')}.eml`);
     fs.writeFileSync(archivo, raw);
-    log('accion', `Borrador (simulado) para ${eleccion.contacto.rol} de ${eleccion.empresa.nombre}: «${asunto}»`, { servicio: 'correo', modo: 'simulado', archivo: path.basename(archivo) });
-    return { ok: true, modo: 'simulado', ...base, archivo };
-  }
+    log('accion', `Borrador (${modo}) para ${aQuien}: «${asunto}»`, { servicio: 'correo', modo, archivo: path.basename(archivo) });
+    return archivo;
+  };
+  if (cfg.modo('correo') !== 'real') return { ok: true, modo: 'simulado', ...base, archivo: local('simulado') };
   try {
-    const token = await tokenGmail();
+    const token = await tokenGoogle();
     const r = await fetch('https://gmail.googleapis.com/gmail/v1/users/me/drafts', {
       method: 'POST',
       headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
@@ -98,10 +93,68 @@ export async function correoBorrador(ctx, { texto, hora = null }) {
     });
     const j = await r.json();
     if (!r.ok) throw new Error(`Gmail ${r.status}: ${j.error?.message || 'sin detalle'}`);
-    log('ok', `Borrador creado en Gmail para ${eleccion.contacto.rol} de ${eleccion.empresa.nombre} (no se envió)`, { servicio: 'correo', modo: 'real' });
+    log('ok', `Borrador creado en Gmail para ${aQuien} (no se envió)`, { servicio: 'correo', modo: 'real' });
     return { ok: true, modo: 'real', ...base, draft_id: j.id };
   } catch (e) {
-    log('error', `Gmail falló: ${e.message}`, { servicio: 'correo' });
-    return { ok: false, modo: 'real', ...base, error: e.message };
+    log('error', `Gmail falló: ${e.message}. El borrador queda en el PC (salida/correos/)`, { servicio: 'correo' });
+    return { ok: true, modo: 'respaldo', ...base, archivo: local('respaldo'), error: e.message };
   }
+}
+
+// ───────── Borrador libre a un contacto del directorio de la obra (pedido por WhatsApp o radio) ─────────
+
+/** Contacto del directorio nombrado en el texto («a Fabián», «al ITO»). → contacto o null. */
+export function buscarContacto(texto) {
+  const t = ` ${normalizar(texto)} `;
+  return datos().directorio.contactos.find((c) => c.alias.some((a) => t.includes(` ${normalizar(a)} `))) || null;
+}
+
+/** Motivo dictado: lo que viene después de «diciéndole que», «que», «para avisarle que»… (sin cabeceras). */
+export function motivoDictado(texto) {
+  const s = String(texto).replace(/[\r\n]+/g, ' ').trim();
+  const m = s.match(/\b(?:dici[eé]ndole|diciendole|indic[aá]ndole|avis[aá]ndole|para (?:avisarle|decirle|informarle)|inform[aá]ndole)\s+(?:que\s+)?(.+)$/i)
+    || s.match(/\b(?:a|al|para)\s+\S+(?:\s+\S+)?\s+(?:que|por)\s+(.+)$/i);
+  return (m ? m[1] : s).replace(/[.。]+$/, '').slice(0, 400);
+}
+
+export function redactarLibre(ctx, contacto, texto) {
+  const motivo = motivoDictado(texto);
+  const n = normalizar(motivo);
+  const detener = /\b(deten\w*|detener|paraliz\w*|suspend\w*|parar)\b/.test(n);
+  const lugar = (motivo.match(/\b(?:del|en el|en la)\s+(S-?\d|subterr[aá]neo\s+\S+|piso\s+\d+|eje\s+\S+)/i) || [])[1] || null;
+  const asunto = detener
+    ? `Instrucción de detención de faena${lugar ? ` · ${lugar}` : ''} · ${ctx.obra_nombre}`
+    : `Comunicación de obra · ${ctx.obra_nombre}`;
+  const frase = motivo.charAt(0).toUpperCase() + motivo.slice(1);
+  const cuerpo = [
+    `Estimado ${contacto.llamar}:`,
+    '',
+    detener
+      ? `Junto con saludar, le informamos desde ${ctx.obra_nombre} lo siguiente: ${frase}. Le pedimos confirmar la recepción de esta instrucción y coordinar con el jefe de terreno la reanudación de la faena.`
+      : `Junto con saludar, le escribimos desde ${ctx.obra_nombre} por lo siguiente: ${frase}. Quedamos atentos a sus comentarios.`,
+    '',
+    'Mensaje original dictado en obra (transcripción):',
+    `> ${limpio(texto)}`,
+    '',
+    'Saludos cordiales,',
+    `${ctx.cargo_nombre} · ${ctx.obra_nombre}`,
+    '',
+    '—',
+    'Borrador preparado por Alertín con datos FICTICIOS del Hack 2026 CChC. Lo revisa y lo envía una persona.',
+  ].join('\r\n');
+  return { asunto: limpio(asunto), cuerpo, motivo };
+}
+
+/**
+ * correo.contacto: borrador formal a un contacto del directorio. Nunca envía (regla 6).
+ * El destinatario real de la demo sale SOLO de CORREO_DESTINO; si no, el correo ficticio (.example) del directorio.
+ */
+export async function correoContacto(ctx, { texto }) {
+  const contacto = buscarContacto(texto);
+  if (!contacto) return { ok: false, motivo: 'sin_contacto', texto: 'No tengo ese contacto en la obra. Dime el nombre de nuevo.' };
+  const { asunto, cuerpo, motivo } = redactarLibre(ctx, contacto, texto);
+  const para = cfg.correoDestino || contacto.correo;
+  const raw = eml({ de: process.env.GMAIL_REMITENTE, para, asunto, cuerpo });
+  const base = { herramienta: 'correo.contacto', contacto: contacto.nombre, llamar: contacto.llamar, contacto_rol: contacto.rol, empresa: contacto.empresa, para, asunto, motivo };
+  return guardarBorrador(raw, base, `${contacto.llamar} (${contacto.rol})`, asunto);
 }

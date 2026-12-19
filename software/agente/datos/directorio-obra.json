@@ -1,0 +1,8 @@
+{
+  "_rotulo": "FICTICIO · directorio de contactos de la Obra Sede CChC (demo) para borradores de correo pedidos por WhatsApp o radio. Personas inventadas, dominios .example (reservados). El destinatario real de la demo va SOLO en CORREO_DESTINO (.env.local).",
+  "contactos": [
+    { "id": "DIR-FAB", "nombre": "Fabián Morales (ficticio)", "llamar": "Fabián", "alias": ["fabian", "fabián", "contratista de terminaciones", "terminaciones"], "rol": "Contratista de terminaciones del S-1", "empresa": "Terminaciones Ejemplo (ficticia)", "correo": "fabian.morales@terminaciones-ejemplo.example" },
+    { "id": "DIR-ITO", "nombre": "Valentina Cerda (ficticia)", "llamar": "Valentina", "alias": ["valentina", "ito", "inspeccion tecnica"], "rol": "Inspección técnica de obra (ITO)", "empresa": "Inspección Ejemplo (ficticia)", "correo": "ito@inspeccion-ejemplo.example" },
+    { "id": "DIR-ELE", "nombre": "Sebastián Ibáñez (ficticio)", "llamar": "Sebastián", "alias": ["electrico", "eléctrico", "contratista electrico", "sebastian", "sebastián", "ibanez", "ibáñez"], "rol": "Contratista eléctrico", "empresa": "Eléctrica Ejemplo (ficticia)", "correo": "obras@electrica-ejemplo.example" }
+  ]
+}

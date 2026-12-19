@@ -33,6 +33,29 @@ const SENALES = [
   { id: 'derrumbe', etiqueta: 'derrumbe o colapso', re: /\bderrumb|\bcolaps|se vino abajo/ },
 ];
 
+const NUM_EJE = '(\\d{1,2}|uno|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce)';
+
+/**
+ * Ejes de un cruce: «eje C con el eje 4», «cruce de los ejes C y 4», «C-4», «C4». → { letra, numero } (pueden ser null).
+ */
+export function extraerEjes(texto) {
+  const t = normalizar(texto).replace(/-/g, ' - ');
+  let letra = (t.match(/\bejes?\s+([a-h])\b/) || [])[1] || null;
+  let numero = (t.match(new RegExp(`\\beje\\s+${NUM_EJE}\\b`)) || [])[1] || null;
+  const par = t.match(new RegExp(`\\bejes?\\s+([a-h])\\s+(?:y|con)\\s+(?:el\\s+)?(?:eje\\s+)?${NUM_EJE}\\b`)) || t.match(new RegExp(`\\bejes\\s+([a-h])\\s+(?:y|con|-)\\s+(?:el\\s+)?${NUM_EJE}\\b`)) || t.match(new RegExp(`\\b([a-h])\\s*-\\s*${NUM_EJE}\\b`)) || String(texto).toLowerCase().match(/\b([a-h])(\d{1,2})\b/);
+  if (par) { letra = letra || par[1]; numero = numero || par[2]; }
+  return { letra: letra ? letra.toUpperCase() : null, numero: numero ? String(num(numero)) : null };
+}
+
+/** Texto de la anotación: lo que viene después de «indicando que», «diciendo que», «que diga», «con la nota»… */
+export function textoAnotacion(texto) {
+  const s = String(texto).replace(/[\r\n]+/g, ' ').trim();
+  const m = s.match(/\b(?:indicando|diciendo|que diga|que dice|con (?:la )?nota|con (?:el )?texto|que se lea|nota)\s*:?\s*(?:que\s+)?(.+)$/i);
+  const m2 = m || s.match(/:\s*(.+)$/) || s.match(/\b(?:ejes?\s+[a-h]\s+(?:y|con)\s+(?:el\s+)?(?:eje\s+)?\w+|eje\s+\d{1,2}|[a-h]\s*-\s*\d{1,2})\s+(?:que|para)\s+(.+)$/i);
+  const out = (m2 ? m2[1] : '').replace(/^["«]|["».]+$/g, '').trim();
+  return out ? out.charAt(0).toUpperCase() + out.slice(1, 280) : null;
+}
+
 /** Gravedad de un tramo de radio: { grave, motivos[], etiquetas[], urgente, lugar } */
 export function clasificarGravedad(texto) {
   const t = normalizar(texto);
@@ -49,13 +72,19 @@ export function clasificarGravedad(texto) {
 
 /**
  * Intención de una consulta al módulo → plan { tipo, args } para la pasarela.
- * Orden: seguridad primero (C0 nunca se pierde), luego costo, proveedor, plano, bodega.
+ * Orden: seguridad (C0 nunca se pierde; si además piden correo, queda el borrador), correo pedido, costo, proveedor,
+ * anotación, plano, bodega, documentos, avance.
  */
 export function clasificarIntencion(texto) {
   const t = normalizar(texto);
   const lugar = extraerLugar(texto);
   const g = clasificarGravedad(texto);
-  if (g.grave) return { tipo: 'seguridad', args: { motivos: g.motivos, etiquetas: g.etiquetas, lugar: lugar.texto } };
+  // Borrador pedido explícitamente («prepara un correo a Fabián…»): lo envía una persona.
+  const pideCorreo = /\b(prepara\w*|redacta\w*|escribe\w*|deja\w*|arma\w*|haz|hazme|manda\w*|envia\w*|genera\w*)\b.{0,30}\b(correo|mail|email|borrador)\b|\b(correo|mail|email|borrador)\s+(a|al|para)\b/.test(t);
+  const esProveedor = /\b(proveedor|camion|despacho|hormigonera|factura)\b/.test(t);
+  // C0 primero, siempre: si además piden un correo, después de la llamada queda el borrador (args.borrador).
+  if (g.grave) return { tipo: 'seguridad', args: { motivos: g.motivos, etiquetas: g.etiquetas, lugar: lugar.texto, ...(pideCorreo && !esProveedor ? { borrador: String(texto).slice(0, 500) } : {}) } };
+  if (pideCorreo && !esProveedor) return { tipo: 'correo_contacto', args: { texto: String(texto).slice(0, 500) } };
   if (/\b(cuanto (cuesta|vale|sale|salio|cobran|se ha gastado|llevamos gastado)|costo|precio|presupuesto|monto|valor de)\b/.test(t)) {
     const partida = (t.match(/\b(enfierradura|fierro|moldaje|hormigonado|hormigon|cemento)\b/) || [])[1] || null;
     return { tipo: 'costo_directo', args: { partida, piso: lugar.piso } };
@@ -65,6 +94,11 @@ export function clasificarIntencion(texto) {
     const h = hora[1] ? (hora[1] === 'una' ? 1 : num(hora[1])) : null;
     return { tipo: 'aviso_proveedor', args: { texto: String(texto).slice(0, 300), hora: h ? `${String(h).padStart(2, '0')}:${hora[2] || '00'}` : null } };
   }
+  const ejes = extraerEjes(texto);
+  if (/\banot\w*/.test(t) || (/\b(marca\w*|nota)\b/.test(t) && ejes.letra && ejes.numero)) {
+    const lam = String(texto).toUpperCase().match(/\b(?:LAMINA|LÁMINA)\s+([A-Z]{1,2}-?\d{2})\b/);
+    return { tipo: 'anotacion_plano', args: { lamina: lam ? lam[1] : null, piso: lugar.piso, eje_letra: ejes.letra, eje_numero: ejes.numero, texto: textoAnotacion(texto) } };
+  }
   if (/\b(plano|planos|lamina|detalle|armadura|corte|elevacion|planta)\b/.test(t)) {
     const lam = String(texto).toUpperCase().match(/\b([AEI])-?(\d{2})\b/) || (lugar.piso < 0 ? [null, 'S', String(-lugar.piso).padStart(2, '0')] : null);
     const especialidad = /\b(arquitectura|planta|tabique|shaft)\b/.test(t) ? 'arquitectura' : 'estructura';
@@ -73,6 +107,12 @@ export function clasificarIntencion(texto) {
   if (/\b(bodega|stock|cuanto (hay|queda)|cuantos (sacos|quedan)|sacos|cemento|aditivo|separador)\b/.test(t)) {
     const material = (t.match(/\b(cemento|aditivo|ceramica|separador|fierro)\b/) || [])[1] || null;
     return { tipo: 'bodega', args: { material } };
+  }
+  if (/\b(drive|acta|actas|minuta|especificacion\w*|procedimiento|documento|documentos|reunion de coordinacion|busca\w*)\b/.test(t)) {
+    return { tipo: 'documentos_obra', args: { pregunta: String(texto).slice(0, 300) } };
+  }
+  if (/\b(como va|como vamos|resumen|avance|estado de la obra)\b/.test(t) && !/\b(bodega|stock|sacos?)\b/.test(t)) {
+    return { tipo: 'avance_fisico', args: { piso: lugar.piso } };
   }
   return { tipo: null, args: {} };
 }
