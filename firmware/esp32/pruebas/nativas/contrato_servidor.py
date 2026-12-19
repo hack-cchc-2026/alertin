@@ -187,6 +187,38 @@ class Contrato(unittest.TestCase):
         self.assertEqual(self.cli_salida("respuesta", entrada="<html>502 Bad Gateway</html>"), "JSON-MALO")
         self.assertEqual(self.cli_salida("intervalo", entrada="<html>502</html>"), "0")
 
+    # ── control remoto: lo que el panel pide llega a la placa y lo que la placa confirma vuelve al panel ──
+    def test_08_configuracion_y_comandos_de_punta_a_punta(self):
+        time.sleep(1.2)                                                       # 1 telemetría por segundo
+        c, cuerpo = self.pedir("POST", "/firmware/api/config", json.dumps({"modulo": "RAD-2", "volumen_pct": 40, "plazo_reinicio_s": 120}), token=None)
+        self.assertEqual(c, 200, cuerpo)
+        c, cuerpo = self.pedir("POST", "/firmware/api/comando", json.dumps({"modulo": "RAD-2", "tipo": "led", "param": "parpadeo_rapido"}), token=None)
+        self.assertEqual(c, 200, cuerpo)
+        cmd_id = json.loads(cuerpo)["comando"]["id"]
+        # La placa dice que tiene la versión 0: el servidor le manda la 1 y el comando; la placa los entiende
+        c, resp = self.pedir("POST", "/modulo/telemetria", self.cli_salida("telemetria", "10", "0"))
+        self.assertEqual(c, 200, resp)
+        self.assertRegex(self.cli_salida("config", entrada=resp), r"^v=1 vol=40 plazo=120$")
+        lineas = self.cli_salida("comandos", entrada=resp).splitlines()
+        self.assertEqual(len(lineas), 1)
+        self.assertEqual(lineas[0].split(), [cmd_id, "2", "3"])             # CMD_LED, parpadeo_rapido
+        # La placa confirma la versión y entrega el resultado: el panel lo ve, y no se repite nada
+        time.sleep(1.2)
+        c, resp = self.pedir("POST", "/modulo/telemetria", self.cli_salida("telemetria", "11", "1", cmd_id + ":ok"))
+        self.assertEqual(c, 200, resp)
+        self.assertEqual(self.cli_salida("config", entrada=resp), "NINGUNA")
+        self.assertEqual(self.cli_salida("comandos", entrada=resp), "")
+        c, est = self.pedir("GET", "/firmware/api/estado", token=None)
+        ctl = [m for m in json.loads(est)["modulos"] if m["modulo"] == "RAD-2"][0]["control"]
+        self.assertEqual(ctl["aplicada_version"], 1)
+        self.assertEqual([x["estado"] for x in ctl["comandos"] if x["id"] == cmd_id], ["ok"])
+
+    def test_09_comando_fuera_de_la_lista_no_llega_a_la_placa(self):
+        # Aunque el servidor lo dejara pasar (no lo deja), la placa descarta lo que no conoce
+        crudo = json.dumps({"ok": True, "comandos": [{"id": "ab12", "tipo": "ptt"}, {"id": "ab13", "tipo": "led", "param": "rojo"}], "config": {"version": 9, "volumen_pct": 99}})
+        self.assertEqual(self.cli_salida("comandos", entrada=crudo), "")
+        self.assertEqual(self.cli_salida("config", entrada=crudo), "NINGUNA")
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
