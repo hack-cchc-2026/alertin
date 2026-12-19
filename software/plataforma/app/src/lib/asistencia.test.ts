@@ -21,38 +21,41 @@ test('token faltante o erróneo responde 401', () => {
 });
 
 test('token correcto: una persona, con el contrato exacto y sin RUT', () => {
-  const r = responderAsistencia(q('obra=CCHC&persona=Camila Rojas'), ok, TOKEN);
+  const r = responderAsistencia(q('obra=CCHC&persona=Rodrigo Requena'), ok, TOKEN);
   assert.equal(r.status, 200);
   assert.deepEqual(r.body, {
-    ficticio: true, obra: 'CCHC', persona: 'Camila Rojas', cargo: 'administradora de obra', presente: true,
+    ficticio: true, obra: 'CCHC', persona: 'Rodrigo Requena', cargo: 'administrador de obra', presente: true,
     hora_entrada: '07:42', fuente: 'control de acceso (datos de ejemplo)',
   });
   assert.equal(JSON.stringify(r.body).toLowerCase().includes('rut'), false);
 });
 
+// El jefe de terreno pasó a ser Martín (integrante del equipo) y la practicante, Javiera Leiva, el 19-dic; el respaldo
+// del agente aún dice «Andrés Soto» y «Martina Leiva»
+// (software/agente/datos/asistencia-demo.json, fuera del alcance de la plataforma): se alinea en un PR del agente.
 test('mismo dato que el respaldo del agente (asistencia-demo.json)', () => {
   const esperado: [string, string, boolean, string | null][] = [
     ['Pedro Soto', 'capataz de moldaje', true, '07:42'],
-    ['Andrés Soto', 'jefe de terreno', true, '07:15'],
+    ['Martín', 'jefe de terreno', true, '07:15'],
     ['Luis Paredes', 'capataz de enfierradura', true, '07:38'],
     ['Rosa Díaz', 'maestra de enfierradura', true, '07:51'],
     ['Jorge Muñoz', 'bodeguero', false, null],
-    ['Martina Leiva', 'practicante', true, '08:30'],
+    ['Javiera Leiva', 'practicante', true, '08:30'],
   ];
   for (const [persona, cargo, presente, hora] of esperado) {
     const r = responderAsistencia(q(`obra=CCHC&persona=${encodeURIComponent(persona.toUpperCase())}`), ok, TOKEN);
     assert.equal(r.status, 200, persona);
     assert.deepEqual(r.body, { ficticio: true, obra: 'CCHC', persona, cargo, presente, hora_entrada: hora, fuente: 'control de acceso (datos de ejemplo)' });
   }
-  // «andres soto» sin tilde encuentra a Andrés Soto; «soto» solo es ambiguo.
-  assert.equal(responderAsistencia(q('obra=CCHC&persona=andres soto'), ok, TOKEN).body.persona, 'Andrés Soto');
-  assert.equal(responderAsistencia(q('obra=CCHC&persona=soto'), ok, TOKEN).body.ambigua, true);
+  // «martin» sin tilde encuentra a Martín; «capataz» solo es ambiguo.
+  assert.equal(responderAsistencia(q('obra=CCHC&persona=martin'), ok, TOKEN).body.persona, 'Martín');
+  assert.equal(responderAsistencia(q('obra=CCHC&persona=capataz'), ok, TOKEN).body.ambigua, true);
 });
 
 test('búsqueda por cargo y sin tildes', () => {
   const r = responderAsistencia(q('obra=CCHC&persona=operador de grua'), ok, TOKEN);
   assert.equal(r.status, 200);
-  assert.equal(r.body.persona, 'Iván Saavedra');
+  assert.equal(r.body.persona, 'Vicente');
 });
 
 test('ausente: presente false y hora null', () => {
