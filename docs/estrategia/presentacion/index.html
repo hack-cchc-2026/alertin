@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Alertín · pitch Hack 2026</title>
-<meta name="claude:search" content="Presentación animada del pitch de Alertín, el módulo que le da cerebro a la radio de la obra. Escenas a pantalla completa que se recorren con scroll o flechas, en vidrio oscuro con naranjo y amarillo de casco, con maquetas animadas de WhatsApp, borrador de correo, llamada telefónica y acceso denegado por tarjeta, fotos reales de obra y el módulo en 3D que se arma y se abre en sus piezas. Incluye notas de orador y cronómetro, como un keynote web.">
+<meta name="claude:search" content="Presentación animada del pitch de Alertín, el módulo que le da cerebro a la radio de la obra. Escenas a pantalla completa que se recorren con scroll o flechas, en vidrio oscuro con naranjo y amarillo de casco, con maquetas animadas de WhatsApp, borrador de correo, llamada telefónica y acceso denegado por tarjeta, fotos reales de obra, el módulo en 3D que se arma y se abre en sus piezas, y un video corto por etapa con una torre de oficinas que se construye piso a piso, una grúa torre y la ciudad al atardecer. Incluye notas de orador y cronómetro, como un keynote web.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -48,6 +48,19 @@ img{display:block;max-width:100%}
 .on .full img{animation:kb 20s ease-out both}
 @keyframes kb{from{transform:scale(1.16) translate(1.6%,1.2%)}to{transform:scale(1.02) translate(0,0)}}
 .full.tenue::after{background:linear-gradient(180deg,rgba(18,13,9,.92),rgba(18,13,9,.83) 50%,rgba(18,13,9,.94))}
+.cine{position:absolute;inset:0;z-index:-1;overflow:hidden;opacity:0;transition:opacity 1.2s var(--ease)}
+.cine video{width:100%;height:100%;object-fit:cover;display:block}
+.cine::after{content:"";position:absolute;inset:0;background:var(--velo);transition:opacity .8s}
+.cine.d3{--velo:linear-gradient(90deg,rgba(18,13,9,.9) 0%,rgba(18,13,9,.5) 42%,rgba(18,13,9,.08) 100%),linear-gradient(0deg,rgba(18,13,9,.75),transparent 38%)}
+.cine.d2{--velo:linear-gradient(90deg,rgba(18,13,9,.9),rgba(18,13,9,.7))}
+.on .cine.listo{opacity:1}
+.on .cine.d2.listo{opacity:0}
+.on .cine.d3.listo~.full{opacity:0}
+.intro .cine{z-index:8;opacity:1!important}.intro .cine::after{opacity:0}
+.intro>:not(.cine):not(.full){opacity:0!important;transition:opacity .3s}
+#saltar{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:25;display:none}
+body.cine-on #saltar.v{display:inline-flex}
+@media (prefers-reduced-motion:reduce){.cine{display:none}}
 .full.abajo::after{background:linear-gradient(90deg,rgba(18,13,9,.95) 0%,rgba(18,13,9,.62) 48%,rgba(18,13,9,.12) 100%),linear-gradient(0deg,rgba(18,13,9,.9),transparent 40%)}
 .tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:30px;height:min(50svh,520px)}
 .tri figure{margin:0;position:relative;border-radius:24px;overflow:hidden;border:1px solid var(--edge);clip-path:inset(100% 0 0 0 round 24px);transition:clip-path 1.2s var(--ease);transition-delay:calc(var(--d,0)*160ms)}
@@ -296,7 +309,7 @@ img{display:block;max-width:100%}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.a{opacity:1;transform:none}}
 </style>
 </head>
-<body>
+<body class="cine-on">
 <canvas id="fondo"></canvas>
 <div class="grano"></div>
 <div id="barra"></div>
@@ -307,6 +320,7 @@ img{display:block;max-width:100%}
 
 <!-- 1 · GANCHO -->
 <section class="s" id="inicio" data-t="0" data-n="Gancho">
+ <div class="cine d3"><video data-src="vid/inicio.mp4" muted playsinline preload="none" aria-hidden="true"></video></div>
  <div class="full abajo"><img src="img/obra-gruas-atardecer.webp" alt="Grúas torre de una obra al atardecer"></div>
  <div class="wrap">
   <span class="chip a"><span class="dot"></span>Canal 2 · obra en altura · 07:42</span>
@@ -323,6 +337,7 @@ img{display:block;max-width:100%}
 
 <!-- 2 · QUIÉN HABLA CON QUIÉN -->
 <section class="s" id="se-pierde" data-t="20" data-n="Quién habla con quién">
+ <div class="cine d2"><video data-src="vid/se-pierde.mp4" muted playsinline preload="none" aria-hidden="true"></video></div>
  <div class="wrap">
   <h2 class="a">Quién habla<br>con <span class="or">quién</span>.</h2>
   <div class="mapa">
@@ -340,6 +355,7 @@ img{display:block;max-width:100%}
 
 <!-- 3 · COSTO -->
 <section class="s" id="costo" data-t="40" data-n="El costo">
+ <div class="cine d3"><video data-src="vid/costo.mp4" muted playsinline preload="none" aria-hidden="true"></video></div>
  <div class="wrap">
   <h2 class="a">Un aviso que no llega<br><span class="hat">detiene la obra</span>.</h2>
   <div class="tri">
@@ -376,6 +392,7 @@ img{display:block;max-width:100%}
 
 <!-- 5 · CÓMO -->
 <section class="s" id="como" data-t="70" data-n="Cómo funciona">
+ <div class="cine d2"><video data-src="vid/como.mp4" muted playsinline preload="none" aria-hidden="true"></video></div>
  <div class="full tenue"><img src="img/radio-chaleco.webp" alt="Radio portátil enganchada al chaleco"></div>
  <div class="wrap">
   <h2 class="a">Escucha. Entiende. <span class="or">Actúa.</span></h2>
@@ -398,6 +415,7 @@ img{display:block;max-width:100%}
 
 <!-- 6 · DEMO -->
 <section class="s" id="demo" data-t="85" data-n="Demo en vivo">
+ <div class="cine d3"><video data-src="vid/demo.mp4" muted playsinline preload="none" aria-hidden="true"></video></div>
  <div class="full tenue"><img src="img/estructura-obra.webp" alt="Edificio en obra gruesa con trabajadores en los pisos"></div>
  <div class="wrap">
   <span class="rec a"><i></i>EN VIVO</span>
@@ -414,6 +432,7 @@ img{display:block;max-width:100%}
 
 <!-- 7 · WHATSAPP -->
 <section class="s demo" id="whatsapp" data-t="90" data-n="1 · WhatsApp">
+ <div class="cine d2"><video data-src="vid/whatsapp.mp4" muted playsinline preload="none" aria-hidden="true"></video></div>
  <div class="two">
   <div>
    <span class="chip a"><span class="dot" style="background:#25D366"></span>Prueba 1</span>
@@ -435,6 +454,7 @@ img{display:block;max-width:100%}
 
 <!-- 8 · CORREO -->
 <section class="s demo" id="correo" data-t="120" data-n="2 · Correo">
+ <div class="cine d2"><video data-src="vid/correo.mp4" muted playsinline preload="none" aria-hidden="true"></video></div>
  <div class="full tenue"><img src="img/hormigonado-carretilla.webp" alt="Cuadrilla hormigonando una losa"></div>
  <div class="two">
   <div>
@@ -456,6 +476,7 @@ img{display:block;max-width:100%}
 
 <!-- 9 · LLAMADA -->
 <section class="s demo" id="llamada" data-t="150" data-n="3 · Llamada">
+ <div class="cine d2"><video data-src="vid/llamada.mp4" muted playsinline preload="none" aria-hidden="true"></video></div>
  <div class="two">
   <div>
    <span class="chip a"><span class="dot"></span>Prueba 3 · canal de prevención</span>
@@ -478,6 +499,7 @@ img{display:block;max-width:100%}
 
 <!-- 10 · IDENTIDAD -->
 <section class="s demo" id="identidad" data-t="190" data-n="4 · Identidad">
+ <div class="cine d2"><video data-src="vid/identidad.mp4" muted playsinline preload="none" aria-hidden="true"></video></div>
  <div class="wrap">
   <span class="chip a"><span class="dot" style="background:var(--no)"></span>Prueba 4</span>
   <h2 class="a" style="--d:1;margin:16px 0 34px">Cada tarjeta,<br><span class="no">su permiso</span>.</h2>
@@ -492,6 +514,7 @@ img{display:block;max-width:100%}
 
 <!-- 11 · ROLES -->
 <section class="s" id="roles" data-t="220" data-n="Permisos">
+ <div class="cine d2"><video data-src="vid/roles.mp4" muted playsinline preload="none" aria-hidden="true"></video></div>
  <div class="full tenue"><img src="img/enfierradura.webp" alt="Trabajador sobre la enfierradura de una losa"></div>
  <div class="two">
   <div>
@@ -545,6 +568,7 @@ img{display:block;max-width:100%}
 
 <!-- 14 · PILOTO -->
 <section class="s" id="piloto" data-t="280" data-n="Piloto">
+ <div class="cine d3"><video data-src="vid/piloto.mp4" muted playsinline preload="none" aria-hidden="true"></video></div>
  <div class="full abajo"><img src="img/gruas-violeta.webp" alt="Grúas torre contra el cielo del atardecer"></div>
  <div class="wrap">
   <h2 class="a">30 días.<br><span class="hat">Las mismas radios.</span></h2>
@@ -561,6 +585,7 @@ img{display:block;max-width:100%}
 
 <!-- 15 · CIERRE -->
 <section class="s" id="cierre" data-t="290" data-n="Cierre">
+ <div class="cine d3"><video data-src="vid/cierre.mp4" muted playsinline preload="none" aria-hidden="true"></video></div>
  <div class="wrap">
   <h1 class="a">La obra ya habla.<br><span class="or">Alertín actúa.</span></h1>
   <div class="equipo"><span class="chip a" style="--d:2">Rodrigo</span><span class="chip a" style="--d:3">Vicente</span><span class="chip a" style="--d:4">Martín</span></div>
@@ -571,9 +596,10 @@ img{display:block;max-width:100%}
 
 <div id="puntos" aria-label="Escenas"></div>
 <div id="nav"><button id="prev" aria-label="Escena anterior">↑</button><button id="next" aria-label="Escena siguiente">↓</button></div>
-<div id="ayuda">↑↓ escenas · N notas · T cronómetro · R repetir · B negro</div>
+<div id="ayuda">↑↓ escenas · V videos de entrada · N notas · T cronómetro · R repetir · B negro</div>
 <div id="notas" class="glass"><div class="txt" id="nTxt"></div><div class="reloj"><span id="nT">0:00</span><small id="nObj">objetivo 0:00</small><small id="nSig"></small></div></div>
 <div id="etq" aria-hidden="true"></div>
+<button id="saltar" class="chip">Saltar video · Enter</button>
 <div id="negro"></div>
 
 <script>
@@ -678,7 +704,7 @@ const activar=i=>{
  dots.forEach((d,k)=>d.toggleAttribute('aria-current',k===i));
  $('barra').style.width=(i/(S.length-1)*100)+'%';
  history.replaceState(null,'','#'+S[i].id);
- notas();jugar(S[i]);ciclo(S[i].id==='se-pierde');
+ notas();cine(i);if(!S[i].classList.contains('intro'))jugar(S[i]);ciclo(S[i].id==='se-pierde');
  window.dispatchEvent(new CustomEvent('escena',{detail:S[i].id}));
 };
 const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting&&e.intersectionRatio>.55)activar(S.indexOf(e.target))})},{root:deck,threshold:[.55,.8]});
@@ -698,6 +724,25 @@ addEventListener('keydown',e=>{
  else if(k==='b'||k==='B'){$('negro').classList.toggle('v')}
  else if(k==='f'||k==='F'){try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}catch(_){}}
 });
+
+// videos de etapa (HyperFrames, videos/etapas): fondo que se reproduce al entrar a la escena y queda en su último cuadro.
+// Con V cada etapa abre con su video a pantalla completa y el contenido entra al terminar (Enter o clic lo salta).
+function cine(i){
+ [i,i+1].forEach(k=>{const v=S[k]&&S[k].querySelector('.cine video');if(v&&!v.dataset.ok){v.dataset.ok=1;
+  // por blob: el visor de artifacts solo deja reproducir medios data:/blob:
+  fetch(v.dataset.src).then(r=>r.ok?r.blob():Promise.reject()).then(b=>{v.src=URL.createObjectURL(b);v.load();if(k===cur){const p=v.play();p&&p.catch&&p.catch(()=>{})}}).catch(()=>{v.src=v.dataset.src})}});
+ S.forEach((s,k)=>{const v=s.querySelector('.cine video');if(!v)return;if(k!==i){v.pause();s.classList.remove('intro')}});
+ const sec=S[i],v=sec.querySelector('.cine video');$('saltar').classList.remove('v');
+ if(!v||quiet)return;
+ try{v.currentTime=0}catch(_){}
+ const p=v.play();if(p&&p.catch)p.catch(()=>{});
+ if(document.body.classList.contains('cine-on')){sec.classList.add('intro');$('saltar').classList.add('v');
+  const fin=()=>{if(!sec.classList.contains('intro'))return;sec.classList.remove('intro');$('saltar').classList.remove('v');jugar(sec)};
+  v.onended=fin;v.onerror=fin;sec._fin=fin;setTimeout(()=>{if(cur===i&&(v.readyState<2||v.paused))fin()},3500)}
+}
+document.querySelectorAll('.cine video').forEach(v=>{v.muted=true;v.addEventListener('loadeddata',()=>v.parentNode.classList.add('listo'),{once:true})});
+$('saltar').addEventListener('click',()=>S[cur]._fin&&S[cur]._fin());
+addEventListener('keydown',e=>{if(e.key==='v'||e.key==='V'){document.body.classList.toggle('cine-on');cine(cur)}else if(e.key==='Enter'&&S[cur].classList.contains('intro')){e.preventDefault();S[cur]._fin()}});
 
 // títulos que entran letra por letra
 document.querySelectorAll('.s h1,.s h2').forEach(el=>{
@@ -764,7 +809,7 @@ const ET=[['RC522','Lector de tarjeta',1],['INMP441','Micrófono',1],['ESP32','E
 const piezas=[];let cables=[];
 const resize=()=>{const w=innerWidth,h=innerHeight;r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()};resize();addEventListener('resize',resize);
 // estado por escena: x,y en fracción de pantalla, escala, apertura, giro
-const EST={alertin:{v:1,x:.25,y:-.02,s:.86,ex:0,ry:-.5,rx:.12,spin:.18},'por-dentro':{v:1,x:.16,y:-.1,s:.6,ex:1,ry:-1.05,rx:.2,spin:0},cierre:{v:1,x:0,y:-.23,s:.48,ex:0,ry:-.6,rx:.1,spin:.25}};
+const EST={alertin:{v:1,x:.25,y:-.02,s:.86,ex:0,ry:-.5,rx:.12,spin:.18},'por-dentro':{v:1,x:.16,y:-.1,s:.6,ex:1,ry:-1.05,rx:.2,spin:0}};
 const OFF={v:0,x:.6,y:0,s:.6,ex:1,ry:-1.6,rx:0,spin:0};
 let obj={...OFF},cur=OFF,id='';
 const nodosEt=[];

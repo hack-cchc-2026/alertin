@@ -42,3 +42,15 @@ son ficticios (obra Las Acacias, lámina E-08, proveedor de hormigón ficticio).
 | `enfierradura.webp` | Toni Reed (unsplash.com/photos/dSjrv4w1g1Q) |
 | `cuadrilla-revision.webp` | Wasif Ali (unsplash.com/photos/fBtNXtM4o3k) |
 | `estructura-obra.webp` | Abhishek Kirloskar (unsplash.com/photos/hmrxzjBaonA) |
+
+## v4 · videos por etapa (19-dic)
+
+- `videos/etapas/` es un proyecto HyperFrames: una película de 78 s, 13 etapas de 6 s. `assets/obra3d.js` arma en three.js
+  la torre de referencia (modelo IFC4 → GLB armado por el equipo desde fuentes públicas; no es as-built), una grúa torre
+  procedural y una ciudad de contexto; las etapas 2D son SVG + GSAP.
+- Render: `npx hyperframes render -o renders/etapas.mp4` y corte por etapa con ffmpeg a `vid/<escena>.mp4`, de 0,1 a 2 MB cada uno.
+- En el deck, las tomas 3D (inicio, costo, demo, piloto y cierre) quedan de fondo. Con **V** (activo por defecto), cada etapa abre
+  con su video a pantalla completa y el contenido entra al terminar. **Enter** salta el video. Para el pitch en vivo
+  conviene apagarlo con V: los videos de entrada suman cerca de 70 s.
+- `assets/modelos/cchc.glb` no está en el repo (está en `.gitignore`): el modelo de referencia queda fuera del repo público hasta que el equipo lo decida.
+- three.js 0.160 (MIT) se incluye en `assets/lib/`. Los videos no tienen audio.

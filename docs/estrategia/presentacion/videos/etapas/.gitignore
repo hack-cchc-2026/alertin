@@ -1,0 +1,5 @@
+renders/
+.hyperframes/
+node_modules/
+# modelo de referencia CChC: no va al repo público hasta que el equipo lo decida
+assets/modelos/cchc.glb

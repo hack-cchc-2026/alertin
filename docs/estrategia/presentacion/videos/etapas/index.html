@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1920, height=1080" />
+<title>Alertín · videos de etapa</title>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+<style>
+:root{--bg:#120d09;--ink:#fff8ee;--or:#F26B1D;--hat:#FFC629;--mut:#8a7a6c;--line:#3a2c22}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1920px;height:1080px;overflow:hidden;background:var(--bg)}
+#root{position:relative;width:1920px;height:1080px;font-family:Inter,sans-serif;color:var(--ink);overflow:hidden}
+.clip{position:absolute;inset:0}
+.esc{background:radial-gradient(1200px 700px at 50% 55%,#2a1a10 0%,#120d09 70%)}
+.t{font-family:Montserrat,sans-serif;font-weight:800;letter-spacing:-.02em}
+.lab{font:600 30px Inter,sans-serif;color:var(--ink)}
+.chip{position:absolute;padding:14px 26px;border-radius:999px;font:700 30px Inter,sans-serif;background:rgba(255,248,238,.08);border:2px solid rgba(255,248,238,.18);color:var(--ink);white-space:nowrap}
+.chip.or{background:rgba(242,107,29,.18);border-color:var(--or);color:#ffd9c2}
+.chip.rojo{background:rgba(230,40,30,.22);border-color:#ff4b3a;color:#ffd0c8}
+svg{position:absolute;inset:0;overflow:visible}
+#glw{position:absolute;inset:0}
+#gl{position:absolute;inset:0;width:1920px;height:1080px}
+#vela{position:absolute;inset:0;background:#000;pointer-events:none}
+.nodo{position:absolute;width:150px;height:150px;margin:-75px 0 0 -75px;border-radius:50%;background:#241810;border:3px solid #5a4030;display:flex;align-items:center;justify-content:center}
+.nodo b{position:absolute;top:168px;left:50%;transform:translateX(-50%);white-space:nowrap;font:700 30px Inter,sans-serif}
+.st{position:absolute;top:470px;width:200px;height:200px;margin-left:-100px;border-radius:44px;background:#21170f;border:3px solid #4a3628;display:flex;align-items:center;justify-content:center}
+.st b{position:absolute;top:232px;left:50%;transform:translateX(-50%);font:700 32px Inter,sans-serif;white-space:nowrap}
+.tel{position:absolute;width:430px;height:880px;border-radius:64px;background:#0b0b0b;border:10px solid #2b2b2b;overflow:hidden}
+.wa-top{height:120px;background:#1f2c34;display:flex;align-items:flex-end;padding:0 0 20px 34px;font:700 30px Inter,sans-serif;color:#e9edef;gap:18px}
+.wa-top i{width:56px;height:56px;border-radius:50%;background:var(--or);display:inline-block}
+.wa-bg{position:absolute;top:120px;left:0;right:0;bottom:0;background:#0b141a}
+.bur{position:absolute;right:22px;max-width:360px;background:#005c4b;border-radius:22px 6px 22px 22px;padding:14px;color:#e9edef;font:500 24px Inter,sans-serif}
+.bur.in{left:22px;right:auto;background:#202c33;border-radius:6px 22px 22px 22px}
+.mail{position:absolute;left:360px;top:150px;width:1200px;height:780px;border-radius:28px;background:#fbfaf8;box-shadow:0 40px 120px rgba(0,0,0,.5);overflow:hidden}
+.mail .bar{height:86px;background:#f1ede8;display:flex;align-items:center;padding:0 40px;gap:16px;font:700 30px Inter,sans-serif;color:#2b211b}
+.mail .fila{position:absolute;left:60px;height:22px;border-radius:11px;background:#d9d2ca}
+.rol{position:absolute;top:720px;width:300px;margin-left:-150px;text-align:center}
+.rol .cir{width:130px;height:130px;margin:0 auto 20px;border-radius:50%;background:#241810;border:3px solid #5a4030}
+.dato{position:absolute;top:250px;width:280px;margin-left:-140px;text-align:center;padding:22px 0;border-radius:24px;background:#21170f;border:3px solid #4a3628;font:800 34px Montserrat,sans-serif}
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="78" data-width="1920" data-height="1080" data-fps="30">
+
+  <!-- capa 3D (inicio, costo, alertín, demo, piloto, cierre) -->
+  <div id="glw" class="clip" data-start="0" data-duration="78" data-track-index="0" data-track-kind="graphics" data-layout-allow-overlap><canvas id="gl" width="1920" height="1080"></canvas></div>
+
+  <!-- 2 · se pierde: la radio lleva el mensaje y una parte se pierde -->
+  <div id="s2" class="clip esc" data-start="6" data-duration="6" data-track-index="1" data-track-kind="graphics">
+    <svg id="s2svg" width="1920" height="1080" viewBox="0 0 1920 1080">
+      <circle id="s2alc" cx="760" cy="540" r="520" fill="none" stroke="#5a4030" stroke-width="3" stroke-dasharray="10 14"/>
+      <g id="s2ondas"><circle cx="760" cy="540" r="60" fill="none" stroke="#F26B1D" stroke-width="4"/><circle cx="760" cy="540" r="60" fill="none" stroke="#F26B1D" stroke-width="4"/><circle cx="760" cy="540" r="60" fill="none" stroke="#F26B1D" stroke-width="4"/></g>
+      <g stroke="#4a3628" stroke-width="4" fill="none">
+        <line id="s2l1" x1="760" y1="540" x2="420" y2="250"/><line id="s2l2" x1="760" y1="540" x2="1100" y2="230"/><line id="s2l3" x1="760" y1="540" x2="430" y2="850"/><line id="s2l4" x1="760" y1="540" x2="1110" y2="860"/>
+        <line id="s2l5" x1="760" y1="540" x2="1560" y2="540" stroke-dasharray="14 16"/>
+      </g>
+      <g id="s2part" fill="#F26B1D"></g>
+    </svg>
+    <div class="nodo" id="s2c" style="left:760px;top:540px;border-color:#F26B1D;width:190px;height:190px;margin:-95px 0 0 -95px"><svg width="70" height="120" viewBox="0 0 70 120" style="position:static"><rect x="8" y="22" width="54" height="94" rx="12" fill="#F26B1D"/><rect x="40" y="0" width="8" height="28" rx="4" fill="#F26B1D"/><rect x="18" y="38" width="34" height="24" rx="4" fill="#120d09"/><circle cx="35" cy="88" r="12" fill="#120d09"/></svg><b>Jefe de terreno</b></div>
+    <div class="nodo" id="s2n1" style="left:420px;top:250px"><b>Grúa</b></div>
+    <div class="nodo" id="s2n2" style="left:1100px;top:230px"><b>Bodega</b></div>
+    <div class="nodo" id="s2n3" style="left:430px;top:850px"><b>Capataz</b></div>
+    <div class="nodo" id="s2n4" style="left:1110px;top:860px"><b>Prevención</b></div>
+    <div class="nodo" id="s2n5" style="left:1560px;top:540px;border-style:dashed;opacity:.7"><b>Proveedor</b></div>
+    <div class="chip" id="s2m" style="left:800px;top:460px">«¿Quién recibe el hormigón?»</div>
+    <div class="chip rojo" id="s2x" style="left:1400px;top:330px">Fuera de la radio</div>
+  </div>
+
+  <!-- 3 · costo: reloj sobre la grúa detenida -->
+  <div id="s3" class="clip" data-start="12" data-duration="6" data-track-index="1" data-track-kind="graphics" data-layout-allow-overlap>
+    <svg width="1920" height="1080" viewBox="0 0 1920 1080">
+      <circle cx="1580" cy="300" r="150" fill="rgba(18,13,9,.55)" stroke="rgba(255,248,238,.15)" stroke-width="6"/>
+      <circle id="s3arc" cx="1580" cy="300" r="150" fill="none" stroke="#ff4b3a" stroke-width="12" stroke-linecap="round" transform="rotate(-90 1580 300)" stroke-dasharray="942.5" stroke-dashoffset="942.5"/>
+      <line id="s3aguja" x1="1580" y1="300" x2="1580" y2="185" stroke="#fff8ee" stroke-width="10" stroke-linecap="round"/>
+      <circle cx="1580" cy="300" r="14" fill="#fff8ee"/>
+    </svg>
+    <div class="chip rojo" id="s3c" style="left:1400px;top:490px">Grúa detenida</div>
+  </div>
+
+  <!-- 5 · cómo funciona: tarjeta → botón → voz → pasarela → respuesta -->
+  <div id="s5" class="clip esc" data-start="24" data-duration="6" data-track-index="1" data-track-kind="graphics">
+    <svg width="1920" height="1080" viewBox="0 0 1920 1080">
+      <line x1="260" y1="570" x2="1660" y2="570" stroke="#3a2c22" stroke-width="8" stroke-linecap="round"/>
+      <line id="s5lin" x1="260" y1="570" x2="1660" y2="570" stroke="#F26B1D" stroke-width="8" stroke-linecap="round" stroke-dasharray="1400" stroke-dashoffset="1400"/>
+      <circle id="s5bola" cx="260" cy="570" r="20" fill="#FFC629"/>
+    </svg>
+    <div class="st" id="s5a" style="left:260px"><svg width="110" height="76" viewBox="0 0 110 76" style="position:static"><rect x="3" y="3" width="104" height="70" rx="10" fill="none" stroke="#fff8ee" stroke-width="6"/><rect x="16" y="18" width="26" height="20" rx="4" fill="#FFC629"/><path d="M70 22a20 20 0 0 1 0 32M80 14a32 32 0 0 1 0 48" fill="none" stroke="#fff8ee" stroke-width="5"/></svg><b>Tarjeta</b></div>
+    <div class="st" id="s5b" style="left:610px"><svg width="96" height="96" viewBox="0 0 96 96" style="position:static"><circle cx="48" cy="48" r="44" fill="none" stroke="#fff8ee" stroke-width="6"/><circle id="s5btn" cx="48" cy="48" r="28" fill="#F26B1D"/></svg><b>CONSULTA</b></div>
+    <div class="st" id="s5c" style="left:960px"><svg width="120" height="80" viewBox="0 0 120 80" style="position:static"><g fill="#fff8ee" id="s5voz"><rect x="4" y="30" width="10" height="20" rx="5"/><rect x="22" y="18" width="10" height="44" rx="5"/><rect x="40" y="6" width="10" height="68" rx="5"/><rect x="58" y="22" width="10" height="36" rx="5"/><rect x="76" y="10" width="10" height="60" rx="5"/><rect x="94" y="26" width="10" height="28" rx="5"/></g></svg><b>Voz</b></div>
+    <div class="st" id="s5d" style="left:1310px"><svg width="90" height="104" viewBox="0 0 90 104" style="position:static"><path d="M45 4 84 18v34c0 24-17 40-39 48C23 92 6 76 6 52V18z" fill="none" stroke="#fff8ee" stroke-width="6"/><path id="s5ok" d="M26 52l13 13 25-27" fill="none" stroke="#FFC629" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Permisos</b></div>
+    <div class="st" id="s5e" style="left:1660px"><svg width="120" height="120" viewBox="0 0 120 120" style="position:static"><circle cx="30" cy="30" r="22" fill="#25D366"/><circle cx="90" cy="30" r="22" fill="#F26B1D"/><circle cx="60" cy="88" r="22" fill="#FFC629"/></svg><b>Respuesta</b></div>
+  </div>
+
+  <!-- 7 · WhatsApp: la planta se dibuja y llega al teléfono -->
+  <div id="s7" class="clip esc" data-start="36" data-duration="6" data-track-index="1" data-track-kind="graphics">
+    <svg width="1920" height="1080" viewBox="0 0 1920 1080">
+      <g id="s7plano" fill="none" stroke="#9fd3ff" stroke-width="5" stroke-linejoin="round">
+        <path class="trazo" d="M200 220 H1000 V860 H200 Z"/>
+        <path class="trazo" d="M200 480 H560 V860 M560 600 H1000 M760 220 V600 M380 220 V480"/>
+        <path class="trazo" stroke="#F26B1D" stroke-width="7" d="M600 260 h120 v180 h-120 z M630 300 l60 0 M630 340 l60 0 M630 380 l60 0"/>
+        <g class="trazo" stroke="#3d6a8c" stroke-width="2" stroke-dasharray="12 10"><path d="M200 170V910M400 170V910M600 170V910M800 170V910M1000 170V910M150 220H1050M150 433H1050M150 646H1050M150 860H1050"/></g>
+      </g>
+      <text id="s7rot" x="200" y="960" fill="#9fd3ff" font-family="Inter" font-weight="700" font-size="40">S01 · rev. R03 · Subterráneo -1</text>
+    </svg>
+    <div class="tel" id="s7tel" style="left:1300px;top:100px">
+      <div class="wa-top"><i></i>Alertín</div>
+      <div class="wa-bg">
+        <div class="bur in" id="s7q" style="top:40px">Planta del Subterráneo -1</div>
+        <div class="bur" id="s7img" style="top:150px;width:330px"><div style="height:250px;border-radius:14px;background:#0e2233;position:relative;overflow:hidden"><svg width="300" height="250" viewBox="0 0 1000 800" style="position:absolute;inset:0"><g fill="none" stroke="#9fd3ff" stroke-width="14"><path d="M100 80H900V720H100Z M100 340H460V720M460 460H900M660 80V460M280 80V340"/><path stroke="#F26B1D" d="M500 120h120v180H500z"/></g></svg></div><div style="padding-top:10px">S01 · rev. R03 · modelo de referencia</div><div id="s7chk" style="text-align:right;font-size:22px;color:#8696a0">✓✓</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 8 · correo: el borrador se escribe solo y queda esperando a una persona -->
+  <div id="s8" class="clip esc" data-start="42" data-duration="6" data-track-index="1" data-track-kind="graphics">
+    <div class="mail" id="s8m">
+      <div class="bar"><span style="width:20px;height:20px;border-radius:50%;background:#ff5f57;display:inline-block"></span><span style="width:20px;height:20px;border-radius:50%;background:#febc2e;display:inline-block"></span><span style="width:20px;height:20px;border-radius:50%;background:#28c840;display:inline-block"></span><span style="margin-left:24px">Mensaje nuevo</span></div>
+      <div style="position:absolute;left:60px;top:130px;font:600 30px Inter,sans-serif;color:#7b6d62">Para: <span style="color:#2b211b">Oficina técnica</span></div>
+      <div style="position:absolute;left:60px;top:190px;font:700 34px Inter,sans-serif;color:#2b211b">Hormigonado losa S-1 · reprogramación</div>
+      <div style="position:absolute;left:60px;right:60px;top:250px;height:2px;background:#e6dfd7"></div>
+      <div class="fila" id="s8f1" style="top:300px;width:980px"></div><div class="fila" id="s8f2" style="top:350px;width:900px"></div><div class="fila" id="s8f3" style="top:400px;width:1020px"></div><div class="fila" id="s8f4" style="top:450px;width:640px"></div>
+      <div class="fila" id="s8f5" style="top:530px;width:860px"></div><div class="fila" id="s8f6" style="top:580px;width:520px"></div>
+      <div id="s8env" style="position:absolute;left:60px;bottom:50px;padding:18px 40px;border-radius:999px;background:#d9d2ca;color:#7b6d62;font:700 30px Inter,sans-serif">Enviar</div>
+    </div>
+    <div class="chip or" id="s8b" style="left:1270px;top:170px;font-size:36px;z-index:5">Borrador</div>
+    <div class="chip" id="s8p" style="left:620px;top:960px">Lo envía una persona</div>
+  </div>
+
+  <!-- 9 · llamada: el canal de prevención dispara la alerta y suena el teléfono -->
+  <div id="s9" class="clip esc" data-start="48" data-duration="6" data-track-index="1" data-track-kind="graphics">
+    <svg width="1920" height="1080" viewBox="0 0 1920 1080">
+      <g id="s9onda" fill="#8a7a6c"></g>
+      <rect id="s9marca" x="760" y="300" width="380" height="240" rx="20" fill="rgba(242,107,29,.12)" stroke="#F26B1D" stroke-width="5"/>
+      <g id="s9anillos" fill="none" stroke="#F26B1D" stroke-width="6"><circle cx="960" cy="820" r="90"/><circle cx="960" cy="820" r="90"/><circle cx="960" cy="820" r="90"/></g>
+    </svg>
+    <div class="chip" id="s9can" style="left:160px;top:150px">Canal Prevención</div>
+    <div id="s9tel" style="position:absolute;left:885px;top:745px;width:150px;height:150px;border-radius:50%;background:#F26B1D;display:flex;align-items:center;justify-content:center"><svg width="80" height="80" viewBox="0 0 24 24" style="position:static"><path fill="#fff8ee" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg></div>
+    <div class="chip or" id="s9al" style="left:1090px;top:780px">Alerta al administrador</div>
+  </div>
+
+  <!-- 10 · identidad: una tarjeta que no corresponde, bloqueada -->
+  <div id="s10" class="clip esc" data-start="54" data-duration="6" data-track-index="1" data-track-kind="graphics">
+    <div id="s10lec" style="position:absolute;left:1060px;top:300px;width:360px;height:480px;border-radius:48px;background:#21170f;border:4px solid #4a3628">
+      <svg width="360" height="480" viewBox="0 0 360 480"><g id="s10arcos" fill="none" stroke="#FFC629" stroke-width="10" stroke-linecap="round"><path d="M150 180a40 40 0 0 1 60 0"/><path d="M125 150a75 75 0 0 1 110 0"/><path d="M100 120a110 110 0 0 1 160 0"/></g>
+      <g id="s10cand" transform="translate(180 320)"><rect x="-50" y="-20" width="100" height="80" rx="14" fill="#ff4b3a"/><path d="M-30 -20v-26a30 30 0 0 1 60 0v26" fill="none" stroke="#ff4b3a" stroke-width="14"/></g></svg>
+      <div id="s10luz" style="position:absolute;left:150px;top:420px;width:60px;height:16px;border-radius:8px;background:#ff4b3a"></div>
+    </div>
+    <div id="s10tar" style="position:absolute;left:300px;top:420px;width:460px;height:290px;border-radius:30px;background:linear-gradient(135deg,#3a2a20,#1e1510);border:3px solid #6a5040;box-shadow:0 30px 80px rgba(0,0,0,.5)">
+      <div style="position:absolute;left:40px;top:50px;width:80px;height:60px;border-radius:10px;background:#FFC629"></div>
+      <div style="position:absolute;left:40px;bottom:50px;width:260px;height:20px;border-radius:10px;background:#6a5040"></div>
+      <div style="position:absolute;left:40px;bottom:90px;width:180px;height:20px;border-radius:10px;background:#6a5040"></div>
+    </div>
+    <div class="chip rojo" id="s10x" style="left:1010px;top:840px;font-size:36px">Tarjeta no válida · bloqueado</div>
+  </div>
+
+  <!-- 11 · roles: cada cargo ve lo suyo; seguridad llega a todos -->
+  <div id="s11" class="clip esc" data-start="60" data-duration="6" data-track-index="1" data-track-kind="graphics">
+    <svg width="1920" height="1080" viewBox="0 0 1920 1080"><g id="s11l" fill="none" stroke-width="6" stroke-linecap="round"></g></svg>
+    <div class="dato" id="s11d0" style="left:360px;color:#FFC629">Seguridad</div>
+    <div class="dato" id="s11d1" style="left:760px">Planos</div>
+    <div class="dato" id="s11d2" style="left:1160px">Montos</div>
+    <div class="dato" id="s11d3" style="left:1560px">Personal</div>
+    <div class="rol" id="s11r0" style="left:360px"><div class="cir"></div><b class="lab">Jornal</b></div>
+    <div class="rol" id="s11r1" style="left:760px"><div class="cir"></div><b class="lab">Capataz</b></div>
+    <div class="rol" id="s11r2" style="left:1160px"><div class="cir"></div><b class="lab">Jefe de terreno</b></div>
+    <div class="rol" id="s11r3" style="left:1560px"><div class="cir"></div><b class="lab">Administrador</b></div>
+  </div>
+
+  <div id="vela" class="clip" data-start="0" data-duration="78" data-track-index="2" data-track-kind="graphics" data-layout-allow-overlap></div>
+</div>
+
+<script>
+window.__hf = window.__hf || {}; window.__hf.buildReady = window.__hf.buildReady || {};
+let listo3d; window.__hf.buildReady.obra3d = new Promise(r => listo3d = r);
+</script>
+<script type="module">
+import { crear } from './assets/obra3d.js';
+const SEG = [['inicio', 0, 'obra'], ['costo', 12, 'obra'], ['alertin', 18, 'mod'], ['demo', 30, 'obra'], ['piloto', 66, 'obra'], ['cierre', 72, 'obra']];
+const cv = document.getElementById('gl');
+let mundo = null, pend = null;
+function dibujar(T) {
+  const s = SEG.find(([, a]) => T >= a && T < a + 6);
+  cv.style.opacity = s ? 1 : 0;
+  if (!s || !mundo) return;
+  const t = T - s[1];
+  if (s[2] === 'mod') mundo.modulo(t); else mundo.obra(t, s[0]);
+}
+addEventListener('hf-seek', e => { pend = e.detail.time; dibujar(pend); });
+crear(cv, 1920, 1080).then(m => { mundo = m; dibujar(pend ?? 0); listo3d(); }).catch(err => { console.error(err); listo3d(); });
+</script>
+<script>
+{
+const tl = gsap.timeline({ paused: true });
+const S = 6;
+// fundido de entrada y salida de cada etapa (velo negro), para que cada corte empiece y termine limpio
+for (let i = 0; i < 13; i++) { const a = i * S; tl.set('#vela', { opacity: 1 }, a); tl.to('#vela', { opacity: 0, duration: .45, ease: 'power2.out' }, a + .001); }
+
+// 2 · se pierde (6-12)
+{ const a = 6;
+  tl.fromTo('#s2c', { scale: .6, opacity: 0 }, { scale: 1, opacity: 1, duration: .6, ease: 'back.out(1.6)' }, a + .2);
+  ['#s2n1', '#s2n2', '#s2n3', '#s2n4', '#s2n5'].forEach((n, i) => tl.fromTo(n, { scale: 0, opacity: 0 }, { scale: 1, opacity: i === 4 ? .7 : 1, duration: .45, ease: 'back.out(2)' }, a + .5 + i * .12));
+  ['#s2l1', '#s2l2', '#s2l3', '#s2l4', '#s2l5'].forEach((l, i) => tl.fromTo(l, { opacity: 0 }, { opacity: 1, duration: .4 }, a + .6 + i * .1));
+  document.querySelectorAll('#s2ondas circle').forEach((c, i) => tl.fromTo(c, { attr: { r: 60 }, opacity: .9 }, { attr: { r: 560 }, opacity: 0, duration: 2.2, ease: 'power1.out', repeat: 1 }, a + .8 + i * .7));
+  tl.fromTo('#s2m', { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: .4 }, a + 1.4);
+  tl.to('#s2m', { x: 560, duration: 1.8, ease: 'power1.inOut' }, a + 2.1);
+  ['#s2n1', '#s2n2', '#s2n3', '#s2n4'].forEach((n, i) => tl.to(n, { borderColor: '#F26B1D', backgroundColor: '#3a1f10', duration: .3 }, a + 1.6 + i * .2));
+  // el mensaje se deshace en estática antes de llegar al proveedor
+  const g = document.getElementById('s2part'); let sd = 11; const R = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 46; i++) { const c = document.createElementNS('http://www.w3.org/2000/svg', 'rect'); c.setAttribute('id', 's2p' + i); c.setAttribute('width', 8 + R() * 14); c.setAttribute('height', 6 + R() * 8); c.setAttribute('x', 1360 + R() * 160); c.setAttribute('y', 480 + R() * 80); c.setAttribute('opacity', 0); g.appendChild(c);
+    tl.fromTo(c, { opacity: 0, x: 0, y: 0 }, { opacity: 1, duration: .05 }, a + 3.85); tl.to(c, { x: (R() - .3) * 260, y: (R() - .5) * 300, opacity: 0, rotation: R() * 180, duration: 1.3, ease: 'power2.out' }, a + 3.9); }
+  tl.to('#s2m', { opacity: 0, scale: .9, duration: .15 }, a + 3.85);
+  tl.fromTo('#s2x', { opacity: 0, scale: .8 }, { opacity: 1, scale: 1, duration: .4, ease: 'back.out(2)' }, a + 4.3);
+  tl.to('#s2n5', { borderColor: '#ff4b3a', duration: .3 }, a + 4.3);
+}
+// 3 · costo (12-18)
+{ const a = 12;
+  tl.to('#s3arc', { attr: { 'stroke-dashoffset': 0 }, duration: 5.3, ease: 'none' }, a + .3);
+  tl.fromTo('#s3aguja', { rotation: 0, svgOrigin: '1580 300' }, { rotation: 360 * 4, svgOrigin: '1580 300', duration: 5.3, ease: 'none' }, a + .3);
+  tl.fromTo('#s3c', { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: .5 }, a + 1);
+}
+// 5 · cómo funciona (24-30)
+{ const a = 24, st = ['#s5a', '#s5b', '#s5c', '#s5d', '#s5e'];
+  st.forEach((s, i) => tl.fromTo(s, { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: .45, ease: 'power3.out' }, a + .15 + i * .1));
+  tl.to('#s5lin', { attr: { 'stroke-dashoffset': 0 }, duration: 4, ease: 'none' }, a + .9);
+  tl.fromTo('#s5bola', { attr: { cx: 260 } }, { attr: { cx: 1660 }, duration: 4, ease: 'none' }, a + .9);
+  st.forEach((s, i) => { tl.to(s, { borderColor: '#F26B1D', backgroundColor: '#3a1f10', scale: 1.08, duration: .2 }, a + .9 + i * 1); tl.to(s, { scale: 1, duration: .3 }, a + 1.1 + i * 1); });
+  tl.fromTo('#s5btn', { attr: { r: 28 } }, { attr: { r: 20 }, duration: .12, yoyo: true, repeat: 3 }, a + 1.9);
+  document.querySelectorAll('#s5voz rect').forEach((r, i) => tl.fromTo(r, { scaleY: .3, transformOrigin: '50% 50%' }, { scaleY: 1.2, duration: .18, yoyo: true, repeat: 5, ease: 'sine.inOut' }, a + 2.8 + i * .05));
+  tl.fromTo('#s5ok', { opacity: 0, scale: .4, svgOrigin: '45 52' }, { opacity: 1, scale: 1, svgOrigin: '45 52', duration: .35, ease: 'back.out(2)' }, a + 3.9);
+}
+// 7 · WhatsApp (36-42)
+{ const a = 36;
+  document.querySelectorAll('#s7plano .trazo').forEach((p, i) => { const L = 4200; tl.fromTo(p, { strokeDasharray: L, strokeDashoffset: L }, { strokeDashoffset: 0, duration: 1.6, ease: 'power2.inOut' }, a + .2 + i * .25); });
+  tl.fromTo('#s7rot', { opacity: 0 }, { opacity: 1, duration: .4 }, a + 1.4);
+  tl.fromTo('#s7tel', { x: 200, opacity: 0 }, { x: 0, opacity: 1, duration: .7, ease: 'power3.out' }, a + .4);
+  tl.fromTo('#s7q', { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: .35 }, a + 1.1);
+  tl.to('#s7plano', { scale: .32, x: 1060, y: 170, opacity: 0, transformOrigin: '200px 220px', duration: .9, ease: 'power3.in' }, a + 2.6);
+  tl.to('#s7rot', { opacity: 0, duration: .3 }, a + 2.6);
+  tl.fromTo('#s7img', { opacity: 0, scale: .85 }, { opacity: 1, scale: 1, duration: .45, ease: 'back.out(1.8)' }, a + 3.4);
+  tl.to('#s7chk', { color: '#53bdeb', duration: .2 }, a + 4.3);
+  tl.to('#s7tel', { x: -480, duration: 1, ease: 'power3.inOut' }, a + 4.1);
+}
+// 8 · correo (42-48)
+{ const a = 42;
+  tl.fromTo('#s8m', { y: 60, opacity: 0 }, { y: 0, opacity: 1, duration: .6, ease: 'power3.out' }, a + .15);
+  ['#s8f1', '#s8f2', '#s8f3', '#s8f4', '#s8f5', '#s8f6'].forEach((f, i) => tl.fromTo(f, { scaleX: 0, transformOrigin: '0 50%' }, { scaleX: 1, duration: .45, ease: 'none' }, a + 1 + i * .45));
+  tl.fromTo('#s8b', { opacity: 0, scale: 1.6, rotation: -8 }, { opacity: 1, scale: 1, rotation: -4, duration: .4, ease: 'back.out(2)' }, a + 3.9);
+  tl.fromTo('#s8p', { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: .4 }, a + 4.4);
+}
+// 9 · llamada (48-54)
+{ const a = 48, g = document.getElementById('s9onda');
+  for (let i = 0; i < 120; i++) { const h = 20 + Math.abs(Math.sin(i * .7) * Math.cos(i * .23)) * 200 + (i > 46 && i < 70 ? 60 : 0); const r = document.createElementNS('http://www.w3.org/2000/svg', 'rect'); r.setAttribute('id', 's9b' + i); r.setAttribute('x', 160 + i * 13.4); r.setAttribute('y', 420 - h / 2); r.setAttribute('width', 7); r.setAttribute('height', h); r.setAttribute('rx', 3.5); g.appendChild(r);
+    tl.fromTo(r, { scaleY: 0, transformOrigin: '50% 50%', svgOrigin: `${163 + i * 13.4} 420` }, { scaleY: 1, duration: .25 }, a + .2 + i * .015);
+    if (i > 44 && i < 72) tl.to(r, { fill: '#F26B1D', duration: .2 }, a + 2.1); }
+  tl.fromTo('#s9can', { opacity: 0 }, { opacity: 1, duration: .4 }, a + .3);
+  tl.fromTo('#s9marca', { opacity: 0, scale: 1.15, svgOrigin: '950 420' }, { opacity: 1, scale: 1, svgOrigin: '950 420', duration: .4, ease: 'back.out(2)' }, a + 2.1);
+  tl.fromTo('#s9tel', { scale: 0 }, { scale: 1, duration: .45, ease: 'back.out(2)' }, a + 2.9);
+  tl.fromTo('#s9tel', { rotation: -10 }, { rotation: 10, duration: .07, yoyo: true, repeat: 23, ease: 'sine.inOut' }, a + 3.4);
+  document.querySelectorAll('#s9anillos circle').forEach((c, i) => tl.fromTo(c, { attr: { r: 80 }, opacity: .9 }, { attr: { r: 300 }, opacity: 0, duration: 1.2, repeat: 1, ease: 'power1.out' }, a + 3.3 + i * .4));
+  tl.fromTo('#s9al', { opacity: 0, x: -20 }, { opacity: 1, x: 0, duration: .4 }, a + 3.6);
+}
+// 10 · identidad (54-60)
+{ const a = 54;
+  tl.fromTo('#s10lec', { opacity: 0, scale: .9 }, { opacity: 1, scale: 1, duration: .5, ease: 'power3.out' }, a + .15);
+  tl.fromTo('#s10tar', { x: -500, rotation: -12, opacity: 0 }, { x: 0, rotation: -6, opacity: 1, duration: .7, ease: 'power3.out' }, a + .4);
+  tl.to('#s10tar', { x: 600, y: -40, rotation: 0, duration: .8, ease: 'power2.inOut' }, a + 1.3);
+  document.querySelectorAll('#s10arcos path').forEach((p, i) => tl.fromTo(p, { opacity: 0 }, { opacity: 1, duration: .15, yoyo: true, repeat: 3 }, a + 2 + i * .1));
+  tl.fromTo('#s10cand', { opacity: 0, scale: .4, svgOrigin: '180 330' }, { opacity: 1, scale: 1, svgOrigin: '180 330', duration: .4, ease: 'back.out(2.2)' }, a + 2.9);
+  tl.fromTo('#s10luz', { opacity: .2 }, { opacity: 1, duration: .12, yoyo: true, repeat: 7 }, a + 2.9);
+  tl.to('#s10tar', { x: 560, duration: .06, yoyo: true, repeat: 7 }, a + 3);
+  tl.to('#s10tar', { x: 0, y: 0, rotation: -6, opacity: .5, duration: .8, ease: 'power2.inOut' }, a + 3.6);
+  tl.fromTo('#s10x', { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: .4 }, a + 3.4);
+}
+// 11 · roles (60-66): matriz de permisos, seguridad a todos
+{ const a = 60, g = document.getElementById('s11l'); const X = [360, 760, 1160, 1560];
+  const P = [[1, 1, 1, 1], [0, 1, 1, 1], [0, 0, 0, 1], [0, 0, 0, 1]]; // dato × rol
+  ['#s11d0', '#s11d1', '#s11d2', '#s11d3'].forEach((d, i) => tl.fromTo(d, { y: -30, opacity: 0 }, { y: 0, opacity: 1, duration: .4 }, a + .2 + i * .1));
+  ['#s11r0', '#s11r1', '#s11r2', '#s11r3'].forEach((d, i) => tl.fromTo(d, { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: .4 }, a + .4 + i * .1));
+  P.forEach((fila, d) => fila.forEach((ok, ro) => { const l = document.createElementNS('http://www.w3.org/2000/svg', 'path'); l.setAttribute('id', `s11p${d}${ro}`); l.setAttribute('d', `M${X[d]} 345 C${X[d]} 540 ${X[ro]} 540 ${X[ro]} 720`); l.setAttribute('stroke', ok ? (d === 0 ? '#FFC629' : '#F26B1D') : '#3a2c22'); if (!ok) l.setAttribute('stroke-dasharray', '6 14'); g.appendChild(l);
+    tl.fromTo(l, { strokeDasharray: ok ? 900 : '6 14', strokeDashoffset: ok ? 900 : 0, opacity: ok ? 1 : 0 }, { strokeDashoffset: 0, opacity: ok ? 1 : .6, duration: .7, ease: 'power2.out' }, a + 1.2 + d * .65 + ro * .06); }));
+  ['#s11r0', '#s11r1', '#s11r2', '#s11r3'].forEach((r, i) => tl.to(r + ' .cir', { borderColor: '#F26B1D', backgroundColor: '#3a1f10', duration: .3 }, a + 1.5 + i * .1));
+}
+window.__timelines = window.__timelines || {};
+window.__timelines['main'] = tl;
+}
+</script>
+</body>
+</html>
