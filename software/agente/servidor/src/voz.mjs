@@ -16,7 +16,15 @@ import { resolverTelefono } from './pasarela.mjs';
 
 export const TOPES_VOZ = { diaNumero: 5, diaTotal: 60 };
 const VIGENCIA_ALERTA_MS = 10 * 60 * 1000;
-export const MAX_INTENTOS_OCUPADO = 2; // 1.ª llamada + 1 reintento inmediato si el teléfono devuelve «ocupado»
+// Llamada de alerta: hasta 4 intentos si el operador devuelve «ocupado» o falla (pasa con teléfonos libres: el operador
+// rechaza la llamada repetida si es inmediata, por eso hay pausa creciente), y 1 reintento si nadie contesta.
+// Si no se logra hablar con la persona, la alerta le llega por WhatsApp (C0 siempre pasa: nunca silencio).
+export const MAX_INTENTOS_OCUPADO = 4;
+export const MAX_INTENTOS_SIN_RESPUESTA = 2;
+const PAUSAS_MS = [0, 3000, 6000, 9000];          // pausa antes del intento 2, 3 y 4
+export const pausaReintento = (intento) => (process.env.NODE_ENV === 'test' ? 0 : PAUSAS_MS[Math.min(intento - 1, PAUSAS_MS.length - 1)]);
+const REINTENTAR = { busy: MAX_INTENTOS_OCUPADO, failed: MAX_INTENTOS_OCUPADO, 'no-answer': MAX_INTENTOS_SIN_RESPUESTA };
+const NOMBRE_ESTADO = { busy: 'ocupado', failed: 'falló', 'no-answer': 'sin respuesta' };
 const env = (k) => (process.env[k] || '').trim();
 const normalizar = (t) => String(t || '').replace(/^whatsapp:/, '').replace(/[^\d+]/g, '');
 const enmascarar = (t) => normalizar(t).replace(/\d(?=\d{4})/g, '•');
@@ -126,29 +134,48 @@ export async function rutaVozSaliente(req, res, url) {
 }
 
 /**
- * Twilio avisa cómo terminó la llamada de alerta (StatusCallback «completed»). Si el teléfono devolvió «ocupado»
- * (pasa con algunos operadores aunque el teléfono esté libre), se llama de nuevo de inmediato, una sola vez.
- * El registro de la alerta se toma con soloSiNoExiste para que un aviso repetido de Twilio no duplique el reintento.
+ * Twilio avisa cómo terminó la llamada de alerta (StatusCallback «completed»). «Ocupado» o «falló»: se llama de nuevo
+ * con pausa creciente, hasta MAX_INTENTOS_OCUPADO. «Sin respuesta»: un reintento. Si se agotan, la alerta va por WhatsApp.
+ * El registro del reintento se toma con soloSiNoExiste para que un aviso repetido de Twilio no duplique la llamada.
  */
 export async function rutaVozEstado(req, res, url, fetchImpl = fetch) {
   if (!secretoOk(url)) { res.writeHead(403); return res.end(); }
   const p = await leerForm(req).catch(() => ({}));
   const id = String(url.searchParams.get('id') || '');
   const fin = (r) => { res.writeHead(204); res.end(); return r; };
-  if (p.CallStatus !== 'busy' || !/^[0-9a-f-]{36}$/.test(id)) return fin({ reintento: false });
-  const a = await almacen.leer(`voz/alertas/${id}.json`).catch(() => null);
-  if (!a || a.vence < Date.now() || (a.intento || 1) >= MAX_INTENTOS_OCUPADO) {
-    log('aviso', `Llamada de alerta a ${enmascarar(a?.destino || p.To)} dio ocupado y no se reintenta${a ? ' (ya se reintentó)' : ''}`, { servicio: 'voz' });
-    return fin({ reintento: false });
-  }
+  const tope = REINTENTAR[p.CallStatus];
+  if (!tope || !/^[0-9a-f-]{36}$/.test(id)) return fin({ reintento: false });
   if (!(await almacen.escribir(`voz/reintentos/${id}.json`, { t: Date.now() }, { ttlDias: 1, soloSiNoExiste: true }).catch(() => true))) return fin({ reintento: false });
+  const a = await almacen.leer(`voz/alertas/${id}.json`).catch(() => null);
+  if (!a || a.vence < Date.now()) return fin({ reintento: false });
   await almacen.borrar(`voz/alertas/${id}.json`).catch(() => {});
+  const intento = a.intento || 1;
+  const que = NOMBRE_ESTADO[p.CallStatus];
+  if (intento < tope) {
+    const pausa = pausaReintento(intento + 1);
+    if (pausa) await new Promise((ok) => setTimeout(ok, pausa));
+    try {
+      const r = await llamarConAlerta({ destino: a.destino, alerta: a.alerta, canal: a.canal, hora: a.hora, intento: intento + 1 }, fetchImpl);
+      log('accion', `Llamada de alerta a ${enmascarar(a.destino)}: ${que}, intento ${intento + 1} de ${tope} (${r.estado})`, { servicio: 'voz' });
+      return fin({ reintento: true, ...r });
+    } catch (e) {
+      log('error', `Reintento de llamada de alerta falló: ${e.message}`, { servicio: 'voz' });
+    }
+  } else {
+    log('aviso', `Llamada de alerta a ${enmascarar(a.destino)}: ${que} en ${intento} intentos; va por WhatsApp`, { servicio: 'voz' });
+  }
+  return fin({ reintento: false, whatsapp: await alertaPorWhatsapp(a) });
+}
+
+/** Sin llamada: la misma alerta por WhatsApp a la misma persona (sin montos ni datos personales, regla 5). */
+async function alertaPorWhatsapp(a) {
   try {
-    const r = await llamarConAlerta({ destino: a.destino, alerta: a.alerta, canal: a.canal, hora: a.hora, intento: (a.intento || 1) + 1 }, fetchImpl);
-    log('accion', `Llamada de alerta a ${enmascarar(a.destino)} dio ocupado: reintento inmediato (${r.estado})`, { servicio: 'voz' });
-    return fin({ reintento: true, ...r });
+    const { whatsappEnviar } = await import('./herramientas/whatsapp.mjs');
+    const texto = `⚠️ Alertín · alerta${a.canal ? ` del ${a.canal}` : ''}${a.hora ? ` (${a.hora})` : ''}: ${a.alerta}. Te llamé y no pude comunicarme. Tú decides qué hacer.`;
+    const r = await whatsappEnviar({ para: a.destino, texto });
+    return { ok: !!r?.ok, modo: r?.modo };
   } catch (e) {
-    log('error', `Reintento de llamada de alerta falló: ${e.message}`, { servicio: 'voz' });
-    return fin({ reintento: false, error: e.message });
+    log('error', `Alerta por WhatsApp falló: ${e.message}`, { servicio: 'voz' });
+    return { ok: false, error: e.message };
   }
 }
