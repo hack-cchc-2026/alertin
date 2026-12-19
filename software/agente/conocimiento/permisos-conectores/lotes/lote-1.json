@@ -1,0 +1,2046 @@
+[
+ {
+  "id": 0,
+  "n": "Adam",
+  "web": "https://inqsol.cl/es-cl/adam",
+  "que_hace": "Controla en la bodega de obra los equipos arrendados (moldajes, andamios, maquinaria), las guías de entrada/salida, los estados de pago a proveedores y, con el módulo Kárdex, qué herramienta o EPP tiene cada trabajador.",
+  "usuarios_obra": [
+   "bodeguero",
+   "administrador de obra",
+   "oficina técnica",
+   "jefe de terreno"
+  ],
+  "acceso": {
+   "tipo": "acuerdo",
+   "auth": null,
+   "doc_url": null,
+   "mcp": null,
+   "conf": "I"
+  },
+  "roles_plataforma": [
+   {
+    "rol": "Usuario de bodega/obra",
+    "puede": "Registrar guías de entrada y salida, inventarios y destinos (estructuras) de moldajes (I: inferido del flujo descrito en la web)"
+   },
+   {
+    "rol": "Trabajador receptor (Kárdex)",
+    "puede": "Firmar digitalmente la entrega/devolución de herramientas y EPP y hacer reservas desde la App Kárdex"
+   }
+  ],
+  "quien_autoriza": "Administrador de la empresa en ADAM, previo acuerdo con INQSOL (no hay API pública ni portal de integraciones publicado)",
+  "por_obra": true,
+  "permisos": [
+   {
+    "id": "leer_inventario_arriendo",
+    "etiqueta": "Ver equipos y moldajes arrendados en la obra",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Cuántos paneles de moldaje del proveedor X siguen en obra y desde cuándo?",
+    "scope_tecnico": null,
+    "conf": "I"
+   },
+   {
+    "id": "leer_estados_pago_proveedor",
+    "etiqueta": "Ver verificación de estados de pago de arriendos",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": true,
+    "para_que": "¿Cuánto nos va a cobrar este mes el proveedor de andamios y cuadra con lo que hay en obra?",
+    "scope_tecnico": null,
+    "conf": "I"
+   },
+   {
+    "id": "leer_gasto_vs_presupuesto",
+    "etiqueta": "Ver gasto real vs presupuesto por proveedor",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": true,
+    "para_que": "¿Vamos pasados del presupuesto de arriendo de moldajes?",
+    "scope_tecnico": null,
+    "conf": "I"
+   },
+   {
+    "id": "leer_guias_movimientos",
+    "etiqueta": "Ver guías de entrada y salida de bodega",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Llegó hoy el despacho de alzaprimas?",
+    "scope_tecnico": null,
+    "conf": "I"
+   },
+   {
+    "id": "leer_kardex_herramientas",
+    "etiqueta": "Ver qué herramientas y EPP tiene asignados cada trabajador",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": true,
+    "para_que": "¿Quién tiene el rotomartillo de la bodega 2 desde hace una semana?",
+    "scope_tecnico": null,
+    "conf": "I"
+   },
+   {
+    "id": "proponer_devolucion",
+    "etiqueta": "Proponer devolución de equipos al proveedor",
+    "nivel": "propuesta",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "Sugerir devolver piezas ociosas para bajar el arriendo; la bodega aprueba.",
+    "scope_tecnico": null,
+    "conf": "I"
+   }
+  ],
+  "datos_personales": {
+   "hay": true,
+   "tipo": [
+    "nombre del trabajador",
+    "firma digital",
+    "historial de entrega de EPP y herramientas"
+   ],
+   "nota": "El módulo Kárdex mantiene una ficha por trabajador con herramientas a cargo, firma de recepción y entregas de EPP. Alertín solo debería verlo con rol de bodega y mostrar nombres a quien ya tiene acceso; base de licitud: relación laboral (Ley 19.628; Ley 21.719 desde 15-oct-2027)."
+  },
+  "pantallas": [],
+  "videos": [
+   {
+    "url": "https://youtu.be/bzDst4CfR4o",
+    "titulo": "(video de la ficha)",
+    "canal": "INQSOL",
+    "visto": false
+   },
+   {
+    "url": "https://www.youtube.com/watch?v=MokS-FWr6U4",
+    "titulo": "Recorrido menú Sistema Adam Inqsol SpA",
+    "canal": "INQSOL SpA",
+    "visto": false
+   },
+   {
+    "url": "https://www.youtube.com/watch?v=U34qpFAgKgw",
+    "titulo": "Ingreso de factura en ADAM de InqSol SpA",
+    "canal": "INQSOL SpA",
+    "visto": false
+   }
+  ],
+  "fuentes": [
+   {
+    "url": "https://inqsol.cl/es-cl/adam",
+    "tipo": "web",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://inqsol.cl/es-cl/",
+    "tipo": "web",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://www.adamchile.com/",
+    "tipo": "web",
+    "fecha": "2026-12-08"
+   }
+  ],
+  "conf_global": "media",
+  "notas": "Los 3 videos de YouTube (ficha y canal INQSOL) responden «This video is not available» (privados o retirados) al 8-dic-2026. La web declara 750 obras, 25.686 proveedores y 5,4 M de transacciones. Login de clientes enlazado a adamchile.com. No se encontró API, Zapier ni MCP: los permisos son inferidos de las funciones publicadas."
+ },
+ {
+  "id": 1,
+  "n": "BAUDATA",
+  "web": "https://www.baudata.cl/",
+  "que_hace": "Base georreferenciada de permisos de edificación de obra nueva (>100 m²) y anteproyectos de ~100 comunas, con estado de obra y contactos de arquitectos, inmobiliarias y constructoras; sirve para prospectar obras, no para operarlas.",
+  "usuarios_obra": [
+   "gerencia comercial",
+   "estudios/propuestas",
+   "proveedores que prospectan obras"
+  ],
+  "acceso": {
+   "tipo": "api_partner",
+   "auth": null,
+   "doc_url": null,
+   "mcp": null,
+   "conf": "V"
+  },
+  "roles_plataforma": [
+   {
+    "rol": "Perfil de usuario (licencia)",
+    "puede": "La suscripción anual por empresa trae 4 perfiles a distribuir entre usuarios; filtrar, ver mapa, dashboards y descargar a Excel"
+   }
+  ],
+  "quien_autoriza": "El titular de la suscripción de la empresa, gestionando la API con BauData (In-Data)",
+  "por_obra": false,
+  "permisos": [
+   {
+    "id": "leer_permisos_edificacion",
+    "etiqueta": "Ver permisos de edificación y anteproyectos",
+    "nivel": "lectura",
+    "alcance": "por empresa",
+    "sensible": false,
+    "para_que": "¿Qué obras nuevas aprobaron este mes en la comuna donde está nuestra obra?",
+    "scope_tecnico": null,
+    "conf": "I"
+   },
+   {
+    "id": "leer_estado_obras",
+    "etiqueta": "Ver estado de avance de obras del mercado",
+    "nivel": "lectura",
+    "alcance": "por empresa",
+    "sensible": false,
+    "para_que": "¿Las obras vecinas ya empezaron excavación (riesgo de interferencia)?",
+    "scope_tecnico": null,
+    "conf": "I"
+   },
+   {
+    "id": "leer_mapa_georref",
+    "etiqueta": "Ver obras en el mapa",
+    "nivel": "lectura",
+    "alcance": "por empresa",
+    "sensible": false,
+    "para_que": "¿Qué proyectos hay en 1 km a la redonda de la obra?",
+    "scope_tecnico": null,
+    "conf": "I"
+   },
+   {
+    "id": "leer_contactos_actores",
+    "etiqueta": "Ver contactos de arquitectos, inmobiliarias y constructoras",
+    "nivel": "lectura",
+    "alcance": "por empresa",
+    "sensible": true,
+    "para_que": "¿Quién es el arquitecto del edificio vecino?",
+    "scope_tecnico": null,
+    "conf": "I"
+   }
+  ],
+  "datos_personales": {
+   "hay": true,
+   "tipo": [
+    "datos de contacto de profesionales (nombre, teléfono, correo)"
+   ],
+   "nota": "Incluye contactos de arquitectos y empresas; Alertín no debería reexponerlos fuera del equipo comercial ni usarlos para contacto masivo sin base legal."
+  },
+  "pantallas": [
+   {
+    "fuente": "https://www.youtube.com/watch?v=2HBtHScYoNw",
+    "que_se_ve": "App web con menú lateral oscuro: mapa georreferenciado de permisos (ej. 198 permisos últimos 30 días en V Región), tabla de datos tabulados con filtros, dashboard con tarjetas de conteo y torta, ficha por inmobiliaria (ej. Inmobiliaria Almagro con m² y año) y capa satelital con pines de estado de obra."
+   }
+  ],
+  "videos": [
+   {
+    "url": "https://www.youtube.com/watch?v=2HBtHScYoNw",
+    "titulo": "¿Qué es BAUDATA? Plataforma de Inteligencia de Datos Inmobiliarios",
+    "canal": "CDT",
+    "visto": true
+   }
+  ],
+  "fuentes": [
+   {
+    "url": "https://www.baudata.cl/",
+    "tipo": "web",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://www.baudata.cl/faq",
+    "tipo": "web",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://www.youtube.com/watch?v=2HBtHScYoNw",
+    "tipo": "youtube",
+    "fecha": "2026-12-08"
+   }
+  ],
+  "conf_global": "media",
+  "notas": "La FAQ dice textual «BauData cuenta con API para que puedas utilizar la información con aplicaciones de tu empresa, tales como CRM» pero no publica documentación: se clasifica api_partner. Actualización mensual de permisos y cada 2-3 meses del estado de obra. Utilidad baja para la operación diaria de obra; útil para contexto del entorno."
+ },
+ {
+  "id": 2,
+  "n": "BeeRuf · APOLO",
+  "web": "https://www.beeruf.cl",
+  "que_hace": "Servicio de inspección de impermeabilizaciones con prueba eléctrica de estanqueidad (sin inundar); su plataforma APOLO entrega a la constructora avance de inspección, informes, estadísticas de fallas y control de subcontratos.",
+  "usuarios_obra": [
+   "oficina técnica",
+   "calidad",
+   "jefe de terreno",
+   "postventa",
+   "subcontrato de impermeabilización"
+  ],
+  "acceso": {
+   "tipo": "export",
+   "auth": null,
+   "doc_url": null,
+   "mcp": null,
+   "conf": "I"
+  },
+  "roles_plataforma": [
+   {
+    "rol": "Cliente (vista cliente APOLO)",
+    "puede": "Ver avance, descargar informes de inspección y estadísticas de su obra (portal apolo.beeruf.cl titulado «APOLO :. View Cliente»)"
+   },
+   {
+    "rol": "Inspector BeeRuf",
+    "puede": "Cargar inspecciones y resultados de pruebas (I)"
+   }
+  ],
+  "quien_autoriza": "BeeRuf, que da el acceso de cliente por obra; la constructora pide la integración por acuerdo",
+  "por_obra": true,
+  "permisos": [
+   {
+    "id": "leer_informes_estanqueidad",
+    "etiqueta": "Ver y descargar informes de prueba de estanqueidad",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿La losa de la terraza del piso 12 pasó la prueba eléctrica?",
+    "scope_tecnico": null,
+    "conf": "I"
+   },
+   {
+    "id": "leer_puntos_falla",
+    "etiqueta": "Ver fallas y puntos de fuga detectados",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Cuántos puntos de fuga quedan abiertos en la cubierta?",
+    "scope_tecnico": null,
+    "conf": "I"
+   },
+   {
+    "id": "leer_avance_inspeccion",
+    "etiqueta": "Ver avance de impermeabilización e inspección",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Qué porcentaje de terrazas está inspeccionado?",
+    "scope_tecnico": null,
+    "conf": "I"
+   },
+   {
+    "id": "leer_subcontratos",
+    "etiqueta": "Ver desempeño del subcontrato de impermeabilización",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Qué cuadrilla concentra más fallas?",
+    "scope_tecnico": null,
+    "conf": "I"
+   },
+   {
+    "id": "proponer_reinspeccion",
+    "etiqueta": "Proponer una nueva inspección",
+    "nivel": "propuesta",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "Sugerir reinspeccionar tras reparar una fuga; calidad aprueba y pide a BeeRuf.",
+    "scope_tecnico": null,
+    "conf": "I"
+   }
+  ],
+  "datos_personales": {
+   "hay": false,
+   "tipo": [],
+   "nota": "Datos técnicos de la obra; puede incluir nombres de inspectores en informes."
+  },
+  "pantallas": [
+   {
+    "fuente": "https://youtube.com/shorts/VLC0Q-jigQ0",
+    "que_se_ve": "Video vertical promocional: inspector con equipo de prueba eléctrica (varilla y maletín) sobre cubiertas y terrazas, fugas marcadas; no muestra la interfaz de APOLO."
+   }
+  ],
+  "videos": [
+   {
+    "url": "https://youtube.com/shorts/VLC0Q-jigQ0",
+    "titulo": "Presentación de BeeRuf",
+    "canal": "BeeRuf - Control de calidad en impermeabilización",
+    "visto": true
+   }
+  ],
+  "fuentes": [
+   {
+    "url": "https://www.beeruf.cl",
+    "tipo": "web",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://apolo.beeruf.cl/",
+    "tipo": "web",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://www.mapacontech.cl/soluciones/ch-beeruf",
+    "tipo": "web",
+    "fecha": "2026-12-08"
+   }
+  ],
+  "conf_global": "baja",
+  "notas": "Es sobre todo un servicio, con APOLO como portal de cliente; la web declara +2.800 obras inspeccionadas y «Formato BIM informes técnicos». Sin API ni Zapier publicados; acceso real = informes PDF exportados o acuerdo."
+ },
+ {
+  "id": 3,
+  "n": "Besimplit",
+  "web": "https://www.besimplit.com",
+  "que_hace": "Registra en terreno desde el celular (incluso sin señal) cargas de petróleo, horas de máquinas, vueltas de camiones, bodega, pensión y documentos, y arma en oficina el itemizado, avance y estados de pago de la obra civil.",
+  "usuarios_obra": [
+   "jefe de faena",
+   "administrador de obra",
+   "control de gestión",
+   "bodeguero",
+   "operadores de máquinas",
+   "mandante (aprueba horas)"
+  ],
+  "acceso": {
+   "tipo": "acuerdo",
+   "auth": null,
+   "doc_url": null,
+   "mcp": null,
+   "conf": "I"
+  },
+  "roles_plataforma": [
+   {
+    "rol": "Administrador / control de gestión",
+    "puede": "Ver todas las faenas y definir permisos por usuario: ver, crear, editar, eliminar por módulo y por proyecto"
+   },
+   {
+    "rol": "Jefe de faena",
+    "puede": "Ver solo su faena"
+   },
+   {
+    "rol": "Operador de terreno (apps Bediesel/Bechecker)",
+    "puede": "Registrar cargas y vueltas; no puede editar ni borrar desde el teléfono lo ya enviado"
+   },
+   {
+    "rol": "Mandante",
+    "puede": "Aprobar horas facturables de máquinas"
+   }
+  ],
+  "quien_autoriza": "Administrador de la empresa en Besimplit (define permisos por módulo y proyecto); integración por acuerdo con Besimplit",
+  "por_obra": true,
+  "permisos": [
+   {
+    "id": "leer_diesel",
+    "etiqueta": "Ver cargas y consumo de petróleo",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Cuánto diésel consumió la excavadora BD-002 ayer y hay alguna anomalía?",
+    "scope_tecnico": null,
+    "conf": "I"
+   },
+   {
+    "id": "leer_maquinas",
+    "etiqueta": "Ver reporte diario y mantenciones de máquinas",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Qué máquina tiene mantención vencida esta semana?",
+    "scope_tecnico": null,
+    "conf": "I"
+   },
+   {
+    "id": "leer_camiones",
+    "etiqueta": "Ver vueltas y m³ de camiones",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Cuántos m³ de relleno se movieron hoy?",
+    "scope_tecnico": null,
+    "conf": "I"
+   },
+   {
+    "id": "leer_avance_estados_pago",
+    "etiqueta": "Ver itemizado, avance y estados de pago",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": true,
+    "para_que": "¿Cuánto avance de la partida de terraplén llevamos para el estado de pago?",
+    "scope_tecnico": null,
+    "conf": "I"
+   },
+   {
+    "id": "leer_bodega",
+    "etiqueta": "Ver stock y movimientos de bodega",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Queda geotextil en bodega o hay quiebre de stock?",
+    "scope_tecnico": null,
+    "conf": "I"
+   },
+   {
+    "id": "leer_documentos_vencimiento",
+    "etiqueta": "Ver documentos y vencimientos",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Qué revisión técnica o permiso de máquina vence este mes?",
+    "scope_tecnico": null,
+    "conf": "I"
+   },
+   {
+    "id": "leer_pension",
+    "etiqueta": "Ver registro de pensión (quién come en faena)",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": true,
+    "para_que": "¿Cuántas colaciones se sirvieron para cuadrar con el casino?",
+    "scope_tecnico": null,
+    "conf": "I"
+   }
+  ],
+  "datos_personales": {
+   "hay": true,
+   "tipo": [
+    "RUT",
+    "nombre de operador",
+    "coordenada GPS y hora de cada registro"
+   ],
+   "nota": "El módulo Pensión registra por RUT con fecha, hora y coordenada; cada carga de diésel queda con GPS y operador. Alertín debería ver agregados (totales por faena) y no listados por RUT salvo rol de administración; datos de ubicación = sensibles para el panel."
+  },
+  "pantallas": [
+   {
+    "fuente": "https://www.besimplit.com/seguridad/",
+    "que_se_ve": "Página para TI: roles y permisos granulares (ver, crear, editar, eliminar por módulo) y por proyecto; «un jefe de faena ve solo la suya; control de gestión las ve todas»; registro de auditoría con usuario, fecha e IP; Google Cloud (Cloud Run + Cloud SQL, us-central1)."
+   },
+   {
+    "fuente": "https://www.besimplit.com",
+    "que_se_ve": "Maqueta del consolidado de diésel (6 faenas, recibido/consumido/stock, anomalías) y app Bediesel escaneando QR de máquina CT-014 con litros calculados."
+   }
+  ],
+  "videos": [],
+  "fuentes": [
+   {
+    "url": "https://www.besimplit.com",
+    "tipo": "web",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://www.besimplit.com/seguridad/",
+    "tipo": "docs",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://www.besimplit.com/precios/",
+    "tipo": "web",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://app.besimplit.com",
+    "tipo": "web",
+    "fecha": "2026-12-08"
+   }
+  ],
+  "conf_global": "media",
+  "notas": "Sin videos en YouTube (búsquedas «Besimplit», «Bediesel Besimplit» sin resultados propios). Precios publicados en UF (diésel 1 UF/10.000 L; obra 5 UF/faena/mes). Sin API pública ni Zapier: integración por acuerdo. Roles V, permisos de Alertín I."
+ },
+ {
+  "id": 4,
+  "n": "Bheed",
+  "web": "https://www.bheed.io/",
+  "que_hace": "Plataforma inmobiliaria (property, facility, asset y venta/entrega/postventa) para administrar portafolios, mantenciones y la entrega de proyectos; en obra toca la etapa de entrega y postventa.",
+  "usuarios_obra": [
+   "inmobiliaria/mandante",
+   "postventa",
+   "administración de activos"
+  ],
+  "acceso": {
+   "tipo": "acuerdo",
+   "auth": null,
+   "doc_url": "https://www.bheed.io/es/integraciones",
+   "mcp": null,
+   "conf": "I"
+  },
+  "roles_plataforma": [],
+  "quien_autoriza": "Administrador de la empresa en bheed, por acuerdo con el proveedor",
+  "por_obra": true,
+  "permisos": [
+   {
+    "id": "leer_postventa",
+    "etiqueta": "Ver solicitudes de postventa y garantías",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Cuántos reclamos de postventa abiertos tiene el edificio entregado?",
+    "scope_tecnico": null,
+    "conf": "I"
+   },
+   {
+    "id": "leer_entregas",
+    "etiqueta": "Ver estado de entrega de unidades",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Qué departamentos faltan por entregar?",
+    "scope_tecnico": null,
+    "conf": "I"
+   },
+   {
+    "id": "leer_mantenciones",
+    "etiqueta": "Ver órdenes de mantención (facility)",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Qué mantenciones correctivas hay pendientes en el activo?",
+    "scope_tecnico": null,
+    "conf": "I"
+   },
+   {
+    "id": "proponer_ticket",
+    "etiqueta": "Proponer una orden de trabajo",
+    "nivel": "propuesta",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "Sugerir una OT a partir de un reporte por radio; un humano la crea.",
+    "scope_tecnico": null,
+    "conf": "I"
+   }
+  ],
+  "datos_personales": {
+   "hay": true,
+   "tipo": [
+    "datos de compradores/arrendatarios",
+    "verificación de identidad y scoring (Infocheck, Destácame)",
+    "datos bancarios (Fintoc)"
+   ],
+   "nota": "Por sus integraciones maneja identidad, antecedentes y datos financieros de clientes finales: Alertín no debería pedir nada fuera de postventa/mantención."
+  },
+  "pantallas": [
+   {
+    "fuente": "https://www.bheed.io/es/integraciones",
+    "que_se_ve": "Página de integraciones: Infocheck, Destácame, SII, Khipu, Fintoc, Forpay, Webpay, Meta, Google y GoFirmex; ninguna API propia documentada."
+   }
+  ],
+  "videos": [],
+  "fuentes": [
+   {
+    "url": "https://www.bheed.io/",
+    "tipo": "web",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://www.bheed.io/es/integraciones",
+    "tipo": "web",
+    "fecha": "2026-12-08"
+   }
+  ],
+  "conf_global": "baja",
+  "notas": "Sin videos propios en YouTube (la búsqueda «bheed» trae cine indio). La página de Seguridad de la Información da 404. La web ofrece «Pregúntale al agente». Relevancia para la obra en curso: baja."
+ },
+ {
+  "id": 5,
+  "n": "Big Data",
+  "web": "https://vulcanus.cl/inmobiliario",
+  "que_hace": "Datos del mercado inmobiliario (publicaciones de portales desde 2020, transacciones en Conservadores, catastro SII): precios, arriendos, cap rates y tasación automática por propiedad.",
+  "usuarios_obra": [
+   "inmobiliaria/mandante",
+   "gerencia comercial",
+   "estudios"
+  ],
+  "acceso": {
+   "tipo": "acuerdo",
+   "auth": null,
+   "doc_url": null,
+   "mcp": null,
+   "conf": "I"
+  },
+  "roles_plataforma": [
+   {
+    "rol": "Usuario registrado",
+    "puede": "Buscar propiedades, ver fichas y comprar informes con saldo (términos 27-ago-2026)"
+   }
+  ],
+  "quien_autoriza": "Cada usuario con su cuenta; acceso a datos masivos por acuerdo comercial (demo vía Calendly)",
+  "por_obra": false,
+  "permisos": [
+   {
+    "id": "leer_mercado_comuna",
+    "etiqueta": "Ver precios de venta y arriendo por comuna",
+    "nivel": "lectura",
+    "alcance": "por empresa",
+    "sensible": false,
+    "para_que": "¿A cuánto se vende el m² en la comuna del proyecto?",
+    "scope_tecnico": null,
+    "conf": "I"
+   },
+   {
+    "id": "leer_velocidad_venta",
+    "etiqueta": "Ver velocidades de venta y stock de proyectos",
+    "nivel": "lectura",
+    "alcance": "por empresa",
+    "sensible": false,
+    "para_que": "¿Cómo se están vendiendo los proyectos competidores?",
+    "scope_tecnico": null,
+    "conf": "I"
+   },
+   {
+    "id": "leer_informe_tasacion",
+    "etiqueta": "Ver informes de tasación ya comprados",
+    "nivel": "lectura",
+    "alcance": "personal",
+    "sensible": false,
+    "para_que": "¿Cuál fue el valor estimado del terreno?",
+    "scope_tecnico": null,
+    "conf": "I"
+   }
+  ],
+  "datos_personales": {
+   "hay": false,
+   "tipo": [],
+   "nota": "Datos de mercado y propiedades (rol SII); no datos de trabajadores."
+  },
+  "pantallas": [
+   {
+    "fuente": "https://vulcanus.cl/precision",
+    "que_se_ve": "Tabla pública de error típico de la tasación por tipo de propiedad y comuna (medido 9-nov-2026)."
+   }
+  ],
+  "videos": [],
+  "fuentes": [
+   {
+    "url": "https://vulcanus.cl/inmobiliario",
+    "tipo": "web",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://vulcanus.cl/terminos",
+    "tipo": "web",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://vulcanus.cl/precision",
+    "tipo": "web",
+    "fecha": "2026-12-08"
+   }
+  ],
+  "conf_global": "baja",
+  "notas": "El LinkedIn de la ficha apunta a bheed (error del Mapa ConTech). Sin API pública, sin videos encontrados. Utilidad para la operación de obra: casi nula; útil solo al mandante."
+ },
+ {
+  "id": 6,
+  "n": "BIM by Hilti",
+  "web": "https://www.hilti.cl/content/hilti/W2/CL/es/business/business/trends/bim-equipment-and-services/building-information-modeling-bim.html",
+  "que_hace": "Biblioteca de objetos BIM/CAD de productos Hilti (anclajes, soportería MEP, cortafuego) más el software de cálculo PROFIS Engineering y servicios de diseño/modelado de soportes que se incorporan al modelo Revit del proyecto.",
+  "usuarios_obra": [
+   "oficina técnica",
+   "especialistas MEP",
+   "instalador/subcontrato MEP",
+   "calculista"
+  ],
+  "acceso": {
+   "tipo": "export",
+   "auth": null,
+   "doc_url": "https://www.hilti.cl/content/hilti/W2/CL/es/business/business/trends/bim-equipment-and-services/building-information-modeling-bim.html",
+   "mcp": null,
+   "conf": "V"
+  },
+  "roles_plataforma": [
+   {
+    "rol": "Licencia de prueba PROFIS (30 días)",
+    "puede": "Probar el cálculo de anclajes y conexiones"
+   },
+   {
+    "rol": "Licencia Estándar PROFIS",
+    "puede": "Cálculo de anclajes (gratuita según el webinar de Hilti Latam)"
+   },
+   {
+    "rol": "Licencia Premium PROFIS",
+    "puede": "Checkbot, Smart Design y exportación a la librería CAD-BIM"
+   }
+  ],
+  "quien_autoriza": "Cada usuario con su cuenta Hilti; los entregables (familias, cálculos, planos) llegan al modelo de la obra y se leen desde la plataforma BIM/CDE del proyecto",
+  "por_obra": false,
+  "permisos": [
+   {
+    "id": "leer_objetos_hilti_modelo",
+    "etiqueta": "Ver anclajes y soportes Hilti en el modelo BIM",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Qué anclaje especificaron para el soporte de la bandeja eléctrica del eje 4?",
+    "scope_tecnico": null,
+    "conf": "I"
+   },
+   {
+    "id": "leer_memorias_calculo",
+    "etiqueta": "Ver memorias de cálculo PROFIS exportadas (PDF)",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Qué carga admite el anclaje químico HIT-RE 500 en ese muro?",
+    "scope_tecnico": null,
+    "conf": "I"
+   },
+   {
+    "id": "leer_fichas_producto",
+    "etiqueta": "Consultar fichas técnicas y objetos de la biblioteca Hilti",
+    "nivel": "lectura",
+    "alcance": "personal",
+    "sensible": false,
+    "para_que": "¿Qué profundidad de empotramiento pide el anclaje especificado?",
+    "scope_tecnico": null,
+    "conf": "I"
+   }
+  ],
+  "datos_personales": {
+   "hay": false,
+   "tipo": [],
+   "nota": "Datos técnicos de producto y cálculo."
+  },
+  "pantallas": [
+   {
+    "fuente": "https://www.youtube.com/watch?v=XN4BttIoXks",
+    "que_se_ve": "PROFIS Engineering en navegador: portada con módulos (anclajes en concreto, placa base, conexiones, etc.) y modelo 3D de una conexión con selección de anclajes HIT-RE 500 V3 / HIT-HY 200; panel izquierdo con aplicaciones (columna principal, viga, plataforma y mezzanine)."
+   },
+   {
+    "fuente": "https://www.youtube.com/watch?v=M_3LLIYK-YU",
+    "que_se_ve": "Animación de servicios BIM Hilti: especificador, instalador, contratista MEP y propietario; rueda de servicios (optimización de diseño, prefabricación, logística avanzada, BIM to field, validación)."
+   }
+  ],
+  "videos": [
+   {
+    "url": "https://www.youtube.com/watch?v=M_3LLIYK-YU",
+    "titulo": "Hilti Latam - Te presentamos nuestra solución BIM",
+    "canal": "Hilti Latin America",
+    "visto": true
+   },
+   {
+    "url": "https://www.youtube.com/watch?v=XN4BttIoXks",
+    "titulo": "Hilti Latam - Introducción a PROFIS Engineering",
+    "canal": "Hilti Latin America",
+    "visto": true
+   }
+  ],
+  "fuentes": [
+   {
+    "url": "https://www.hilti.cl/content/hilti/W2/CL/es/business/business/trends/bim-equipment-and-services/building-information-modeling-bim.html",
+    "tipo": "web",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://www.youtube.com/watch?v=M_3LLIYK-YU",
+    "tipo": "youtube",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://www.youtube.com/watch?v=XN4BttIoXks",
+    "tipo": "youtube",
+    "fecha": "2026-12-08"
+   }
+  ],
+  "conf_global": "media",
+  "notas": "No es una plataforma de obra con datos propios: Alertín lo lee indirectamente desde el modelo (IFC/RVT) y los PDF de cálculo. No se encontró API pública de la biblioteca BIM/PROFIS (otros productos Hilti, como ON!Track, sí tienen API, pero no son este conector)."
+ },
+ {
+  "id": 7,
+  "n": "Bimtool",
+  "web": "https://www.bimtool.com/",
+  "que_hace": "Catálogo BIM latinoamericano: los proveedores publican objetos BIM/CAD de sus productos (puertas, ventanas, cubiertas, ascensores…) y arquitectos y constructoras los buscan y descargan.",
+  "usuarios_obra": [
+   "oficina técnica",
+   "arquitectura/proyectistas",
+   "adquisiciones"
+  ],
+  "acceso": {
+   "tipo": "export",
+   "auth": null,
+   "doc_url": null,
+   "mcp": null,
+   "conf": "I"
+  },
+  "roles_plataforma": [
+   {
+    "rol": "Usuario registrado",
+    "puede": "Buscar y descargar objetos BIM (registro/ingreso en el sitio; «Planes usuarios»)"
+   },
+   {
+    "rol": "Proveedor/fabricante",
+    "puede": "Publicar su catálogo y ver estadísticas de descarga (I)"
+   }
+  ],
+  "quien_autoriza": "Cada usuario con su cuenta Bimtool (catálogo público)",
+  "por_obra": false,
+  "permisos": [
+   {
+    "id": "buscar_catalogo",
+    "etiqueta": "Buscar productos y objetos BIM del catálogo",
+    "nivel": "lectura",
+    "alcance": "personal",
+    "sensible": false,
+    "para_que": "¿Qué ventanas de PVC con ficha BIM hay de proveedores chilenos?",
+    "scope_tecnico": null,
+    "conf": "I"
+   },
+   {
+    "id": "leer_ficha_producto",
+    "etiqueta": "Ver ficha técnica del producto y su proveedor",
+    "nivel": "lectura",
+    "alcance": "personal",
+    "sensible": false,
+    "para_que": "¿Qué dimensiones y proveedor tiene la puerta especificada en el plano?",
+    "scope_tecnico": null,
+    "conf": "I"
+   },
+   {
+    "id": "descargar_objeto_bim",
+    "etiqueta": "Descargar objetos BIM/CAD",
+    "nivel": "lectura",
+    "alcance": "personal",
+    "sensible": false,
+    "para_que": "Traer la familia del producto para revisarla en el modelo de la obra.",
+    "scope_tecnico": null,
+    "conf": "I"
+   }
+  ],
+  "datos_personales": {
+   "hay": false,
+   "tipo": [],
+   "nota": "Solo datos de cuenta del usuario que descarga."
+  },
+  "pantallas": [
+   {
+    "fuente": "https://www.bimtool.com/",
+    "que_se_ve": "Catálogo por especialidad con conteos (Obra gruesa 339, Instalaciones 215, Terminaciones 3.487, Puertas 1.227…), botones Ingresar/Registrar."
+   },
+   {
+    "fuente": "https://www.youtube.com/watch?v=50rSHmjeT00",
+    "que_se_ve": "Entrevista al fundador en iF Chile (2018); no muestra la interfaz."
+   }
+  ],
+  "videos": [
+   {
+    "url": "https://www.youtube.com/watch?v=50rSHmjeT00",
+    "titulo": "Bimtool #YoSoyiF",
+    "canal": "iF Chile",
+    "visto": true
+   }
+  ],
+  "fuentes": [
+   {
+    "url": "https://www.bimtool.com/",
+    "tipo": "web",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://www.youtube.com/watch?v=50rSHmjeT00",
+    "tipo": "youtube",
+    "fecha": "2026-12-08"
+   }
+  ],
+  "conf_global": "media",
+  "notas": "Catálogo público; no hay API ni MCP publicados. Para Alertín sirve como referencia de producto, no como fuente de datos de la obra. Video del canal propio «Bimtool.com llega a 100.000 registrados» (14 s) no aporta pantallas."
+ },
+ {
+  "id": 8,
+  "n": "Bimtrazer",
+  "web": "https://bimtrazer.com/",
+  "que_hace": "Toma el modelo BIM (IFC) dividido en bloques constructivos, calcula avance, atraso en días y la secuencia óptima de ejecución, y avisa a la dirección de obra por WhatsApp; incluye gemelo digital y trazabilidad de certificaciones con blockchain.",
+  "usuarios_obra": [
+   "dirección de obra",
+   "oficina técnica/planificación",
+   "jefe de terreno",
+   "subcontratos",
+   "mandante"
+  ],
+  "acceso": {
+   "tipo": "acuerdo",
+   "auth": null,
+   "doc_url": null,
+   "mcp": null,
+   "conf": "I"
+  },
+  "roles_plataforma": [
+   {
+    "rol": "Dirección de obra",
+    "puede": "Recibir por WhatsApp el camino óptimo y consultar datos del proyecto en lenguaje natural"
+   },
+   {
+    "rol": "Partner certificado (ingeniero/arquitecto BIM)",
+    "puede": "Modelar y parametrizar proyectos en Bimtrazer (programa de partners)"
+   },
+   {
+    "rol": "Subcontrato (Worktable)",
+    "puede": "Ver avances específicos de su alcance (I)"
+   }
+  ],
+  "quien_autoriza": "Administrador del proyecto en Bimtrazer, por acuerdo con el proveedor",
+  "por_obra": true,
+  "permisos": [
+   {
+    "id": "leer_avance_bloques",
+    "etiqueta": "Ver avance y atraso por bloque constructivo",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Cuántos días de atraso lleva la losa del piso 6?",
+    "scope_tecnico": null,
+    "conf": "I"
+   },
+   {
+    "id": "leer_secuencia_optima",
+    "etiqueta": "Ver bloques prioritarios, disponibles y anticipables",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Qué podemos adelantar mañana si llueve?",
+    "scope_tecnico": null,
+    "conf": "I"
+   },
+   {
+    "id": "leer_materiales_modelo",
+    "etiqueta": "Ver materiales programados vs ejecutados del modelo",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Cuánto alambre y acero queda por colocar según el modelo?",
+    "scope_tecnico": null,
+    "conf": "I"
+   },
+   {
+    "id": "leer_worktable_subcontratos",
+    "etiqueta": "Ver avance por subcontrato (Worktable)",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Cómo va el subcontrato de tabiquería esta semana?",
+    "scope_tecnico": null,
+    "conf": "I"
+   },
+   {
+    "id": "leer_trazabilidad_docs",
+    "etiqueta": "Ver planos, fotos y registros de trazabilidad",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Quién certificó el bloque B-12 y cuándo?",
+    "scope_tecnico": null,
+    "conf": "I"
+   },
+   {
+    "id": "proponer_reporte_avance",
+    "etiqueta": "Proponer registro de avance diario",
+    "nivel": "propuesta",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "Convertir el reporte por radio del capataz en un avance que el jefe de terreno confirma.",
+    "scope_tecnico": null,
+    "conf": "I"
+   }
+  ],
+  "datos_personales": {
+   "hay": false,
+   "tipo": [],
+   "nota": "Datos de programación y avance; mensajes de WhatsApp pueden incluir nombres y teléfonos del equipo."
+  },
+  "pantallas": [
+   {
+    "fuente": "https://www.youtube.com/watch?v=vZUMvxR_kek",
+    "que_se_ve": "Fundador explicando; celular con mensaje de «camino óptimo» por WhatsApp; gráfico de avance; app web con pestañas y una tabla «Materiales asociados al modelo BIM» (Total / Programado / Ejecutado / % con semáforo); equipo trabajando en Archicad y cartas Gantt."
+   }
+  ],
+  "videos": [
+   {
+    "url": "https://www.youtube.com/watch?v=vZUMvxR_kek",
+    "titulo": "Bimtrazer 2022",
+    "canal": "Bimtrazer",
+    "visto": true
+   }
+  ],
+  "fuentes": [
+   {
+    "url": "https://bimtrazer.com/",
+    "tipo": "web",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://www.youtube.com/watch?v=vZUMvxR_kek",
+    "tipo": "youtube",
+    "fecha": "2026-12-08"
+   }
+  ],
+  "conf_global": "media",
+  "notas": "La web dice «Consulta de los datos del proyecto en lenguaje natural por WhatsApp» y «Nos integramos con las herramientas de productividad más utilizadas» sin nombrarlas; no hay API ni MCP públicos. Importa IFC. Cumplimiento ISO 19650 declarado. /planes da 404."
+ },
+ {
+  "id": 9,
+  "n": "Binario Tech",
+  "web": "https://binariotech.cl/",
+  "que_hace": "Plantas de tratamiento de aguas servidas y grises (electrocoagulación, ozono, electrodiálisis) para recuperar agua en obra o faena, con componentes IoT para operarlas a distancia.",
+  "usuarios_obra": [
+   "administrador de obra",
+   "medio ambiente/sustentabilidad",
+   "mantención de instalación de faena"
+  ],
+  "acceso": {
+   "tipo": "acuerdo",
+   "auth": null,
+   "doc_url": null,
+   "mcp": null,
+   "conf": "I"
+  },
+  "roles_plataforma": [],
+  "quien_autoriza": "Binario Tech, por acuerdo de servicio (el monitoreo IoT lo opera el proveedor)",
+  "por_obra": true,
+  "permisos": [
+   {
+    "id": "leer_estado_planta",
+    "etiqueta": "Ver estado de la planta de tratamiento",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Está funcionando la planta de aguas grises de la instalación de faena?",
+    "scope_tecnico": null,
+    "conf": "I"
+   },
+   {
+    "id": "leer_caudal_recuperado",
+    "etiqueta": "Ver litros tratados y recuperados",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Cuánta agua reutilizamos esta semana para el reporte de sustentabilidad?",
+    "scope_tecnico": null,
+    "conf": "I"
+   },
+   {
+    "id": "leer_alarmas_iot",
+    "etiqueta": "Ver alarmas del equipo",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Hay alguna falla o alarma en la planta?",
+    "scope_tecnico": null,
+    "conf": "I"
+   }
+  ],
+  "datos_personales": {
+   "hay": false,
+   "tipo": [],
+   "nota": "Datos de equipo y caudal."
+  },
+  "pantallas": [],
+  "videos": [],
+  "fuentes": [
+   {
+    "url": "https://binariotech.cl/",
+    "tipo": "web",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://www.mapacontech.cl/soluciones/ch-binario",
+    "tipo": "web",
+    "fecha": "2026-12-08"
+   }
+  ],
+  "conf_global": "baja",
+  "notas": "Es hardware (plantas de agua) con telemetría; la web (plantilla básica) no describe plataforma, API ni roles. Sin videos encontrados. Todo lo de acceso es inferido."
+ },
+ {
+  "id": 10,
+  "n": "Boetek",
+  "web": "http://www.boetek.cl/",
+  "que_hace": "Central térmica / sala de calderas modular (gas, eléctrica o bomba de calor) que llega terminada a la obra, con monitoreo en tiempo real y servicio de mantención a precio fijo.",
+  "usuarios_obra": [
+   "oficina técnica",
+   "especialista de instalaciones",
+   "administración del edificio post entrega",
+   "mantención"
+  ],
+  "acceso": {
+   "tipo": "acuerdo",
+   "auth": null,
+   "doc_url": null,
+   "mcp": null,
+   "conf": "I"
+  },
+  "roles_plataforma": [
+   {
+    "rol": "Servicio técnico Boetek",
+    "puede": "Monitorear y operar la central a distancia (pantalla de supervisión vista en video)"
+   }
+  ],
+  "quien_autoriza": "Boetek, por acuerdo; normalmente con el mandante o la administración del edificio",
+  "por_obra": true,
+  "permisos": [
+   {
+    "id": "leer_estado_central",
+    "etiqueta": "Ver estado de calderas y bombas",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Está operativa la sala de calderas antes de la recepción?",
+    "scope_tecnico": null,
+    "conf": "I"
+   },
+   {
+    "id": "leer_alarmas",
+    "etiqueta": "Ver alarmas y fallas de la central",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Por qué no hay agua caliente en la torre B?",
+    "scope_tecnico": null,
+    "conf": "I"
+   },
+   {
+    "id": "leer_mantenciones",
+    "etiqueta": "Ver visitas y mantenciones",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Cuándo fue la última mantención preventiva?",
+    "scope_tecnico": null,
+    "conf": "I"
+   }
+  ],
+  "datos_personales": {
+   "hay": false,
+   "tipo": [],
+   "nota": "Datos de operación del equipo."
+  },
+  "pantallas": [
+   {
+    "fuente": "https://www.youtube.com/watch?v=VLWkmeGigwo",
+    "que_se_ve": "En fábrica, un notebook con una pantalla web de supervisión «BOETEK» con el esquema de la sala (calderas, bombas, estanques) y valores en vivo; resto del video: soldadura y armado de los módulos y despacho en camión."
+   }
+  ],
+  "videos": [
+   {
+    "url": "https://www.youtube.com/watch?v=VLWkmeGigwo",
+    "titulo": "Cómo es la Sala de Calderas Modular Boetek",
+    "canal": "Boetek",
+    "visto": true
+   }
+  ],
+  "fuentes": [
+   {
+    "url": "http://www.boetek.cl/",
+    "tipo": "web",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://www.youtube.com/watch?v=VLWkmeGigwo",
+    "tipo": "youtube",
+    "fecha": "2026-12-08"
+   }
+  ],
+  "conf_global": "baja",
+  "notas": "Hardware con telemetría; el sitio no tiene HTTPS operativo (solo http) y no publica API ni portal de clientes. El LinkedIn de la ficha apunta a wymaq-com (empresa relacionada)."
+ },
+ {
+  "id": 11,
+  "n": "BorK",
+  "web": "https://bork.cl/predictive/",
+  "que_hace": "Pronostica con IA el precio de materias primas (y demanda/costo) a 15 y 60 días, con bandas y recomendación del mejor momento de compra; alerta por WhatsApp.",
+  "usuarios_obra": [
+   "adquisiciones",
+   "gerencia de finanzas",
+   "estudios/propuestas"
+  ],
+  "acceso": {
+   "tipo": "acuerdo",
+   "auth": null,
+   "doc_url": null,
+   "mcp": null,
+   "conf": "I"
+  },
+  "roles_plataforma": [],
+  "quien_autoriza": "Gerencia de adquisiciones, por contrato con BorK (servicio con sesiones y alertas)",
+  "por_obra": false,
+  "permisos": [
+   {
+    "id": "leer_proyeccion_precio",
+    "etiqueta": "Ver proyección de precio de materiales (acero, cobre, etc.)",
+    "nivel": "lectura",
+    "alcance": "por empresa",
+    "sensible": false,
+    "para_que": "¿Conviene comprar el acero de refuerzo ahora o esperar un mes?",
+    "scope_tecnico": null,
+    "conf": "I"
+   },
+   {
+    "id": "leer_recomendacion_compra",
+    "etiqueta": "Ver recomendación del momento de compra",
+    "nivel": "lectura",
+    "alcance": "por empresa",
+    "sensible": false,
+    "para_que": "¿Qué dice la última recomendación para el cobre?",
+    "scope_tecnico": null,
+    "conf": "I"
+   },
+   {
+    "id": "leer_alertas_mercado",
+    "etiqueta": "Ver alertas de movimientos de mercado",
+    "nivel": "lectura",
+    "alcance": "por empresa",
+    "sensible": false,
+    "para_que": "¿Hubo alguna alerta de alza de materiales esta semana?",
+    "scope_tecnico": null,
+    "conf": "I"
+   }
+  ],
+  "datos_personales": {
+   "hay": false,
+   "tipo": [],
+   "nota": "Usa datos comerciales de la empresa (compras, cotizaciones, inventario)."
+  },
+  "pantallas": [
+   {
+    "fuente": "https://bork.cl/predictive/",
+    "que_se_ve": "Descripción de una pantalla por serie: valor actual, variación, acción recomendada, histórico + proyección con bandas y noticias del sector."
+   }
+  ],
+  "videos": [
+   {
+    "url": "https://youtu.be/xNl2yzV34fg",
+    "titulo": "Predicciones de Precios de Materias Primas para Importaciones y Exportaciones con BORK",
+    "canal": "José Miguel Bórquez",
+    "visto": false
+   }
+  ],
+  "fuentes": [
+   {
+    "url": "https://bork.cl/predictive/",
+    "tipo": "web",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://bork.cl/",
+    "tipo": "web",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://bork.cl/politica-de-privacidad-y-uso-de-datos-personales-bork/",
+    "tipo": "web",
+    "fecha": "2026-12-08"
+   }
+  ],
+  "conf_global": "baja",
+  "notas": "BorK hoy se presenta como consultora de IA y la predicción de precios es un producto más («Predictive»); precisión declarada 98,5 % a 15 días medida en pilotos en España (cifra del proveedor, no verificada). El video de la ficha da «not available». Sin API publicada."
+ },
+ {
+  "id": 12,
+  "n": "BREAL",
+  "web": "https://www.breal.cl/",
+  "que_hace": "Software de administración de arriendos (contratos, cobranza, reajustes, liquidación a propietarios, conciliación bancaria, mantención con órdenes de trabajo) construido sobre Salesforce.",
+  "usuarios_obra": [
+   "inmobiliaria/mandante (renta)",
+   "administración de propiedades",
+   "postventa/mantención"
+  ],
+  "acceso": {
+   "tipo": "api_partner",
+   "auth": "OAuth 2.0",
+   "doc_url": "https://developer.salesforce.com/docs/apis",
+   "mcp": "https://developer.salesforce.com/blogs/2026/05/connect-claude-with-salesforce-hosted-mcp-servers",
+   "conf": "I"
+  },
+  "roles_plataforma": [
+   {
+    "rol": "Usuario licenciado BReal (Salesforce)",
+    "puede": "Operar propiedades, contratos y cobranza; el plan base trae 2 usuarios"
+   },
+   {
+    "rol": "Administrador de la org Salesforce",
+    "puede": "Crear apps conectadas y asignar perfiles/conjuntos de permisos (modelo estándar de Salesforce, I)"
+   }
+  ],
+  "quien_autoriza": "Administrador de la org Salesforce del cliente en BReal (aprueba la app conectada OAuth)",
+  "por_obra": false,
+  "permisos": [
+   {
+    "id": "leer_ordenes_mantencion",
+    "etiqueta": "Ver órdenes de trabajo de mantención",
+    "nivel": "lectura",
+    "alcance": "por empresa",
+    "sensible": false,
+    "para_que": "¿Qué reparaciones están pendientes en el edificio entregado en renta?",
+    "scope_tecnico": "api (OAuth Salesforce)",
+    "conf": "I"
+   },
+   {
+    "id": "leer_propiedades_vacancia",
+    "etiqueta": "Ver propiedades y vacancia",
+    "nivel": "lectura",
+    "alcance": "por empresa",
+    "sensible": false,
+    "para_que": "¿Cuántas unidades del edificio siguen sin arrendar?",
+    "scope_tecnico": "api",
+    "conf": "I"
+   },
+   {
+    "id": "leer_contratos",
+    "etiqueta": "Ver contratos de arriendo y vencimientos",
+    "nivel": "lectura",
+    "alcance": "por empresa",
+    "sensible": true,
+    "para_que": "¿Qué contratos de locales vencen este trimestre?",
+    "scope_tecnico": "api",
+    "conf": "I"
+   },
+   {
+    "id": "leer_cobranza",
+    "etiqueta": "Ver pagos y morosidad",
+    "nivel": "lectura",
+    "alcance": "por empresa",
+    "sensible": true,
+    "para_que": "¿Cuánto se recaudó este mes?",
+    "scope_tecnico": "api",
+    "conf": "I"
+   },
+   {
+    "id": "proponer_orden_trabajo",
+    "etiqueta": "Proponer una orden de trabajo a proveedor",
+    "nivel": "propuesta",
+    "alcance": "por empresa",
+    "sensible": false,
+    "para_que": "Convertir un reporte de falla en una OT que la administración aprueba.",
+    "scope_tecnico": "api",
+    "conf": "I"
+   }
+  ],
+  "datos_personales": {
+   "hay": true,
+   "tipo": [
+    "datos de arrendatarios y propietarios (RUT, contacto)",
+    "pagos y morosidad",
+    "datos bancarios"
+   ],
+   "nota": "Datos financieros y personales de arrendatarios: Alertín debería limitarse a mantención y vacancia; contratos y cobranza solo con rol de administración."
+  },
+  "pantallas": [
+   {
+    "fuente": "https://www.youtube.com/watch?v=FcbaGkEr90s",
+    "que_se_ve": "Presentadora sobre la web de BReal; badge de Salesforce/AppExchange con otras apps inmobiliarias; flujo «Proceso propietario» (registro de propiedades, publicación, contratos, pagos, liquidaciones); pantallas de ajuste de pagos y generación automática de fichas de pago; tablero con gráficos (configuración de alta capacidad, plantillas de correo, reportes)."
+   }
+  ],
+  "videos": [
+   {
+    "url": "https://www.youtube.com/watch?v=FcbaGkEr90s",
+    "titulo": "Conoce a Breal, ahorra tiempo y administra tus arriendos.",
+    "canal": "BReal.Estate",
+    "visto": true
+   }
+  ],
+  "fuentes": [
+   {
+    "url": "https://www.breal.cl/",
+    "tipo": "web",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://www.youtube.com/watch?v=FcbaGkEr90s",
+    "tipo": "youtube",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://www.df.cl/noticias/site/docs/20260701/20260701181520/suplemento_20260702.pdf",
+    "tipo": "noticia",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://developer.salesforce.com/blogs/2026/05/connect-claude-with-salesforce-hosted-mcp-servers",
+    "tipo": "docs",
+    "fecha": "2026-12-08"
+   }
+  ],
+  "conf_global": "media",
+  "notas": "Login en btg.cloudforce.com (org Salesforce). La web dice «Ahora integrado a Claude». No hay API propia de BReal documentada: el acceso técnico sería la API/MCP alojado de Salesforce sobre la org del cliente (I, depende de la edición y de que BReal lo permita). Precio desde USD 864/año (2 usuarios, 90 propiedades). Relevancia baja para obra en ejecución."
+ },
+ {
+  "id": 13,
+  "n": "BrickWorks",
+  "web": "https://brickworks.cl/",
+  "que_hace": "Planificación y control externo de obra (programa en MS Project, ruta crítica semanal, reclamos e impactos, BIM 4D) más recorridos 360° fechados de la obra; plataforma propia con módulos Tour 360° y Control.",
+  "usuarios_obra": [
+   "oficina técnica/planificación",
+   "administrador de obra",
+   "gerencia de proyectos",
+   "mandante/ITO"
+  ],
+  "acceso": {
+   "tipo": "export",
+   "auth": null,
+   "doc_url": null,
+   "mcp": null,
+   "conf": "I"
+  },
+  "roles_plataforma": [
+   {
+    "rol": "Usuario por módulo",
+    "puede": "Cada aplicación (Tour 360°, Control) pide su propio correo y contraseña"
+   }
+  ],
+  "quien_autoriza": "BrickWorks, que da acceso por módulo y obra (servicio externo)",
+  "por_obra": true,
+  "permisos": [
+   {
+    "id": "leer_programa_obra",
+    "etiqueta": "Ver programa de obra y ruta crítica",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Qué actividades críticas se atrasan esta semana?",
+    "scope_tecnico": null,
+    "conf": "I"
+   },
+   {
+    "id": "leer_tablero_control",
+    "etiqueta": "Ver tablero de avance y plazo",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Cuál es el avance real vs programado de la obra gruesa?",
+    "scope_tecnico": null,
+    "conf": "I"
+   },
+   {
+    "id": "leer_tour_360",
+    "etiqueta": "Ver recorridos 360° por fecha y sector",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Cómo estaba el piso 4 hace dos semanas comparado con hoy?",
+    "scope_tecnico": null,
+    "conf": "I"
+   },
+   {
+    "id": "leer_informes_avance",
+    "etiqueta": "Ver informes de avance y planes de acción",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Qué medidas correctivas propuso el último informe?",
+    "scope_tecnico": null,
+    "conf": "I"
+   }
+  ],
+  "datos_personales": {
+   "hay": false,
+   "tipo": [],
+   "nota": "Las fotos 360° pueden captar trabajadores; tratarlas como imagen de obra, sin identificar personas."
+  },
+  "pantallas": [
+   {
+    "fuente": "https://app.brickworks.cl/",
+    "que_se_ve": "Selector «Elige tu aplicación»: 01 Tour 360° (activa), 02 Control (activa: avance, plazo y ruta crítica), 03 Planning (próximamente), 04 nuevos módulos; cada app con su propio login."
+   },
+   {
+    "fuente": "https://brickworks.cl/",
+    "que_se_ve": "Dashboard interactivo en Power BI con KPI del proyecto y recorrido 360° comparando dos fechas en una pantalla."
+   }
+  ],
+  "videos": [],
+  "fuentes": [
+   {
+    "url": "https://brickworks.cl/",
+    "tipo": "web",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://app.brickworks.cl/",
+    "tipo": "web",
+    "fecha": "2026-12-08"
+   }
+  ],
+  "conf_global": "baja",
+  "notas": "Exportables: archivos MS Project y Power BI. Sin API pública. No se encontraron videos en YouTube."
+ },
+ {
+  "id": 14,
+  "n": "BuildaLab",
+  "web": "https://www.buildalab.io",
+  "que_hace": "Herramienta de diseño temprano: sube el modelo de la planta, fija límites y optimiza configuraciones de obra gruesa (muros/losas) con IA y simulación, entregando costos e impacto antes del proyecto definitivo.",
+  "usuarios_obra": [
+   "oficina técnica de estudios",
+   "ingeniería estructural",
+   "inmobiliaria en etapa de diseño"
+  ],
+  "acceso": {
+   "tipo": "export",
+   "auth": null,
+   "doc_url": null,
+   "mcp": null,
+   "conf": "I"
+  },
+  "roles_plataforma": [],
+  "quien_autoriza": "Cada usuario/empresa con su cuenta (por acuerdo con CIMAS Ingeniería)",
+  "por_obra": true,
+  "permisos": [
+   {
+    "id": "leer_configuraciones",
+    "etiqueta": "Ver configuraciones de obra gruesa comparadas",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Qué alternativa de muros eligieron y por qué?",
+    "scope_tecnico": null,
+    "conf": "I"
+   },
+   {
+    "id": "leer_metricas_costo",
+    "etiqueta": "Ver métricas de costo e impacto de cada alternativa",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Cuánto hormigón y acero estimó la configuración aprobada?",
+    "scope_tecnico": null,
+    "conf": "I"
+   }
+  ],
+  "datos_personales": {
+   "hay": false,
+   "tipo": [],
+   "nota": "Datos de diseño."
+  },
+  "pantallas": [
+   {
+    "fuente": "https://www.youtube.com/watch?v=m633IVyY4KY",
+    "que_se_ve": "Tres pasos: 1) subir archivo del modelo desde el explorador, 2) fijar límites en una planta con muros resaltados en morado y panel de propiedades, 3) optimizar y ver resultados (plantas de muros alternativas)."
+   }
+  ],
+  "videos": [
+   {
+    "url": "https://www.youtube.com/watch?v=m633IVyY4KY",
+    "titulo": "How does BuildaLab work?",
+    "canal": "BuildaLab",
+    "visto": true
+   }
+  ],
+  "fuentes": [
+   {
+    "url": "https://www.youtube.com/watch?v=m633IVyY4KY",
+    "tipo": "youtube",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://www.mapacontech.cl/soluciones/ch-buildalab",
+    "tipo": "web",
+    "fecha": "2026-12-08"
+   }
+  ],
+  "conf_global": "baja",
+  "notas": "Al 8-dic-2026 buildalab.io responde la página de error «ConnectYourDomain» de Wix (dominio desconectado): posible producto inactivo. Útil en diseño, casi nulo en obra en ejecución. Sin API."
+ },
+ {
+  "id": 15,
+  "n": "Calidad Cloud",
+  "web": "https://www.calidadcloud.com",
+  "que_hace": "Control de calidad de obra en terreno (protocolos, checklists, no conformidades), planos vigentes (cBox), tareas y RDI (cManagement), trazabilidad de hormigón, recepción de unidades con firma electrónica, postventa y prevención SST; app móvil que funciona sin conexión.",
+  "usuarios_obra": [
+   "oficina técnica",
+   "calidad",
+   "jefe de terreno",
+   "capataz",
+   "subcontratos",
+   "ITO/mandante",
+   "postventa",
+   "prevencionista"
+  ],
+  "acceso": {
+   "tipo": "api_publica",
+   "auth": "API key",
+   "doc_url": "https://developers.calidadcloud.com/",
+   "mcp": null,
+   "conf": "V"
+  },
+  "roles_plataforma": [
+   {
+    "rol": "Administrador (Configuración)",
+    "puede": "Gestionar proyectos, usuarios, módulos e integraciones; crear usuarios con perfil, cargo y proyectos asociados"
+   },
+   {
+    "rol": "Perfiles de protocolo",
+    "puede": "Colaborador, participante, revisor, inspector y perfil de hito: cada uno ve y actúa sobre los protocolos según su perfil (9 perfiles en la cuenta del video)"
+   },
+   {
+    "rol": "Usuario de app",
+    "puede": "Entrar con usuario y contraseña asignados, elegir proyecto, escanear QR del recinto y configurar sus notificaciones"
+   }
+  ],
+  "quien_autoriza": "Administrador de la empresa en Calidad Cloud (pide la API key a soporte@calidadcloud.com; el admin asocia usuarios a proyectos)",
+  "por_obra": true,
+  "permisos": [
+   {
+    "id": "leer_protocolos_calidad",
+    "etiqueta": "Ver protocolos, fichas y su estado",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿El protocolo de enfierradura de la losa del piso 8 está aprobado por el ITO?",
+    "scope_tecnico": "GET /calidad/fichas, /calidad/fichas/estados, /calidad/revisiones",
+    "conf": "V"
+   },
+   {
+    "id": "leer_kpi_calidad",
+    "etiqueta": "Ver indicadores de calidad por proyecto y partida",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Qué partida tiene más no conformidades abiertas?",
+    "scope_tecnico": "GET /calidad/kpi/{kpi}, /calidad/partidas, /calidad/etapas",
+    "conf": "V"
+   },
+   {
+    "id": "leer_hormigon",
+    "etiqueta": "Ver guías de despacho y ensayos de hormigón",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Dieron los ensayos a 7 días del hormigón del muro C-4?",
+    "scope_tecnico": "GET /hormigon/fichas, /hormigon/kpi/{kpi}",
+    "conf": "V"
+   },
+   {
+    "id": "leer_recepciones",
+    "etiqueta": "Ver recepción de unidades y observaciones",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Qué observaciones quedan abiertas en el depto 305 antes de entregar?",
+    "scope_tecnico": "GET /recepcion/fichas, /recepcion/revisiones, /recepcion/revisiones/historial",
+    "conf": "V"
+   },
+   {
+    "id": "leer_proyectos_unidades",
+    "etiqueta": "Ver proyectos y unidades",
+    "nivel": "lectura",
+    "alcance": "por empresa",
+    "sensible": false,
+    "para_que": "¿Cuántas unidades tiene la torre B y en qué estado?",
+    "scope_tecnico": "GET /proyectos, /unidades, /unidades/tipos",
+    "conf": "V"
+   },
+   {
+    "id": "leer_trabajadores_fichas",
+    "etiqueta": "Ver qué trabajadores participaron en cada ficha",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": true,
+    "para_que": "¿Qué cuadrilla ejecutó la partida con observaciones?",
+    "scope_tecnico": "GET /calidad/fichas/trabajadores",
+    "conf": "V"
+   },
+   {
+    "id": "leer_usuarios",
+    "etiqueta": "Ver usuarios del proyecto y sus perfiles",
+    "nivel": "lectura",
+    "alcance": "por empresa",
+    "sensible": true,
+    "para_que": "¿Quién es el revisor asignado a este protocolo?",
+    "scope_tecnico": "GET /usuarios",
+    "conf": "V"
+   },
+   {
+    "id": "actualizar_trabajadores",
+    "etiqueta": "Actualizar el listado de trabajadores",
+    "nivel": "admin",
+    "alcance": "por empresa",
+    "sensible": true,
+    "para_que": "No lo pide Alertín: solo lo usaría RR.HH. para sincronizar la nómina; se documenta para no pedirlo.",
+    "scope_tecnico": "POST /trabajadores",
+    "conf": "V"
+   }
+  ],
+  "datos_personales": {
+   "hay": true,
+   "tipo": [
+    "nombre, correo y teléfono de usuarios",
+    "trabajadores asociados a fichas",
+    "firma (verificada) de usuarios",
+    "firma electrónica de propietarios en recepción"
+   ],
+   "nota": "La API expone usuarios y trabajadores por ficha y permite cargar trabajadores (POST): Alertín no debe pedir escritura de trabajadores. La firma verificada y la recepción con firma electrónica son datos personales; exponer solo agregados salvo rol de calidad/admin."
+  },
+  "pantallas": [
+   {
+    "fuente": "https://www.youtube.com/watch?v=SIhrO1MasPs",
+    "que_se_ve": "Configuración (admin) con pestañas Proyectos · Usuarios · Módulos · Integraciones; sub-pestañas Usuarios del proyecto, Cargos de la empresa, Perfiles y permisos, Cursos Calidad Cloud; filtros (2) Proyectos y (9) Perfiles; botones Importar y Agregar usuario; tabla Nombre, Perfil, Cargo, Proyectos, Firma verificada, Correo verificado; modal «Crear usuario» con nombre, apellido, correo, país, teléfono, perfil, cargo, contraseña y casilla de proyecto."
+   },
+   {
+    "fuente": "https://www.youtube.com/watch?v=uHbvedh-SIw",
+    "que_se_ve": "App móvil (tema oscuro): lista de protocolos, filtros por etapa/partida/ubicación/unidad y por perfiles (colaboradores, participantes, revisores, inspectores, hito), lector QR de recinto, «Configurar notificaciones» por acción (correo/push) e historial de estados de cada protocolo."
+   },
+   {
+    "fuente": "https://www.youtube.com/watch?v=WCzg3o50-F4",
+    "que_se_ve": "Web con grilla de proyectos, app con ficha «Losa cielo 4, ciclo losa», gráfico de calidad, foto con observación marcada, integración Procore (logos enlazados), 200+ clientes en Latinoamérica."
+   }
+  ],
+  "videos": [
+   {
+    "url": "https://www.youtube.com/watch?v=WCzg3o50-F4",
+    "titulo": "Conoce Calidad Cloud",
+    "canal": "Calidad Cloud",
+    "visto": true
+   },
+   {
+    "url": "https://www.youtube.com/watch?v=SIhrO1MasPs",
+    "titulo": "Cómo agregar usuarios a tu proyecto",
+    "canal": "Calidad Cloud",
+    "visto": true
+   },
+   {
+    "url": "https://www.youtube.com/watch?v=uHbvedh-SIw",
+    "titulo": "Herramientas clave para optimizar tu trabajo en terreno con la app de Calidad Cloud",
+    "canal": "Calidad Cloud",
+    "visto": true
+   }
+  ],
+  "fuentes": [
+   {
+    "url": "https://developers.calidadcloud.com/",
+    "tipo": "api",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://developers.calidadcloud.com/ccloud-oficial-v1-swagger-apigateway.0000137.json",
+    "tipo": "api",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://www.calidadcloud.com",
+    "tipo": "web",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://www.calidadcloud.com/precios",
+    "tipo": "web",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://apps.apple.com/us/app/calidad-ccloud/id1437651657",
+    "tipo": "tienda",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://www.youtube.com/watch?v=SIhrO1MasPs",
+    "tipo": "youtube",
+    "fecha": "2026-12-08"
+   }
+  ],
+  "conf_global": "alta",
+  "notas": "Swagger oficial v1 (versión 2025-02-12) en AWS API Gateway, base https://9p1up96lqd.execute-api.us-east-1.amazonaws.com/v1, header x-api-key. 16 GET de lectura + 1 POST /trabajadores; sin endpoints de cBox (planos) ni cManagement (RDI) en la API pública. La web anuncia integraciones con SharePoint, Procore, Autodesk, SAP, Drive, Dropbox y HubSpot. No se encontró MCP. La API key no tiene scopes por proyecto documentados: el filtrado por obra lo tendría que hacer Alertín."
+ },
+ {
+  "id": 16,
+  "n": "CanarIA",
+  "web": "https://www.getneos.cl",
+  "que_hace": "Plataforma de prevención de riesgos: el prevencionista reporta hallazgos e incidentes por voz, gestiona documentos (IRL, ART/AST, checklists, MIPER) con firma en terreno, y CanarIA Vision analiza las cámaras de la obra (EPP, distancia hombre-máquina, zonas de peligro, conteo de personas).",
+  "usuarios_obra": [
+   "prevencionista",
+   "jefe de terreno",
+   "capataz",
+   "trabajadores (firman charlas)",
+   "comité paritario",
+   "gerencia SST"
+  ],
+  "acceso": {
+   "tipo": "acuerdo",
+   "auth": null,
+   "doc_url": null,
+   "mcp": null,
+   "conf": "I"
+  },
+  "roles_plataforma": [
+   {
+    "rol": "Experto en prevención",
+    "puede": "Gestionar hallazgos, documentos, incidentes y alertas (aparece en las maquetas de la web; roles formales no documentados)"
+   },
+   {
+    "rol": "Jefe de terreno",
+    "puede": "Recibir y cerrar hallazgos (maqueta de la web)"
+   },
+   {
+    "rol": "Trabajador",
+    "puede": "Firmar en terreno con PIN o QR charlas y documentos"
+   }
+  ],
+  "quien_autoriza": "Administrador de la empresa en CanarIA (gerencia SST), por acuerdo con Neos AI",
+  "por_obra": true,
+  "permisos": [
+   {
+    "id": "leer_hallazgos",
+    "etiqueta": "Ver hallazgos y condiciones inseguras reportadas",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Qué hallazgos críticos siguen abiertos en el sector de grúa?",
+    "scope_tecnico": null,
+    "conf": "I"
+   },
+   {
+    "id": "leer_alertas_vision",
+    "etiqueta": "Ver alertas de cámaras (EPP, zonas de peligro)",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": true,
+    "para_que": "¿Cuántas alertas de falta de casco hubo hoy en el acceso norte?",
+    "scope_tecnico": null,
+    "conf": "I"
+   },
+   {
+    "id": "leer_incidentes",
+    "etiqueta": "Ver incidentes y alertas preliminares",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": true,
+    "para_que": "¿Qué incidentes se reportaron esta semana?",
+    "scope_tecnico": null,
+    "conf": "I"
+   },
+   {
+    "id": "leer_documentos_sst",
+    "etiqueta": "Ver documentos SST (IRL, ART/AST, MIPER)",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Está vigente el AST para trabajo en altura de la fachada?",
+    "scope_tecnico": null,
+    "conf": "I"
+   },
+   {
+    "id": "leer_firmas_charlas",
+    "etiqueta": "Ver quién firmó charlas e inducciones",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": true,
+    "para_que": "¿Faltó alguien de la cuadrilla nueva por firmar la inducción?",
+    "scope_tecnico": null,
+    "conf": "I"
+   },
+   {
+    "id": "proponer_hallazgo",
+    "etiqueta": "Proponer un hallazgo desde la radio",
+    "nivel": "propuesta",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "Convertir un aviso por radio («falta baranda en piso 5») en hallazgo que el prevencionista confirma.",
+    "scope_tecnico": null,
+    "conf": "I"
+   }
+  ],
+  "datos_personales": {
+   "hay": true,
+   "tipo": [
+    "imagen de trabajadores en cámaras",
+    "firma y PIN",
+    "incidentes y accidentes (salud)",
+    "relatos de testigos"
+   ],
+   "nota": "Video de cámaras, firmas y accidentes son datos sensibles (salud, imagen, monitoreo laboral). Alertín solo debería recibir alertas agregadas y sin imágenes de personas identificables; monitoreo con cámaras exige informar a trabajadores (reglamento interno, Código del Trabajo) y base legal bajo Ley 19.628 y Ley 21.719 (vigente desde el 15-oct-2027)."
+  },
+  "pantallas": [
+   {
+    "fuente": "https://www.getneos.cl",
+    "que_se_ve": "Maquetas: firma registrada en terreno con «Ingresa tu PIN» o «Escanea para firmar»; tarjetas de hallazgos asignados a «Experto en Prevención» y «Jefe de Terreno»; logo de la Dirección del Trabajo junto a «cumplimiento normativo trabajador por trabajador»."
+   },
+   {
+    "fuente": "https://youtu.be/e541XNEsrxc",
+    "que_se_ve": "Pitch del equipo fundador a cámara; no muestra la interfaz."
+   }
+  ],
+  "videos": [
+   {
+    "url": "https://youtu.be/e541XNEsrxc",
+    "titulo": "Neos AI Pitch",
+    "canal": "IA Neos",
+    "visto": true
+   },
+   {
+    "url": "https://www.youtube.com/watch?v=ghJyPhAFZVY",
+    "titulo": "Demo CanarIA",
+    "canal": "IA Neos",
+    "visto": false
+   }
+  ],
+  "fuentes": [
+   {
+    "url": "https://www.getneos.cl",
+    "tipo": "web",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://canaria.getneos.app/auth/login/",
+    "tipo": "web",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://youtu.be/e541XNEsrxc",
+    "tipo": "youtube",
+    "fecha": "2026-12-08"
+   }
+  ],
+  "conf_global": "media",
+  "notas": "El video «Demo CanarIA» da «not available». La web no publica API, integraciones ni política de privacidad. Conector de alto valor para Alertín (prevención por voz es complementario a la radio) pero con la mayor carga de datos sensibles del lote."
+ },
+ {
+  "id": 17,
+  "n": "Cidatum",
+  "web": "https://ciudatum.com/",
+  "que_hace": "Plataforma de planificación urbana que visualiza datos dinámicos de la ciudad para anticipar riesgos de inversión (smart cities).",
+  "usuarios_obra": [
+   "inmobiliaria/mandante",
+   "estudios de factibilidad",
+   "municipios"
+  ],
+  "acceso": {
+   "tipo": "acuerdo",
+   "auth": null,
+   "doc_url": null,
+   "mcp": null,
+   "conf": "I"
+  },
+  "roles_plataforma": [],
+  "quien_autoriza": "Por acuerdo con LAB ICT (producto posiblemente inactivo)",
+  "por_obra": false,
+  "permisos": [
+   {
+    "id": "leer_capas_urbanas",
+    "etiqueta": "Ver capas de datos urbanos del entorno",
+    "nivel": "lectura",
+    "alcance": "por empresa",
+    "sensible": false,
+    "para_que": "¿Qué restricciones o riesgos urbanos tiene el terreno del proyecto?",
+    "scope_tecnico": null,
+    "conf": "I"
+   },
+   {
+    "id": "leer_indicadores_inversion",
+    "etiqueta": "Ver indicadores de riesgo de inversión por zona",
+    "nivel": "lectura",
+    "alcance": "por empresa",
+    "sensible": false,
+    "para_que": "¿Cómo evoluciona la zona donde está la obra?",
+    "scope_tecnico": null,
+    "conf": "I"
+   }
+  ],
+  "datos_personales": {
+   "hay": false,
+   "tipo": [],
+   "nota": "Datos territoriales agregados."
+  },
+  "pantallas": [
+   {
+    "fuente": "https://www.youtube.com/watch?v=VbT3mjcH4bg",
+    "que_se_ve": "Evento Construir Innovando (CChC, 2020) donde varias startups se presentan en 1 minuto; Ciudatum se menciona como «plataforma digital avanzada de planificación urbana»; sin interfaz visible."
+   }
+  ],
+  "videos": [
+   {
+    "url": "https://www.youtube.com/watch?v=VbT3mjcH4bg",
+    "titulo": "Proyectos innovadores en planificación urbana",
+    "canal": "Construir Innovando | CChC",
+    "visto": true
+   }
+  ],
+  "fuentes": [
+   {
+    "url": "https://ciudatum.com/",
+    "tipo": "web",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://www.youtube.com/watch?v=VbT3mjcH4bg",
+    "tipo": "youtube",
+    "fecha": "2026-12-08"
+   }
+  ],
+  "conf_global": "baja",
+  "notas": "Al 8-dic-2026 ciudatum.com redirige a /lander y a forsale.godaddy.com: el dominio está a la venta, el producto parece discontinuado. El nombre real es «Ciudatum» (el insumo dice «Cidatum»). Recomendación: marcar el conector como inactivo."
+ }
+]

@@ -1,0 +1,2487 @@
+[
+ {
+  "id": 90,
+  "n": "Trimble Connect",
+  "web": "https://connect.trimble.com",
+  "que_hace": "Nube de proyecto donde la oficina técnica sube modelos (IFC, Tekla, SketchUp), planos y documentos, y el equipo deja tareas (ToDo), comentarios e incidencias BCF sobre el modelo.",
+  "usuarios_obra": [
+   "oficina técnica",
+   "jefe de terreno",
+   "subcontratos (estructura, MEP)",
+   "mandante/ITO",
+   "proyectistas"
+  ],
+  "acceso": {
+   "tipo": "api_publica",
+   "auth": "OAuth 2.0",
+   "doc_url": "https://developer.trimble.com/docs/connect",
+   "mcp": "https://github.com/SimonTrim/trb-mcp-server-api (comunitario); también listado en Glama trimble-connect-mcp (nhantruong96, solo lectura por defecto); no hay MCP oficial de Trimble para Connect (el oficial de Trimble es de SketchUp)",
+   "conf": "V"
+  },
+  "roles_plataforma": [
+   {
+    "rol": "Administrador de proyecto (Admin)",
+    "puede": "Invitar usuarios por correo, crear grupos (Arquitectos, MEP, Mandante…), definir permisos por carpeta, borrar y configurar el proyecto."
+   },
+   {
+    "rol": "Usuario (User)",
+    "puede": "Ver y trabajar en las carpetas a las que su grupo tiene acceso; crear ToDo, comentarios y vistas."
+   },
+   {
+    "rol": "Permiso por carpeta (Full Access / Read only / No access)",
+    "puede": "Se asigna al equipo completo o a grupos/usuarios específicos, solo a la carpeta o a la carpeta y subcarpetas."
+   },
+   {
+    "rol": "Administrador de cuenta/licencia (Trimble ID corporativo)",
+    "puede": "Gestiona licencias; el acceso a API exige Trimble ID con dominio corporativo (no correo gratuito)."
+   }
+  ],
+  "quien_autoriza": "Cada usuario con su Trimble ID (OAuth de usuario); Alertín solo ve los proyectos y carpetas a los que ese usuario ya tiene acceso. El admin de proyecto debe invitar a la cuenta de Alertín y darle Read only en las carpetas que corresponda.",
+  "por_obra": true,
+  "permisos": [
+   {
+    "id": "leer_archivos",
+    "etiqueta": "Ver planos, modelos y documentos del proyecto",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Cuál es la última versión del plano de losa piso 3 y quién la subió?",
+    "scope_tecnico": "openid + nombre de la aplicación registrada (scope de app Trimble Identity); permiso de carpeta Read only",
+    "conf": "V"
+   },
+   {
+    "id": "leer_todos",
+    "etiqueta": "Ver tareas (ToDo) y su estado",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Qué tareas siguen abiertas para el subcontrato de estructura esta semana?",
+    "scope_tecnico": null,
+    "conf": "I"
+   },
+   {
+    "id": "leer_bcf",
+    "etiqueta": "Ver observaciones BCF sobre el modelo",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Qué observaciones de coordinación hay en el eje C?",
+    "scope_tecnico": null,
+    "conf": "V"
+   },
+   {
+    "id": "leer_actividad",
+    "etiqueta": "Ver actividad reciente del proyecto",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Qué cambió ayer en la carpeta de arquitectura?",
+    "scope_tecnico": null,
+    "conf": "V"
+   },
+   {
+    "id": "leer_equipo",
+    "etiqueta": "Ver integrantes y grupos del proyecto",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": true,
+    "para_que": "¿A quién de la constructora le asigno esta observación?",
+    "scope_tecnico": null,
+    "conf": "V"
+   },
+   {
+    "id": "proponer_todo",
+    "etiqueta": "Proponer una tarea (la aprueba una persona)",
+    "nivel": "propuesta",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "Dejar en borrador un ToDo a partir de un aviso por radio, para que el jefe de terreno lo confirme.",
+    "scope_tecnico": null,
+    "conf": "I"
+   }
+  ],
+  "datos_personales": {
+   "hay": true,
+   "tipo": [
+    "nombre, correo y empresa de los integrantes del proyecto",
+    "fecha de último acceso"
+   ],
+   "nota": "No maneja RUT, asistencia ni salud. Los datos de contacto del equipo son personales: Alertín los usa solo para asignar, no los repite fuera del proyecto."
+  },
+  "pantallas": [
+   {
+    "fuente": "https://www.youtube.com/watch?v=1NU1kSS2Gzw",
+    "que_se_ve": "Menú lateral Data / Activity / ToDo / Team / Settings. Pantalla Team con grupos (Architect, Consultant, Electrical, General Contractor, MEP, Owner), botón Invite (correo + grupo + rol User/Admin) y tabla Project members con columnas Status, Company, Email, Role (Admin/User), Last accessed. Diálogo Folder Permissions: acceso genérico del equipo + acceso por usuarios y grupos, aplicable a la carpeta o a subcarpetas."
+   },
+   {
+    "fuente": "https://www.youtube.com/watch?v=jpmVB15T8lM",
+    "que_se_ve": "Carpetas 01-Design a 06-Operate; Folder Permissions con 'Generic access for project team: Full Access' y mensaje 'Permission has been applied to all selected folders'."
+   }
+  ],
+  "videos": [
+   {
+    "url": "https://www.youtube.com/watch?v=1NU1kSS2Gzw",
+    "titulo": "Trimble Connect: Part 4 - User Group Permissions",
+    "canal": "Trimble Connect",
+    "visto": true
+   },
+   {
+    "url": "https://www.youtube.com/watch?v=jpmVB15T8lM",
+    "titulo": "Trimble Connect Skill Builder: Managing Folder Permissions",
+    "canal": "Trimble Building Construction",
+    "visto": true
+   }
+  ],
+  "fuentes": [
+   {
+    "url": "https://developer.trimble.com/docs/connect",
+    "tipo": "api",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://developer.trimble.com/docs/authentication/guides/authorization-code/",
+    "tipo": "docs",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://help.trimble.com/en/trimble-connect/trimble-connect/welcome-to-trimble-connect/trimble-connect-api-documentation-resources",
+    "tipo": "docs",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://www.trimble.com/en/products/trimble-connect/integrations",
+    "tipo": "web",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://glama.ai/mcp/servers/SimonTrim/trb-mcp-server-api",
+    "tipo": "web",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://glama.ai/mcp/servers/p6zpadwsoe",
+    "tipo": "web",
+    "fecha": "2026-12-08"
+   }
+  ],
+  "conf_global": "media",
+  "notas": "Trimble Identity (id.trimble.com) es OAuth 2.0/OIDC; la guía oficial dice que el scope es 'openid' más el nombre de la aplicación registrada en la Developer Console. Un agregador (apis.io) menciona un scope 'connect' para toda la API: no confirmado en docs oficiales, no usar sin probar. La API tiene 4 regiones (US, EU, APAC, AU). No hay scopes granulares de lectura: el mínimo privilegio se logra con una cuenta de servicio invitada como User con Read only por carpeta."
+ },
+ {
+  "id": 91,
+  "n": "Bentley iTwin",
+  "web": "https://www.bentley.com/software/itwin-platform/",
+  "que_hace": "Plataforma de gemelo digital de infraestructura: guarda los modelos (iModels), la realidad capturada (nubes de puntos, mallas), formularios e incidencias (Issues) de un proyecto, y es la base de SYNCHRO Control/Field y del Bentley Infrastructure Cloud.",
+  "usuarios_obra": [
+   "oficina técnica",
+   "jefe de terreno",
+   "planificación (SYNCHRO)",
+   "mandante/ITO",
+   "topografía"
+  ],
+  "acceso": {
+   "tipo": "api_publica",
+   "auth": "OAuth 2.0",
+   "doc_url": "https://developer.bentley.com/apis/",
+   "mcp": null,
+   "conf": "V"
+  },
+  "roles_plataforma": [
+   {
+    "rol": "Administrador de organización (Organization Administrator)",
+    "puede": "Administra todos los iTwins de la organización; puede invitar miembros y dueños aunque no sea miembro del iTwin."
+   },
+   {
+    "rol": "Dueño del iTwin (Owner)",
+    "puede": "Control total del iTwin: recibe todos los permisos y puede agregar otros dueños."
+   },
+   {
+    "rol": "Roles personalizados por iTwin",
+    "puede": "Cada iTwin define sus roles con una lista de permisos (p. ej. administration_invite_member, administration_manage_roles, imodels_webview, imodels_read, Forms_ViewAccess) y se asignan a usuarios o grupos."
+   },
+   {
+    "rol": "Permisos por iModel",
+    "puede": "Se pueden restringir por rol o por usuario a nivel de un iModel; si no se configuran, rigen los del iTwin."
+   },
+   {
+    "rol": "Miembro invitado externo",
+    "puede": "Usuario de otra organización que acepta la invitación y queda como miembro con el rol asignado."
+   }
+  ],
+  "quien_autoriza": "Cada usuario (OAuth de usuario con scope itwin-platform); lo que Alertín puede ver lo decide el dueño del iTwin o el administrador de la organización al asignarle un rol.",
+  "por_obra": true,
+  "permisos": [
+   {
+    "id": "leer_incidencias",
+    "etiqueta": "Ver incidencias y observaciones del proyecto",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Qué observaciones siguen abiertas en el tramo 2 del puente?",
+    "scope_tecnico": "itwin-platform + permiso Forms_ViewAccess en el iTwin",
+    "conf": "V"
+   },
+   {
+    "id": "leer_modelo",
+    "etiqueta": "Ver el modelo (iModel) en solo lectura",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Qué cota tiene la viga del eje 4 según el modelo coordinado?",
+    "scope_tecnico": "itwin-platform + permiso imodels_read (o imodels_webview para visualizar)",
+    "conf": "V"
+   },
+   {
+    "id": "leer_formularios",
+    "etiqueta": "Ver formularios de terreno (inspecciones, RFI)",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Se firmó la inspección de enfierradura del muro M-3?",
+    "scope_tecnico": "itwin-platform + Forms_ViewAccess",
+    "conf": "V"
+   },
+   {
+    "id": "leer_realidad",
+    "etiqueta": "Ver capturas de realidad (nubes de puntos, fotos aéreas)",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Cómo se veía el movimiento de tierra en el último vuelo?",
+    "scope_tecnico": "itwin-platform (permiso de Reality Data en el iTwin, nombre exacto no verificado)",
+    "conf": "I"
+   },
+   {
+    "id": "leer_miembros",
+    "etiqueta": "Ver integrantes y roles del proyecto",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": true,
+    "para_que": "¿Quién es el responsable de esta incidencia?",
+    "scope_tecnico": "itwin-platform",
+    "conf": "V"
+   },
+   {
+    "id": "proponer_incidencia",
+    "etiqueta": "Proponer una incidencia (la aprueba una persona)",
+    "nivel": "propuesta",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "Dejar en borrador una observación a partir de un aviso de terreno.",
+    "scope_tecnico": "itwin-platform + permiso de crear en Forms (nombre exacto no verificado)",
+    "conf": "I"
+   }
+  ],
+  "datos_personales": {
+   "hay": true,
+   "tipo": [
+    "nombre y correo de miembros",
+    "autor de incidencias y comentarios"
+   ],
+   "nota": "No maneja RUT, asistencia ni salud. iTwin IoT sí puede traer datos de sensores, pero no son datos personales salvo que se instalen sensores en personas."
+  },
+  "pantallas": [
+   {
+    "fuente": "https://www.youtube.com/watch?v=BZScZYW0mk4",
+    "que_se_ve": "SYNCHRO Control en construction.bentley.com: 'Register a project' (número, nombre, huso horario, ubicación del centro de datos, ubicación del proyecto en mapa), elección de plantilla de proyecto y 'Project team management' con pestañas Users/Roles y diálogo 'Add users'."
+   },
+   {
+    "fuente": "https://developer.bentley.com/apis/access-control-v2/operations/get-iTwin-roles",
+    "que_se_ve": "Documentación: roles por iTwin, dueños con todos los permisos, permiso administration_invite_member, Organization Administrator."
+   }
+  ],
+  "videos": [
+   {
+    "url": "https://www.youtube.com/watch?v=BZScZYW0mk4",
+    "titulo": "SYNCHRO Control: Create Project and Add Team Members",
+    "canal": "SYNCHRO Construction",
+    "visto": true
+   }
+  ],
+  "fuentes": [
+   {
+    "url": "https://developer.bentley.com/itwin-platform-scope-introduction/",
+    "tipo": "docs",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://developer.bentley.com/apis/overview/authorization",
+    "tipo": "docs",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://developer.bentley.com/apis/issues-v1/operations/get-project-issues/",
+    "tipo": "api",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://developer.bentley.com/apis/imodels-v2/operations/get-imodel-permissions/",
+    "tipo": "api",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://developer.bentley.com/apis/access-control-v2/operations/get-iTwin-roles",
+    "tipo": "api",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://www.bentley.com/en/infrastructure-ai/mcp-servers/",
+    "tipo": "web",
+    "fecha": "2026-12-08"
+   }
+  ],
+  "conf_global": "alta",
+  "notas": "Bentley unificó los scopes: hoy se pide un solo scope 'itwin-platform' (los scopes antiguos como issues:read quedaron obsoletos); el mínimo privilegio se controla con los permisos del rol en el iTwin, no con el scope. Bentley publica MCP oficiales (STAAD.Pro, MicroStation, ProjectWise, iTwin IoT para sensores, AssetWise, PLS-CADD), pero ninguno para iModels/Issues de la plataforma iTwin al 8-dic-2026. El de ProjectWise (documentos, respeta permisos) es el más cercano si la obra usa ProjectWise; se pide por formulario."
+ },
+ {
+  "id": 92,
+  "n": "Dalux",
+  "web": "https://www.dalux.com",
+  "que_hace": "Plataforma danesa de BIM en terreno: Dalux Box guarda planos y modelos (CDE), Dalux Field registra en el celular tareas, defectos, observaciones de seguridad, formularios y planes de inspección y ensayo sobre el plano o el modelo.",
+  "usuarios_obra": [
+   "oficina técnica",
+   "jefe de terreno",
+   "calidad (planes de inspección)",
+   "prevencionista",
+   "subcontratos",
+   "mandante/ITO"
+  ],
+  "acceso": {
+   "tipo": "api_publica",
+   "auth": "API key",
+   "doc_url": "https://app.swaggerhub.com/apis-docs/Dalux/DaluxBuild-api/4.16",
+   "mcp": "https://github.com/borgels/mcp-server-dalux (comunitario, no oficial; solo lectura por defecto)",
+   "conf": "V"
+  },
+  "roles_plataforma": [
+   {
+    "rol": "Administrador del perfil de empresa",
+    "puede": "Pide a Dalux activar la API (requiere licencia de empresa) y crea las 'API identities' en Ajustes, cada una con su API key de vigencia definida."
+   },
+   {
+    "rol": "Administradores de proyecto (grupo)",
+    "puede": "Gestionar usuarios, grupos y permisos del proyecto en Ajustes > Usuarios."
+   },
+   {
+    "rol": "Grupos de usuarios por plantilla o personalizados (p. ej. Constructora, Dirección de obra, OCT, Promotora, Responsable de obra)",
+    "puede": "Cada grupo tiene permisos por módulo; en Box, por carpeta: leer/subir archivos, enviar a edificios y ubicaciones (visor), publicar y compartir. Un usuario puede estar en varios grupos."
+   },
+   {
+    "rol": "Responsables de tareas (Field)",
+    "puede": "Empresas o usuarios asignados a tareas, defectos y formularios del proyecto."
+   }
+  ],
+  "quien_autoriza": "Administrador de la empresa en Dalux (activa la API con soporte y crea la API identity); el acceso de la key es a nivel del perfil de empresa, no de cada usuario.",
+  "por_obra": true,
+  "permisos": [
+   {
+    "id": "leer_tareas",
+    "etiqueta": "Ver tareas, defectos y observaciones de seguridad",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Cuántos defectos tiene abiertos el subcontrato eléctrico y cuál es el más antiguo?",
+    "scope_tecnico": "X-API-KEY · GET /5.2/projects/{projectId}/tasks",
+    "conf": "V"
+   },
+   {
+    "id": "leer_inspecciones",
+    "etiqueta": "Ver planes de inspección y ensayo y sus registros",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Ya se registró la inspección de hormigonado de la losa del bloque B?",
+    "scope_tecnico": "X-API-KEY · GET /1.2/projects/{projectId}/inspectionPlans, /2.1/.../inspectionPlanRegistrations, /1.2/.../testPlans",
+    "conf": "V"
+   },
+   {
+    "id": "leer_formularios",
+    "etiqueta": "Ver formularios de terreno",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Qué formularios de seguridad quedaron abiertos hoy?",
+    "scope_tecnico": "X-API-KEY · GET /2.2/projects/{projectId}/forms",
+    "conf": "V"
+   },
+   {
+    "id": "leer_planos",
+    "etiqueta": "Ver planos y documentos (Box)",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Cuál es la última revisión del plano de instalaciones sanitarias?",
+    "scope_tecnico": "X-API-KEY · GET /6.1/projects/{projectId}/file_areas/{fileAreaId}/files y .../revisions/{id}/content",
+    "conf": "V"
+   },
+   {
+    "id": "leer_cambios",
+    "etiqueta": "Ver qué cambió desde una fecha",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Qué pasó en la obra desde el lunes?",
+    "scope_tecnico": "X-API-KEY · GET /2.3/projects/{projectId}/tasks/changes",
+    "conf": "V"
+   },
+   {
+    "id": "leer_empresas_usuarios",
+    "etiqueta": "Ver empresas y usuarios del proyecto",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": true,
+    "para_que": "¿Qué empresa es responsable de este defecto?",
+    "scope_tecnico": "X-API-KEY · GET /3.1/projects/{projectId}/companies, /1.2/projects/{projectId}/users",
+    "conf": "V"
+   }
+  ],
+  "datos_personales": {
+   "hay": true,
+   "tipo": [
+    "nombre y correo de usuarios",
+    "fotos de terreno (pueden mostrar trabajadores)",
+    "autor de registros"
+   ],
+   "nota": "No maneja RUT, asistencia ni salud por diseño, pero las observaciones de seguridad y sus fotos pueden identificar trabajadores: tratarlas como dato personal (no reenviar fotos fuera del proyecto)."
+  },
+  "pantallas": [
+   {
+    "fuente": "https://www.youtube.com/watch?v=pc-onypKS4U",
+    "que_se_ve": "Dalux web (build.dalux.com), Box Pro: Ajustes > Usuarios con grupos (Administradores de proyecto, Box, Tareas, grupos personalizados Constructora, CSS, DF, DO, OCT, Promotora, Responsable Obra, Responsable Proyecto). Diálogo 'Editar grupo de usuarios' con miembros y permisos; íconos de permiso por carpeta: leer/subir, enviar a edificios y ubicaciones, publicar (martillo), compartir (mano). Permisos aplicables a carpeta o subcarpetas."
+   }
+  ],
+  "videos": [
+   {
+    "url": "https://www.youtube.com/watch?v=pc-onypKS4U",
+    "titulo": "CDE Dalux 01 - Usuarios y Perfiles",
+    "canal": "David Barco Moreno",
+    "visto": true
+   }
+  ],
+  "fuentes": [
+   {
+    "url": "https://api.swaggerhub.com/apis/Dalux/DaluxBuild-api/4.15",
+    "tipo": "api",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://support.dalux.com/hc/en-us/articles/20892369915292",
+    "tipo": "docs",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://support.dalux.com/hc/articles/9544314902556",
+    "tipo": "docs",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://github.com/borgels/mcp-server-dalux",
+    "tipo": "web",
+    "fecha": "2026-12-08"
+   }
+  ],
+  "conf_global": "alta",
+  "notas": "No hay OAuth ni scopes: una API key por 'API identity' en el header X-API-KEY; la base URL la entrega soporte de Dalux. Las keys antiguas del perfil de empresa expiraron el 28-feb-2026; hoy se crean por API identity con vigencia. La API de Build es casi toda de lectura (no crea tareas ni formularios; sí sube archivos y crea proyectos/empresas), lo que calza con 'Alertín propone': las propuestas quedan fuera de Dalux hasta que una persona las registre. Sin webhooks."
+ },
+ {
+  "id": 93,
+  "n": "Fieldwire",
+  "web": "https://www.fieldwire.com",
+  "que_hace": "App de terreno (Hilti) donde el equipo ve los planos en el celular y crea tareas, observaciones, punch list, formularios, fotos y RFI sobre el plano, asignadas a cada subcontrato.",
+  "usuarios_obra": [
+   "jefe de terreno",
+   "capataz",
+   "subcontratos",
+   "oficina técnica",
+   "calidad",
+   "mandante/ITO (como seguidor)"
+  ],
+  "acceso": {
+   "tipo": "api_publica",
+   "auth": "token",
+   "doc_url": "https://developers.fieldwire.com/docs/authentication",
+   "mcp": "Sin MCP oficial ni repositorio comunitario verificado; Truto ofrece un MCP generado sobre la API (comercial): https://truto.one/blog/connect-fieldwire-to-chatgpt-automate-field-reports-project-tasks/",
+   "conf": "V"
+  },
+  "roles_plataforma": [
+   {
+    "rol": "Account owner (dueño de cuenta, uno solo)",
+    "puede": "Acceso total a plantillas, todos los proyectos y personas de la cuenta; puede pedir acceso de desarrollador y generar tokens de API."
+   },
+   {
+    "rol": "Account manager",
+    "puede": "Ver e invitarse a cualquier proyecto de la cuenta, gestionar plantillas; también puede generar tokens de API en Account > API Settings."
+   },
+   {
+    "rol": "Account user",
+    "puede": "Ver solo los proyectos a los que lo invitan; los proyectos que crea quedan en la cuenta."
+   },
+   {
+    "rol": "Project user",
+    "puede": "Solo proyectos a los que lo invitan; típico de terceros externos a la empresa."
+   },
+   {
+    "rol": "Admin de proyecto",
+    "puede": "Subir y gestionar planos y especificaciones, configurar estados y categorías de tareas, borrar tareas ajenas, controlar acceso por carpeta, invitar personas, ver configuración y papelera."
+   },
+   {
+    "rol": "Member de proyecto",
+    "puede": "Ver todo y crear tareas y markups; solo borra lo propio; genera reportes."
+   },
+   {
+    "rol": "Follower de proyecto",
+    "puede": "Visibilidad limitada: ve solo las tareas donde es responsable u observador, markups privados, sin reportes."
+   }
+  ],
+  "quien_autoriza": "Administrador de la empresa en Fieldwire (account owner o account manager), y solo si la cuenta tiene API habilitada (contrato Enterprise o complemento de API vendido por Fieldwire para Pro/Business/Business Plus).",
+  "por_obra": true,
+  "permisos": [
+   {
+    "id": "leer_tareas",
+    "etiqueta": "Ver tareas, observaciones y punch list",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Qué observaciones tiene abiertas el subcontrato de tabiquería en el piso 5?",
+    "scope_tecnico": "Bearer JWT (de POST /api_keys/jwt con api_token); sin scopes",
+    "conf": "V"
+   },
+   {
+    "id": "leer_planos",
+    "etiqueta": "Ver planos y sus versiones",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Cuál es la versión vigente del plano A2.01?",
+    "scope_tecnico": null,
+    "conf": "I"
+   },
+   {
+    "id": "leer_formularios",
+    "etiqueta": "Ver formularios y reportes diarios",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Se llenó el reporte diario de ayer y qué dice del clima?",
+    "scope_tecnico": null,
+    "conf": "I"
+   },
+   {
+    "id": "leer_fotos",
+    "etiqueta": "Ver fotos de terreno",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": true,
+    "para_que": "Mostrame las fotos de la filtración del shaft 3.",
+    "scope_tecnico": null,
+    "conf": "I"
+   },
+   {
+    "id": "leer_rfi",
+    "etiqueta": "Ver RFI y su estado",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Ya respondió el arquitecto la consulta por el vano de la escalera?",
+    "scope_tecnico": null,
+    "conf": "I"
+   },
+   {
+    "id": "proponer_tarea",
+    "etiqueta": "Proponer una tarea (la aprueba una persona)",
+    "nivel": "propuesta",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "Dejar una tarea en borrador a partir de un aviso por radio para que el jefe de terreno la publique.",
+    "scope_tecnico": null,
+    "conf": "I"
+   }
+  ],
+  "datos_personales": {
+   "hay": true,
+   "tipo": [
+    "nombre, correo, teléfono y empresa de usuarios",
+    "fotos de terreno",
+    "ubicación sobre el plano de tareas"
+   ],
+   "nota": "No maneja RUT, asistencia ni salud. Las fotos pueden mostrar trabajadores."
+  },
+  "pantallas": [
+   {
+    "fuente": "https://www.youtube.com/watch?v=P2G7dbg8cNw",
+    "que_se_ve": "Pestaña People de la cuenta con columna Account role; vista Account Manager con 'Other account projects'; vista Admin con Plans (New plan, New folder, Actions), menú lateral Plans/Specifications/Tasks/Photos/Forms/Files/3D Models y categorías de tareas; vista Member & Follower sin botones de subir; Specifications con 'Select files to upload' solo para Admin."
+   }
+  ],
+  "videos": [
+   {
+    "url": "https://www.youtube.com/watch?v=P2G7dbg8cNw",
+    "titulo": "Permissions in Fieldwire",
+    "canal": "Fieldwire by Hilti",
+    "visto": true
+   }
+  ],
+  "fuentes": [
+   {
+    "url": "https://developers.fieldwire.com/docs/authentication",
+    "tipo": "api",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://developers.fieldwire.com/reference/generate_jwt_for_api_key",
+    "tipo": "api",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://help.fieldwire.com/hc/en-us/articles/205097173",
+    "tipo": "docs",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://www.fieldwire.com/integrations/fieldwire/api/",
+    "tipo": "web",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://truto.one/blog/connect-fieldwire-to-chatgpt-automate-field-reports-project-tasks/",
+    "tipo": "web",
+    "fecha": "2026-12-08"
+   }
+  ],
+  "conf_global": "media",
+  "notas": "No hay OAuth ni scopes: un API token (refresh token) generado en Account > API Settings se canjea en POST https://client-api.super.fieldwire.com/api_keys/jwt por un JWT de vida corta; las llamadas de proyecto van al host regional (client-api.us.fieldwire.com en el ejemplo; EU no documentado en esa página). Que el token herede los permisos de proyecto del usuario que lo genera es inferido, no documentado: para mínimo privilegio, generarlo desde un usuario de servicio invitado como Follower o Member a las obras necesarias. Los endpoints exactos de planos, formularios y RFI no se verificaron uno por uno (I)."
+ },
+ {
+  "id": 94,
+  "n": "Oracle Aconex",
+  "web": "https://www.oracle.com/construction-engineering/aconex/",
+  "que_hace": "Entorno común de datos de megaproyectos: registro único de documentos y planos con control de versiones, correspondencia formal (mail) entre empresas con trazabilidad inalterable, flujos de revisión y transmittals.",
+  "usuarios_obra": [
+   "control documental",
+   "oficina técnica",
+   "mandante/ITO",
+   "proyectistas",
+   "contratistas y subcontratos de megaproyectos (minería, energía, infraestructura)"
+  ],
+  "acceso": {
+   "tipo": "api_publica",
+   "auth": "OAuth 2.0",
+   "doc_url": "https://help.aconex.com/apis/getting-started-with-apis/",
+   "mcp": null,
+   "conf": "V"
+  },
+  "roles_plataforma": [
+   {
+    "rol": "Org Admin (administrador de organización)",
+    "puede": "Gestiona configuración de Aconex de su organización, crea y deshabilita usuarios y les asigna roles."
+   },
+   {
+    "rol": "Project Admin",
+    "puede": "Administra la configuración del proyecto para su organización (roles, permisos, campos)."
+   },
+   {
+    "rol": "Document Admin",
+    "puede": "Pensado para control documental: marcar documentos confidenciales y cargas masivas."
+   },
+   {
+    "rol": "Basic+",
+    "puede": "Rol por defecto: funciones que usa la mayoría (registrar, transmitir, flujos)."
+   },
+   {
+    "rol": "Basic",
+    "puede": "Acceso de entrada: buscar y enviar mail."
+   },
+   {
+    "rol": "Lobby Admin (Oracle Construction and Engineering Lobby)",
+    "puede": "Crea, edita o borra los clientes OAuth de la organización."
+   }
+  ],
+  "quien_autoriza": "Administrador de la empresa (Lobby Admin registra el cliente OAuth y define qué organizaciones lo usan); en ejecución, cada llamada queda limitada a los proyectos y datos a los que tiene acceso el usuario (USER_NOT_ON_PROJECT si no está en la obra).",
+  "por_obra": true,
+  "permisos": [
+   {
+    "id": "leer_registro_documentos",
+    "etiqueta": "Ver el registro de documentos y planos",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Cuál es la revisión aprobada del plano de fundaciones del chancador?",
+    "scope_tecnico": "Token OAuth de Lobby; API Documents (sin scopes granulares documentados)",
+    "conf": "V"
+   },
+   {
+    "id": "leer_correspondencia",
+    "etiqueta": "Ver correspondencia (mail) del proyecto",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": true,
+    "para_que": "¿El mandante respondió la carta por el atraso del hormigonado?",
+    "scope_tecnico": "API Mail",
+    "conf": "V"
+   },
+   {
+    "id": "leer_tareas",
+    "etiqueta": "Ver tareas y flujos de revisión pendientes",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Qué documentos están esperando revisión de la ITO hace más de 5 días?",
+    "scope_tecnico": "API Tasks / Workflows",
+    "conf": "I"
+   },
+   {
+    "id": "leer_proyecto",
+    "etiqueta": "Ver datos del proyecto",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Qué proyectos de la empresa están en Aconex?",
+    "scope_tecnico": "API Projects",
+    "conf": "V"
+   },
+   {
+    "id": "leer_directorio",
+    "etiqueta": "Ver el directorio de empresas y personas",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": true,
+    "para_que": "¿Quién es el control documental del contratista eléctrico?",
+    "scope_tecnico": "API Directory",
+    "conf": "V"
+   },
+   {
+    "id": "proponer_mail",
+    "etiqueta": "Proponer un borrador de correspondencia (lo envía una persona)",
+    "nivel": "propuesta",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "Preparar el texto de una carta formal para que el administrador de contrato la revise y la envíe él.",
+    "scope_tecnico": null,
+    "conf": "I"
+   }
+  ],
+  "datos_personales": {
+   "hay": true,
+   "tipo": [
+    "nombre, correo, teléfono, empresa y cargo (directorio)",
+    "contenido de correspondencia formal"
+   ],
+   "nota": "La correspondencia puede tocar temas contractuales y de personas (reclamos, accidentes): tratarla como sensible. Sin RUT ni asistencia."
+  },
+  "pantallas": [
+   {
+    "fuente": "https://www.youtube.com/watch?v=aNJqySL2sU4",
+    "que_se_ve": "Láminas 'Standard user roles': Basic (buscar y enviar mail), Basic+ (rol por defecto), Document Admin (documentos confidenciales y carga masiva), Project Admin, Org Admin; captura del help center describiendo Organization Administrator (gestiona configuración y asigna roles)."
+   }
+  ],
+  "videos": [
+   {
+    "url": "https://www.youtube.com/watch?v=aNJqySL2sU4",
+    "titulo": "ACONEX USER ROLES I BASIC-BASIC+DOCUMENT ADMIN-PROJECT ADMIN I ORG ADMIN",
+    "canal": "LEARNING AND EARNING TIPS",
+    "visto": true
+   }
+  ],
+  "fuentes": [
+   {
+    "url": "https://help.aconex.com/apis/getting-started-with-apis/",
+    "tipo": "docs",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://help.aconex.com/apis/what-type-of-oauth-integration-should-i-register/",
+    "tipo": "docs",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://help.aconex.com/apis/implement-smart-construction-platform-oauth/",
+    "tipo": "docs",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://help.aconex.com/apis/create-an-oauth-client/",
+    "tipo": "docs",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://nango.dev/docs/api-integrations/oracle-aconex/how-to-register-your-own-oracle-aconex-oauth-app",
+    "tipo": "docs",
+    "fecha": "2026-12-08"
+   }
+  ],
+  "conf_global": "media",
+  "notas": "OAuth 2.0 con Oracle Construction and Engineering Lobby como servidor de autorización; host único api.aconex.com. Tipos: Non-Interactive (recomendado, aserción firmada con certificado), User-Bound (una cuenta Lobby), Web Server y Installed (PKCE). No se documentan scopes granulares: el mínimo privilegio se logra con un usuario Basic/Basic+ en las obras que correspondan. Toda integración debe registrarse con Oracle; las Integration IDs de Basic Auth se retiran a comienzos de 2027. No se encontró MCP oficial ni comunitario."
+ },
+ {
+  "id": 95,
+  "n": "Oracle Primavera P6",
+  "web": "https://www.oracle.com/construction-engineering/primavera-p6/",
+  "que_hace": "Programa de la obra (carta Gantt con ruta crítica): actividades, duraciones, holguras, recursos, línea base y avance; estándar en minería, energía e infraestructura. Existe como P6 EPPM (web/nube) y P6 Professional (escritorio, exporta XER/XML).",
+  "usuarios_obra": [
+   "planificación / control de proyectos",
+   "administrador de contrato",
+   "jefe de terreno (consulta)",
+   "mandante/ITO"
+  ],
+  "acceso": {
+   "tipo": "api_publica",
+   "auth": "OAuth 2.0",
+   "doc_url": "https://docs.oracle.com/cd/G18294_01/English/Integration_Documentation/rest_api/D99926.html",
+   "mcp": "Comunitarios: https://pypi.org/project/p6xer-mcp-server (osama-ata, lee archivos XER), https://glama.ai/mcp/servers/paulieb89/pyp6xer-mcp (XER), https://mcpservers.org/servers/shamshirialireza/p6-mcp (XER y P6 EPPM vivo), https://glama.ai/mcp/servers/nizarhamza/p6-mcp (lee y escribe la base de P6, Windows). No hay MCP oficial de Oracle.",
+   "conf": "V"
+  },
+  "roles_plataforma": [
+   {
+    "rol": "Admin Superuser (perfil global)",
+    "puede": "Acceso completo a datos globales y a todos los proyectos; único que puede asignar Project Superuser. Oracle recomienda limitarlo."
+   },
+   {
+    "rol": "Perfiles de seguridad globales personalizados",
+    "puede": "Controlan acceso a información de toda la aplicación (recursos, códigos globales, OBS)."
+   },
+   {
+    "rol": "Project Superuser (perfil de proyecto)",
+    "puede": "Acceso completo a los elementos de un proyecto."
+   },
+   {
+    "rol": "Perfiles de seguridad de proyecto personalizados (p. ej. solo lectura)",
+    "puede": "Se asignan al usuario junto con un elemento del OBS; el usuario ve las actividades, riesgos e incidencias de los WBS cuyo responsable está dentro de ese OBS."
+   },
+   {
+    "rol": "Acceso a módulos (module access)",
+    "puede": "Define qué aplicaciones de P6 puede usar la cuenta (web, Professional, web services)."
+   }
+  ],
+  "quien_autoriza": "Administrador de la empresa en P6 (Admin Superuser o administrador de la instancia), que crea la cuenta de servicio, le da acceso al módulo de web services y un perfil de proyecto de solo lectura sobre el OBS de la obra.",
+  "por_obra": true,
+  "permisos": [
+   {
+    "id": "leer_actividades",
+    "etiqueta": "Ver actividades del programa, fechas y holguras",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Qué actividades críticas parten la próxima semana y cuánta holgura tiene la losa del piso 8?",
+    "scope_tecnico": "OAuth token de /p6ws/oauth/token (ROPC o JWT User Assertion); perfil de proyecto de solo lectura vía OBS; sin scopes granulares",
+    "conf": "V"
+   },
+   {
+    "id": "leer_avance",
+    "etiqueta": "Ver avance real contra línea base",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Cuántos días de atraso tiene la obra gruesa contra la línea base?",
+    "scope_tecnico": null,
+    "conf": "I"
+   },
+   {
+    "id": "leer_wbs",
+    "etiqueta": "Ver la estructura del proyecto (EPS/WBS) y responsables",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Qué partidas tiene a cargo el subcontrato de montaje?",
+    "scope_tecnico": null,
+    "conf": "I"
+   },
+   {
+    "id": "leer_recursos",
+    "etiqueta": "Ver recursos asignados (cuadrillas, equipos)",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": true,
+    "para_que": "¿Cuántas cuadrillas de moldaje están planificadas para el jueves?",
+    "scope_tecnico": null,
+    "conf": "I"
+   },
+   {
+    "id": "leer_xer",
+    "etiqueta": "Leer el archivo XER/XML exportado del programa",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "Responder sobre el programa cuando la empresa no da acceso a la API y solo comparte la exportación semanal.",
+    "scope_tecnico": "archivo .xer (sin autenticación; lo sube una persona)",
+    "conf": "V"
+   },
+   {
+    "id": "proponer_actualizacion",
+    "etiqueta": "Proponer un cambio de avance o fecha (lo carga el planificador)",
+    "nivel": "propuesta",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "Sugerir el % de avance de una actividad según lo reportado por radio, para que planificación lo apruebe.",
+    "scope_tecnico": null,
+    "conf": "I"
+   }
+  ],
+  "datos_personales": {
+   "hay": true,
+   "tipo": [
+    "nombres de recursos humanos y responsables",
+    "tarifas de recursos (costos) si están cargadas"
+   ],
+   "nota": "Si los recursos son personas con tarifa, es dato personal y financiero: Alertín no debe leer costos ni tarifas (excluirlos del perfil)."
+  },
+  "pantallas": [],
+  "videos": [
+   {
+    "url": "https://www.youtube.com/watch?v=gDwd545sc2o",
+    "titulo": "Security Profiles",
+    "canal": "Ian Moore",
+    "visto": true
+   }
+  ],
+  "fuentes": [
+   {
+    "url": "https://docs.oracle.com/cd/G18294_01/English/Integration_Documentation/rest_api/D99926.html",
+    "tipo": "api",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://docs.oracle.com/cd/G18294_01/English/Integration_Documentation/p6_eppm_web_services_programming/102895.htm",
+    "tipo": "api",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://docs.oracle.com/cd/G18294_01/English/Admin/p6_eppm_application_admin/6928.htm",
+    "tipo": "docs",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://docs.oracle.com/cd/F88966_01/English/Admin/p6_eppm_application_admin/6879.htm",
+    "tipo": "docs",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://docs.oracle.com/cd/G48897_01/p6help/en/36451.htm",
+    "tipo": "docs",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://pypi.org/project/p6xer-mcp-server",
+    "tipo": "web",
+    "fecha": "2026-12-08"
+   }
+  ],
+  "conf_global": "media",
+  "notas": "Video 'Security Profiles' (Ian Moore) resultó ser de Salesforce, no de P6: se miró y se descarta como evidencia de pantalla. No se encontró un video de P6 útil sobre seguridad en esta pasada. P6 EPPM REST: token en /p6ws/oauth/token (ROPC con usuario/clave o JWT User Assertion con identity domain/SAML), luego Bearer; la autorización es de aplicación (perfil + OBS), devuelve 401/404 si no tiene acceso. No hay scopes OAuth granulares. En Chile muchas obras solo tienen P6 Professional: el camino realista es el XER exportado, que los MCP comunitarios ya leen."
+ },
+ {
+  "id": 96,
+  "n": "Catenda",
+  "web": "https://catenda.com",
+  "que_hace": "Entorno común de datos openBIM (ex bimsync): aloja modelos IFC, planos y documentos con estados ISO 19650, flujos de aprobación y observaciones BCF (topics) asignadas sobre el modelo 3D.",
+  "usuarios_obra": [
+   "oficina técnica",
+   "coordinador BIM",
+   "proyectistas",
+   "mandante/ITO",
+   "jefe de terreno (consulta del modelo)"
+  ],
+  "acceso": {
+   "tipo": "api_publica",
+   "auth": "OAuth 2.0",
+   "doc_url": "https://api.catenda.com/developers/reference/api/v2",
+   "mcp": "Oficial en acceso anticipado: Catenda AI Connect (servidor MCP abierto sobre IFC, BCF, estados ISO 19650 y Catenda Duo) https://catenda.com/products/catenda-ai",
+   "conf": "V"
+  },
+  "roles_plataforma": [
+   {
+    "rol": "Owner (dueño del proyecto)",
+    "puede": "Control total del proyecto."
+   },
+   {
+    "rol": "Administrator",
+    "puede": "Configura el proyecto, campos personalizados de topics, accesos y equipos; solo un administrador puede invitar a otro administrador. Catenda advierte darlo con cuidado."
+   },
+   {
+    "rol": "Member",
+    "puede": "Trabaja en el proyecto según los equipos a los que pertenece; ve lo que esos equipos tienen habilitado."
+   },
+   {
+    "rol": "Equipos (teams)",
+    "puede": "Controlan el acceso a documentos, modelos y otras áreas; equipos de administradores (naranjo) y de miembros (verde). Un miembro puede estar en varios equipos."
+   }
+  ],
+  "quien_autoriza": "Cada usuario (OAuth authorization code con PKCE en nombre del usuario); Alertín ve lo que ese usuario ve. El administrador del proyecto decide en qué equipos queda la cuenta de Alertín.",
+  "por_obra": true,
+  "permisos": [
+   {
+    "id": "leer_topics_bcf",
+    "etiqueta": "Ver observaciones BCF (topics) y su estado",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Qué observaciones de coordinación siguen abiertas para el piso 2 y quién las tiene?",
+    "scope_tecnico": "Token OAuth (api.catenda.com/oauth2/token); BCF API; sin scopes documentados",
+    "conf": "V"
+   },
+   {
+    "id": "leer_modelos",
+    "etiqueta": "Ver modelos IFC y propiedades de elementos",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿De qué material es el muro M-12 según el modelo?",
+    "scope_tecnico": null,
+    "conf": "V"
+   },
+   {
+    "id": "leer_documentos",
+    "etiqueta": "Ver documentos y planos con su estado (ISO 19650)",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿El plano de estructuras ya está en estado Publicado o sigue en revisión?",
+    "scope_tecnico": null,
+    "conf": "V"
+   },
+   {
+    "id": "leer_aprobaciones",
+    "etiqueta": "Ver flujos de aprobación pendientes",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Qué documentos están esperando aprobación del mandante?",
+    "scope_tecnico": null,
+    "conf": "I"
+   },
+   {
+    "id": "leer_miembros",
+    "etiqueta": "Ver integrantes y equipos del proyecto",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": true,
+    "para_que": "¿A qué equipo le corresponde esta observación?",
+    "scope_tecnico": null,
+    "conf": "V"
+   },
+   {
+    "id": "proponer_topic",
+    "etiqueta": "Proponer una observación BCF (la publica una persona)",
+    "nivel": "propuesta",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "Preparar una observación con ubicación en el modelo a partir de un aviso de terreno.",
+    "scope_tecnico": null,
+    "conf": "I"
+   }
+  ],
+  "datos_personales": {
+   "hay": true,
+   "tipo": [
+    "nombre y correo de miembros",
+    "autor y responsable de observaciones"
+   ],
+   "nota": "Sin RUT, asistencia ni salud."
+  },
+  "pantallas": [
+   {
+    "fuente": "https://www.youtube.com/watch?v=K1bzU39rWho",
+    "que_se_ve": "Catenda Hub: menú lateral (Dashboard, Models, Topics, Documents, Libraries, Notifications, Settings); Settings > Members > 'Create invitations' (correo, rol, equipo, mensaje 'Invitation to project'), invitaciones pendientes; creación de equipo 'New team' con miembros y permisos del equipo."
+   },
+   {
+    "fuente": "https://www.youtube.com/watch?v=nEvbGO-rF1k",
+    "que_se_ve": "Topics BCF: crear con '+', fecha de vencimiento, campos personalizados definidos por el administrador del proyecto, crear topic desde vista 3D, lista con filtros por estado, tipo, prioridad y responsable."
+   }
+  ],
+  "videos": [
+   {
+    "url": "https://www.youtube.com/watch?v=K1bzU39rWho",
+    "titulo": "Catenda Hub | Add Members & Create Teams",
+    "canal": "Catenda",
+    "visto": true
+   },
+   {
+    "url": "https://www.youtube.com/watch?v=nEvbGO-rF1k",
+    "titulo": "Catenda Hub | Create, Assign & Manage Topics (BCF)",
+    "canal": "Catenda",
+    "visto": true
+   }
+  ],
+  "fuentes": [
+   {
+    "url": "https://developers.catenda.com/authentication",
+    "tipo": "api",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://api.catenda.com/developers/reference/api/v2",
+    "tipo": "api",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://support.catenda.com/en/articles/8967083-access-control-levels",
+    "tipo": "docs",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://support.catenda.com/en/articles/4670291-members-page",
+    "tipo": "docs",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://support.catenda.com/en/articles/4670263-inviting-members",
+    "tipo": "docs",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://catenda.com/products/catenda-ai",
+    "tipo": "web",
+    "fecha": "2026-12-08"
+   }
+  ],
+  "conf_global": "alta",
+  "notas": "OAuth 2.0 (authorize y token en api.catenda.com/oauth2/, antes api.bimsync.com) con authorization code + PKCE, client credentials y refresh token; no se encontraron scopes granulares publicados. Implementa las APIs abiertas de buildingSMART (BCF API), lo que lo hace natural para Alertín. Catenda anuncia un MCP propio (Catenda AI Connect) en acceso anticipado: verificar disponibilidad antes de prometerlo."
+ },
+ {
+  "id": 97,
+  "n": "MS Project · Excel",
+  "web": "https://www.microsoft.com/microsoft-365/project",
+  "que_hace": "El programa de obra (Gantt en MS Project de escritorio, archivo .mpp) y las planillas Excel de avance, cubicaciones y control que circulan en casi toda obra; normalmente viven en OneDrive, SharePoint o Teams de la constructora.",
+  "usuarios_obra": [
+   "planificación / oficina técnica",
+   "administrador de obra",
+   "jefe de terreno",
+   "mandante/ITO (recibe el programa)"
+  ],
+  "acceso": {
+   "tipo": "api_publica",
+   "auth": "OAuth 2.0",
+   "doc_url": "https://learn.microsoft.com/en-us/graph/permissions-reference",
+   "mcp": "Sin MCP oficial de Microsoft para Office/Project; comunitario https://github.com/softeria/ms-365-mcp-server (Graph, incluye Excel). Para .mpp no se encontró MCP: hay que exportar a XML/CSV/Excel.",
+   "conf": "V"
+  },
+  "roles_plataforma": [
+   {
+    "rol": "Administrador global / de aplicaciones de Microsoft Entra ID",
+    "puede": "Registra la app y da consentimiento de administrador a permisos que lo exigen (Files.Read.All de aplicación, Sites.Read.All, Sites.Selected)."
+   },
+   {
+    "rol": "Administrador de SharePoint / dueño del sitio",
+    "puede": "Con Sites.Selected o Files.SelectedOperations.Selected, decide qué sitio, biblioteca o archivo específico ve la app y con qué permiso."
+   },
+   {
+    "rol": "Usuario (dueño o editor del archivo)",
+    "puede": "Puede consentir permisos delegados sin admin (Files.Read, Files.Read.All delegado) si la política del tenant lo permite; la app ve lo que él ve."
+   },
+   {
+    "rol": "Lector (solo lectura en SharePoint/OneDrive)",
+    "puede": "Ver el archivo compartido sin editarlo."
+   }
+  ],
+  "quien_autoriza": "Administrador de la empresa en Microsoft 365 (Entra ID) para acceso de la organización o por sitio (recomendado: Sites.Selected sobre el sitio de la obra); cada usuario, si solo se usan permisos delegados sobre sus propios archivos.",
+  "por_obra": true,
+  "permisos": [
+   {
+    "id": "leer_archivo_programa",
+    "etiqueta": "Leer el programa de obra y planillas de la carpeta de la obra",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Qué actividades del programa vencen esta semana y cuáles van atrasadas?",
+    "scope_tecnico": "Sites.Selected (permiso read concedido solo al sitio de la obra) o Files.SelectedOperations.Selected",
+    "conf": "V"
+   },
+   {
+    "id": "leer_archivos_usuario",
+    "etiqueta": "Leer los archivos que el usuario comparte con Alertín",
+    "nivel": "lectura",
+    "alcance": "personal",
+    "sensible": false,
+    "para_que": "¿Cuánto avance tiene la partida de tabiques en la planilla del jefe de terreno?",
+    "scope_tecnico": "Files.Read (delegado, sin consentimiento de admin)",
+    "conf": "V"
+   },
+   {
+    "id": "leer_excel_tablas",
+    "etiqueta": "Leer tablas y hojas de Excel",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Cuántos m3 de hormigón se cubicaron para el piso 6?",
+    "scope_tecnico": "Files.Read / Sites.Selected + Excel REST de Graph (/workbook)",
+    "conf": "V"
+   },
+   {
+    "id": "leer_mpp_exportado",
+    "etiqueta": "Leer el programa exportado de MS Project (XML/Excel)",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "Responder sobre fechas y ruta crítica cuando el programa solo existe como .mpp de escritorio.",
+    "scope_tecnico": "archivo exportado (sin API; .mpp no se lee por Graph)",
+    "conf": "I"
+   },
+   {
+    "id": "proponer_planilla",
+    "etiqueta": "Proponer actualizaciones en una copia de la planilla (la confirma una persona)",
+    "nivel": "propuesta",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "Dejar una versión sugerida del avance semanal para que planificación la revise.",
+    "scope_tecnico": "Files.ReadWrite sobre una carpeta de propuestas (solo si se justifica)",
+    "conf": "I"
+   }
+  ],
+  "datos_personales": {
+   "hay": true,
+   "tipo": [
+    "depende del archivo: Excel de obra puede traer RUT, asistencia, sueldos o tratos de trabajadores"
+   ],
+   "nota": "Riesgo alto de sobreacceso: Files.Read.All o Sites.Read.All abren TODO el tenant (RR.HH., finanzas). Usar Sites.Selected o una carpeta compartida específica de la obra."
+  },
+  "pantallas": [
+   {
+    "fuente": "https://www.youtube.com/watch?v=2EiKymBZISs",
+    "que_se_ve": "Láminas de Microsoft: permisos delegados ('acceso en nombre de un usuario') vs de aplicación ('acceso sin usuario'); los de aplicación requieren consentimiento de administrador, se preconfiguran en el registro y usan client_credentials con scope .default; portal de Azure/Entra con el registro de la app 'AppPermissionDemo'."
+   }
+  ],
+  "videos": [
+   {
+    "url": "https://www.youtube.com/watch?v=2EiKymBZISs",
+    "titulo": "Overview of application permissions and using Graph API with application permissions",
+    "canal": "Microsoft | Microsoft Helps",
+    "visto": true
+   }
+  ],
+  "fuentes": [
+   {
+    "url": "https://learn.microsoft.com/en-us/graph/permissions-reference",
+    "tipo": "api",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://techcommunity.microsoft.com/blog/plannerblog/microsoft-project-online-is-retiring-what-you-need-to-know/4450558",
+    "tipo": "noticia",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://mc.merill.net/message/MC1478955",
+    "tipo": "noticia",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://github.com/softeria/ms-365-mcp-server",
+    "tipo": "web",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://www.activepieces.com/blog/microsoft-office-mcp-servers-for-ai-agents-2026",
+    "tipo": "web",
+    "fecha": "2026-12-08"
+   }
+  ],
+  "conf_global": "alta",
+  "notas": "Project Online se retiró el 30-sep-2026 (Microsoft MC1148537/MC1478955): ya no hay API de Project Online; MS Project de escritorio sigue y Microsoft empuja a Planner. Scopes Graph verificados: Files.Read (delegado, sin admin), Files.Read.All (delegado sin admin; de aplicación con admin), Sites.Read.All (de aplicación con admin), Sites.Selected y Files.SelectedOperations.Selected (acceso solo a sitios/archivos que configura SharePoint). El .mpp no se lee por Graph: pedir exportación a XML o Excel."
+ },
+ {
+  "id": 98,
+  "n": "IFC · BCF",
+  "web": "https://www.buildingsmart.org",
+  "que_hace": "No es un software: son los estándares abiertos de buildingSMART. IFC es el archivo del modelo BIM (elementos, materiales, cantidades) e IDS los requisitos de información; BCF son las observaciones sobre el modelo (topic con vista, comentario y responsable), como archivo .bcfzip o por la BCF API de un CDE.",
+  "usuarios_obra": [
+   "oficina técnica",
+   "coordinador BIM",
+   "proyectistas",
+   "mandante/ITO",
+   "jefe de terreno (consulta)"
+  ],
+  "acceso": {
+   "tipo": "export",
+   "auth": "OAuth 2.0",
+   "doc_url": "https://github.com/buildingSMART/BCF-API",
+   "mcp": "Comunitarios (sin oficial de buildingSMART): https://www.npmjs.com/package/ifc-mcp (lee y crea IFC, aplica vistas BCF), https://pypi.org/project/ifcopenshell-mcp/, https://github.com/JotaDeRodriguez/Bonsai_mcp, https://github.com/Show2Instruct/ifc-bonsai-mcp",
+   "conf": "V"
+  },
+  "roles_plataforma": [
+   {
+    "rol": "Servidor BCF API (el CDE que la implementa: Catenda, Trimble Connect, ACC, etc.)",
+    "puede": "Declara en GET /foundation/{version}/auth sus URL OAuth2 (oauth2_auth_url, oauth2_token_url), flujos soportados y si acepta HTTP Basic."
+   },
+   {
+    "rol": "Usuario con project_actions",
+    "puede": "Acciones permitidas en el proyecto que el servidor le informa: createTopic, createDocument, update, updateProjectExtensions."
+   },
+   {
+    "rol": "Usuario con topic_actions",
+    "puede": "Acciones por observación: update, updateBimSnippet, updateRelatedTopics, updateDocumentReferences, updateFiles, createComment, createViewpoint; y a qué estados puede moverla (topic_status)."
+   },
+   {
+    "rol": "Usuario con comment_actions",
+    "puede": "Editar comentarios (update)."
+   },
+   {
+    "rol": "Usuario sin acciones (lista vacía)",
+    "puede": "Solo lectura: ve proyectos, topics, comentarios y vistas."
+   }
+  ],
+  "quien_autoriza": "Depende del CDE que implementa la BCF API (cada usuario vía OAuth 2.0 del servidor; el admin del proyecto en ese CDE define sus acciones). Para archivos IFC/BCF sueltos, la persona que los comparte.",
+  "por_obra": true,
+  "permisos": [
+   {
+    "id": "leer_ifc",
+    "etiqueta": "Leer el modelo IFC de la obra",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Cuántos m2 de losa tiene el piso 4 y de qué espesor es el muro M-7?",
+    "scope_tecnico": "archivo .ifc (sin autenticación; lo comparte una persona o se descarga del CDE)",
+    "conf": "V"
+   },
+   {
+    "id": "leer_topics_bcf",
+    "etiqueta": "Ver observaciones BCF y sus comentarios",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Qué observaciones de coordinación siguen abiertas en el eje 3?",
+    "scope_tecnico": "BCF API: GET /bcf/{version}/projects/{project_id}/topics (OAuth2 del servidor; sin scopes estándar)",
+    "conf": "V"
+   },
+   {
+    "id": "leer_vistas_bcf",
+    "etiqueta": "Ver la vista del modelo asociada a cada observación",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "Mostrame dónde está la interferencia del ducto con la viga.",
+    "scope_tecnico": "BCF API: GET .../topics/{guid}/viewpoints",
+    "conf": "V"
+   },
+   {
+    "id": "leer_ids",
+    "etiqueta": "Leer los requisitos de información (IDS) del mandante",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Qué propiedades exige el mandante para las puertas en el modelo de entrega?",
+    "scope_tecnico": "archivo .ids",
+    "conf": "V"
+   },
+   {
+    "id": "proponer_topic",
+    "etiqueta": "Proponer una observación BCF (la publica una persona)",
+    "nivel": "propuesta",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "Preparar una observación con vista y foto desde un aviso de terreno para que el coordinador BIM la cree.",
+    "scope_tecnico": "BCF API: project_actions incluye createTopic (solo si se aprueba); por defecto .bcfzip de borrador",
+    "conf": "V"
+   }
+  ],
+  "datos_personales": {
+   "hay": false,
+   "tipo": [
+    "autor y responsable (correo) en observaciones BCF"
+   ],
+   "nota": "IFC no trae datos de trabajadores; BCF guarda correo del autor y del asignado."
+  },
+  "pantallas": [
+   {
+    "fuente": "https://www.youtube.com/watch?v=LsV3z27iSGc",
+    "que_se_ve": "Presentación de buildingSMART International 'The openBIM workflow': flujo Require (IDS) → Produce (IFC) → Check → Deliver (BCF); bSDD (bsdd.buildingsmart.org) como diccionario de datos; jerarquía IfcProduct → IfcStair; ejemplo de requisito 'cada escalera debe tener NumberOfRiser'; servicios Validation, Translate, Share."
+   }
+  ],
+  "videos": [
+   {
+    "url": "https://www.youtube.com/watch?v=LsV3z27iSGc",
+    "titulo": "Why the openBIM Workflow Matters (And How It Works)",
+    "canal": "buildingSMART International",
+    "visto": true
+   }
+  ],
+  "fuentes": [
+   {
+    "url": "https://github.com/buildingSMART/BCF-API",
+    "tipo": "api",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://github.com/buildingSMART/foundation-API",
+    "tipo": "api",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://www.npmjs.com/package/ifc-mcp",
+    "tipo": "web",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://pypi.org/project/ifcopenshell-mcp/",
+    "tipo": "web",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://arxiv.org/html/2511.05533v1",
+    "tipo": "web",
+    "fecha": "2026-12-08"
+   }
+  ],
+  "conf_global": "alta",
+  "notas": "El estándar no define scopes OAuth: la Foundation API (OpenCDE) publica en /foundation/{version}/auth las URL OAuth2 y flujos de cada servidor, y la BCF API informa por proyecto y por topic qué acciones tiene el usuario (project_actions, topic_actions, comment_actions). Esto permite a Alertín mostrar en el panel exactamente qué puede hacer, leído del servidor. 'st_actual: export' del insumo es correcto para IFC; BCF además tiene API abierta cuando el CDE la implementa."
+ },
+ {
+  "id": 99,
+  "n": "OpenSpace",
+  "web": "https://www.openspace.ai",
+  "que_hace": "Captura 360° de la obra: alguien recorre el terreno con una cámara 360 en el casco y la plataforma ubica cada foto sobre el plano por fecha, para comparar avance, dejar notas de terreno (field notes) y medir progreso contra el programa (Track).",
+  "usuarios_obra": [
+   "jefe de terreno",
+   "oficina técnica",
+   "calidad",
+   "mandante/ITO",
+   "gerencia de proyectos"
+  ],
+  "acceso": {
+   "tipo": "api_partner",
+   "auth": null,
+   "doc_url": null,
+   "mcp": null,
+   "conf": "V"
+  },
+  "roles_plataforma": [
+   {
+    "rol": "Organization Administrator",
+    "puede": "Ve todos los proyectos de la organización; único que otorga el rol de Org Admin desde Admin > Team Management."
+   },
+   {
+    "rol": "Site Administrator (admin de proyecto)",
+    "puede": "Agrega o quita usuarios del proyecto, cambia la configuración del sitio y permisos de los miembros."
+   },
+   {
+    "rol": "Editor",
+    "puede": "Sube capturas y crea notas de terreno en el proyecto."
+   },
+   {
+    "rol": "Viewer",
+    "puede": "Solo mira capturas 360 y notas."
+   }
+  ],
+  "quien_autoriza": "Administrador de la empresa en OpenSpace (Organization Administrator) junto con OpenSpace (la API se habilita por canal de soporte o partner, no es autoservicio); dentro de la obra, el Site Administrator define si la cuenta de Alertín es Viewer.",
+  "por_obra": true,
+  "permisos": [
+   {
+    "id": "leer_capturas",
+    "etiqueta": "Ver fotos 360° de la obra por fecha y ubicación",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": true,
+    "para_que": "¿Cómo estaba el cielo del piso 2 antes de cerrar con volcanita?",
+    "scope_tecnico": "Images API (acceso por acuerdo; autenticación no publicada)",
+    "conf": "V"
+   },
+   {
+    "id": "leer_field_notes",
+    "etiqueta": "Ver notas de terreno y su estado",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Qué notas de terreno quedaron abiertas en el último recorrido?",
+    "scope_tecnico": "Field Notes API",
+    "conf": "V"
+   },
+   {
+    "id": "leer_avance_track",
+    "etiqueta": "Ver avance medido contra el programa (Track)",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Qué % de tabiques lleva el piso 3 según el último recorrido?",
+    "scope_tecnico": null,
+    "conf": "I"
+   },
+   {
+    "id": "leer_uso",
+    "etiqueta": "Ver cuándo se hizo el último recorrido",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Hace cuántos días que no se captura el piso 5?",
+    "scope_tecnico": "Usage API",
+    "conf": "V"
+   },
+   {
+    "id": "proponer_nota",
+    "etiqueta": "Proponer una nota de terreno (la confirma una persona)",
+    "nivel": "propuesta",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "Sugerir una nota sobre una foto 360 a partir de un aviso por radio.",
+    "scope_tecnico": null,
+    "conf": "I"
+   }
+  ],
+  "datos_personales": {
+   "hay": true,
+   "tipo": [
+    "imágenes 360 que pueden mostrar trabajadores (rostro)",
+    "ubicación del recorrido de quien captura",
+    "nombre y correo de usuarios"
+   ],
+   "nota": "Las fotos 360 captan personas en la obra: imagen = dato personal; no reenviar fuera del proyecto ni usar para identificar o vigilar trabajadores."
+  },
+  "pantallas": [
+   {
+    "fuente": "https://www.youtube.com/watch?v=85dK9v9JCIY",
+    "que_se_ve": "App en el celular con el plano para iniciar la captura; visor web con foto 360 de obra, minimapa del piso con el recorrido, selector de fecha, filtros; panel de field note con estado 'Completed', lista de correos con alerta, etiquetas, fecha de vencimiento, adjuntos y comentarios; proyecto 'University Demo - Procore - Level 2'."
+   }
+  ],
+  "videos": [
+   {
+    "url": "https://www.youtube.com/watch?v=85dK9v9JCIY",
+    "titulo": "A Walk Through OpenSpace - Features & Functions",
+    "canal": "OpenSpace",
+    "visto": true
+   }
+  ],
+  "fuentes": [
+   {
+    "url": "https://www.openspace.ai/?p=7905",
+    "tipo": "web",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://support.openspace.ai/en/articles/4649639-openspace-user-permissions",
+    "tipo": "docs",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://support.openspace.ai/en/articles/5185718-team-management",
+    "tipo": "docs",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://providers.apievangelist.com/providers/openspace/",
+    "tipo": "web",
+    "fecha": "2026-12-08"
+   }
+  ],
+  "conf_global": "media",
+  "notas": "OpenSpace nombra Images API, Field Notes API y Usage API, pero no publica documentación ni método de autenticación: el acceso es por soporte/partner. Tiene integraciones bidireccionales con Procore (observaciones y punch) y Autodesk Issues: el camino práctico para Alertín es leer las notas de OpenSpace a través de Procore o ACC. Anuncia agentes de IA en acceso anticipado con socios; sin MCP publicado. 'st_actual: acuerdo' del insumo se sostiene."
+ },
+ {
+  "id": 100,
+  "n": "Evercam",
+  "web": "https://evercam.io",
+  "que_hace": "Cámaras fijas de obra (Irlanda) con grabación en la nube, time-lapse, comparación antes/después, comparación contra el modelo BIM, reporte de portón (camiones que entran y salen) y editor de imagen con difuminado para anonimizar.",
+  "usuarios_obra": [
+   "jefe de terreno",
+   "administrador de obra",
+   "gerencia / mandante",
+   "prevencionista",
+   "marketing (time-lapse)"
+  ],
+  "acceso": {
+   "tipo": "api_partner",
+   "auth": null,
+   "doc_url": "https://evercam.com/evercam-api/",
+   "mcp": null,
+   "conf": "V"
+  },
+  "roles_plataforma": [
+   {
+    "rol": "Administrador de la cuenta / empresa",
+    "puede": "Gestiona cámaras, proyectos y usuarios de la empresa; pide acceso a la API al Customer Success Manager."
+   },
+   {
+    "rol": "Usuario con cámara compartida",
+    "puede": "Ve en vivo, grabaciones y time-lapse de las cámaras que le comparten; nivel de permiso (solo ver / ver y compartir / completo) no verificado en documentación pública."
+   },
+   {
+    "rol": "Integraciones (Procore, Aconex, Autodesk)",
+    "puede": "Desde el editor se envía una imagen marcada a Procore, Aconex o Autodesk."
+   }
+  ],
+  "quien_autoriza": "Administrador de la empresa en Evercam junto con Evercam: la API se otorga tras una consulta sobre el caso de uso, con alcance y límites acordados con su equipo técnico.",
+  "por_obra": true,
+  "permisos": [
+   {
+    "id": "ver_ultima_imagen",
+    "etiqueta": "Ver la última imagen de cada cámara de la obra",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": true,
+    "para_que": "¿Cómo se ve ahora la zona de descarga? ¿Llegó el camión mixer?",
+    "scope_tecnico": "API por acuerdo (método de autenticación no publicado)",
+    "conf": "V"
+   },
+   {
+    "id": "ver_grabaciones",
+    "etiqueta": "Ver imágenes de una fecha y hora",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": true,
+    "para_que": "¿A qué hora se hormigonó ayer la losa del piso 7?",
+    "scope_tecnico": null,
+    "conf": "I"
+   },
+   {
+    "id": "ver_reporte_porton",
+    "etiqueta": "Ver el reporte de entradas y salidas de camiones",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": true,
+    "para_que": "¿Cuántos camiones de áridos entraron hoy?",
+    "scope_tecnico": null,
+    "conf": "I"
+   },
+   {
+    "id": "recibir_eventos",
+    "etiqueta": "Recibir avisos automáticos (webhooks)",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "Avisar por radio cuando la cámara detecte un evento configurado.",
+    "scope_tecnico": "webhooks (según la página de API)",
+    "conf": "V"
+   },
+   {
+    "id": "ver_timelapse",
+    "etiqueta": "Ver time-lapse del avance",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "Mostrame cómo avanzó la estructura este mes.",
+    "scope_tecnico": null,
+    "conf": "I"
+   }
+  ],
+  "datos_personales": {
+   "hay": true,
+   "tipo": [
+    "imagen de trabajadores y personas",
+    "patentes de vehículos (reporte de portón)"
+   ],
+   "nota": "Cámaras captan personas y patentes: dato personal; con Ley 21.719 (vigente desde 15-oct-2027) exige base de licitud e informar a los trabajadores. Alertín no identifica personas ni usa las cámaras para controlar rendimiento individual; preferir imágenes difuminadas."
+  },
+  "pantallas": [
+   {
+    "fuente": "https://www.youtube.com/watch?v=3C_I2TwH9Qo",
+    "que_se_ve": "Visor web de Evercam con pestañas Timeline, Live View, Recordings, Time-lapse, Sharing, Compare, BIM Compare; editor con flechas, formas, texto y herramienta de difuminado para anonimizar; botones Download, Save y Send con destinos Procore, Aconex y Autodesk; pie 'Requested By' y 'Cloud Recording' con fecha."
+   }
+  ],
+  "videos": [
+   {
+    "url": "https://www.youtube.com/watch?v=3C_I2TwH9Qo",
+    "titulo": "How to Improve Construction Communications With our image editor | Evercam edit tool",
+    "canal": "Evercam | Reality Driven Intelligence",
+    "visto": true
+   }
+  ],
+  "fuentes": [
+   {
+    "url": "https://evercam.com/evercam-api/",
+    "tipo": "api",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://github.com/evercam",
+    "tipo": "web",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://construction.autodesk.com/integrations/evercam",
+    "tipo": "web",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://en.wikipedia.org/wiki/Evercam",
+    "tipo": "web",
+    "fecha": "2026-12-08"
+   }
+  ],
+  "conf_global": "media",
+  "notas": "API y webhooks existen pero la documentación técnica se entrega 'tras aprobación'; no se permite streaming continuo 24/7 y puede haber límites de uso. Sin MCP. 'st_actual: acuerdo' se sostiene. El dominio vigente es evercam.com (evercam.io redirige)."
+ },
+ {
+  "id": 101,
+  "n": "OxBlue",
+  "web": "https://www.oxblue.com",
+  "que_hace": "Cámaras de obra (EE.UU., parte de Hexagon) con imagen cada pocos minutos, video en vivo, time-lapse, datos de clima y archivo histórico; se ven en web, celular o dentro de Procore.",
+  "usuarios_obra": [
+   "jefe de terreno",
+   "gerencia / mandante",
+   "administrador de obra",
+   "prevencionista"
+  ],
+  "acceso": {
+   "tipo": "acuerdo",
+   "auth": null,
+   "doc_url": null,
+   "mcp": null,
+   "conf": "V"
+  },
+  "roles_plataforma": [
+   {
+    "rol": "Client support manager (OxBlue)",
+    "puede": "Entrega el identificador de cámara para integraciones y habilita la API al cliente."
+   },
+   {
+    "rol": "Administrador de la cuenta del cliente",
+    "puede": "Gestiona usuarios y acceso a las cámaras de sus obras (detalle de roles no publicado)."
+   },
+   {
+    "rol": "Usuario de Procore con permisos",
+    "puede": "Con la integración, ve la cámara en vivo en 'Live Project Cam' del inicio de Procore; las imágenes se suben a un álbum elegido."
+   }
+  ],
+  "quien_autoriza": "Administrador de la empresa en OxBlue junto con su client support manager (la API se pide a soporte; no hay autoservicio).",
+  "por_obra": true,
+  "permisos": [
+   {
+    "id": "ver_ultima_imagen",
+    "etiqueta": "Ver la última imagen de cada cámara de la obra",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": true,
+    "para_que": "¿Está despejado el acceso para el camión pluma?",
+    "scope_tecnico": "API por acuerdo (no publicada)",
+    "conf": "V"
+   },
+   {
+    "id": "ver_archivo",
+    "etiqueta": "Ver imágenes de una fecha y hora",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": true,
+    "para_que": "¿Cuándo se retiró la grúa la semana pasada?",
+    "scope_tecnico": null,
+    "conf": "I"
+   },
+   {
+    "id": "ver_info_camara",
+    "etiqueta": "Ver datos de las cámaras (estado, ubicación)",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Qué cámara está apuntando a la torre B y está en línea?",
+    "scope_tecnico": "API ('pull in your camera's information and images')",
+    "conf": "V"
+   },
+   {
+    "id": "ver_clima",
+    "etiqueta": "Ver el clima registrado en la obra",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Llovió ayer en la tarde en la obra? (para justificar el atraso)",
+    "scope_tecnico": null,
+    "conf": "I"
+   }
+  ],
+  "datos_personales": {
+   "hay": true,
+   "tipo": [
+    "imagen de trabajadores y personas",
+    "patentes de vehículos visibles"
+   ],
+   "nota": "Mismas reglas que cualquier cámara: no identificar ni vigilar personas; informar a trabajadores (Ley 21.719 desde 15-oct-2027)."
+  },
+  "pantallas": [
+   {
+    "fuente": "https://www.youtube.com/watch?v=Tf9VTaWvkZ4",
+    "que_se_ve": "Interfaz web de cámara (2016) en monitor, iPad y Surface: imagen de obra con nombre del proyecto y cámara, barra de tiempo, calendario para elegir fecha y hora, botones de compartir y cuadrícula, temperatura en esquina."
+   }
+  ],
+  "videos": [
+   {
+    "url": "https://www.youtube.com/watch?v=Tf9VTaWvkZ4",
+    "titulo": "Introducing OxBlue's New Webcam Interface",
+    "canal": "OxBlue Corporation",
+    "visto": true
+   }
+  ],
+  "fuentes": [
+   {
+    "url": "https://www.oxblue.com/solutions/integrations",
+    "tipo": "web",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://knowledge.oxblue.com/integrate-procore",
+    "tipo": "docs",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://marketplace.procore.com/apps/oxblue-construction-cameras",
+    "tipo": "tienda",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://support.procore.com/integrations/oxblue",
+    "tipo": "docs",
+    "fecha": "2026-12-08"
+   }
+  ],
+  "conf_global": "baja",
+  "notas": "OxBlue confirma que ofrece API para traer información e imágenes de las cámaras, pero solo a través de su soporte; no hay documentación pública, auth ni roles publicados. La ficha del Procore Marketplace indica que el partner no entregó información de seguridad y cumplimiento. Camino práctico: leer las imágenes vía Procore si la obra lo usa. Video visto es antiguo (2016)."
+ },
+ {
+  "id": 102,
+  "n": "EarthCam",
+  "web": "https://www.earthcam.net",
+  "que_hace": "Cámaras de obra (EE.UU.) con video en vivo, archivo de alta resolución, time-lapse, recorridos 360°, detecciones con IA (personas, equipos, EPP) y su software Control Center con marketplace de integraciones.",
+  "usuarios_obra": [
+   "jefe de terreno",
+   "gerencia / mandante",
+   "prevencionista",
+   "administrador de obra"
+  ],
+  "acceso": {
+   "tipo": "api_partner",
+   "auth": null,
+   "doc_url": "https://www.earthcam.net/api/",
+   "mcp": "Anunciado: 'MCP connectors' para socios en el App Marketplace de Control Center (nov-2026, GlobeNewswire); sin URL pública del servidor.",
+   "conf": "V"
+  },
+  "roles_plataforma": [
+   {
+    "rol": "Administrador de Control Center",
+    "puede": "Decide a dónde se comparte la imagen y los datos de la obra y qué conexiones del App Marketplace se activan en cada proyecto."
+   },
+   {
+    "rol": "Usuario con permiso sobre cámaras",
+    "puede": "Ve las cámaras y archivos que tiene asignados (detalle de roles no publicado)."
+   },
+   {
+    "rol": "Socio integrador (Procore, Autodesk, InEight, CMiC…)",
+    "puede": "Recibe imágenes, detecciones IA y clima vía API cuando el administrador activa la conexión."
+   }
+  ],
+  "quien_autoriza": "Administrador de la empresa en EarthCam (Control Center), que activa la conexión por proyecto; la documentación de API se solicita a EarthCam.",
+  "por_obra": true,
+  "permisos": [
+   {
+    "id": "ver_imagenes",
+    "etiqueta": "Ver imágenes en vivo y del archivo de la obra",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": true,
+    "para_que": "¿Cómo está el frente de excavación ahora?",
+    "scope_tecnico": "API por solicitud (auth no publicada)",
+    "conf": "V"
+   },
+   {
+    "id": "ver_detecciones_ia",
+    "etiqueta": "Ver detecciones automáticas (equipos, personas, EPP)",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": true,
+    "para_que": "¿Cuántas excavadoras trabajaron hoy en el frente norte?",
+    "scope_tecnico": null,
+    "conf": "V"
+   },
+   {
+    "id": "ver_clima",
+    "etiqueta": "Ver clima registrado en la obra",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Qué velocidad de viento hubo durante el izaje de ayer?",
+    "scope_tecnico": null,
+    "conf": "V"
+   },
+   {
+    "id": "ver_timelapse",
+    "etiqueta": "Ver time-lapse y recorridos 360°",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "Mostrame el avance de la estructura en las últimas cuatro semanas.",
+    "scope_tecnico": null,
+    "conf": "I"
+   }
+  ],
+  "datos_personales": {
+   "hay": true,
+   "tipo": [
+    "imagen de trabajadores",
+    "detección de personas y uso de EPP"
+   ],
+   "nota": "Las detecciones de personas/EPP son tratamiento de datos de trabajadores: Alertín debe usarlas solo en agregado para seguridad (alertas de zona), nunca para identificar o evaluar a una persona. Requiere información a trabajadores (Ley 21.719 desde 15-oct-2027)."
+  },
+  "pantallas": [
+   {
+    "fuente": "https://www.youtube.com/watch?v=1jPLCOTn2Ok",
+    "que_se_ve": "Control Center 8: 'Live Streaming Video' con controles PTZ, instantánea y miniaturas de cámaras; archivo de alta calidad; recorrido 360° 'VR Dollhouse'; 'AI Media Dashboard' con filtros (media, cámara, etiquetas, banderas, fechas), gráfico de detecciones por día/semana/mes y grilla de imágenes con cajas de detección."
+   }
+  ],
+  "videos": [
+   {
+    "url": "https://www.youtube.com/watch?v=1jPLCOTn2Ok",
+    "titulo": "Control Center 8 Software for Enterprise Clients",
+    "canal": "EarthCam",
+    "visto": true
+   }
+  ],
+  "fuentes": [
+   {
+    "url": "https://www.earthcam.net/api/",
+    "tipo": "api",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://www.earthcam.net/software",
+    "tipo": "web",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://www.helpareporter.com/news-releases/earthcam-launches-app-marketplace-integrating-with-50-apps-for",
+    "tipo": "noticia",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://www.autodesk.com/integrations/partner/earthcam",
+    "tipo": "web",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://earthcam.net/procore/",
+    "tipo": "web",
+    "fecha": "2026-12-08"
+   }
+  ],
+  "conf_global": "media",
+  "notas": "EarthCam publica página de API para construir apps, pero la documentación se pide; sin auth ni scopes públicos. En nov-2026 lanzó un App Marketplace (50+ apps, Zapier, Make, DroneDeploy) y menciona 'API y MCP connectors' para socios y conectores para asistentes de IA: es el proveedor de cámaras más cercano a un MCP, pero no hay servidor público verificable al 8-dic-2026."
+ },
+ {
+  "id": 103,
+  "n": "DroneDeploy",
+  "web": "https://www.dronedeploy.com",
+  "que_hace": "Planifica vuelos de dron y procesa las fotos en mapas (ortomosaico, modelo de elevación, nube de puntos, 3D) para medir volúmenes de acopio y movimiento de tierra, comparar con el plano y seguir el avance; también capturas 360 interiores y robots.",
+  "usuarios_obra": [
+   "topografía",
+   "oficina técnica",
+   "jefe de terreno",
+   "movimiento de tierras",
+   "mandante/ITO",
+   "operador de dron"
+  ],
+  "acceso": {
+   "tipo": "api_partner",
+   "auth": "API key",
+   "doc_url": "https://developer-docs.dronedeploy.com/api/authentication",
+   "mcp": "Solo de documentación (no de datos): https://developer-docs.dronedeploy.com/~gitbook/mcp. Sin MCP de datos oficial ni comunitario encontrado.",
+   "conf": "V"
+  },
+  "roles_plataforma": [
+   {
+    "rol": "Admin de organización",
+    "puede": "Accede a Organization Settings, páginas de usuarios y a todos los proyectos; agrega o quita usuarios, ve equipos, pilotos y reportes, cambia marca y checklists de prevuelo."
+   },
+   {
+    "rol": "Member de organización",
+    "puede": "Ve los proyectos que le comparten, con el rol de proyecto asignado."
+   },
+   {
+    "rol": "Project Owner",
+    "puede": "Dueño del proyecto; controla el compartir."
+   },
+   {
+    "rol": "Coordinator (Enterprise)",
+    "puede": "Administra a nivel de carpeta o proyecto."
+   },
+   {
+    "rol": "Editor",
+    "puede": "Sube vuelos, anota y edita en el proyecto."
+   },
+   {
+    "rol": "Viewer",
+    "puede": "Solo mira mapas, modelos y anotaciones."
+   }
+  ],
+  "quien_autoriza": "Administrador de la empresa en DroneDeploy, y solo en cuentas Enterprise o Developer Partner (la API key se pide al equipo de ventas); la key queda asociada a la cuenta de quien la genera y ve lo que esa cuenta ve.",
+  "por_obra": true,
+  "permisos": [
+   {
+    "id": "leer_mapas",
+    "etiqueta": "Ver mapas y modelos de cada vuelo",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Cómo quedó la plataforma de la nave según el vuelo de ayer?",
+    "scope_tecnico": "Authorization: Bearer <api_key> · POST https://www.dronedeploy.com/graphql (sin scopes)",
+    "conf": "V"
+   },
+   {
+    "id": "leer_planes",
+    "etiqueta": "Ver planes de vuelo y fechas de captura",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Cuándo fue el último vuelo sobre el frente de excavación?",
+    "scope_tecnico": "GraphQL: plans de la organización",
+    "conf": "V"
+   },
+   {
+    "id": "leer_exportaciones",
+    "etiqueta": "Descargar exportaciones (ortomosaico, nube de puntos, curvas)",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "Pasar la nube de puntos del último vuelo a oficina técnica.",
+    "scope_tecnico": "GraphQL: exports (crear una exportación es escritura)",
+    "conf": "V"
+   },
+   {
+    "id": "leer_volumenes",
+    "etiqueta": "Ver mediciones de volumen y anotaciones",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Cuántos m3 de árido quedan en el acopio 2?",
+    "scope_tecnico": null,
+    "conf": "I"
+   },
+   {
+    "id": "leer_issues",
+    "etiqueta": "Ver observaciones marcadas sobre el mapa",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Qué desviaciones contra el plano se marcaron en el último vuelo?",
+    "scope_tecnico": null,
+    "conf": "I"
+   }
+  ],
+  "datos_personales": {
+   "hay": true,
+   "tipo": [
+    "imágenes aéreas que pueden mostrar personas y vehículos",
+    "ubicación GPS de vuelos y pilotos",
+    "nombres de pilotos"
+   ],
+   "nota": "Bajo riesgo si se usa para avance; las fotos de alta resolución pueden identificar personas. El registro de pilotos y vuelos es dato de trabajadores."
+  },
+  "pantallas": [
+   {
+    "fuente": "https://www.youtube.com/watch?v=M9yrggLYtdE",
+    "que_se_ve": "Proyecto 'Interior Progress - Vertical' (organización ACME DEMO ORG) con barra FLY / UPLOAD / EXPLORE / REPORT, botón Share y configuración; panel Map/Model con Plant Health, Elevation, herramientas de ubicación, distancia, área, volumen; archivos del proyecto (planos de piso), Annotations e Issues (40); issue '#50 - Plan Deviation' sobre plano superpuesto; recorrido 360 interior con minimapa; selector de fecha de captura '3 of 5'."
+   }
+  ],
+  "videos": [
+   {
+    "url": "https://www.youtube.com/watch?v=M9yrggLYtdE",
+    "titulo": "DroneDeploy Product Demo: Using DroneDeploy for Construction",
+    "canal": "DroneDeploy",
+    "visto": true
+   }
+  ],
+  "fuentes": [
+   {
+    "url": "https://developer-docs.dronedeploy.com/api/authentication",
+    "tipo": "api",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://developer-docs.dronedeploy.com/llms.txt",
+    "tipo": "api",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://help.dronedeploy.com/hc/en-us/articles/1500004861281-Organization-Administration",
+    "tipo": "docs",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://help.dronedeploy.com/hc/en-us/articles/4418746333079-Request-access",
+    "tipo": "docs",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://help.dronedeploy.com/hc/en-us/articles/34376756390935-Managing-Member-Permissions-and-Roles-within-your-Organization",
+    "tipo": "docs",
+    "fecha": "2026-12-08"
+   }
+  ],
+  "conf_global": "media",
+  "notas": "La API GraphQL es pública en documentación, pero la key se obtiene de ventas (Enterprise o Developer Partner); por eso se clasifica api_partner. No hay scopes: la key hereda todo lo que ve su cuenta. Mínimo privilegio: generarla desde un usuario de servicio con rol Viewer solo en los proyectos de la obra. La API REST antigua (public-api.dronedeploy.com/v2) sigue en ayudas pero DroneDeploy recomienda GraphQL. EarthCam anunció integración con DroneDeploy en su marketplace (nov-2026)."
+ },
+ {
+  "id": 104,
+  "n": "Pix4D",
+  "web": "https://www.pix4d.com",
+  "que_hace": "Fotogrametría suiza: convierte fotos de dron o celular en ortomosaicos, nubes de puntos y modelos 3D para medir volúmenes, distancias y avance; PIX4Dmatic/mapper en escritorio y PIX4Dcloud en la web con línea de tiempo por fecha.",
+  "usuarios_obra": [
+   "topografía",
+   "oficina técnica",
+   "movimiento de tierras",
+   "operador de dron",
+   "mandante/ITO"
+  ],
+  "acceso": {
+   "tipo": "api_partner",
+   "auth": "OAuth 2.0",
+   "doc_url": "https://developer.pix4d.com/cloud-api/index.html",
+   "mcp": "Comunitario, automatiza la app de escritorio (no la nube): https://glama.ai/mcp/servers/jangjo123/Pix4D-MCP (PIX4Dmatic en Windows). Sin MCP oficial.",
+   "conf": "V"
+  },
+  "roles_plataforma": [
+   {
+    "rol": "Owner de la organización",
+    "puede": "Control total; puede generar credenciales de API (client_id/client_secret)."
+   },
+   {
+    "rol": "Manager",
+    "puede": "Gestiona proyectos y miembros; puede generar credenciales de API."
+   },
+   {
+    "rol": "Editor",
+    "puede": "Crea y edita proyectos; puede generar credenciales de API."
+   },
+   {
+    "rol": "Roles de solo lectura (p. ej. lector de la organización)",
+    "puede": "Ve proyectos; no puede generar credenciales (nombre exacto del rol no verificado en fuente oficial)."
+   },
+   {
+    "rol": "Invitado por enlace compartido",
+    "puede": "Ve un sitio o proyecto compartido por link desde PIX4Dcloud."
+   }
+  ],
+  "quien_autoriza": "Administrador de la empresa en Pix4D (Owner, Manager o Editor de la organización) y solo con licencia PIX4Dengine Cloud comprada a ventas; las credenciales acceden a la cuenta Pix4D propia y solo a ella.",
+  "por_obra": true,
+  "permisos": [
+   {
+    "id": "leer_proyectos",
+    "etiqueta": "Ver proyectos y fechas de vuelo",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Cuándo se voló por última vez la obra y qué productos hay?",
+    "scope_tecnico": "OAuth 2.0 client_credentials en https://cloud.pix4d.com/oauth2/token/ (sin scopes documentados)",
+    "conf": "V"
+   },
+   {
+    "id": "leer_volumenes",
+    "etiqueta": "Ver volúmenes medidos",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Cuántos m3 se excavaron entre el vuelo de octubre y el de noviembre?",
+    "scope_tecnico": "GET https://api.webgis.pix4d.com/v1/project/{id}/volumes/",
+    "conf": "V"
+   },
+   {
+    "id": "leer_productos",
+    "etiqueta": "Descargar ortomosaico, nube de puntos y modelo de elevación",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "Pasar el modelo de elevación del último vuelo a topografía.",
+    "scope_tecnico": "endpoint de credenciales S3 del proyecto",
+    "conf": "V"
+   },
+   {
+    "id": "leer_anotaciones",
+    "etiqueta": "Ver anotaciones y mediciones",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Qué distancia midió el topógrafo entre el eje y el talud?",
+    "scope_tecnico": null,
+    "conf": "I"
+   }
+  ],
+  "datos_personales": {
+   "hay": true,
+   "tipo": [
+    "imágenes aéreas o de celular que pueden mostrar personas",
+    "coordenadas GPS de captura"
+   ],
+   "nota": "Riesgo bajo si se usa para medir; fotos con personas son dato personal."
+  },
+  "pantallas": [
+   {
+    "fuente": "https://www.youtube.com/watch?v=jyl_gykHcMo",
+    "que_se_ve": "PIX4Dcloud en cloud.pix4d.com: proyecto 'UAV Earthwork Demo' con línea de tiempo visual de vuelos por fecha y botón Compare; panel Layers con Annotations, Outputs (elevation map, image map, point cloud, 3D textured mesh), GCPs y Overlays; medición de distancia o elevación; AutoGCPs; menús Files, Download y Share."
+   }
+  ],
+  "videos": [
+   {
+    "url": "https://www.youtube.com/watch?v=jyl_gykHcMo",
+    "titulo": "Pix4Dcloud: The online platform for drone mapping, progress tracking, and site documentation",
+    "canal": "PIX4D",
+    "visto": true
+   }
+  ],
+  "fuentes": [
+   {
+    "url": "https://developer.pix4d.com/cloud-api/index.html",
+    "tipo": "api",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://support.pix4d.com/hc/en-us/articles/4402933393041",
+    "tipo": "docs",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://support.pix4d.com/hc/en-us/articles/5235506657693",
+    "tipo": "docs",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://community.pix4d.com/t/how-to-get-a-pix4dengine-cloud-api-client-id-and-secret/29633",
+    "tipo": "docs",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://glama.ai/mcp/servers/jangjo123/Pix4D-MCP",
+    "tipo": "web",
+    "fecha": "2026-12-08"
+   }
+  ],
+  "conf_global": "media",
+  "notas": "La documentación de la API de nube es abierta, pero usarla exige licencia PIX4Dengine Cloud (se compra a ventas); con PIX4Dcloud normal no hay API. Flujo OAuth 2.0 client_credentials (token con expires_in 172800 s en el ejemplo); la credencial accede solo a la cuenta Pix4D propia, sin scopes. Mínimo privilegio: cuenta de servicio que solo tenga las obras necesarias. Para obras sin licencia Engine: exportación (GeoTIFF, LAS) compartida por una persona."
+ },
+ {
+  "id": 105,
+  "n": "SmartRock",
+  "web": "https://www.giatecscientific.com/products/concrete-sensors/smartrock-maturity-meter/",
+  "que_hace": "Sensor inalámbrico (Giatec, Canadá) que se amarra a la enfierradura antes de hormigonar y mide temperatura para estimar la resistencia del hormigón en sitio (método de madurez); se lee con la app por Bluetooth y se sincroniza al panel web Giatec 360.",
+  "usuarios_obra": [
+   "jefe de terreno",
+   "laboratorio / calidad",
+   "oficina técnica",
+   "capataz de hormigón",
+   "proveedor de hormigón"
+  ],
+  "acceso": {
+   "tipo": "api_partner",
+   "auth": null,
+   "doc_url": null,
+   "mcp": null,
+   "conf": "V"
+  },
+  "roles_plataforma": [
+   {
+    "rol": "Administrador de la empresa en Giatec 360",
+    "puede": "Gestiona proyectos, usuarios y calibraciones de mezcla (detalle de roles no publicado)."
+   },
+   {
+    "rol": "Usuario de terreno (app SmartRock)",
+    "puede": "Etiqueta sensores en el elemento, lee datos por Bluetooth y los sincroniza al proyecto."
+   },
+   {
+    "rol": "Integración Procore",
+    "puede": "Comparte estado de curado y reportes con Procore."
+   }
+  ],
+  "quien_autoriza": "Administrador de la empresa en Giatec 360 junto con Giatec (la API REST se habilita contactando al proveedor).",
+  "por_obra": true,
+  "permisos": [
+   {
+    "id": "leer_resistencia",
+    "etiqueta": "Ver resistencia estimada del hormigón por elemento",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Ya llegó la losa del piso 4 a 70 % para descimbrar?",
+    "scope_tecnico": "API REST por acuerdo (auth no publicada)",
+    "conf": "V"
+   },
+   {
+    "id": "leer_temperatura",
+    "etiqueta": "Ver temperatura del hormigón y alertas de umbral",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Bajó de 5 °C el hormigón del muro anoche?",
+    "scope_tecnico": null,
+    "conf": "V"
+   },
+   {
+    "id": "leer_calibraciones",
+    "etiqueta": "Ver la mezcla y su calibración de madurez",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Qué curva de madurez se está usando para el H-30 de este proveedor?",
+    "scope_tecnico": null,
+    "conf": "V"
+   },
+   {
+    "id": "leer_reportes",
+    "etiqueta": "Ver y descargar reportes de curado",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "Mandame el reporte de curado de la losa para el ITO.",
+    "scope_tecnico": null,
+    "conf": "I"
+   }
+  ],
+  "datos_personales": {
+   "hay": false,
+   "tipo": [
+    "nombre de quien etiqueta o lee el sensor",
+    "ubicación del proyecto"
+   ],
+   "nota": "Datos de hormigón, no de personas; solo registra qué usuario tomó la lectura."
+  },
+  "pantallas": [
+   {
+    "fuente": "https://www.youtube.com/watch?v=ZyAwNJKUDEw",
+    "que_se_ve": "Panel Giatec 360: menú lateral verde con Dashboard, Overview, Projects, Concrete mixes, Elements, Sensors; tarjetas resumen (proyectos, sensores, elementos, ahorro en USD) y mapa con proyectos; gráfico de temperatura y resistencia con umbrales; app SmartRock en celular con 75,3° y 3,0K psi junto al sensor con código QR."
+   }
+  ],
+  "videos": [
+   {
+    "url": "https://www.youtube.com/watch?v=ZyAwNJKUDEw",
+    "titulo": "3 new ways to use the Giatec 360 web dashboard",
+    "canal": "Giatec Scientific Inc.",
+    "visto": true
+   }
+  ],
+  "fuentes": [
+   {
+    "url": "https://www.giatecscientific.com/?p=36904",
+    "tipo": "web",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://www.giatecscientific.com/?p=35149",
+    "tipo": "noticia",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://www.itqlick.com/giatec-360/integrations",
+    "tipo": "web",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://apps.apple.com/us/app/giatec-smartrock2/id1109061628",
+    "tipo": "tienda",
+    "fecha": "2026-12-08"
+   }
+  ],
+  "conf_global": "media",
+  "notas": "Giatec declara una 'Rest API' para integrar Giatec 360 con plataformas de gestión y tiene integración con Procore, pero no publica documentación ni autenticación: se pide al proveedor. Sin MCP. 'st_actual: acuerdo' se sostiene. Si la obra usa Procore, el estado de curado puede leerse ahí."
+ },
+ {
+  "id": 106,
+  "n": "Maturix",
+  "web": "https://www.maturix.com",
+  "que_hace": "Sensores de hormigón daneses (Sensohive) que envían temperatura cada 15 minutos por red celular/Sigfox, sin ir a leerlos, y calculan madurez y resistencia en sitio en el software Maturix In-Situ, con alarmas y reportes.",
+  "usuarios_obra": [
+   "jefe de terreno",
+   "calidad / laboratorio",
+   "oficina técnica",
+   "prefabricados",
+   "proveedor de hormigón"
+  ],
+  "acceso": {
+   "tipo": "api_publica",
+   "auth": "API key",
+   "doc_url": "https://maturix.com/help/access-maturix-in-situ-data-through-api/",
+   "mcp": null,
+   "conf": "V"
+  },
+  "roles_plataforma": [
+   {
+    "rol": "Administrador de la organización",
+    "puede": "Crea API keys (tipo: proyecto específico o todos los proyectos), gestiona base de mezclas, organización y administrador de dispositivos."
+   },
+   {
+    "rol": "Usuario de proyecto",
+    "puede": "Agregado al proyecto en 'User management' con un rol; ve casts, monitoreos, alarmas y reportes."
+   },
+   {
+    "rol": "Destinatario de reporte compartido",
+    "puede": "Recibe el reporte exportado o compartido."
+   }
+  ],
+  "quien_autoriza": "Administrador de la empresa en Maturix, después de que Maturix habilite la API pública para la organización; puede limitar la key a un proyecto (obra) específico.",
+  "por_obra": true,
+  "permisos": [
+   {
+    "id": "leer_proyectos",
+    "etiqueta": "Ver proyectos y elementos hormigonados (casts)",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Qué elementos se hormigonaron esta semana y con qué mezcla?",
+    "scope_tecnico": "token de API key tipo 'proyecto específico' · GET https://api.maturix.com/v2/project?token=…",
+    "conf": "V"
+   },
+   {
+    "id": "leer_datos_sensor",
+    "etiqueta": "Ver temperatura y madurez de cada sensor",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Qué resistencia estimada tiene ahora el muro del eje 5?",
+    "scope_tecnico": "GET https://api.maturix.com/v1/data/{UUID}?token=…",
+    "conf": "V"
+   },
+   {
+    "id": "leer_monitoreos",
+    "etiqueta": "Ver monitoreos activos y alarmas",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Algún sensor está bajo la temperatura mínima esta noche?",
+    "scope_tecnico": "API v2 (monitorings)",
+    "conf": "V"
+   },
+   {
+    "id": "leer_reportes",
+    "etiqueta": "Ver reportes de curado",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Puedo descimbrar la losa? Mandame el reporte para el ITO.",
+    "scope_tecnico": "API v2 (reports)",
+    "conf": "V"
+   }
+  ],
+  "datos_personales": {
+   "hay": false,
+   "tipo": [
+    "nombre y correo de usuarios del proyecto",
+    "ubicación de la obra"
+   ],
+   "nota": "Datos de hormigón; no registra datos de trabajadores."
+  },
+  "pantallas": [
+   {
+    "fuente": "https://www.youtube.com/watch?v=lC5wIIIB_Hk",
+    "que_se_ve": "Maturix In-Situ web: lista Projects (Skyscraper 9, The Odin Tower) con contadores de casts, monitoreos y alarmas; menú Organization con Concrete Database, Organization, Device Manager; diálogo New project (nombre, ID, tags, descripción, ubicación en mapa, cobertura de red); Edit Project con 'User management' (nombre, organización, correo, rol) y 'Device management'; Concrete Mixes con curva C20/25."
+   }
+  ],
+  "videos": [
+   {
+    "url": "https://www.youtube.com/watch?v=lC5wIIIB_Hk",
+    "titulo": "Creating a Project in the Maturix In-Situ Software",
+    "canal": "Maturix | Real-time concrete monitoring",
+    "visto": true
+   }
+  ],
+  "fuentes": [
+   {
+    "url": "https://maturix.com/help/access-maturix-in-situ-data-through-api/",
+    "tipo": "api",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://www.kryton.com/technical-info/faq/FAQ-Maturix-Smart-Concrete-Sensors.pdf",
+    "tipo": "docs",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://partners.sigfox.com/products/maturix-in-situ",
+    "tipo": "web",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://apps.apple.com/dk/app/maturix-insitu/id1485226741",
+    "tipo": "tienda",
+    "fecha": "2026-12-08"
+   }
+  ],
+  "conf_global": "media",
+  "notas": "Insitu Public API REST/JSON v1 y v2 (v2 recomendada), base https://api.maturix.com, token en query o body; la organización debe ser habilitada por Maturix y solo un admin crea la key, que puede limitarse a un proyecto: es el mejor mínimo privilegio del lote. No se verificó si la key es solo lectura (I). La página de ayuda carga por JS: el detalle se tomó del contenido indexado de esa misma URL. 'st_actual: acuerdo' del insumo debería pasar a 'api' (con habilitación previa)."
+ }
+]

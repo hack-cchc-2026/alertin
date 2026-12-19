@@ -1,0 +1,34 @@
+{
+  "_rotulo": "FICTICIO · datos de prueba para el Hack CChC 2026. Matriz v0 propuesta; la decide el equipo.",
+  "version": "v0-2026-12-12",
+  "regla": "Denegación por defecto: una herramienta que no aparece para un rol no se le ofrece al modelo y el servidor del conector la rechaza igual (doble control).",
+  "dominios": {
+    "planos": ["bim_buscar_elemento", "bim_lamina"],
+    "incidencias": ["bim_incidencias"],
+    "avance": ["bim_avance_partida"],
+    "bodega": ["bim_bodega"],
+    "costos": ["bim_costo_partida"],
+    "conocimiento": ["alertin_conocimiento"]
+  },
+  "roles": {
+    "administrador_obra": {"nombre": "Administrador de obra", "dominios": ["planos", "incidencias", "avance", "bodega", "costos", "conocimiento"], "costos_canal": ["whatsapp"], "ve_conocimiento_pendiente": true, "aprueba": ["compra", "permisos", "conocimiento"]},
+    "oficina_tecnica": {"nombre": "Oficina técnica", "dominios": ["planos", "incidencias", "avance", "bodega", "conocimiento"], "ve_conocimiento_pendiente": false, "aprueba": []},
+    "jefe_terreno": {"nombre": "Jefe de terreno", "dominios": ["planos", "incidencias", "avance", "bodega", "conocimiento"], "ve_conocimiento_pendiente": true, "aprueba": ["avance", "conocimiento"]},
+    "capataz": {"nombre": "Capataz", "dominios": ["planos", "avance", "bodega", "conocimiento"], "ve_conocimiento_pendiente": false, "aprueba": []},
+    "maestro": {"nombre": "Maestro", "dominios": ["planos", "bodega", "conocimiento"], "ve_conocimiento_pendiente": false, "aprueba": []},
+    "subcontratista": {"nombre": "Subcontratista", "dominios": ["planos"], "filtro": "solo su partida", "ve_conocimiento_pendiente": false, "aprueba": []},
+    "bodeguero": {"nombre": "Bodeguero", "dominios": ["bodega", "conocimiento"], "ve_conocimiento_pendiente": false, "aprueba": [], "_nota": "Fila nueva, no está en REFERENCIA-HACK.md: la decide el equipo"},
+    "prevencionista": {"nombre": "Prevencionista", "dominios": ["planos", "incidencias", "avance", "conocimiento"], "ve_conocimiento_pendiente": false, "aprueba": ["alerta"], "_nota": "Fila nueva: confirma o descarta alertas; nunca las silencia"},
+    "practicante": {"nombre": "Practicante", "dominios": ["planos", "avance", "bodega", "conocimiento"], "ve_conocimiento_pendiente": false, "aprueba": [], "_nota": "Fila nueva: solo lectura, no aprueba nada"}
+  },
+  "quien_ve": {
+    "costos": "el administrador de obra",
+    "planos": "el jefe de terreno",
+    "avance": "el jefe de terreno",
+    "bodega": "el bodeguero",
+    "incidencias": "el jefe de terreno",
+    "aprobar_avance": "el jefe de terreno",
+    "aprobar_compra": "el administrador de obra",
+    "personas": "el administrador de obra"
+  }
+}

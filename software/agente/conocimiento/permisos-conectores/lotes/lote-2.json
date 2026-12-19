@@ -1,0 +1,2400 @@
+[
+  {
+    "id": 18,
+    "n": "Citify",
+    "web": "https://app.citify.cl/",
+    "que_hace": "Plataforma colaborativa en mapa para administrar y compartir terrenos para desarrollo inmobiliario, con fichas de terreno, capas normativas y de mercado y estudios de cabida.",
+    "usuarios_obra": [
+      "desarrollo inmobiliario / búsqueda de terrenos",
+      "arquitectura (cabidas)",
+      "gerencia inmobiliaria"
+    ],
+    "acceso": {
+      "tipo": "acuerdo",
+      "auth": null,
+      "doc_url": null,
+      "mcp": null,
+      "conf": "I"
+    },
+    "roles_plataforma": [
+      {
+        "rol": "Administrador de la cuenta empresa",
+        "puede": "Quien registra la empresa queda como administrador y acepta a las personas que piden unirse (V: video JP8Qis8HKGk)"
+      },
+      {
+        "rol": "Usuario miembro de empresa",
+        "puede": "Crea fichas y mapas de terrenos y comparte información de manera confidencial con otros usuarios de la red (V: video CZZZYQSQ4Tc)"
+      }
+    ],
+    "quien_autoriza": "Administrador de la cuenta empresa en Citify; integración solo por acuerdo con el proveedor",
+    "por_obra": false,
+    "permisos": [
+      {
+        "id": "leer_fichas_terreno",
+        "etiqueta": "Ver fichas de terrenos de la empresa (superficie, normativa, cabida)",
+        "nivel": "lectura",
+        "alcance": "por empresa",
+        "sensible": false,
+        "para_que": "¿Qué cabida y normativa tenía el terreno donde se está construyendo la obra?",
+        "scope_tecnico": null,
+        "conf": "I"
+      },
+      {
+        "id": "leer_capas_normativas",
+        "etiqueta": "Ver capas normativas y de mercado del mapa",
+        "nivel": "lectura",
+        "alcance": "por empresa",
+        "sensible": false,
+        "para_que": "¿Qué zona del plan regulador aplica al terreno vecino?",
+        "scope_tecnico": null,
+        "conf": "I"
+      },
+      {
+        "id": "leer_compartidos",
+        "etiqueta": "Ver terrenos que la red comparte con la empresa",
+        "nivel": "lectura",
+        "alcance": "por empresa",
+        "sensible": false,
+        "para_que": "¿Qué terrenos nos ofrecieron esta semana en la comuna?",
+        "scope_tecnico": null,
+        "conf": "I"
+      }
+    ],
+    "datos_personales": {
+      "hay": false,
+      "tipo": [],
+      "nota": "Maneja perfiles de profesionales y datos de terrenos y vendedores; no se encontró manejo de datos de trabajadores. Sin política de privacidad visible en la app (SPA sin texto público)."
+    },
+    "pantallas": [
+      {
+        "fuente": "https://www.youtube.com/watch?v=CZZZYQSQ4Tc",
+        "que_se_ve": "App con barra superior Terrenos / Mapa / Red y botón Cuenta; listado de terrenos con 'Importar polígono' y 'Nuevo terreno'; ficha de terreno con mapa del polígono, datos (región, comuna, superficie) y archivos adjuntos; módulo Mapa con capas (Plan Regulador Comunal, mercado) sobre Santiago; pestaña de estadísticas con gráficos por fecha; formulario 'Crear cuenta' en tres pasos."
+      },
+      {
+        "fuente": "https://www.youtube.com/watch?v=JP8Qis8HKGk",
+        "que_se_ve": "Tutorial: Cuenta → nombre → Agregar empresa; si existe, llega una notificación al administrador de la empresa para aceptar; si no, quien la registra queda como administrador."
+      }
+    ],
+    "videos": [
+      {
+        "url": "https://www.youtube.com/watch?v=CZZZYQSQ4Tc",
+        "titulo": "Citify | Plataforma de desarrollo inmobiliario",
+        "canal": "Citify",
+        "visto": true
+      },
+      {
+        "url": "https://www.youtube.com/watch?v=JP8Qis8HKGk",
+        "titulo": "Como agregar empresa en Citify",
+        "canal": "Citify",
+        "visto": true
+      }
+    ],
+    "fuentes": [
+      {
+        "url": "https://app.citify.cl/",
+        "tipo": "web",
+        "fecha": "2026-12-08"
+      },
+      {
+        "url": "https://vc4a.com/ventures/citify/?lang=es",
+        "tipo": "web",
+        "fecha": "2026-12-08"
+      },
+      {
+        "url": "https://www.eldinamo.cl/empren-d/2022/04/02/startup-se-convierte-en-nuevo-marketplace-especializado-de-terrenos-con-potencial-inmobiliario/",
+        "tipo": "noticia",
+        "fecha": "2026-12-08"
+      },
+      {
+        "url": "https://www.youtube.com/watch?v=CZZZYQSQ4Tc",
+        "tipo": "youtube",
+        "fecha": "2026-12-08"
+      },
+      {
+        "url": "https://www.linkedin.com/company/citify-spa/",
+        "tipo": "linkedin",
+        "fecha": "2026-12-08"
+      }
+    ],
+    "conf_global": "media",
+    "notas": "citify.cl redirige a app.citify.cl (Next.js, sin contenido público). No hay API, webhooks ni Zapier publicados. Herramienta de etapa previa a la obra (terrenos); utilidad baja para el día a día de terreno. Pitch en TQI Nacional 2025 de la CChC (video nE_gh6VFIIk, no visto). Ningún MCP encontrado."
+  },
+  {
+    "id": 19,
+    "n": "Cliperty",
+    "web": "https://cliperty.com/",
+    "que_hace": "CRM de venta inmobiliaria: stock de unidades de proyectos, cotizaciones, visitas, cobranza (Clipay) y postventa; también CRM para corredores con stock compartido.",
+    "usuarios_obra": [
+      "área comercial de la inmobiliaria",
+      "postventa",
+      "corredores de propiedades",
+      "gerencia inmobiliaria"
+    ],
+    "acceso": {
+      "tipo": "acuerdo",
+      "auth": null,
+      "doc_url": null,
+      "mcp": null,
+      "conf": "I"
+    },
+    "roles_plataforma": [
+      {
+        "rol": "Inmobiliaria (administrador de la cuenta)",
+        "puede": "Cargar proyectos y stock, gestionar leads, cotizaciones, cobranza y postventa (I: inferido de los módulos publicados en cliperty.com)"
+      },
+      {
+        "rol": "Corredor suscrito",
+        "puede": "Ver stock actualizado, cotizar, agendar visitas, seguir clientes y hacer canjes (V: video 1HJD0sGFuq4)"
+      }
+    ],
+    "quien_autoriza": "Administrador de la cuenta de la inmobiliaria en Cliperty, por acuerdo con Cliperty (no hay API pública publicada)",
+    "por_obra": true,
+    "permisos": [
+      {
+        "id": "leer_postventa",
+        "etiqueta": "Ver solicitudes de postventa y garantías",
+        "nivel": "lectura",
+        "alcance": "por obra",
+        "sensible": true,
+        "para_que": "¿Qué reclamos de postventa tiene abiertos el edificio y cuáles vencen esta semana?",
+        "scope_tecnico": null,
+        "conf": "I"
+      },
+      {
+        "id": "leer_stock",
+        "etiqueta": "Ver stock de unidades por proyecto (vendidas, reservadas, disponibles)",
+        "nivel": "lectura",
+        "alcance": "por obra",
+        "sensible": false,
+        "para_que": "¿Cuántas unidades de la torre B están vendidas y cuándo hay que entregarlas?",
+        "scope_tecnico": null,
+        "conf": "I"
+      },
+      {
+        "id": "leer_entregas",
+        "etiqueta": "Ver calendario de entregas y escrituras",
+        "nivel": "lectura",
+        "alcance": "por obra",
+        "sensible": true,
+        "para_que": "¿Qué departamentos se entregan el próximo mes y deben estar terminados?",
+        "scope_tecnico": null,
+        "conf": "I"
+      },
+      {
+        "id": "proponer_respuesta_postventa",
+        "etiqueta": "Proponer respuesta o visita técnica a un reclamo de postventa (la aprueba una persona)",
+        "nivel": "propuesta",
+        "alcance": "por obra",
+        "sensible": true,
+        "para_que": "Preparar la visita del maestro de postventa con el reclamo y la partida involucrada",
+        "scope_tecnico": null,
+        "conf": "I"
+      }
+    ],
+    "datos_personales": {
+      "hay": true,
+      "tipo": [
+        "datos de compradores y leads (nombre, contacto, RUT)",
+        "datos financieros de cobranza"
+      ],
+      "nota": "Su política de privacidad (Ley 19.628 modificada por Ley 21.719) declara a CLIPERTY SpA responsable o encargado según el caso, aloja en AWS EE.UU. y usa Anthropic como asistente de IA dentro del CRM, Meta (WhatsApp, Lead Ads), MongoDB Atlas, Google y Microsoft. Alertín no necesita datos de compradores: pedir solo vistas de unidad/partida sin datos del cliente."
+    },
+    "pantallas": [
+      {
+        "fuente": "https://www.youtube.com/watch?v=1HJD0sGFuq4",
+        "que_se_ve": "Video corporativo: el fundador recorre un piloto y oficina; se ve el equipo (CPO, CFO, CEO, CTO) y una pantalla con el listado de proyectos/stock del CRM en tarjetas con fotos. No muestra pantallas de usuarios ni permisos."
+      }
+    ],
+    "videos": [
+      {
+        "url": "https://www.youtube.com/watch?v=1HJD0sGFuq4",
+        "titulo": "¿Qué es Cliperty? El CRM del negocio inmobiliario",
+        "canal": "Cliperty",
+        "visto": true
+      }
+    ],
+    "fuentes": [
+      {
+        "url": "https://cliperty.com/",
+        "tipo": "web",
+        "fecha": "2026-12-08"
+      },
+      {
+        "url": "https://cliperty.com/privacidad.html",
+        "tipo": "web",
+        "fecha": "2026-12-08"
+      },
+      {
+        "url": "https://www.youtube.com/watch?v=1HJD0sGFuq4",
+        "tipo": "youtube",
+        "fecha": "2026-12-08"
+      },
+      {
+        "url": "https://www.linkedin.com/company/cliperty/",
+        "tipo": "linkedin",
+        "fecha": "2026-12-08"
+      }
+    ],
+    "conf_global": "media",
+    "notas": "Software de venta inmobiliaria, no de obra: su utilidad para Alertín es la postventa y las fechas de entrega. El sitio (SPA) menciona integración nativa vía API con Toku y Forpay (cobranza) y con portales (Portal Inmobiliario, TocToc, Enlace Inmobiliario, Proppit), pero no publica API para terceros ni Zapier: acceso por acuerdo. Ningún MCP encontrado."
+  },
+  {
+    "id": 20,
+    "n": "ComunidadFeliz",
+    "web": "https://www.comunidadfeliz.cl",
+    "que_hace": "Software de administración de edificios y condominios: gastos comunes, pagos y egresos, conciliación bancaria, bitácora de conserjería, visitas, espacios comunes, incidencias y muro de la comunidad.",
+    "usuarios_obra": [
+      "postventa de la inmobiliaria",
+      "administrador del edificio entregado",
+      "comité de administración",
+      "conserjería"
+    ],
+    "acceso": {
+      "tipo": "api_publica",
+      "auth": "token",
+      "doc_url": "https://www.comunidadfeliz.cl/api",
+      "mcp": null,
+      "conf": "V"
+    },
+    "roles_plataforma": [
+      {
+        "rol": "Administrador (cuenta maestra)",
+        "puede": "Acceso total a las comunidades que administra: registra pagos y egresos, configura permisos del comité y encargados (V: capacitación atnT9QccKPM y spec API)"
+      },
+      {
+        "rol": "Comité (Directiva)",
+        "puede": "Ve la información de toda la comunidad; solo escribe en pagos/egresos si la administración le da el módulo con edición (V: spec API 'Alcance del comité y del encargado')"
+      },
+      {
+        "rol": "Encargado",
+        "puede": "Personas a cargo de tareas (conserje, vigilante, mayordomo que lee medidores); accede a los módulos que la administración le concede (V: capacitación)"
+      },
+      {
+        "rol": "Residente / copropietario",
+        "puede": "Solo revisa su información y paga; no ingresa datos (V: capacitación)"
+      },
+      {
+        "rol": "Conserje/portero e Inmobiliaria",
+        "puede": "No atendidos por la API de administradores: reciben 403 role_without_access (V: spec API)"
+      }
+    ],
+    "quien_autoriza": "El administrador de la comunidad (o un miembro del comité/encargado con módulos concedidos) genera el token con su propio usuario; el alcance es exactamente lo que ese usuario ve en la web",
+    "por_obra": true,
+    "permisos": [
+      {
+        "id": "leer_incidencias",
+        "etiqueta": "Ver incidencias de la comunidad y su hilo",
+        "nivel": "lectura",
+        "alcance": "por obra",
+        "sensible": false,
+        "para_que": "¿Qué fallas reportaron los vecinos en el edificio entregado (filtraciones, ascensor) y cuáles siguen abiertas?",
+        "scope_tecnico": "GET /comunidades/{community_id}/issues · /issues/{id}",
+        "conf": "V"
+      },
+      {
+        "id": "leer_bitacora",
+        "etiqueta": "Ver la bitácora de conserjería",
+        "nivel": "lectura",
+        "alcance": "por obra",
+        "sensible": true,
+        "para_que": "¿Qué anotó conserjería sobre los trabajos de postventa o visitas de contratistas esta semana?",
+        "scope_tecnico": "GET /comunidades/{community_id}/reports/logbooks",
+        "conf": "V"
+      },
+      {
+        "id": "leer_espacios_reservas",
+        "etiqueta": "Ver espacios comunes y sus reservas",
+        "nivel": "lectura",
+        "alcance": "por obra",
+        "sensible": false,
+        "para_que": "¿Está libre la sala multiuso el jueves para que entre la cuadrilla de postventa?",
+        "scope_tecnico": "GET /comunidades/{community_id}/common_spaces · /common_space_reservations",
+        "conf": "V"
+      },
+      {
+        "id": "leer_muro",
+        "etiqueta": "Ver publicaciones del muro de la comunidad",
+        "nivel": "lectura",
+        "alcance": "por obra",
+        "sensible": false,
+        "para_que": "¿Se avisó a los residentes del corte de agua por la reparación?",
+        "scope_tecnico": "GET /comunidades/{community_id}/posts",
+        "conf": "V"
+      },
+      {
+        "id": "proponer_comentario_incidencia",
+        "etiqueta": "Proponer comentario o cierre de una incidencia (lo aprueba una persona)",
+        "nivel": "propuesta",
+        "alcance": "por obra",
+        "sensible": false,
+        "para_que": "Dejar listo el aviso 'reparación de filtración realizada' para que el administrador lo publique",
+        "scope_tecnico": "POST /comunidades/{community_id}/issues/{id}/comments · /close (requiere módulo en edición)",
+        "conf": "V"
+      },
+      {
+        "id": "proponer_aviso_muro",
+        "etiqueta": "Proponer un aviso en el muro (lo publica una persona)",
+        "nivel": "propuesta",
+        "alcance": "por obra",
+        "sensible": false,
+        "para_que": "Avisar a los residentes de trabajos de postventa programados",
+        "scope_tecnico": "POST /comunidades/{community_id}/posts",
+        "conf": "V"
+      }
+    ],
+    "datos_personales": {
+      "hay": true,
+      "tipo": [
+        "residentes y propietarios (nombre, unidad, contacto)",
+        "pagos, deudas y morosidad",
+        "registro de visitas",
+        "biometría en control de acceso"
+      ],
+      "nota": "La API expone residentes (reports/property_users), visitas (reports/guest_registries) y estados de cuenta: Alertín no debe pedirlos. Tiene política de 'Tratamiento de Datos Biométricos' para su control de acceso. Ley 19.628 y Ley 21.719 (vigente desde el 15-oct-2027 por Ley 21.855). Usar token con refresh (la doc desaconseja guardar la contraseña del administrador, que abre escritura en todas sus comunidades)."
+    },
+    "pantallas": [
+      {
+        "fuente": "https://www.youtube.com/watch?v=atnT9QccKPM",
+        "que_se_ve": "Capacitación en vivo: menú lateral con Comunidad (espacios comunes, votaciones, libro de visitas, bitácora, encomiendas, mantenciones, incidencias), Finanzas y Herramientas; pantallas de conciliación bancaria (Banco de Chile), egresos del mes, muro de la comunidad, gastos comunes del período y tabla de recaudación por unidad. Explican permisos: residentes solo ven; comité ve todo pero no registra pagos ni egresos; encargados (conserje, vigilante, mayordomo) con permisos que da la cuenta maestra."
+      },
+      {
+        "fuente": "https://youtu.be/LHcILA6tioY",
+        "que_se_ve": "Spot de 45 s para residentes: app móvil con gasto común, pago y comunicación de la comunidad."
+      }
+    ],
+    "videos": [
+      {
+        "url": "https://youtu.be/LHcILA6tioY",
+        "titulo": "¿Vives en Edificio o Condominio? Necesitas ComunidadFeliz.com",
+        "canal": "ComunidadFeliz",
+        "visto": true
+      },
+      {
+        "url": "https://www.youtube.com/watch?v=atnT9QccKPM",
+        "titulo": "Aprende a usar ComunidadFeliz.cl - Capacitación en Vivo",
+        "canal": "ComunidadFeliz",
+        "visto": true
+      }
+    ],
+    "fuentes": [
+      {
+        "url": "https://www.comunidadfeliz.cl/api",
+        "tipo": "docs",
+        "fecha": "2026-12-08"
+      },
+      {
+        "url": "https://www.comunidadfeliz.cl/api/specs/administradores.json",
+        "tipo": "api",
+        "fecha": "2026-12-08"
+      },
+      {
+        "url": "https://www.comunidadfeliz.cl",
+        "tipo": "web",
+        "fecha": "2026-12-08"
+      },
+      {
+        "url": "https://www.youtube.com/watch?v=atnT9QccKPM",
+        "tipo": "youtube",
+        "fecha": "2026-12-08"
+      },
+      {
+        "url": "https://www.linkedin.com/company/comunidadfeliz/",
+        "tipo": "linkedin",
+        "fecha": "2026-12-08"
+      }
+    ],
+    "conf_global": "alta",
+    "notas": "API REST v2 pública (OpenAPI en /api/specs/administradores.json, host api.comunidadfeliz.com, header ACCESS-TOKEN, Accept application/vnd.comunidadfeliz.v2). Token por POST /auth/token con email+contraseña; con with_refresh_token dura 1 h y se renueva con /auth/token/refresh; sin él, 3 meses (no recomendado). Escrituras exigen módulo en edición y aceptan Idempotency-Key. Hay otra API para corredores (api-feliz). Para una constructora sirve en la etapa de postventa del edificio entregado. Ningún MCP encontrado."
+  },
+  {
+    "id": 21,
+    "n": "ConProjecto",
+    "web": "https://www.conprojecto.cl",
+    "que_hace": "Control financiero de obras: proyección de costos por cuenta de costo, órdenes de compra, facturas del SII, flujo de caja a 12 meses, arriendo de equipos y oficina técnica (RDI, notas de cambio, minutas).",
+    "usuarios_obra": [
+      "administrador de obra",
+      "oficina técnica",
+      "gerencia de proyectos",
+      "finanzas",
+      "bodega/adquisiciones"
+    ],
+    "acceso": {
+      "tipo": "acuerdo",
+      "auth": null,
+      "doc_url": null,
+      "mcp": null,
+      "conf": "I"
+    },
+    "roles_plataforma": [
+      {
+        "rol": "Usuarios de empresa con acceso multiusuario",
+        "puede": "El sitio declara 'Acceso multiusuario seguro'; no publica la lista de roles (I)"
+      },
+      {
+        "rol": "Visitador / Mandante / Unidad de negocio",
+        "puede": "Existe un tutorial 'Agregar Visitador/Mandante/Unidad de Negocio' en YouTube, lo que indica perfiles para mandante y visitadores (I: solo el título, el video no está disponible)"
+      }
+    ],
+    "quien_autoriza": "Administrador de la cuenta de la constructora en ConProjecto, por acuerdo con el proveedor (no hay API pública)",
+    "por_obra": true,
+    "permisos": [
+      {
+        "id": "leer_costos_obra",
+        "etiqueta": "Ver costo proyectado vs. presupuesto por cuenta de costo",
+        "nivel": "lectura",
+        "alcance": "por obra",
+        "sensible": true,
+        "para_que": "¿Cuánto llevamos gastado en acero vs. lo presupuestado en esta obra?",
+        "scope_tecnico": null,
+        "conf": "I"
+      },
+      {
+        "id": "leer_ordenes_compra",
+        "etiqueta": "Ver órdenes de compra y su estado",
+        "nivel": "lectura",
+        "alcance": "por obra",
+        "sensible": true,
+        "para_que": "¿Ya salió la OC del hormigón de la losa del piso 5?",
+        "scope_tecnico": null,
+        "conf": "I"
+      },
+      {
+        "id": "leer_arriendo_equipos",
+        "etiqueta": "Ver equipos arrendados y fechas de devolución",
+        "nivel": "lectura",
+        "alcance": "por obra",
+        "sensible": false,
+        "para_que": "¿Qué equipos arrendados vencen esta semana y siguen en la obra?",
+        "scope_tecnico": null,
+        "conf": "I"
+      },
+      {
+        "id": "leer_oficina_tecnica",
+        "etiqueta": "Ver RDI, notas de cambio y minutas",
+        "nivel": "lectura",
+        "alcance": "por obra",
+        "sensible": false,
+        "para_que": "¿Qué RDI siguen sin respuesta y qué se acordó en la última reunión de obra?",
+        "scope_tecnico": null,
+        "conf": "I"
+      },
+      {
+        "id": "proponer_rdi",
+        "etiqueta": "Proponer un RDI o una tarea pendiente (lo crea una persona)",
+        "nivel": "propuesta",
+        "alcance": "por obra",
+        "sensible": false,
+        "para_que": "Dejar redactada la consulta a proyectista que levantó el jefe de terreno por radio",
+        "scope_tecnico": null,
+        "conf": "I"
+      }
+    ],
+    "datos_personales": {
+      "hay": false,
+      "tipo": [],
+      "nota": "Maneja datos financieros de la empresa (sensibles comercialmente) y la integración con BUK sugiere costos de mano de obra; no se encontró que exponga RUT o asistencia de trabajadores (I)."
+    },
+    "pantallas": [
+      {
+        "fuente": "https://www.conprojecto.cl",
+        "que_se_ve": "Maquetas en la web: tablero con presupuesto total, avance financiero, costo proyectado con alerta, margen estimado y obras por avance; control de arriendo con equipos activos y vencimientos (grúa torre, excavadora)."
+      }
+    ],
+    "videos": [
+      {
+        "url": "https://www.youtube.com/watch?v=I88WkH0wshM",
+        "titulo": "Creación de Obra - ConProjecto",
+        "canal": "Paula",
+        "visto": false
+      },
+      {
+        "url": "https://www.youtube.com/watch?v=EAV9La4E3zk",
+        "titulo": "Agregar VisitadorMandanteUNegocio ConProjecto",
+        "canal": "Paula",
+        "visto": false
+      }
+    ],
+    "fuentes": [
+      {
+        "url": "https://www.conprojecto.cl",
+        "tipo": "web",
+        "fecha": "2026-12-08"
+      },
+      {
+        "url": "https://backoffice.conprojecto.cl/login",
+        "tipo": "web",
+        "fecha": "2026-12-08"
+      },
+      {
+        "url": "https://www.linkedin.com/company/conprojecto/",
+        "tipo": "linkedin",
+        "fecha": "2026-12-08"
+      }
+    ],
+    "conf_global": "media",
+    "notas": "La web declara integración con SAP, BUK, iConstruye, ConstruIt, portal del SII y cargas masivas por Excel, pero no publica API, webhooks ni Zapier. Los videos de YouTube encontrados figuran como 'no disponible' (privados o eliminados). Ningún MCP encontrado."
+  },
+  {
+    "id": 22,
+    "n": "Corte y Doblado",
+    "web": "https://www.corteydoblado.cl",
+    "que_hace": "Plataforma que toma el modelo BIM del acero de refuerzo, permite pedirlo cortado y doblado a plantas proveedoras (catálogo, licitación, carrito, órdenes) y lo despacha por grupos con ficha de despiece y código QR que abre el elemento en el modelo.",
+    "usuarios_obra": [
+      "oficina técnica",
+      "jefe de terreno",
+      "capataz de enfierradura",
+      "bodega/recepción de materiales",
+      "adquisiciones"
+    ],
+    "acceso": {
+      "tipo": "acuerdo",
+      "auth": null,
+      "doc_url": null,
+      "mcp": null,
+      "conf": "I"
+    },
+    "roles_plataforma": [
+      {
+        "rol": "Usuario de constructora (cuenta gratuita)",
+        "puede": "Crear cuenta, ver modelos del proyecto, comprar en el carrito, revisar órdenes y calendario de despachos (V: menú visto en video fJJMMK9xlD0)"
+      },
+      {
+        "rol": "Proveedor (planta de corte y doblado)",
+        "puede": "Existe la opción 'Crear proveedor' en el menú; recibe y fabrica pedidos (V menú / I alcance)"
+      }
+    ],
+    "quien_autoriza": "Cuenta de la constructora en Corte y Doblado (Bim Technology Design), por acuerdo con el proveedor",
+    "por_obra": true,
+    "permisos": [
+      {
+        "id": "leer_despachos",
+        "etiqueta": "Ver calendario de despachos de acero por obra",
+        "nivel": "lectura",
+        "alcance": "por obra",
+        "sensible": false,
+        "para_que": "¿Cuándo llega el acero de los muros del piso 4?",
+        "scope_tecnico": null,
+        "conf": "I"
+      },
+      {
+        "id": "leer_ordenes",
+        "etiqueta": "Ver órdenes de acero y su estado",
+        "nivel": "lectura",
+        "alcance": "por obra",
+        "sensible": false,
+        "para_que": "¿Ya se pidió el fierro de la losa del piso 5 y a qué planta?",
+        "scope_tecnico": null,
+        "conf": "I"
+      },
+      {
+        "id": "leer_despiece_qr",
+        "etiqueta": "Ver ficha de despiece de un grupo de barras (por código QR)",
+        "nivel": "lectura",
+        "alcance": "por obra",
+        "sensible": false,
+        "para_que": "¿A qué elemento (piso, eje, muro) corresponde este paquete de barras que llegó?",
+        "scope_tecnico": null,
+        "conf": "I"
+      },
+      {
+        "id": "leer_modelo_acero",
+        "etiqueta": "Ver el modelo BIM del acero y cubicaciones",
+        "nivel": "lectura",
+        "alcance": "por obra",
+        "sensible": false,
+        "para_que": "¿Cuántos kilos de acero lleva el muro M7 del eje C?",
+        "scope_tecnico": null,
+        "conf": "I"
+      },
+      {
+        "id": "proponer_pedido",
+        "etiqueta": "Proponer un pedido de acero (lo confirma una persona)",
+        "nivel": "propuesta",
+        "alcance": "por obra",
+        "sensible": true,
+        "para_que": "Dejar armado en el carrito el pedido del próximo nivel para que oficina técnica lo apruebe",
+        "scope_tecnico": null,
+        "conf": "I"
+      }
+    ],
+    "datos_personales": {
+      "hay": false,
+      "tipo": [],
+      "nota": "Pedidos y montos de compra (dato comercial). No se encontró manejo de datos de trabajadores. No se encontró política de privacidad publicada (la URL /politica-de-privacidad/ da 404)."
+    },
+    "pantallas": [
+      {
+        "fuente": "https://www.youtube.com/watch?v=fJJMMK9xlD0",
+        "que_se_ve": "App web con menú Catálogo, Proveedores, Proyectos, Carrito, Calendario, Mis Órdenes, Modelos, Crear Proveedor, Ayuda; visor 3D del edificio con barra de herramientas tipo visor BIM; vista por piso/eje/elemento con tabla de barras (diámetro, largo, forma, kg); carrito con total del pedido y botón de confirmar; 'Navegador de documentos' con láminas; tarjeta de grupo de barras con código QR (también en tablet en obra)."
+      },
+      {
+        "fuente": "https://youtu.be/8psN_5ijpQ0",
+        "que_se_ve": "Fundador presenta el servicio; captura de la app con la tarjeta del elemento con QR; testimonio de Constructora Imagina (obra Mon Amour) en la planta Armado y Barras."
+      }
+    ],
+    "videos": [
+      {
+        "url": "https://youtu.be/8psN_5ijpQ0",
+        "titulo": "Corte y Doblado en 1 min",
+        "canal": "EasyRebar",
+        "visto": true
+      },
+      {
+        "url": "https://www.youtube.com/watch?v=fJJMMK9xlD0",
+        "titulo": "Corte y Doblado - Armado y Barras en EDIFICA 2024",
+        "canal": "EasyRebar",
+        "visto": true
+      }
+    ],
+    "fuentes": [
+      {
+        "url": "https://www.corteydoblado.cl",
+        "tipo": "web",
+        "fecha": "2026-12-08"
+      },
+      {
+        "url": "https://www.corteydoblado.cl/gestion-en-bim/",
+        "tipo": "web",
+        "fecha": "2026-12-08"
+      },
+      {
+        "url": "https://www.corteydoblado.cl/logistica-y-despacho/",
+        "tipo": "web",
+        "fecha": "2026-12-08"
+      },
+      {
+        "url": "https://app.corteydoblado.cl",
+        "tipo": "web",
+        "fecha": "2026-12-08"
+      },
+      {
+        "url": "https://youtu.be/8psN_5ijpQ0",
+        "tipo": "youtube",
+        "fecha": "2026-12-08"
+      }
+    ],
+    "conf_global": "media",
+    "notas": "Login de la app con email y contraseña; no hay API, webhooks ni Zapier publicados. El caso Mon Amour declara pérdida de acero de 2,07 % vs 9 % histórico (cifra del proveedor, sin verificar). La barra del visor sugiere un visor BIM de terceros (I). Canal de YouTube 'EasyRebar'. Ningún MCP encontrado."
+  },
+  {
+    "id": 23,
+    "n": "Crew Plan",
+    "web": "https://crewplan.app/",
+    "que_hace": "Software web de Last Planner: plan maestro y trisemanal (look-ahead) cargados desde Excel, gestión de restricciones, inventario de trabajo ejecutable, plan diario por cuadrilla con estado actualizado cada hora y reportes de PPC y causas de no cumplimiento.",
+    "usuarios_obra": [
+      "jefe de terreno",
+      "oficina técnica / planificación",
+      "capataz",
+      "administrador de obra"
+    ],
+    "acceso": {
+      "tipo": "export",
+      "auth": null,
+      "doc_url": null,
+      "mcp": null,
+      "conf": "I"
+    },
+    "roles_plataforma": [
+      {
+        "rol": "Usuarios autorizados con credenciales",
+        "puede": "Ven el plan maestro y el trisemanal desde cualquier dispositivo; el detalle de roles no está publicado (V: video m6YSuJEI9kI dice 'todos los usuarios que tengan las credenciales'; roles I)"
+      }
+    ],
+    "quien_autoriza": "Administrador de la cuenta de la obra en Crew Plan (Incoval / ALTC), por acuerdo con el proveedor",
+    "por_obra": true,
+    "permisos": [
+      {
+        "id": "leer_plan_diario",
+        "etiqueta": "Ver el plan del día por cuadrilla y su estado por hora",
+        "nivel": "lectura",
+        "alcance": "por obra",
+        "sensible": false,
+        "para_que": "¿Qué tareas están detenidas o sin iniciar a esta hora y en qué frente?",
+        "scope_tecnico": null,
+        "conf": "I"
+      },
+      {
+        "id": "leer_restricciones",
+        "etiqueta": "Ver restricciones del trisemanal y su responsable",
+        "nivel": "lectura",
+        "alcance": "por obra",
+        "sensible": false,
+        "para_que": "¿Qué restricciones siguen abiertas para la actividad de la próxima semana?",
+        "scope_tecnico": null,
+        "conf": "I"
+      },
+      {
+        "id": "leer_ppc_cnc",
+        "etiqueta": "Ver PPC y causas de no cumplimiento",
+        "nivel": "lectura",
+        "alcance": "por obra",
+        "sensible": false,
+        "para_que": "¿Cuál fue el PPC de la semana y la principal causa de no cumplimiento?",
+        "scope_tecnico": null,
+        "conf": "I"
+      },
+      {
+        "id": "leer_reporte_diario",
+        "etiqueta": "Ver reporte diario (trabajos, HH ganadas, personal y equipos presentes)",
+        "nivel": "lectura",
+        "alcance": "por obra",
+        "sensible": true,
+        "para_que": "¿Cuánta gente y qué equipos hubo hoy en obra y cuántas HH se ganaron?",
+        "scope_tecnico": null,
+        "conf": "I"
+      },
+      {
+        "id": "proponer_estado_tarea",
+        "etiqueta": "Proponer cambio de estado de una tarea (lo confirma el capataz o jefe de terreno)",
+        "nivel": "propuesta",
+        "alcance": "por obra",
+        "sensible": false,
+        "para_que": "Registrar 'detenida por falta de material' que avisó el capataz por la radio",
+        "scope_tecnico": null,
+        "conf": "I"
+      }
+    ],
+    "datos_personales": {
+      "hay": true,
+      "tipo": [
+        "dotación de personal por cuadrilla"
+      ],
+      "nota": "El reporte diario incluye el personal presente en obra (V: video Ai8bQrzek8c). Si trae nombres, es dato personal de trabajadores: pedir solo conteos."
+    },
+    "pantallas": [
+      {
+        "fuente": "https://www.youtube.com/watch?v=m6YSuJEI9kI",
+        "que_se_ve": "Plataforma web con logo CP: tabla de actividades con carta Gantt del plan maestro importado desde Excel; filtros del trisemanal por fecha, área o disciplina; listado de 'Actividades con restricciones vigentes' resaltado; esquema Master Plan → Lookahead → gestión de constraints (Recursos, Requisitos, Riesgos, Restricciones) → inventario de trabajos ejecutables → gestión de compromisos."
+      },
+      {
+        "fuente": "https://www.youtube.com/watch?v=Ai8bQrzek8c",
+        "que_se_ve": "Explicativo: software 100 % web multidispositivo, reportes diarios automáticos (trabajos, HH ganadas, personal, equipos, PPC y causas de no cumplimiento) y semanales."
+      }
+    ],
+    "videos": [
+      {
+        "url": "https://www.youtube.com/watch?v=Ai8bQrzek8c",
+        "titulo": "CrewPLAN - ¿Qué es? ¿Cómo funciona?",
+        "canal": "ALTC",
+        "visto": true
+      },
+      {
+        "url": "https://www.youtube.com/watch?v=m6YSuJEI9kI",
+        "titulo": "CrewPLAN - Primera parte de la plataforma",
+        "canal": "ALTC",
+        "visto": true
+      }
+    ],
+    "fuentes": [
+      {
+        "url": "https://crewplan.app/",
+        "tipo": "web",
+        "fecha": "2026-12-08"
+      },
+      {
+        "url": "https://www.youtube.com/watch?v=Ai8bQrzek8c",
+        "tipo": "youtube",
+        "fecha": "2026-12-08"
+      },
+      {
+        "url": "https://www.youtube.com/watch?v=m6YSuJEI9kI",
+        "tipo": "youtube",
+        "fecha": "2026-12-08"
+      },
+      {
+        "url": "https://www.linkedin.com/company/crewplan/",
+        "tipo": "linkedin",
+        "fecha": "2026-12-08"
+      }
+    ],
+    "conf_global": "baja",
+    "notas": "crewplan.app no respondió (DNS/conexión fallida) el 8-dic-2026: verificar si el producto sigue activo. Los videos son del canal ALTC (2022); la ficha atribuye la empresa a Incoval. La carga de plan maestro y trisemanal es por Excel con plantilla descargable (V), por eso el acceso realista es exportación; no se encontró API, webhook ni Zapier. Ningún MCP encontrado."
+  },
+  {
+    "id": 24,
+    "n": "Didox",
+    "web": "https://www.digitech.cl/",
+    "que_hace": "Suite de digitalización de procesos de Digitech: flujos documentales con aprobación (Didox Documental), control de obra que cruza programa, avance, productividad y consumo de recursos (Didox Project), trazabilidad de valijas (CID) y agro.",
+    "usuarios_obra": [
+      "oficina técnica",
+      "control de proyectos",
+      "administración de obra",
+      "gerencia"
+    ],
+    "acceso": {
+      "tipo": "acuerdo",
+      "auth": null,
+      "doc_url": null,
+      "mcp": null,
+      "conf": "I"
+    },
+    "roles_plataforma": [
+      {
+        "rol": "Usuarios autorizados",
+        "puede": "La web habla de 'proporcionar a los usuarios autorizados la capacidad de acceder y ver documentos' y de flujos de aprobación; no publica roles (I)"
+      }
+    ],
+    "quien_autoriza": "Administrador de Didox en la empresa, por acuerdo con Digitech Solutions",
+    "por_obra": true,
+    "permisos": [
+      {
+        "id": "leer_avance_programa",
+        "etiqueta": "Ver avance real vs. programa y desviaciones (Didox Project)",
+        "nivel": "lectura",
+        "alcance": "por obra",
+        "sensible": false,
+        "para_que": "¿Qué partidas van atrasadas respecto de la línea base y por qué?",
+        "scope_tecnico": null,
+        "conf": "I"
+      },
+      {
+        "id": "leer_productividad",
+        "etiqueta": "Ver productividad y consumo de recursos por tarea",
+        "nivel": "lectura",
+        "alcance": "por obra",
+        "sensible": false,
+        "para_que": "¿Cuántas HH por m² llevamos en tabiquería vs. lo presupuestado?",
+        "scope_tecnico": null,
+        "conf": "I"
+      },
+      {
+        "id": "leer_documentos",
+        "etiqueta": "Ver documentos y su versión vigente (Didox Documental)",
+        "nivel": "lectura",
+        "alcance": "por obra",
+        "sensible": false,
+        "para_que": "¿Cuál es la última versión aprobada del procedimiento de hormigonado?",
+        "scope_tecnico": null,
+        "conf": "I"
+      },
+      {
+        "id": "leer_flujos_aprobacion",
+        "etiqueta": "Ver estado de flujos de aprobación",
+        "nivel": "lectura",
+        "alcance": "por obra",
+        "sensible": false,
+        "para_que": "¿En qué paso está la aprobación del estado de pago del subcontrato?",
+        "scope_tecnico": null,
+        "conf": "I"
+      }
+    ],
+    "datos_personales": {
+      "hay": false,
+      "tipo": [],
+      "nota": "Depende de los procesos que la empresa digitalice; la política de privacidad publicada (borrador de 5-nov-2026) cubre solo el formulario del sitio. No se encontró manejo específico de datos de trabajadores."
+    },
+    "pantallas": [
+      {
+        "fuente": "https://www.digitech.cl/didox-project.html",
+        "que_se_ve": "Página de producto sin capturas de la aplicación: lista de capacidades (avance general y por tareas, productividad de recursos, múltiples programas y líneas base, dashboards, importar/exportar Excel)."
+      }
+    ],
+    "videos": [],
+    "fuentes": [
+      {
+        "url": "https://www.digitech.cl/",
+        "tipo": "web",
+        "fecha": "2026-12-08"
+      },
+      {
+        "url": "https://www.digitech.cl/didox-project.html",
+        "tipo": "web",
+        "fecha": "2026-12-08"
+      },
+      {
+        "url": "https://www.digitech.cl/didox-documental.html",
+        "tipo": "web",
+        "fecha": "2026-12-08"
+      },
+      {
+        "url": "https://www.digitech.cl/privacidad.html",
+        "tipo": "web",
+        "fecha": "2026-12-08"
+      },
+      {
+        "url": "https://www.linkedin.com/company/92912593/",
+        "tipo": "linkedin",
+        "fecha": "2026-12-08"
+      }
+    ],
+    "conf_global": "baja",
+    "notas": "Didox Project importa y exporta Excel y trabaja con el programa del software de planificación que use la obra (V); no hay API, webhook ni Zapier publicados. El LinkedIn de la ficha (noventiqegypt24) no corresponde: el sitio enlaza linkedin.com/company/92912593. Búsquedas en YouTube de 'Didox' devuelven contenido sin relación; no se encontraron videos del producto. Ningún MCP encontrado."
+  },
+  {
+    "id": 25,
+    "n": "Discóbolo",
+    "web": "https://www.discobolo.cl/",
+    "que_hace": "Partner de Accredible en Latinoamérica: emite certificados, diplomas e insignias digitales verificables (capacitaciones, inducciones, cursos de prevención) para armar el historial de capacitación de cada trabajador y responder a fiscalizaciones.",
+    "usuarios_obra": [
+      "prevencionista de riesgos",
+      "RR.HH. / capacitación",
+      "OTEC o academia interna",
+      "administrador de obra (control de acreditación)"
+    ],
+    "acceso": {
+      "tipo": "api_publica",
+      "auth": "API key",
+      "doc_url": "https://docs.api.accredible.com/",
+      "mcp": "https://mcp.pipedream.com/app/accredible",
+      "conf": "V"
+    },
+    "roles_plataforma": [
+      {
+        "rol": "Administrador de la organización emisora (Accredible)",
+        "puede": "Crea API keys en General Settings → Manage API Keys → Add API Key, eligiendo un nivel de permiso (V: help center Accredible citado por búsqueda; nombres de los niveles sin verificar)"
+      },
+      {
+        "rol": "Receptor (trabajador)",
+        "puede": "Recibe, ve y comparte su credencial (por ejemplo en LinkedIn); cualquiera la verifica con un clic (V: entrevista T13 Radio)"
+      }
+    ],
+    "quien_autoriza": "Administrador de la cuenta emisora en Accredible (la empresa o la OTEC que emite los certificados)",
+    "por_obra": false,
+    "permisos": [
+      {
+        "id": "verificar_credencial",
+        "etiqueta": "Verificar si el certificado de un trabajador es válido y vigente",
+        "nivel": "lectura",
+        "alcance": "por empresa",
+        "sensible": true,
+        "para_que": "¿Este maestro tiene vigente el curso de trabajo en altura antes de subir al andamio?",
+        "scope_tecnico": "GET /v1/credentials/{id} (Authorization: Token token=API_KEY)",
+        "conf": "I"
+      },
+      {
+        "id": "leer_credenciales_grupo",
+        "etiqueta": "Ver credenciales emitidas por curso o grupo",
+        "nivel": "lectura",
+        "alcance": "por empresa",
+        "sensible": true,
+        "para_que": "¿Quiénes de la cuadrilla aprobaron la inducción de hombre nuevo?",
+        "scope_tecnico": "Credentials / Groups API (Token token=API_KEY)",
+        "conf": "I"
+      },
+      {
+        "id": "leer_vencimientos",
+        "etiqueta": "Ver certificados por vencer",
+        "nivel": "lectura",
+        "alcance": "por empresa",
+        "sensible": true,
+        "para_que": "¿A quién se le vence la acreditación este mes?",
+        "scope_tecnico": null,
+        "conf": "I"
+      },
+      {
+        "id": "proponer_emision",
+        "etiqueta": "Proponer la emisión de un certificado tras una charla (la aprueba una persona)",
+        "nivel": "propuesta",
+        "alcance": "por empresa",
+        "sensible": true,
+        "para_que": "Dejar lista la emisión del certificado de la charla de 5 minutos para que prevención la confirme",
+        "scope_tecnico": "POST /v1/credentials",
+        "conf": "I"
+      }
+    ],
+    "datos_personales": {
+      "hay": true,
+      "tipo": [
+        "nombre y correo del trabajador",
+        "historial de capacitación y prevención"
+      ],
+      "nota": "Las credenciales son datos personales del trabajador (Ley 19.628; Ley 21.719 vigente desde el 15-oct-2027 por Ley 21.855). Alertín debe consultar solo la validez de una credencial puntual o conteos por cuadrilla; la emisión siempre la aprueba prevención o RR.HH."
+    },
+    "pantallas": [
+      {
+        "fuente": "https://www.youtube.com/watch?v=MgtBU8gyCP8",
+        "que_se_ve": "Entrevista radial en estudio (Etmday 2025): el director ejecutivo de Discóbolo, partner Latam de Accredible, explica certificaciones verificables y compartibles en LinkedIn; no muestra pantallas del producto."
+      }
+    ],
+    "videos": [
+      {
+        "url": "https://www.youtube.com/watch?v=MgtBU8gyCP8",
+        "titulo": "Discóbolo - Etmday 2025: Certificaciones Digitales Inteligentes",
+        "canal": "Tele13 Radio",
+        "visto": true
+      },
+      {
+        "url": "https://www.youtube.com/watch?v=fiEwzPFzfZc",
+        "titulo": "Presentacion Plataforma Certificaciones Digitales Inteligentes Accredible by Discóbolo",
+        "canal": "Germán Muñoz",
+        "visto": false
+      }
+    ],
+    "fuentes": [
+      {
+        "url": "https://www.discobolo.cl/",
+        "tipo": "web",
+        "fecha": "2026-12-08"
+      },
+      {
+        "url": "https://docs.api.accredible.com/",
+        "tipo": "docs",
+        "fecha": "2026-12-08"
+      },
+      {
+        "url": "https://apis.io/apis/accredible/accredible-credentials-api/",
+        "tipo": "api",
+        "fecha": "2026-12-08"
+      },
+      {
+        "url": "https://help.accredible.com/api-faq",
+        "tipo": "docs",
+        "fecha": "2026-12-08"
+      },
+      {
+        "url": "https://mcp.pipedream.com/app/accredible",
+        "tipo": "web",
+        "fecha": "2026-12-08"
+      },
+      {
+        "url": "https://www.youtube.com/watch?v=MgtBU8gyCP8",
+        "tipo": "youtube",
+        "fecha": "2026-12-08"
+      },
+      {
+        "url": "https://www.linkedin.com/company/discobolo-credencialesdigitales/",
+        "tipo": "linkedin",
+        "fecha": "2026-12-08"
+      }
+    ],
+    "conf_global": "media",
+    "notas": "La API es la de Accredible (no de Discóbolo): base https://api.accredible.com/v1, sandbox https://sandbox.api.accredible.com/v1, header 'Authorization: Token token=API_KEY' (según specs OpenAPI publicadas en apis.io; la página docs.api.accredible.com no se pudo leer completa). Todos los planes incluyen API key. MCP solo de terceros (Pipedream, Composio/Rube, Runbear); no hay MCP oficial. Endpoints exactos de verificación marcados I."
+  },
+  {
+    "id": 26,
+    "n": "PlanOK Documentos",
+    "web": "https://www.planok.com/es-cl/planok-documentos",
+    "que_hace": "Gestión documental de proyectos en la nube: planos, contratos, licencias y certificados en carpetas por proyecto, con control de versiones, flujos de aprobación con plazo, vencimientos con aviso y registro de quién vio, bajó o subió cada documento.",
+    "usuarios_obra": [
+      "oficina técnica",
+      "administrador de obra",
+      "jefe de terreno",
+      "postventa",
+      "mandante / ITO"
+    ],
+    "acceso": {
+      "tipo": "api_partner",
+      "auth": null,
+      "doc_url": "https://www.planok.com/es-cl/planok-integraciones",
+      "mcp": null,
+      "conf": "V"
+    },
+    "roles_plataforma": [
+      {
+        "rol": "Perfiles por proyecto",
+        "puede": "Se crean proyectos y perfiles con permisos específicos por proyecto; usuarios ilimitados (V: planok.com/es-cl/planok-documentos)"
+      },
+      {
+        "rol": "Atributos de usuario",
+        "puede": "Delimitan el acceso según perfil o función (V)"
+      },
+      {
+        "rol": "Usuario con permiso de vencimientos",
+        "puede": "Asigna fechas de vencimiento y elige a quién notificar ('disponible para todos los usuarios que cuentan con el permiso') (V: video u-NWaTCUjQY)"
+      }
+    ],
+    "quien_autoriza": "Administrador de PlanOK Documentos en la empresa, con el Key Account Manager de PlanOK (la documentación API REST/SOAP se entrega al cliente)",
+    "por_obra": true,
+    "permisos": [
+      {
+        "id": "leer_planos_vigentes",
+        "etiqueta": "Ver planos y documentos en su última versión",
+        "nivel": "lectura",
+        "alcance": "por obra",
+        "sensible": false,
+        "para_que": "¿Cuál es la última revisión del plano de estructuras del piso 3?",
+        "scope_tecnico": null,
+        "conf": "I"
+      },
+      {
+        "id": "leer_vencimientos",
+        "etiqueta": "Ver documentos por vencer o vencidos",
+        "nivel": "lectura",
+        "alcance": "por obra",
+        "sensible": false,
+        "para_que": "¿Qué permisos, licencias o certificados de la obra vencen este mes?",
+        "scope_tecnico": null,
+        "conf": "I"
+      },
+      {
+        "id": "leer_flujos_aprobacion",
+        "etiqueta": "Ver estado de los flujos de aprobación",
+        "nivel": "lectura",
+        "alcance": "por obra",
+        "sensible": false,
+        "para_que": "¿Ya aprobó el ITO la modificación de la escalera?",
+        "scope_tecnico": null,
+        "conf": "I"
+      },
+      {
+        "id": "leer_historial",
+        "etiqueta": "Ver historial de versiones y movimientos de un documento",
+        "nivel": "lectura",
+        "alcance": "por obra",
+        "sensible": false,
+        "para_que": "¿Quién subió la última versión del plano y cuándo?",
+        "scope_tecnico": null,
+        "conf": "I"
+      },
+      {
+        "id": "proponer_carga",
+        "etiqueta": "Proponer subir un documento o foto a una carpeta (lo confirma una persona)",
+        "nivel": "propuesta",
+        "alcance": "por obra",
+        "sensible": false,
+        "para_que": "Archivar el acta firmada que mandó el capataz por WhatsApp en la carpeta correcta",
+        "scope_tecnico": null,
+        "conf": "I"
+      }
+    ],
+    "datos_personales": {
+      "hay": false,
+      "tipo": [],
+      "nota": "Guarda contratos y certificados que pueden contener datos personales (por ejemplo, contratos de trabajadores) y registra la actividad de cada usuario; restringir a carpetas técnicas."
+    },
+    "pantallas": [
+      {
+        "fuente": "https://www.youtube.com/watch?v=u-NWaTCUjQY",
+        "que_se_ve": "Módulo Documentos: tabla con nombre, fecha de carga, peso, versión, código, descripción, responsable, visualización, vencimiento y revisión; barra de herramientas con ícono de vencimiento; modal con fecha de vencimiento y días de aviso; historial de renovaciones; menú Gestión → Documentos con vencimiento (estados vigente, por vencer, vencido); 'Notificar usuarios' con lista de usuarios y correos; correo 'Informe documentos con vencimiento'."
+      }
+    ],
+    "videos": [
+      {
+        "url": "https://www.youtube.com/watch?v=u-NWaTCUjQY",
+        "titulo": "Tutorial - Gestión Vencimiento de Documentos",
+        "canal": "PlanOK Latam Oficial",
+        "visto": true
+      },
+      {
+        "url": "https://www.youtube.com/watch?v=YTvPVKqSbvg",
+        "titulo": "Plataforma Documentos PlanOK",
+        "canal": "PlanOK Latam Oficial",
+        "visto": false
+      }
+    ],
+    "fuentes": [
+      {
+        "url": "https://www.planok.com/es-cl/planok-documentos",
+        "tipo": "web",
+        "fecha": "2026-12-08"
+      },
+      {
+        "url": "https://www.planok.com/es-cl/planok-integraciones",
+        "tipo": "docs",
+        "fecha": "2026-12-08"
+      },
+      {
+        "url": "https://www.youtube.com/watch?v=u-NWaTCUjQY",
+        "tipo": "youtube",
+        "fecha": "2026-12-08"
+      },
+      {
+        "url": "https://www.linkedin.com/company/planok-latam/",
+        "tipo": "linkedin",
+        "fecha": "2026-12-08"
+      }
+    ],
+    "conf_global": "media",
+    "notas": "El FAQ de integraciones de PlanOK dice que el cliente puede acceder a documentación de API REST y API SOAP según su necesidad y que hay servicios en Zapier (los de Zapier son de GCI, el CRM). No se encontró la API pública específica de Documentos: endpoints y scopes I. El video 'Plataforma Documentos PlanOK' figura no disponible. Ningún MCP encontrado."
+  },
+  {
+    "id": 27,
+    "n": "EPECI",
+    "web": "https://www.trendgroupamerica.com/",
+    "que_hace": "Evaluación de Percepción de Clientes Inmobiliarios de Trend Group America: encuestas a compradores en cada etapa (venta, entrega, postventa) con indicadores de satisfacción, benchmark de la industria y ranking/certificación Best Place to Live.",
+    "usuarios_obra": [
+      "gerencia inmobiliaria",
+      "postventa / calidad",
+      "área comercial"
+    ],
+    "acceso": {
+      "tipo": "acuerdo",
+      "auth": null,
+      "doc_url": null,
+      "mcp": null,
+      "conf": "I"
+    },
+    "roles_plataforma": [
+      {
+        "rol": "Cliente inmobiliaria",
+        "puede": "Recibe informes y un panel de indicadores y alertas de sus procesos (V: trendgroupamerica.com, 'Monitoreo Procesos Internos'); roles internos no publicados (I)"
+      }
+    ],
+    "quien_autoriza": "Trend Group America por acuerdo de servicio con la inmobiliaria o constructora",
+    "por_obra": true,
+    "permisos": [
+      {
+        "id": "leer_satisfaccion_proyecto",
+        "etiqueta": "Ver satisfacción de clientes por proyecto y etapa",
+        "nivel": "lectura",
+        "alcance": "por obra",
+        "sensible": false,
+        "para_que": "¿Qué nota de satisfacción tuvo la entrega del edificio anterior?",
+        "scope_tecnico": null,
+        "conf": "I"
+      },
+      {
+        "id": "leer_focos_mejora",
+        "etiqueta": "Ver focos de mejora y reclamos más frecuentes (terminaciones, postventa)",
+        "nivel": "lectura",
+        "alcance": "por obra",
+        "sensible": false,
+        "para_que": "¿Qué partidas generaron más reclamos de los compradores en proyectos parecidos?",
+        "scope_tecnico": null,
+        "conf": "I"
+      },
+      {
+        "id": "leer_benchmark",
+        "etiqueta": "Ver benchmark de la industria",
+        "nivel": "lectura",
+        "alcance": "por empresa",
+        "sensible": false,
+        "para_que": "¿Cómo estamos en calidad percibida frente a otras inmobiliarias?",
+        "scope_tecnico": null,
+        "conf": "I"
+      }
+    ],
+    "datos_personales": {
+      "hay": true,
+      "tipo": [
+        "respuestas de encuestas de compradores"
+      ],
+      "nota": "Trabaja con opiniones de clientes finales; Alertín solo necesita indicadores agregados, nunca respuestas individuales."
+    },
+    "pantallas": [
+      {
+        "fuente": "https://www.youtube.com/watch?v=YHIsjXPK6Cc",
+        "que_se_ve": "Video institucional con testimonios de clientes y equipo, gráficos de ejemplo y cifras del proveedor (6 veces más recomendación, 26 veces más intención de recompra) y la certificación Best Place to Live; no muestra la plataforma."
+      }
+    ],
+    "videos": [
+      {
+        "url": "https://www.youtube.com/watch?v=YHIsjXPK6Cc",
+        "titulo": "Epeci la Solución Tecnólogica que usan los mejores desarrolladores inmobiliarios de Latinoamérica",
+        "canal": "Trend Group America #tga",
+        "visto": true
+      }
+    ],
+    "fuentes": [
+      {
+        "url": "https://www.trendgroupamerica.com/",
+        "tipo": "web",
+        "fecha": "2026-12-08"
+      },
+      {
+        "url": "https://bestplacetolive.com/inmobiliarias/",
+        "tipo": "web",
+        "fecha": "2026-12-08"
+      },
+      {
+        "url": "https://www.youtube.com/watch?v=YHIsjXPK6Cc",
+        "tipo": "youtube",
+        "fecha": "2026-12-08"
+      },
+      {
+        "url": "https://www.linkedin.com/company/tga-s-a-/",
+        "tipo": "linkedin",
+        "fecha": "2026-12-08"
+      }
+    ],
+    "conf_global": "baja",
+    "notas": "Servicio de investigación de clientes más que software con API: no se encontró API, exportación documentada, webhooks ni Zapier. Cifras de la web (160 inmobiliarias, 1.200 proyectos, 161.154 personas evaluadas, 4 países) son del proveedor, sin verificar. El LinkedIn de la ficha difiere del enlazado en la web (tga-s-a-). Ningún MCP encontrado."
+  },
+  {
+    "id": 28,
+    "n": "eSkuad",
+    "web": "https://eskuad.com",
+    "que_hace": "Formularios móviles que funcionan sin señal para checklists, inspecciones y reportes de terreno (con foto, firma y GPS), tareas asignadas, flujos de trabajo y reportes que sincronizan al volver la conexión.",
+    "usuarios_obra": [
+      "capataz",
+      "supervisor de terreno",
+      "prevencionista",
+      "calidad / inspección técnica",
+      "jefe de terreno"
+    ],
+    "acceso": {
+      "tipo": "api_publica",
+      "auth": "API key",
+      "doc_url": "https://eskuad.notion.site/Documentation-Public-API-2a8a499155a6473c8d5af3c98e6a0809",
+      "mcp": null,
+      "conf": "V"
+    },
+    "roles_plataforma": [
+      {
+        "rol": "Administrador de la cuenta",
+        "puede": "Crea formularios, squads, personas y flujos de trabajo desde app.eskuad.com; genera API keys (I: el menú tiene 'Personas' y la tarifa habla de API keys por cuenta)"
+      },
+      {
+        "rol": "Usuario de terreno (squad)",
+        "puede": "Completa formularios en la app móvil, incluso offline (V: video fpjQOjiZJmo)"
+      },
+      {
+        "rol": "Enterprise",
+        "puede": "SSO con Active Directory (V: página de precios)"
+      }
+    ],
+    "quien_autoriza": "Administrador de la cuenta de la empresa en eSkuad (plan Pro o superior, que incluye API keys de solo lectura)",
+    "por_obra": true,
+    "permisos": [
+      {
+        "id": "leer_formularios_completados",
+        "etiqueta": "Ver formularios completados (checklists, inspecciones, reportes)",
+        "nivel": "lectura",
+        "alcance": "por obra",
+        "sensible": false,
+        "para_que": "¿Se hizo hoy el checklist de la grúa torre y qué observaciones tuvo?",
+        "scope_tecnico": "API v1 'Completed forms' (header api-key; base https://api.eskuad.com/api/v1)",
+        "conf": "V"
+      },
+      {
+        "id": "leer_fotos_adjuntos",
+        "etiqueta": "Ver fotos y firmas adjuntas a un formulario",
+        "nivel": "lectura",
+        "alcance": "por obra",
+        "sensible": true,
+        "para_que": "Muéstrame la foto del moldaje que reportó el capataz antes del hormigonado",
+        "scope_tecnico": null,
+        "conf": "I"
+      },
+      {
+        "id": "leer_tareas",
+        "etiqueta": "Ver tareas asignadas y su estado",
+        "nivel": "lectura",
+        "alcance": "por obra",
+        "sensible": false,
+        "para_que": "¿Qué inspecciones quedaron pendientes esta semana?",
+        "scope_tecnico": null,
+        "conf": "I"
+      },
+      {
+        "id": "leer_ubicacion_envio",
+        "etiqueta": "Ver ubicación GPS de envío del formulario",
+        "nivel": "lectura",
+        "alcance": "por obra",
+        "sensible": true,
+        "para_que": "¿El reporte se llenó en la obra o fuera de ella?",
+        "scope_tecnico": null,
+        "conf": "I"
+      },
+      {
+        "id": "recibir_webhook",
+        "etiqueta": "Recibir aviso cuando se envía un formulario crítico",
+        "nivel": "lectura",
+        "alcance": "por obra",
+        "sensible": false,
+        "para_que": "Avisar por radio al jefe de terreno apenas llega un reporte de incidente",
+        "scope_tecnico": "Webhooks (plan Pro: estándar; Enterprise: ilimitados)",
+        "conf": "V"
+      },
+      {
+        "id": "proponer_tarea",
+        "etiqueta": "Proponer asignar una inspección o tarea (la confirma una persona)",
+        "nivel": "propuesta",
+        "alcance": "por obra",
+        "sensible": false,
+        "para_que": "Dejar lista la inspección de andamios que pidió el prevencionista para el lunes",
+        "scope_tecnico": null,
+        "conf": "I"
+      }
+    ],
+    "datos_personales": {
+      "hay": true,
+      "tipo": [
+        "nombre de quien completa",
+        "geolocalización (con consentimiento del dispositivo)",
+        "fotos y firmas"
+      ],
+      "nota": "Su política de privacidad declara recolección de geolocalización solo con consentimiento explícito en el dispositivo, hosting AWS/GCP y SOC 2 Type 2. La ubicación de trabajadores es sensible: pedirla solo si la obra lo justifica y con aviso a los trabajadores (Ley 19.628; Ley 21.719 vigente desde el 15-oct-2027 por Ley 21.855)."
+    },
+    "pantallas": [
+      {
+        "fuente": "https://www.youtube.com/watch?v=fpjQOjiZJmo",
+        "que_se_ve": "app.eskuad.com con menú lateral Formularios, Tareas, Reportes, Fuentes de datos, Personas, Flujos de trabajo, Repositorio; modal 'Nuevo formulario' (desde plantilla o en blanco); creador de formularios con opción de recopilar ubicación al enviar y panel de campos (texto, número, selección, fotografía, firma, fecha); listado 'Formularios creados' con versión, fechas y visibilidad."
+      }
+    ],
+    "videos": [
+      {
+        "url": "https://www.youtube.com/watch?v=fpjQOjiZJmo",
+        "titulo": "Como crear y personalizar un formulario (6 simples pasos) - Eskuad University",
+        "canal": "Eskuad Inc.",
+        "visto": true
+      }
+    ],
+    "fuentes": [
+      {
+        "url": "https://eskuad.com/integrations/",
+        "tipo": "docs",
+        "fecha": "2026-12-08"
+      },
+      {
+        "url": "https://eskuad.com/pricing/",
+        "tipo": "web",
+        "fecha": "2026-12-08"
+      },
+      {
+        "url": "https://eskuad.com/privacy-policy/",
+        "tipo": "web",
+        "fecha": "2026-12-08"
+      },
+      {
+        "url": "https://eskuad.notion.site/Documentation-Public-API-2a8a499155a6473c8d5af3c98e6a0809",
+        "tipo": "api",
+        "fecha": "2026-12-08"
+      },
+      {
+        "url": "https://www.youtube.com/watch?v=fpjQOjiZJmo",
+        "tipo": "youtube",
+        "fecha": "2026-12-08"
+      },
+      {
+        "url": "https://www.linkedin.com/company/eskuad/",
+        "tipo": "linkedin",
+        "fecha": "2026-12-08"
+      }
+    ],
+    "conf_global": "alta",
+    "notas": "API pública documentada en Notion (header api-key, base https://api.eskuad.com/api/v1, sección 'Completed forms'; la página no se pudo leer completa, datos tomados del índice de búsqueda). Por plan: Free solo PDF; Pro USD 1.500/mes con API keys de solo lectura ilimitadas, 1 endpoint, ventana de 90 días y 250 MB/día; Enterprise con endpoints y datos ilimitados y SSO. Declara compatibilidad con Zapier y webhooks. Ningún MCP encontrado."
+  },
+  {
+    "id": 29,
+    "n": "Flip",
+    "web": "https://www.flip.tools/",
+    "que_hace": "App de microaprendizaje online y offline para trabajadores de terreno: cursos cortos en video, cuestionarios, evaluación en terreno, firma digital, certificaciones con pasaporte QR, acreditación de contratistas y campañas por SMS/WhatsApp/correo.",
+    "usuarios_obra": [
+      "prevencionista",
+      "RR.HH. / capacitación",
+      "trabajadores de terreno y contratistas",
+      "administrador de obra (acreditación)"
+    ],
+    "acceso": {
+      "tipo": "acuerdo",
+      "auth": null,
+      "doc_url": null,
+      "mcp": null,
+      "conf": "I"
+    },
+    "roles_plataforma": [
+      {
+        "rol": "Encargados de la empresa",
+        "puede": "Reciben reporte semanal y ven el dashboard de avance en la plataforma (V: webinar CzesqKG7Ddk, lámina 'Proceso de implementación')"
+      },
+      {
+        "rol": "Trabajador",
+        "puede": "Accede a la app (también offline), ve videos, responde el cuestionario y obtiene certificado (V)"
+      }
+    ],
+    "quien_autoriza": "Administrador de la cuenta de la empresa en Flip, por acuerdo con el proveedor",
+    "por_obra": false,
+    "permisos": [
+      {
+        "id": "leer_avance_cursos",
+        "etiqueta": "Ver avance de cursos por cuadrilla o contratista",
+        "nivel": "lectura",
+        "alcance": "por empresa",
+        "sensible": true,
+        "para_que": "¿Cuántos de la subcontrata de moldajes terminaron la inducción?",
+        "scope_tecnico": null,
+        "conf": "I"
+      },
+      {
+        "id": "verificar_certificado",
+        "etiqueta": "Verificar el certificado o pasaporte QR de un trabajador",
+        "nivel": "lectura",
+        "alcance": "por empresa",
+        "sensible": true,
+        "para_que": "¿Este trabajador tiene aprobado el curso antes de entrar a faena?",
+        "scope_tecnico": null,
+        "conf": "I"
+      },
+      {
+        "id": "leer_acreditacion_contratistas",
+        "etiqueta": "Ver acreditación de contratistas",
+        "nivel": "lectura",
+        "alcance": "por obra",
+        "sensible": true,
+        "para_que": "¿Qué contratistas tienen pendiente la acreditación para entrar el lunes?",
+        "scope_tecnico": null,
+        "conf": "I"
+      },
+      {
+        "id": "proponer_campana",
+        "etiqueta": "Proponer una campaña de recordatorio (la envía una persona)",
+        "nivel": "propuesta",
+        "alcance": "por empresa",
+        "sensible": false,
+        "para_que": "Recordar por WhatsApp a quienes no han visto la charla de trabajo en altura",
+        "scope_tecnico": null,
+        "conf": "I"
+      }
+    ],
+    "datos_personales": {
+      "hay": true,
+      "tipo": [
+        "identificación del trabajador",
+        "resultados de evaluaciones",
+        "firma digital"
+      ],
+      "nota": "Maneja historial de capacitación y firmas de trabajadores; resultados individuales de evaluación son datos personales: preferir conteos y validez de certificado (Ley 19.628; Ley 21.719 vigente desde el 15-oct-2027 por Ley 21.855)."
+    },
+    "pantallas": [
+      {
+        "fuente": "https://www.youtube.com/watch?v=CzesqKG7Ddk",
+        "que_se_ve": "Webinar con Mutual de Seguridad y Servicio de Salud Metropolitano Norte: láminas de resultados (Hospital San José: +1.600 trabajadores capacitados, 87 % término, 97 % aprobación) y proceso de implementación (afiche y WhatsApp con acceso, videos y cuestionario en app Flip Offline, reporte semanal y dashboard para encargados, certificado)."
+      }
+    ],
+    "videos": [
+      {
+        "url": "https://www.youtube.com/watch?v=CzesqKG7Ddk",
+        "titulo": "Webinar Flip #4: Experiencia en la inducción y capacitación online en Salud",
+        "canal": "Flip Tools",
+        "visto": true
+      }
+    ],
+    "fuentes": [
+      {
+        "url": "https://flip.tools/plataforma-y-app/",
+        "tipo": "web",
+        "fecha": "2026-12-08"
+      },
+      {
+        "url": "https://flip.tools/2025/09/01/la-cchc-y-flip-colaboran-para-promover-el-liderazgo-en-la-construccion/",
+        "tipo": "noticia",
+        "fecha": "2026-12-08"
+      },
+      {
+        "url": "https://www.youtube.com/watch?v=CzesqKG7Ddk",
+        "tipo": "youtube",
+        "fecha": "2026-12-08"
+      },
+      {
+        "url": "https://www.linkedin.com/company/flip-tools/",
+        "tipo": "linkedin",
+        "fecha": "2026-12-08"
+      }
+    ],
+    "conf_global": "media",
+    "notas": "La página de producto lista 'Integraciones' y más de 40 analytics automáticas con reportes a medida, sin API, webhooks ni Zapier publicados: acceso por acuerdo. Alianza con la CChC desde 2023 para formación de mandos medios en construcción. Clientes mostrados: Metro, BHP. Ningún MCP encontrado."
+  },
+  {
+    "id": 30,
+    "n": "Foco en Obra",
+    "web": "https://focoenobra.com/",
+    "que_hace": "Suite de gestión de obra por módulos conectados: Avance, Planner (Last Planner), Productividad, Calidad (protocolos), Costos, RDI y Prevención (matriz de riesgo, hallazgos, charlas y AST con firma electrónica acreditada ante la DT); web y app iOS/Android.",
+    "usuarios_obra": [
+      "jefe de terreno",
+      "oficina técnica",
+      "prevencionista",
+      "calidad / autocontrol",
+      "capataz",
+      "administrador de obra",
+      "trabajadores (firma de documentos)",
+      "fiscalizador (portal)"
+    ],
+    "acceso": {
+      "tipo": "acuerdo",
+      "auth": null,
+      "doc_url": null,
+      "mcp": null,
+      "conf": "I"
+    },
+    "roles_plataforma": [
+      {
+        "rol": "Portal del empleador",
+        "puede": "Consulta y administra toda la información de prevención (V: video mBEWO3wZGew)"
+      },
+      {
+        "rol": "Portal del trabajador",
+        "puede": "Ve los documentos que firmó y los que le asignan para firmar (V)"
+      },
+      {
+        "rol": "Portal del fiscalizador",
+        "puede": "La empresa le deja disponible al ente fiscalizador la información que pida (V)"
+      },
+      {
+        "rol": "Portal de validación",
+        "puede": "Cualquiera verifica la validez de un documento firmado (V)"
+      },
+      {
+        "rol": "Responsables por documento",
+        "puede": "Reciben alertas por correo de documentos generados y por firmar (V)"
+      }
+    ],
+    "quien_autoriza": "Administrador de la cuenta de la constructora en Foco en Obra, por acuerdo con el proveedor (desarrolla integraciones a medida)",
+    "por_obra": true,
+    "permisos": [
+      {
+        "id": "leer_avance",
+        "etiqueta": "Ver avance de obra por partida y sobre plano",
+        "nivel": "lectura",
+        "alcance": "por obra",
+        "sensible": false,
+        "para_que": "¿Cuánto avance lleva la tabiquería del piso 7 respecto de lo programado?",
+        "scope_tecnico": null,
+        "conf": "I"
+      },
+      {
+        "id": "leer_planner",
+        "etiqueta": "Ver plan semanal, restricciones y PPC (Foco Planner)",
+        "nivel": "lectura",
+        "alcance": "por obra",
+        "sensible": false,
+        "para_que": "¿Qué restricciones bloquean las tareas de la próxima semana?",
+        "scope_tecnico": null,
+        "conf": "I"
+      },
+      {
+        "id": "leer_calidad",
+        "etiqueta": "Ver protocolos de calidad y observaciones abiertas",
+        "nivel": "lectura",
+        "alcance": "por obra",
+        "sensible": false,
+        "para_que": "¿Está liberado el protocolo de enfierradura de la losa antes de hormigonar?",
+        "scope_tecnico": null,
+        "conf": "I"
+      },
+      {
+        "id": "leer_prevencion",
+        "etiqueta": "Ver hallazgos, inspecciones e indicadores de prevención",
+        "nivel": "lectura",
+        "alcance": "por obra",
+        "sensible": false,
+        "para_que": "¿Qué hallazgos de seguridad siguen abiertos en la obra y quién es el responsable?",
+        "scope_tecnico": null,
+        "conf": "I"
+      },
+      {
+        "id": "leer_firmas_charlas",
+        "etiqueta": "Ver charlas y AST firmadas (conteo por cuadrilla)",
+        "nivel": "lectura",
+        "alcance": "por obra",
+        "sensible": true,
+        "para_que": "¿Todos los de la cuadrilla de moldaje firmaron la charla de hoy?",
+        "scope_tecnico": null,
+        "conf": "I"
+      },
+      {
+        "id": "leer_rdi",
+        "etiqueta": "Ver RDI y su estado",
+        "nivel": "lectura",
+        "alcance": "por obra",
+        "sensible": false,
+        "para_que": "¿Qué RDI al arquitecto siguen sin respuesta?",
+        "scope_tecnico": null,
+        "conf": "I"
+      },
+      {
+        "id": "proponer_hallazgo",
+        "etiqueta": "Proponer registrar un hallazgo de seguridad (lo valida el prevencionista)",
+        "nivel": "propuesta",
+        "alcance": "por obra",
+        "sensible": false,
+        "para_que": "Registrar la baranda faltante que reportó un capataz por radio",
+        "scope_tecnico": null,
+        "conf": "I"
+      }
+    ],
+    "datos_personales": {
+      "hay": true,
+      "tipo": [
+        "RUT y nombre de trabajadores",
+        "número de serie de cédula (validación de identidad)",
+        "firma electrónica con PIN",
+        "asistencia (conexión con sistemas de asistencia)"
+      ],
+      "nota": "Foco Prevención enrola a cada trabajador con nombre, RUT y número de serie de la cédula y un PIN de 4 dígitos como firma; la empresa además puede conectar su sistema de asistencia o cargar trabajadores masivamente (V: video mBEWO3wZGew). Alertín no debe pedir RUT, serie ni PIN: solo estados y conteos. Ley 19.628; Ley 21.719 vigente desde el 15-oct-2027 por Ley 21.855."
+    },
+    "pantallas": [
+      {
+        "fuente": "https://www.youtube.com/watch?v=mBEWO3wZGew",
+        "que_se_ve": "Presentación comercial: ecosistema de 6 módulos (Avance, Calidad, Planner, Productividad, Costo, Prevención) en web y app; flujo de prevención (matriz de riesgo → planificación de charlas → hallazgos desde la app → AST y charlas validadas por la DT → alertas → reportería); flujo de firma electrónica (documentos → enrolamiento → conexión con asistencia → validación → firma → portal de consulta trabajador/DT); tablero Power BI embebido 'Estadística de inspecciones' con totales y gráficos por estado."
+      },
+      {
+        "fuente": "https://youtu.be/2UlpcgTd5ME",
+        "que_se_ve": "Animación institucional: módulos con íconos, sello Microsoft Partner, uso desde oficina, terreno o casa, 100 % en la nube."
+      }
+    ],
+    "videos": [
+      {
+        "url": "https://youtu.be/2UlpcgTd5ME",
+        "titulo": "Introducción a Foco en Obra",
+        "canal": "Foco en obra",
+        "visto": true
+      },
+      {
+        "url": "https://www.youtube.com/watch?v=mBEWO3wZGew",
+        "titulo": "Foco Prevención: Software para Gestión y Firma Electrónica en Seguridad Laboral",
+        "canal": "Foco en obra",
+        "visto": true
+      },
+      {
+        "url": "https://www.youtube.com/watch?v=8OaktiS5d-w",
+        "titulo": "Foco en Obra - Equipos",
+        "canal": "Jorge Quezada",
+        "visto": false
+      }
+    ],
+    "fuentes": [
+      {
+        "url": "https://focoenobra.com/",
+        "tipo": "web",
+        "fecha": "2026-12-08"
+      },
+      {
+        "url": "https://apps.focoenobra.cl:1010/Seguridad/Login.aspx",
+        "tipo": "web",
+        "fecha": "2026-12-08"
+      },
+      {
+        "url": "https://apps.apple.com/cl/developer/focoenobra/id1461779809",
+        "tipo": "tienda",
+        "fecha": "2026-12-08"
+      },
+      {
+        "url": "https://www.youtube.com/watch?v=mBEWO3wZGew",
+        "tipo": "youtube",
+        "fecha": "2026-12-08"
+      },
+      {
+        "url": "https://www.linkedin.com/company/focoenobra/",
+        "tipo": "linkedin",
+        "fecha": "2026-12-08"
+      }
+    ],
+    "conf_global": "media",
+    "notas": "Plataforma ASP.NET (login en apps.focoenobra.cl:1010) con Power BI embebido; no se encontró API pública, webhooks ni Zapier: integración por acuerdo (ofrecen desarrollo de software a medida). Declaran más de 1.000 proyectos gestionados, presencia en Chile, Perú, Colombia, México y Paraguay (cifras del proveedor). Su firma electrónica en prevención cuenta con oficio de la DT según el gerente comercial (sin verificar en fuente de la DT). Ningún MCP encontrado."
+  },
+  {
+    "id": 31,
+    "n": "Followit",
+    "web": "https://www.followit.cloud",
+    "que_hace": "App móvil y web que conecta oficina técnica y terreno: tareas y avance reportados desde la obra, problemas, planos disponibles 24/7 y estados de pago calculados según el avance real.",
+    "usuarios_obra": [
+      "oficina técnica",
+      "jefe de terreno",
+      "capataz",
+      "administrador de obra",
+      "mandante (reportes)"
+    ],
+    "acceso": {
+      "tipo": "acuerdo",
+      "auth": null,
+      "doc_url": null,
+      "mcp": null,
+      "conf": "I"
+    },
+    "roles_plataforma": [
+      {
+        "rol": "Usuarios con permisos por reporte",
+        "puede": "La web dice que los reportes e indicadores se comparten 'dando los permisos correspondientes a los distintos usuarios que necesiten verlos'; no publica roles (V texto / I roles)"
+      }
+    ],
+    "quien_autoriza": "Administrador de la cuenta de la constructora en Followit, por acuerdo con el proveedor",
+    "por_obra": true,
+    "permisos": [
+      {
+        "id": "leer_tareas_avance",
+        "etiqueta": "Ver tareas y avance reportado desde terreno",
+        "nivel": "lectura",
+        "alcance": "por obra",
+        "sensible": false,
+        "para_que": "¿Qué tareas se cerraron hoy en el piso 3?",
+        "scope_tecnico": null,
+        "conf": "I"
+      },
+      {
+        "id": "leer_problemas",
+        "etiqueta": "Ver problemas reportados por la obra",
+        "nivel": "lectura",
+        "alcance": "por obra",
+        "sensible": false,
+        "para_que": "¿Qué problemas siguen abiertos y desde cuándo?",
+        "scope_tecnico": null,
+        "conf": "I"
+      },
+      {
+        "id": "leer_planos",
+        "etiqueta": "Ver planos del proyecto",
+        "nivel": "lectura",
+        "alcance": "por obra",
+        "sensible": false,
+        "para_que": "¿Qué dice el plano de instalaciones del baño tipo?",
+        "scope_tecnico": null,
+        "conf": "I"
+      },
+      {
+        "id": "leer_estado_pago",
+        "etiqueta": "Ver estado de pago calculado según avance",
+        "nivel": "lectura",
+        "alcance": "por obra",
+        "sensible": true,
+        "para_que": "¿Cuánto corresponde pagarle al subcontrato este mes según lo avanzado?",
+        "scope_tecnico": null,
+        "conf": "I"
+      },
+      {
+        "id": "proponer_problema",
+        "etiqueta": "Proponer el registro de un problema (lo confirma una persona)",
+        "nivel": "propuesta",
+        "alcance": "por obra",
+        "sensible": false,
+        "para_que": "Registrar la interferencia de ductos que avisó el capataz por radio",
+        "scope_tecnico": null,
+        "conf": "I"
+      }
+    ],
+    "datos_personales": {
+      "hay": false,
+      "tipo": [],
+      "nota": "No se encontró manejo específico de datos de trabajadores ni política de privacidad publicada en el sitio."
+    },
+    "pantallas": [
+      {
+        "fuente": "https://youtu.be/J9SO1LvQi40",
+        "que_se_ve": "Pitch en Demo Day de Start-Up Chile (Build/Ignite): láminas 'Our answer: digitalization' con maqueta de dashboard y app móvil (conectar terreno con oficina, foco del equipo, desempeño 24/7, desvíos a tiempo), diferenciadores, oportunidad de mercado, equipo e hitos (piloto con la CChC Clients hub, socio estratégico inmobiliario). No muestra pantallas de usuarios o permisos."
+      }
+    ],
+    "videos": [
+      {
+        "url": "https://youtu.be/J9SO1LvQi40",
+        "titulo": "Followit Pitch",
+        "canal": "Followit",
+        "visto": true
+      }
+    ],
+    "fuentes": [
+      {
+        "url": "https://www.followit.cloud",
+        "tipo": "web",
+        "fecha": "2026-12-08"
+      },
+      {
+        "url": "https://youtu.be/J9SO1LvQi40",
+        "tipo": "youtube",
+        "fecha": "2026-12-08"
+      },
+      {
+        "url": "https://www.linkedin.com/company/getfollowit",
+        "tipo": "linkedin",
+        "fecha": "2026-12-08"
+      }
+    ],
+    "conf_global": "baja",
+    "notas": "Sitio estático (© 2023) con presencia declarada en Argentina, Chile y EE.UU.; sin API, webhooks, Zapier ni centro de ayuda. Las búsquedas de 'Followit' en YouTube devuelven otra empresa (follow.it, RSS) sin relación. Ningún MCP encontrado."
+  },
+  {
+    "id": 32,
+    "n": "PlanOK Gestión Comercial",
+    "web": "https://www.planok.com/gestion-comercial-inmobiliaria-planok-gestion-inmobiliaria/",
+    "que_hace": "CRM inmobiliario (GCI) desde el lead hasta la escritura y entrega: cotizaciones, reservas, promesas, pagos, escrituras con fecha de entrega y portal del propietario.",
+    "usuarios_obra": [
+      "área comercial",
+      "postventa / entregas",
+      "gerencia inmobiliaria",
+      "finanzas"
+    ],
+    "acceso": {
+      "tipo": "api_partner",
+      "auth": "API key",
+      "doc_url": "https://api-gci-rest.integracionplanok.io/docs/",
+      "mcp": null,
+      "conf": "V"
+    },
+    "roles_plataforma": [
+      {
+        "rol": "Administrador de PlanOK-GCI de la inmobiliaria",
+        "puede": "Entrega la API key de la inmobiliaria para integraciones (V: guía de Make 'pedírsela al administrador de PlanOK-GCI')"
+      },
+      {
+        "rol": "Vendedores y jefaturas comerciales",
+        "puede": "Gestionan leads, cotizaciones, reservas y promesas (I: módulos del producto)"
+      },
+      {
+        "rol": "Propietario (comprador)",
+        "puede": "Se registra en la guía del propietario y ve su información (V: tag 'Guia' en la API)"
+      }
+    ],
+    "quien_autoriza": "Administrador de PlanOK-GCI de la inmobiliaria, coordinado con su Key Account Manager de PlanOK",
+    "por_obra": true,
+    "permisos": [
+      {
+        "id": "leer_proyectos_etapas",
+        "etiqueta": "Ver proyectos, etapas y modelos de unidades",
+        "nivel": "lectura",
+        "alcance": "por obra",
+        "sensible": false,
+        "para_que": "¿Qué modelos de departamento tiene la etapa 2 y cuántas unidades por modelo?",
+        "scope_tecnico": "GET /proyectos · /proyectos/{id}/etapas · /proyectos/{id}/modelos (apikey de inmobiliaria)",
+        "conf": "V"
+      },
+      {
+        "id": "leer_fechas_entrega",
+        "etiqueta": "Ver fechas de entrega comprometidas por unidad",
+        "nivel": "lectura",
+        "alcance": "por obra",
+        "sensible": true,
+        "para_que": "¿Qué unidades tienen entrega comprometida antes de marzo y deben estar terminadas?",
+        "scope_tecnico": "Tags 'Escrituras' y 'Promesas' (endpoint exacto de lectura I)",
+        "conf": "I"
+      },
+      {
+        "id": "leer_productos",
+        "etiqueta": "Ver unidades, estacionamientos y bodegas vendidas o disponibles",
+        "nivel": "lectura",
+        "alcance": "por obra",
+        "sensible": false,
+        "para_que": "¿La bodega 14 está vendida? Necesito saber si puedo usarla como pañol temporal",
+        "scope_tecnico": "GET /proyectos/{id}/productos-principales · productos-secundarios · productos-adicionales",
+        "conf": "V"
+      },
+      {
+        "id": "leer_documentos_tipo",
+        "etiqueta": "Ver documentos asociados al proyecto",
+        "nivel": "lectura",
+        "alcance": "por obra",
+        "sensible": false,
+        "para_que": "¿Qué documentos se entregan al propietario con la unidad?",
+        "scope_tecnico": "GET /documentos · /tipoDocumentos",
+        "conf": "V"
+      },
+      {
+        "id": "proponer_fecha_entrega",
+        "etiqueta": "Proponer un cambio de fecha de entrega (lo aprueba una persona)",
+        "nivel": "propuesta",
+        "alcance": "por obra",
+        "sensible": true,
+        "para_que": "Avisar a comercial que la torre B se atrasa y proponer nueva fecha de entrega",
+        "scope_tecnico": "PUT /escritura/modificar-fecha-entrega/ (solo con aprobación humana)",
+        "conf": "V"
+      }
+    ],
+    "datos_personales": {
+      "hay": true,
+      "tipo": [
+        "compradores (RUT/DNI, contacto)",
+        "pagos y cuentas corrientes",
+        "reservas y promesas"
+      ],
+      "nota": "La API incluye clientes por RUT/DNI, pagos (Webpay, Visanet, Pok) y registro y contraseñas de propietarios: Alertín no debe pedir esos tags. Limitar la key a proyectos, productos y fechas sin datos del comprador."
+    },
+    "pantallas": [
+      {
+        "fuente": "https://api-gci-rest.integracionplanok.io/docs/",
+        "que_se_ve": "Swagger 'API REST' v1.16.14 con 205 rutas en tags Guia, Reserva En Línea, Clientes, Negocios, CanalesPago, Proyectos, Productos, Catálogos, Leads, Promesas, Reservas, Cotizaciones, Escrituras, Documentos, Iconstruye, Whatsapp, SSO, entre otros; esquemas de seguridad apikey (query), X-API-KEY (header), JWT, Cognito JWT y SSO JWT."
+      },
+      {
+        "fuente": "https://zapier.com/apps/planok-gci/integrations",
+        "que_se_ve": "App 'PlanOK GCI' en Zapier con triggers New Business, New Canceled Promises, New Contact A/B/C, New Current Account, New Payment y reservas."
+      }
+    ],
+    "videos": [
+      {
+        "url": "https://www.youtube.com/watch?v=5_G5fRty-S0",
+        "titulo": "Sistema Gestión Comercial Inmobiliaria - PlanOK",
+        "canal": "PlanOK Latam Oficial",
+        "visto": false
+      },
+      {
+        "url": "https://www.youtube.com/watch?v=kwPGCH8psF4",
+        "titulo": "1. Conociendo el sistema de gestión comercial inmobiliaria",
+        "canal": "PlanOK Latam Oficial",
+        "visto": false
+      }
+    ],
+    "fuentes": [
+      {
+        "url": "https://api-gci-rest.integracionplanok.io/api-docs",
+        "tipo": "api",
+        "fecha": "2026-12-08"
+      },
+      {
+        "url": "https://www.planok.com/es-cl/planok-integraciones",
+        "tipo": "docs",
+        "fecha": "2026-12-08"
+      },
+      {
+        "url": "https://zapier.com/apps/planok-gci/integrations",
+        "tipo": "web",
+        "fecha": "2026-12-08"
+      },
+      {
+        "url": "https://apps.make.com/planok-gci.md",
+        "tipo": "web",
+        "fecha": "2026-12-08"
+      },
+      {
+        "url": "https://jentic.com/apis/integracionplanok.io/integracionplanok.md",
+        "tipo": "web",
+        "fecha": "2026-12-08"
+      },
+      {
+        "url": "https://www.linkedin.com/company/planok-latam/",
+        "tipo": "linkedin",
+        "fecha": "2026-12-08"
+      }
+    ],
+    "conf_global": "alta",
+    "notas": "Spec OpenAPI pública en https://api-gci-rest.integracionplanok.io/api-docs (Swagger UI en /docs) aunque la key la entrega PlanOK/la inmobiliaria. Hay app en Zapier (PlanOK GCI) y en Make (módulos Obtener proyectos, Obtener negocios, Obtener modelo por proyecto, Llamada API). Jentic publica una versión 'agent-ready' de la spec, pero no es un servidor MCP. Los tres videos de YouTube encontrados figuran como no disponibles al bajarlos. Ningún MCP encontrado."
+  },
+  {
+    "id": 33,
+    "n": "TusMaquinas",
+    "web": "https://www.grupotusmaquinas.com",
+    "que_hace": "Marketplace de maquinaria para arriendo, compra/venta, financiamiento e inspección, con un software de gestión de flota que muestra ocupación, horas de uso, GPS y documentación de cada máquina.",
+    "usuarios_obra": [
+      "jefe de terreno",
+      "administrador de obra",
+      "adquisiciones / equipos",
+      "dueños de maquinaria"
+    ],
+    "acceso": {
+      "tipo": "acuerdo",
+      "auth": null,
+      "doc_url": null,
+      "mcp": null,
+      "conf": "I"
+    },
+    "roles_plataforma": [
+      {
+        "rol": "Dueño de máquinas (publica flota)",
+        "puede": "Publica máquinas para arriendo o venta y las gestiona en el software de flota (V: video ba53XSIEcFY)"
+      },
+      {
+        "rol": "Usuario que busca máquinas",
+        "puede": "Busca por uso, ubicación, precio y especificaciones, cotiza y simula financiamiento (V)"
+      }
+    ],
+    "quien_autoriza": "Cuenta de la empresa en GrupoTusMaquinas, por acuerdo con el proveedor",
+    "por_obra": false,
+    "permisos": [
+      {
+        "id": "leer_maquinas_obra",
+        "etiqueta": "Ver máquinas arrendadas para la obra, ocupación y fecha de término",
+        "nivel": "lectura",
+        "alcance": "por obra",
+        "sensible": false,
+        "para_que": "¿Cuándo se desocupa la retroexcavadora y cuántas horas lleva?",
+        "scope_tecnico": null,
+        "conf": "I"
+      },
+      {
+        "id": "leer_ubicacion_maquina",
+        "etiqueta": "Ver ubicación GPS de la máquina",
+        "nivel": "lectura",
+        "alcance": "por obra",
+        "sensible": false,
+        "para_que": "¿La grúa horquilla está en la obra o salió?",
+        "scope_tecnico": null,
+        "conf": "I"
+      },
+      {
+        "id": "leer_documentacion_maquina",
+        "etiqueta": "Ver documentación de la máquina (certificados, inspección)",
+        "nivel": "lectura",
+        "alcance": "por obra",
+        "sensible": false,
+        "para_que": "¿La excavadora tiene vigente la certificación y la inspección antes de operar?",
+        "scope_tecnico": null,
+        "conf": "I"
+      },
+      {
+        "id": "proponer_cotizacion",
+        "etiqueta": "Proponer una cotización de arriendo (la envía una persona)",
+        "nivel": "propuesta",
+        "alcance": "por obra",
+        "sensible": true,
+        "para_que": "Dejar lista la cotización de un minicargador para la próxima semana",
+        "scope_tecnico": null,
+        "conf": "I"
+      }
+    ],
+    "datos_personales": {
+      "hay": false,
+      "tipo": [],
+      "nota": "El GPS es de la máquina, no del operador; si el software asocia operador a la máquina, la ubicación pasa a ser dato personal del trabajador (I)."
+    },
+    "pantallas": [
+      {
+        "fuente": "https://www.youtube.com/watch?v=ba53XSIEcFY",
+        "que_se_ve": "Portal con menú Categorías, Inicio, Arrienda, Compraventa, Financia, Gestiona, Inspecciona; buscador con resultados de retroexcavadoras por marca; simulador de financiamiento por plazo; sello 'máquina inspeccionada'; software de gestión con ficha de máquina, pestaña GPS con mapa y botón de ubicación."
+      }
+    ],
+    "videos": [
+      {
+        "url": "https://www.youtube.com/watch?v=ba53XSIEcFY",
+        "titulo": "Postulación @grupotusmaquinas - Modelo de Negocio",
+        "canal": "Corporación de Bienes de Capital (CBC)",
+        "visto": true
+      },
+      {
+        "url": "https://www.youtube.com/watch?v=OqMOfWu-zoY",
+        "titulo": "SOMOS GRUPO TUS MAQUINAS",
+        "canal": "GrupoTusMaquinas",
+        "visto": true
+      }
+    ],
+    "fuentes": [
+      {
+        "url": "https://www.grupotusmaquinas.com",
+        "tipo": "web",
+        "fecha": "2026-12-08"
+      },
+      {
+        "url": "https://www.youtube.com/watch?v=ba53XSIEcFY",
+        "tipo": "youtube",
+        "fecha": "2026-12-08"
+      },
+      {
+        "url": "https://www.youtube.com/watch?v=ZimjKR5mvXs",
+        "tipo": "noticia",
+        "fecha": "2026-12-08"
+      },
+      {
+        "url": "https://www.linkedin.com/company/grupotusmaquinas-com/",
+        "tipo": "linkedin",
+        "fecha": "2026-12-08"
+      }
+    ],
+    "conf_global": "baja",
+    "notas": "El sitio bloqueó la consulta automática con Cloudflare el 8-dic-2026, por eso no se revisaron términos, privacidad ni integraciones. Financiamiento en alianza con BancoEstado (dicho en el video, sin verificar). No se encontró API, webhooks ni Zapier. Hay entrevista en Reporte Minero sobre digitalización e IA para maquinaria minera (ZimjKR5mvXs, no vista). Ningún MCP encontrado."
+  },
+  {
+    "id": 34,
+    "n": "Holo",
+    "web": "https://www.holo.cl/",
+    "que_hace": "Plataforma de planificación 4D con Takt Time y Last Planner sobre el modelo BIM, app móvil para registrar avance y restricciones en terreno, productividad que cruza asistencia del personal con actividades, alertas y analíticas; antes también realidad aumentada del modelo en obra.",
+    "usuarios_obra": [
+      "jefe de terreno",
+      "oficina técnica / planificación",
+      "administrador de obra",
+      "profesional de terreno",
+      "subcontratos (reuniones de coordinación)"
+    ],
+    "acceso": {
+      "tipo": "acuerdo",
+      "auth": null,
+      "doc_url": null,
+      "mcp": null,
+      "conf": "I"
+    },
+    "roles_plataforma": [
+      {
+        "rol": "Equipo de obra con usuarios de la app",
+        "puede": "Registra avance y restricciones desde el celular; los roles no están publicados (I)"
+      },
+      {
+        "rol": "Gerencia / proyectos",
+        "puede": "Controla varios proyectos en simultáneo con analíticas (V: testimonio en holo.cl)"
+      }
+    ],
+    "quien_autoriza": "Administrador de la cuenta de la constructora en HOLO, por acuerdo (no venden licencias estándar, diseñan la solución por proyecto)",
+    "por_obra": true,
+    "permisos": [
+      {
+        "id": "leer_programa_4d",
+        "etiqueta": "Ver programa Takt/Last Planner y avance sobre el modelo BIM",
+        "nivel": "lectura",
+        "alcance": "por obra",
+        "sensible": false,
+        "para_que": "¿Qué tren de trabajo va atrasado y en qué pisos?",
+        "scope_tecnico": null,
+        "conf": "I"
+      },
+      {
+        "id": "leer_restricciones",
+        "etiqueta": "Ver restricciones y compromisos de la semana",
+        "nivel": "lectura",
+        "alcance": "por obra",
+        "sensible": false,
+        "para_que": "¿Qué compromisos de la reunión semanal siguen pendientes y de quién?",
+        "scope_tecnico": null,
+        "conf": "I"
+      },
+      {
+        "id": "leer_alertas_desviacion",
+        "etiqueta": "Ver alertas de desviación por partida",
+        "nivel": "lectura",
+        "alcance": "por obra",
+        "sensible": false,
+        "para_que": "¿Qué partidas superaron el umbral de atraso esta semana?",
+        "scope_tecnico": null,
+        "conf": "I"
+      },
+      {
+        "id": "leer_productividad",
+        "etiqueta": "Ver dotación y rendimiento por actividad",
+        "nivel": "lectura",
+        "alcance": "por obra",
+        "sensible": true,
+        "para_que": "¿Cuánta gente hubo en terminaciones y cuál fue el rendimiento vs. lo programado?",
+        "scope_tecnico": null,
+        "conf": "I"
+      },
+      {
+        "id": "proponer_avance",
+        "etiqueta": "Proponer registrar avance o una restricción (lo confirma el jefe de terreno)",
+        "nivel": "propuesta",
+        "alcance": "por obra",
+        "sensible": false,
+        "para_que": "Cargar el avance del día que el capataz dictó por radio",
+        "scope_tecnico": null,
+        "conf": "I"
+      }
+    ],
+    "datos_personales": {
+      "hay": true,
+      "tipo": [
+        "asistencia del personal"
+      ],
+      "nota": "Holo Productividad vincula la asistencia real del personal con las actividades (V: holo.cl). Pedir solo dotación agregada por actividad, no asistencia individual (Ley 19.628; Ley 21.719 vigente desde el 15-oct-2027 por Ley 21.855)."
+    },
+    "pantallas": [
+      {
+        "fuente": "https://www.youtube.com/watch?v=QYW8KfsmorQ",
+        "que_se_ve": "Video corporativo: notificaciones por correo, app móvil HOLO con avance por partida en celular (botón Guardar), vista web de planificación por etapas con modelo 3D coloreado, curvas de avance programado vs. real, alertas 'HOLO | Obra … ¡Alerta!' con desviaciones por etapa y 'Tabla de compromisos' enviada por correo."
+      },
+      {
+        "fuente": "https://www.youtube.com/watch?v=70DhZed88zI",
+        "que_se_ve": "App HOLO en celular con realidad aumentada: modelo BIM en alámbrico superpuesto a la obra gruesa (pilares, losas, escaleras, ductos), filtros por categorías, ciclos y nivel."
+      }
+    ],
+    "videos": [
+      {
+        "url": "https://www.youtube.com/watch?v=QYW8KfsmorQ",
+        "titulo": "Video corporativo web - HOLO",
+        "canal": "Holo",
+        "visto": true
+      },
+      {
+        "url": "https://www.youtube.com/watch?v=70DhZed88zI",
+        "titulo": "HOLO - Realidad Aumentada - Edificio Ureta -Chile",
+        "canal": "Holo",
+        "visto": true
+      }
+    ],
+    "fuentes": [
+      {
+        "url": "https://www.holo.cl/",
+        "tipo": "web",
+        "fecha": "2026-12-08"
+      },
+      {
+        "url": "https://bim4d.app/login",
+        "tipo": "web",
+        "fecha": "2026-12-08"
+      },
+      {
+        "url": "https://www.youtube.com/watch?v=QYW8KfsmorQ",
+        "tipo": "youtube",
+        "fecha": "2026-12-08"
+      },
+      {
+        "url": "https://www.linkedin.com/company/holo-xr/",
+        "tipo": "linkedin",
+        "fecha": "2026-12-08"
+      }
+    ],
+    "conf_global": "media",
+    "notas": "La app web vive en bim4d.app (título 'HOLO BIM+XR'). Testimonios en la web de Constructora José Miguel García, Lo Campino e Ingevec. No se encontró API, webhooks ni Zapier publicados; acceso por acuerdo. Ningún MCP encontrado."
+  },
+  {
+    "id": 35,
+    "n": "Homespotter",
+    "web": "https://www.inciti.com/cl",
+    "que_hace": "Plataforma de datos inmobiliarios de Chile (hoy se llama inciti; homespotter.app redirige ahí): ficha de propiedad por rol, valorizaciones, estudios de mercado por polígono, plan regulador y permisos; también perfiles de personas e informes comerciales.",
+    "usuarios_obra": [
+      "desarrollo inmobiliario / estudios de terreno",
+      "gerencia comercial",
+      "área legal y financiera"
+    ],
+    "acceso": {
+      "tipo": "api_publica",
+      "auth": "API key",
+      "doc_url": "https://api.inciti.com",
+      "mcp": null,
+      "conf": "V"
+    },
+    "roles_plataforma": [
+      {
+        "rol": "Cuenta principal",
+        "puede": "Ve y administra las API keys (producción y staging) en Ajustes → General → Integración API (V: docs api.inciti.com)"
+      },
+      {
+        "rol": "Personas del equipo (subusuarios)",
+        "puede": "No ven las keys; pueden tener módulos bloqueados y tope mensual; la API puede consultar a su nombre con X-User-Uid (V)"
+      }
+    ],
+    "quien_autoriza": "La cuenta principal de la empresa en inciti (única que ve las API keys)",
+    "por_obra": false,
+    "permisos": [
+      {
+        "id": "insights_area",
+        "etiqueta": "Ver estudio de mercado del entorno de la obra (proyectos, ventas, permisos, normativa)",
+        "nivel": "lectura",
+        "alcance": "por empresa",
+        "sensible": false,
+        "para_que": "¿Qué otros proyectos y permisos de edificación hay alrededor de la obra?",
+        "scope_tecnico": "POST /api/get_insights_pro (módulo Insights PRO+, sin cobro por consulta)",
+        "conf": "V"
+      },
+      {
+        "id": "ficha_propiedad",
+        "etiqueta": "Ver ficha del predio (rol SII, plan regulador, entorno)",
+        "nivel": "lectura",
+        "alcance": "por empresa",
+        "sensible": true,
+        "para_que": "¿Qué altura máxima y uso de suelo permite el plan regulador para el terreno de la obra?",
+        "scope_tecnico": "POST /api/get_property_data (cobro por consulta; incluye propietarios)",
+        "conf": "V"
+      },
+      {
+        "id": "valorizacion",
+        "etiqueta": "Pedir informe de valorización de una propiedad",
+        "nivel": "lectura",
+        "alcance": "por empresa",
+        "sensible": false,
+        "para_que": "¿Cuánto vale hoy un departamento comparable al de la obra?",
+        "scope_tecnico": "POST /api/get_appraisal (cobro por consulta, genera PDF)",
+        "conf": "V"
+      }
+    ],
+    "datos_personales": {
+      "hay": true,
+      "tipo": [
+        "propietarios de predios",
+        "perfil de personas (contacto, familiares, sociedades)",
+        "informe comercial (deudas, score, multas laborales)"
+      ],
+      "nota": "Los endpoints /api/get_owner_data y /api/get_tenant_report entregan datos personales y financieros de terceros: Alertín NO debe pedirlos (fuera de propósito de obra, riesgo Ley 19.628 / Ley 21.719, vigente desde el 15-oct-2027 por Ley 21.855). get_property_data también trae propietarios: usar solo para normativa y entorno."
+    },
+    "pantallas": [
+      {
+        "fuente": "https://www.inciti.com/cl",
+        "que_se_ve": "Home con mapa (OpenStreetMap) y tarjetas de ejemplo: multifamily en régimen, residencial en verde con UF/m², paño disponible con altura máxima y botón 'Generar cabida'; buscador de dirección con ficha de rol."
+      },
+      {
+        "fuente": "https://api.inciti.com",
+        "que_se_ve": "Documentación API: Inicio rápido, Autenticación (X-API-Key), Consultas por persona (X-User-Uid), Staging, Consumo y cobro, Límites (100 solicitudes/min), Errores y 5 endpoints."
+      }
+    ],
+    "videos": [],
+    "fuentes": [
+      {
+        "url": "https://api.inciti.com",
+        "tipo": "docs",
+        "fecha": "2026-12-08"
+      },
+      {
+        "url": "https://www.inciti.com/cl",
+        "tipo": "web",
+        "fecha": "2026-12-08"
+      },
+      {
+        "url": "https://www.linkedin.com/company/inciticom/",
+        "tipo": "linkedin",
+        "fecha": "2026-12-08"
+      }
+    ],
+    "conf_global": "alta",
+    "notas": "homespotter.app redirige (8-dic-2026) a www.inciti.com/cl: el producto de la ficha cambió de nombre. API con staging gratuito (datos de ejemplo) y producción con cobro por respuesta 200. Las búsquedas en YouTube de 'Homespotter' devuelven una app de EE.UU. sin relación; no se encontraron videos del producto chileno. Ningún MCP encontrado. Utilidad baja para la obra en ejecución; alta para estudio de terreno."
+  }
+]

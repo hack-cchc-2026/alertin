@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Alertín · Conectores</title>
+<meta name="description" content="Alertín es el agente de tu obra. Lee el software que tu obra ya usa y te responde por la radio y por WhatsApp. Aprieta un conector y ve los permisos que pide.">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23FFB551'/%3E%3Ccircle cx='24' cy='38' r='6' fill='%23140b02'/%3E%3Cpath d='M34 30a12 12 0 0 1 0 16M40 24a20 20 0 0 1 0 28' stroke='%23140b02' stroke-width='5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap">
+<style>
+/* Alertín · Conectores. Formato del sitio de Instinct (blanco, una columna, texto grande, enlaces subrayados, nada
+   más) con Montserrat. Una palabra arriba. La consola es el centro: logo → panel con los permisos que pide Alertín.
+   DATOS: conectores.json + insumo-107.json + conocimiento/permisos/lotes (investigación 8-dic-2026) + extras.json */
+:root{--ink:#141210;--mut:#6b655d;--line:#ebe6de;--soft:#f6f3ee;--amb:#FFB551;--hl:#fbe8cf;--r:18px}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:#fff;color:var(--ink);font:17px/1.55 Montserrat,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px;text-decoration-color:#cfc8bd}
+a:hover{text-decoration-color:var(--ink)}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:6px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+header{display:flex;justify-content:space-between;align-items:flex-start;padding:30px max(4vw,20px) 0}
+.mark{display:inline-flex;width:44px;height:44px;border-radius:12px;background:var(--amb);align-items:center;justify-content:center;text-decoration:none}
+.mark svg{width:26px;height:26px}
+nav{display:flex;gap:24px;font-size:14px;padding-top:10px}
+
+main{padding:0 max(4vw,20px)}
+.intro{max-width:760px;margin:9vh auto 0;text-align:center}
+h1{font-size:clamp(44px,6vw,72px);font-weight:700;letter-spacing:-.03em;line-height:1;margin:0 0 40px}
+.big{font-size:clamp(19px,2vw,23px);line-height:1.5;margin:0 0 26px;font-weight:400}
+.big a{cursor:pointer}
+.cta{display:inline-flex;align-items:center;gap:6px;font-size:clamp(19px,2vw,23px);font-weight:600;text-decoration:none;background:linear-gradient(transparent 62%,var(--hl) 62%);padding:0 2px;margin-top:6px}
+.cta svg{width:18px;height:18px}
+
+/* consola */
+.console{max-width:1180px;margin:12vh auto 0}
+.tools{display:flex;flex-direction:column;align-items:center;gap:22px;margin-bottom:44px}
+.srch{display:flex;align-items:center;gap:10px;width:min(460px,100%);border-bottom:1.5px solid var(--ink);padding:6px 2px}
+.srch svg{width:20px;height:20px;flex:none}
+.srch input{border:0;outline:0;font:500 18px Montserrat,sans-serif;width:100%;background:none;color:var(--ink)}
+.srch input::placeholder{color:#a39b90}
+.filt{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 22px;font-size:15px}
+.filt button{background:none;border:0;padding:4px 0;cursor:pointer;color:var(--mut);text-decoration:underline;text-decoration-color:transparent;text-underline-offset:6px;text-decoration-thickness:1.5px}
+.filt button[aria-pressed=true]{color:var(--ink);font-weight:600;text-decoration-color:var(--ink)}
+.filt button:hover{color:var(--ink)}
+.count{font-size:14px;color:var(--mut);margin:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:34px 18px;list-style:none;margin:0;padding:0}
+.tile{display:flex;flex-direction:column;align-items:center;gap:12px;background:none;border:0;cursor:pointer;padding:0;text-align:center;width:100%}
+.tile .lg{width:96px;height:96px;border-radius:24px;border:1px solid var(--line);background:#fff;display:flex;align-items:center;justify-content:center;padding:12px;transition:transform .18s,box-shadow .18s,border-color .18s}
+.mono{font-weight:700;font-size:26px;letter-spacing:-.02em;color:var(--ink)}
+.tile .lg img{max-width:100%;max-height:100%;object-fit:contain}
+.tile:hover .lg,.tile:focus-visible .lg{transform:translateY(-3px);box-shadow:0 10px 28px rgba(20,18,16,.08);border-color:#d8d1c6}
+.tile b{font-weight:600;font-size:15px;line-height:1.25}
+.tile small{display:block;color:var(--mut);font-size:13px;margin-top:2px}
+.tile[data-off] .lg{opacity:.45}
+.tile[data-on] .lg{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.empty{text-align:center;color:var(--mut);padding:40px 0}
+
+/* entrar */
+.entrar{max-width:760px;margin:16vh auto 0;text-align:center}
+.entrar h2{font-size:clamp(34px,4vw,48px);font-weight:700;letter-spacing:-.025em;margin:0 0 30px}
+.gbtn{display:inline-flex;align-items:center;gap:12px;border:1.5px solid var(--ink);border-radius:999px;padding:14px 26px;font-weight:600;font-size:17px;margin:8px 0 18px;cursor:default}
+.gbtn i{width:22px;height:22px;border-radius:50%;border:2px solid var(--ink);display:inline-block}
+.fine{font-size:14px;color:var(--mut)}
+
+footer{max-width:1180px;margin:18vh auto 0;padding:0 max(4vw,20px) 40px;display:flex;flex-wrap:wrap;gap:12px 24px;font-size:14px}
+footer span{color:var(--ink)}
+
+/* panel de permisos */
+.scrim{position:fixed;inset:0;background:rgba(20,18,16,.28);opacity:0;pointer-events:none;transition:opacity .25s;z-index:20}
+.scrim.on{opacity:1;pointer-events:auto}
+.panel{position:fixed;top:0;right:0;height:100%;width:min(540px,100%);background:#fff;z-index:21;transform:translateX(102%);transition:transform .32s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;box-shadow:-20px 0 60px rgba(20,18,16,.12)}
+.panel.on{transform:none}
+.panel[hidden]{display:none}
+.pbody{overflow-y:auto;padding:34px 36px 24px;flex:1}
+.ptop{display:flex;align-items:center;gap:16px;margin-bottom:22px}
+.ptop .lg{width:64px;height:64px;border-radius:18px;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;padding:9px;flex:none}
+.ptop .lg img{max-width:100%;max-height:100%;object-fit:contain}
+.ptop h2{font-size:26px;font-weight:700;letter-spacing:-.02em;margin:0;line-height:1.15}
+.ptop p{margin:2px 0 0;color:var(--mut);font-size:15px}
+.x{position:absolute;top:18px;right:18px;width:40px;height:40px;border-radius:50%;border:0;background:var(--soft);cursor:pointer;font-size:22px;line-height:1}
+.what{font-size:17px;margin:0 0 28px}
+.panel h3{font-size:19px;font-weight:700;margin:30px 0 12px;letter-spacing:-.01em}
+.panel h3:first-of-type{margin-top:0}
+.perm{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.perm li{display:grid;grid-template-columns:26px 1fr auto;gap:4px 12px;padding:16px 0;border-bottom:1px solid var(--line);align-items:start}
+.perm input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--ink);cursor:pointer}
+.perm label{font-weight:600;font-size:16px;line-height:1.35;cursor:pointer}
+.perm .why{grid-column:2/4;color:var(--mut);font-size:14.5px;line-height:1.45}
+.perm .tech{grid-column:2/4;font-size:12.5px;color:#8b8379;font-family:ui-monospace,Menlo,monospace;word-break:break-word}
+.lvl{font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--soft);white-space:nowrap}
+.lvl.propuesta{background:#fdf0dc}.lvl.escritura{background:#fde4d6}.lvl.admin{background:#f9d4d4}
+.pers{display:inline-block;margin-left:6px;font-size:12.5px;font-weight:600;color:#9a4b12}
+.kv{margin:0;font-size:15.5px}
+.kv p{margin:0 0 10px}
+.roles{list-style:none;padding:0;margin:0;font-size:15px}
+.roles li{padding:8px 0;border-bottom:1px solid var(--line)}
+.roles b{font-weight:600}
+details{margin-top:26px;font-size:14.5px}
+summary{cursor:pointer;font-weight:600;font-size:16px}
+details ul{padding-left:18px;margin:12px 0 0}
+details li{margin-bottom:10px;color:var(--mut)}
+.pfoot{border-top:1px solid var(--line);padding:18px 36px 24px;display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.btn{border-radius:999px;padding:13px 24px;font-weight:600;font-size:16px;cursor:pointer;border:1.5px solid var(--ink);background:var(--ink);color:#fff}
+.btn.ghost{background:#fff;color:var(--ink)}
+.pfoot p{flex-basis:100%;margin:2px 0 0;font-size:13px;color:var(--mut)}
+.ok{background:#eef6ea;border-radius:12px;padding:12px 14px;font-size:14.5px;margin-top:16px}
+.pending{background:var(--soft);border-radius:14px;padding:16px 18px;font-size:15px}
+
+@media (max-width:640px){
+  body{font-size:16px}
+  nav{gap:16px}
+  .intro{margin-top:7vh}
+  h1{margin-bottom:28px}
+  .grid{grid-template-columns:repeat(3,1fr);gap:26px 10px}
+  .tile .lg{width:80px;height:80px;border-radius:20px;padding:11px}
+  .tile b{font-size:13.5px}.tile small{display:none}
+  .panel{top:auto;bottom:0;height:92%;width:100%;border-radius:22px 22px 0 0;transform:translateY(102%)}
+  .pbody{padding:28px 22px 18px}.pfoot{padding:14px 22px 22px}
+  .pfoot .btn{flex:1}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header>
+  <a class="mark" href="#top" aria-label="Alertín"><svg viewBox="0 0 24 24" fill="none" stroke="#140b02" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="8.5" cy="14" r="2.6" fill="#140b02" stroke="none"/><path d="M13 10.5a5 5 0 0 1 0 7M16.5 7.5a9.5 9.5 0 0 1 0 13"/></svg></a>
+  <nav><a href="#entrar">Entrar</a><a href="#hack">Hack 2026</a></nav>
+</header>
+
+<main id="top">
+  <section class="intro">
+    <h1>Conectores</h1>
+    <p class="big">Alertín es el agente de tu obra. Lee el software que tu obra ya usa y te responde por la radio y por WhatsApp.</p>
+    <p class="big">Cada conector pide solo lo que necesita. Aprieta uno y ves los permisos que solicita, quién los autoriza y para qué los usa.</p>
+    <p class="big">Puede <a data-go="Trimble Connect">decirte qué dice el plano del muro C-4</a>, <a data-go="iConstruye">avisarte si falta cemento</a>, <a data-go="GeoVictoria">contarte quién llegó hoy</a> o <a data-go="Tu plataforma de agentes">preguntarle a los agentes que tu empresa ya tiene</a>.</p>
+    <a class="cta" href="#consola">Ver los conectores <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></a>
+  </section>
+
+  <section class="console" id="consola" aria-label="Consola de conectores">
+    <div class="tools">
+      <label class="srch"><span class="sr">Buscar conector</span><svg viewBox="0 0 24 24" fill="none" stroke="#141210" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" type="search" placeholder="Procore, asistencia, planos…" autocomplete="off"></label>
+      <div class="filt" id="filt" role="group" aria-label="Filtrar por tipo"></div>
+      <p class="count" id="count" aria-live="polite"></p>
+    </div>
+    <ul class="grid" id="grid"></ul>
+    <p class="empty" id="empty" hidden>No encontramos ese software. Prueba con otra palabra.</p>
+  </section>
+
+  <section class="entrar" id="entrar">
+    <h2>Entrar</h2>
+    <p class="big">Tu empresa crea la obra y te invita con un rol. Nadie elige su propio rol.</p>
+    <p class="big">En terreno no necesitas correo: escaneas el código de la reunión, apretas enviar en WhatsApp y Alertín te saluda. Tres toques. En la obra, acercas tu tarjeta a la radio y empieza tu turno.</p>
+    <p class="big">En la oficina entras con tu cuenta de Google. Si tu correo tiene invitación, ves tus obras: las de hoy arriba y las pasadas abajo.</p>
+    <span class="gbtn" aria-hidden="true"><i></i>Continuar con Google</span>
+    <p class="fine">Ilustración del prototipo: este botón no inicia sesión. Pronto en iOS y Android.</p>
+  </section>
+
+  <section class="entrar" id="hack">
+    <h2>Hack 2026</h2>
+    <p class="big">Alertín es el proyecto del equipo para el Hack 2026 de la Cámara Chilena de la Construcción, track Agentes para la obra, del 18 al 20 de diciembre. Alertín propone; una persona decide.</p>
+  </section>
+</main>
+
+<footer><span>© 2026 Alertín</span><a href="#entrar">Entrar</a><a href="#consola">Conectores</a><span class="fine">Los logos son de sus dueños y se muestran solo para identificar cada software. Que esté aquí no significa que haya un acuerdo.</span></footer>
+
+<div class="scrim" id="scrim"></div>
+<aside class="panel" id="panel" role="dialog" aria-modal="true" aria-labelledby="pName" hidden>
+  <button class="x" id="pX" aria-label="Cerrar">×</button>
+  <div class="pbody" id="pBody"></div>
+  <div class="pfoot"><button class="btn" id="pOk">Autorizar</button><button class="btn ghost" id="pNo">Ahora no</button><p>Demostración: no se conecta a nada y nada sale de tu pantalla.</p></div>
+</aside>
+
+<script>window.CONN=__CONN__;</script>
+<script>
+(()=>{
+const CONN=window.CONN, $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const norm=s=>String(s??'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+const GR=['Todos','Obra','BIM y planos','Personas','Finanzas','Seguridad','Materiales','Cámaras y sensores','Inmobiliario','Dispositivos','Agentes'];
+const LV={lectura:'Lectura',propuesta:'Propone',escritura:'Escribe',admin:'Administra'};
+const AC={api_publica:'API pública',api_partner:'API para partners',webhook:'Webhooks',export:'Exportación de archivos',zapier:'Zapier o Make',acuerdo:'Acuerdo con el proveedor',propio:'Dispositivo o protocolo de Alertín'};
+const ST={api:'API pública',export:'Exportación de archivos',acuerdo:'Acuerdo con el proveedor'};
+const KEY='alertin-demo-autorizados';let on=new Set();try{on=new Set(JSON.parse(localStorage.getItem(KEY)||'[]'))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify([...on]))}catch(e){}};
+const ORD={Dispositivos:0,Agentes:1};
+const mono=n=>{const w=n.replace(/[^\p{L}\p{N} ]/gu,' ').split(/\s+/).filter(Boolean);const x=w[0]||n;if(x.length<=3&&x===x.toUpperCase())return x;if(w.length>1&&!/^(by|de|y)$/i.test(w[1]))return (w[0][0]+w[1][0]).toUpperCase();return x[0].toUpperCase()+x[1].toLowerCase()};
+const LG=c=>c.logo?`<img src="${esc(c.logo)}" alt="" loading="lazy">`:`<span class="mono">${esc(mono(c.n))}</span>`;
+const list=CONN.map((c,i)=>({...c,i,key:norm([c.n,c.e,c.d,c.g,c.que_hace].join(' '))}))
+  .sort((a,b)=>(ORD[a.g]??2)-(ORD[b.g]??2)||(b.permisos?1:0)-(a.permisos?1:0)||a.n.localeCompare(b.n,'es'));
+const grid=$('grid');
+list.forEach(c=>{const li=document.createElement('li');
+  li.innerHTML=`<button class="tile" type="button" data-i="${c.i}"${c.inactivo?' data-off':''}><span class="lg">${LG(c)}</span><span><b>${esc(c.n)}</b><small>${esc(c.g)}</small></span></button>`;
+  c.el=li;grid.appendChild(li)});
+const F={g:'Todos',q:''};
+GR.forEach(g=>{const b=document.createElement('button');b.type='button';b.textContent=g;b.setAttribute('aria-pressed',g==='Todos');
+  b.onclick=()=>{F.g=g;$('filt').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));apply()};$('filt').appendChild(b)});
+function apply(){let n=0;list.forEach(c=>{const ok=(F.g==='Todos'||c.g===F.g)&&(!F.q||c.key.includes(F.q));c.el.hidden=!ok;if(ok)n++;
+  const t=c.el.firstChild;on.has(c.n)?t.setAttribute('data-on',''):t.removeAttribute('data-on')});
+  $('count').textContent=n===1?'1 conector':n+' conectores';$('empty').hidden=n>0}
+$('q').addEventListener('input',e=>{F.q=norm(e.target.value.trim());apply()});
+apply();
+
+let cur=null,opener=null;
+function open(c,from){cur=c;opener=from||null;const N=esc(c.n);let h='';
+  h+=`<div class="ptop"><span class="lg">${LG(c)}</span><div><h2 id="pName">${N}</h2><p>${esc(c.e||c.g)}</p></div></div>`;
+  h+=`<p class="what">${esc(c.que_hace||c.d)}</p>`;
+  const row=(p,k)=>{const id='p'+k;return `<li><input type="checkbox" id="${id}" checked><label for="${id}">${esc(p.etiqueta)}${p.sensible?'<span class="pers">· dato personal</span>':''}</label><span class="lvl ${esc(p.nivel)}">${esc(LV[p.nivel]||p.nivel)}</span>`+
+      (p.para_que?`<span class="why">${esc(p.para_que)}</span>`:'')+(p.scope_tecnico?`<span class="tech">${esc(p.scope_tecnico)}</span>`:'')+`</li>`};
+  if(c.inactivo)h+=`<div class="pending" style="margin-bottom:18px">${esc(c.inactivo)}</div>`;
+  if(c.permisos&&c.permisos.length){
+    const P=c.permisos.map((p,k)=>[p,k]);const lee=P.filter(([p])=>p.nivel==='lectura'),pro=P.filter(([p])=>p.nivel!=='lectura');
+    h+=`<h3>Alertín puede</h3><ul class="perm">`+lee.map(([p,k])=>row(p,k)).join('')+`</ul>`;
+    if(pro.length)h+=`<h3>Alertín propone, y tú decides</h3><ul class="perm">`+pro.map(([p,k])=>row(p,k)).join('')+`</ul>`;
+  }else{
+    h+=`<h3>Alertín puede</h3><div class="pending">Estamos revisando cómo funciona ${N} por dentro para pedir solo lo justo. Mientras tanto, Alertín parte en solo lectura.</div>`;
+  }
+  h+=`<h3>Alertín nunca</h3><ul class="roles"><li>Borra ni modifica nada sin que una persona lo apruebe.</li><li>Aprueba pagos, compras ni estados de pago.</li>${c.g==='Personas'||(c.datos_personales&&c.datos_personales.hay)?'<li>Muestra sueldos ni datos personales a quien no le corresponde por su rol.</li>':''}<li>Ve otra obra que no sea la tuya.</li></ul>`;
+  const a=c.acceso||{};const via=AC[a.tipo]||ST[c.st]||'';
+  h+=`<h3>Cómo se conecta</h3><div class="kv"><p>${esc(via)}${a.auth?' · '+esc(a.auth):''}${c.por_obra===false?'':' · por obra'}.</p>`+
+     (a.doc_url?`<p><a href="${esc(a.doc_url)}" target="_blank" rel="noopener">Documentación de ${N}</a></p>`:'')+
+     (a.mcp&&a.tipo!=='propio'?`<p>MCP disponible: ${esc(a.mcp)}</p>`:'')+`</div>`;
+  if(c.quien_autoriza)h+=`<h3>Quién autoriza</h3><div class="kv"><p>${esc(c.quien_autoriza)}</p></div>`;
+  if(c.roles_plataforma&&c.roles_plataforma.length)h+=`<h3>Roles en ${N}</h3><ul class="roles">`+c.roles_plataforma.map(r=>`<li><b>${esc(r.rol)}</b>. ${esc(r.puede)}</li>`).join('')+`</ul>`;
+  if(c.datos_personales&&(c.datos_personales.hay||c.datos_personales.nota))h+=`<h3>Datos personales</h3><div class="kv"><p>${esc(c.datos_personales.nota||'')}</p></div>`;
+  const src=[...(c.pantallas||[]).map(p=>`<li>${esc(p.que_se_ve)} <a href="${esc(p.fuente)}" target="_blank" rel="noopener">fuente</a></li>`),
+             ...(c.fuentes||[]).slice(0,8).map(f=>`<li><a href="${esc(f.url)}" target="_blank" rel="noopener">${esc(f.url.replace(/^https?:\/\/(www\.)?/,'').slice(0,70))}</a></li>`)];
+  if(src.length)h+=`<details><summary>Cómo lo investigamos</summary><ul>${src.join('')}</ul></details>`;
+  h+=`<p class="fine" style="margin-top:22px">${c.web?`<a href="${esc(c.web)}" target="_blank" rel="noopener">Sitio de ${N}</a> · `:''}Marca de su titular. Sin afiliación con Alertín.</p>`;
+  h+=`<div class="ok" id="pDone" hidden></div>`;
+  $('pBody').innerHTML=h;$('pBody').scrollTop=0;
+  $('pOk').textContent=on.has(c.n)?'Quitar autorización':'Autorizar';
+  $('panel').hidden=false;requestAnimationFrame(()=>{$('panel').classList.add('on');$('scrim').classList.add('on')});
+  document.body.style.overflow='hidden';setTimeout(()=>$('pX').focus(),50);
+}
+function close(){$('panel').classList.remove('on');$('scrim').classList.remove('on');document.body.style.overflow='';
+  setTimeout(()=>{$('panel').hidden=true},320);if(opener)opener.focus()}
+grid.addEventListener('click',e=>{const b=e.target.closest('.tile');if(b)open(list.find(c=>c.i==b.dataset.i),b)});
+document.querySelectorAll('[data-go]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();const c=list.find(x=>x.n===a.dataset.go);if(c)open(c,a)}));
+$('pX').onclick=close;$('pNo').onclick=close;$('scrim').onclick=close;
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('panel').hidden)close()});
+$('pOk').onclick=()=>{if(!cur)return;const d=$('pDone');
+  if(on.has(cur.n)){on.delete(cur.n);d.textContent=cur.n+': autorización quitada.'}
+  else{on.add(cur.n);const k=[...$('pBody').querySelectorAll('.perm input')].filter(x=>x.checked).length;d.textContent=`${cur.n}: autorizado en la demo con ${k} permiso${k===1?'':'s'}. En la obra real, esto lo aprueba ${cur.quien_autoriza?'quien indica arriba':'el administrador'}.`}
+  d.hidden=false;save();apply();$('pOk').textContent=on.has(cur.n)?'Quitar autorización':'Autorizar'};
+})();
+</script>
+</body>
+</html>

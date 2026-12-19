@@ -1,0 +1,66 @@
+{
+  "_rotulo": "FICTICIO · personas, teléfonos y correos inventados para el Hack CChC 2026. Los teléfonos +56 9 5555 01xx/02xx son de prueba: no marcar. Mismos nombres que el prototipo (landing/app/index.html) salvo Andrés Soto (FLUJOS-WHATSAPP-Y-RADIO.md).",
+  "empresa": {"id": "EMP-1", "nombre": "Constructora Andes (ficticia)"},
+  "obras": [
+    {"id": "A", "nombre": "Edificio Las Acacias", "detalle": "Ñuñoa · 14 pisos · obra gruesa (ficticio)", "estado": "activa", "pausada": false},
+    {"id": "B", "nombre": "Bodegas Quilicura", "detalle": "Quilicura · naves industriales (ficticio)", "estado": "activa", "pausada": false},
+    {"id": "C", "nombre": "Condominio El Roble", "detalle": "La Florida · entregado en 2025 (ficticio)", "estado": "pasada", "pausada": false}
+  ],
+  "personas": [
+    {"id": "P01", "nombre": "Camila Rojas", "correo": "camila.rojas@andes-ficticia.cl", "telefono": "+56955550100"},
+    {"id": "P02", "nombre": "Tomás Vera", "correo": "tomas.vera@andes-ficticia.cl", "telefono": null},
+    {"id": "P03", "nombre": "Andrés Soto", "correo": null, "telefono": "+56955550101"},
+    {"id": "P04", "nombre": "Luis Paredes", "correo": null, "telefono": "+56955550102"},
+    {"id": "P05", "nombre": "Rosa Díaz", "correo": null, "telefono": "+56955550103"},
+    {"id": "P06", "nombre": "Pedro Soto", "correo": null, "telefono": "+56955550104"},
+    {"id": "P07", "nombre": "Jorge Muñoz", "correo": null, "telefono": "+56955550105"},
+    {"id": "P08", "nombre": "Daniela Pizarro", "correo": "daniela.pizarro@andes-ficticia.cl", "telefono": "+56955550106"},
+    {"id": "P09", "nombre": "Martina Leiva", "correo": null, "telefono": "+56955550107"},
+    {"id": "P10", "nombre": "Hugo Contreras", "correo": null, "telefono": "+56955550108"},
+    {"id": "P11", "nombre": "Ana Fuentes", "correo": null, "telefono": "+56955550201"},
+    {"id": "P12", "nombre": "Patricio Lagos", "correo": "patricio.lagos@andes-ficticia.cl", "telefono": "+56955550202"}
+  ],
+  "membresias": [
+    {"id": "M-A01", "persona_id": "P01", "obra_id": "A", "rol": "administrador_obra", "estado": "activa", "entra_por": "google"},
+    {"id": "M-A02", "persona_id": "P02", "obra_id": "A", "rol": "oficina_tecnica", "estado": "activa", "entra_por": "google"},
+    {"id": "M-A03", "persona_id": "P03", "obra_id": "A", "rol": "jefe_terreno", "estado": "activa", "entra_por": "telefono"},
+    {"id": "M-A04", "persona_id": "P04", "obra_id": "A", "rol": "capataz", "estado": "activa", "entra_por": "telefono", "partida": "3.2 Enfierradura"},
+    {"id": "M-A05", "persona_id": "P05", "obra_id": "A", "rol": "maestro", "estado": "activa", "entra_por": "telefono", "partida": "3.2 Enfierradura"},
+    {"id": "M-A06", "persona_id": "P06", "obra_id": "A", "rol": "subcontratista", "estado": "invitada", "entra_por": "telefono", "partida": "3.1 Moldaje"},
+    {"id": "M-A07", "persona_id": "P07", "obra_id": "A", "rol": "bodeguero", "estado": "activa", "entra_por": "telefono"},
+    {"id": "M-A08", "persona_id": "P08", "obra_id": "A", "rol": "prevencionista", "estado": "activa", "entra_por": "google"},
+    {"id": "M-A09", "persona_id": "P09", "obra_id": "A", "rol": "practicante", "estado": "activa", "entra_por": "telefono"},
+    {"id": "M-A10", "persona_id": "P10", "obra_id": "A", "rol": "capataz", "estado": "revocada", "entra_por": "telefono", "revocada_en": "2026-12-10T18:00:00-03:00", "revocada_por": "M-A01"},
+    {"id": "M-C01", "persona_id": "P01", "obra_id": "C", "rol": "administrador_obra", "estado": "activa", "entra_por": "google"},
+    {"id": "M-B01", "persona_id": "P12", "obra_id": "B", "rol": "administrador_obra", "estado": "activa", "entra_por": "google"},
+    {"id": "M-B02", "persona_id": "P11", "obra_id": "B", "rol": "capataz", "estado": "activa", "entra_por": "telefono"},
+    {"id": "M-B03", "persona_id": "P04", "obra_id": "B", "rol": "bodeguero", "estado": "activa", "entra_por": "telefono", "_nota": "Luis Paredes es capataz en A y bodeguero en B: el rol es por obra"}
+  ],
+  "invitaciones": [
+    {"id": "INV-A04", "membresia_id": "M-A04", "canal": "sms", "token_hash": "sha256:ficticio-a04", "vence_en": "2026-12-19T23:59:00-03:00", "usada_en": "2026-12-09T08:12:00-03:00"},
+    {"id": "INV-A06", "membresia_id": "M-A06", "canal": "qr", "token_hash": "sha256:ficticio-a06", "vence_en": "2026-12-19T23:59:00-03:00", "usada_en": null},
+    {"id": "INV-A09", "membresia_id": "M-A09", "canal": "sms", "token_hash": "sha256:ficticio-a09", "vence_en": "2026-12-19T23:59:00-03:00", "usada_en": "2026-12-11T09:03:00-03:00"},
+    {"id": "INV-B02", "membresia_id": "M-B02", "canal": "qr", "token_hash": "sha256:ficticio-b02", "vence_en": "2026-12-19T23:59:00-03:00", "usada_en": "2026-12-08T10:40:00-03:00"},
+    {"id": "INV-X01", "membresia_id": null, "correo": "persona@gmail.com", "canal": "google", "_nota": "Correo SIN invitación: debe ver «Pedir acceso»"}
+  ],
+  "tarjetas": [
+    {"uid_nfc": "04:A1:7F", "membresia_id": "M-A01", "estado": "activa", "pide_codigo_turno": true, "_nota": "rol con costos: tarjeta + código de turno desde su WhatsApp"},
+    {"uid_nfc": "04:B2:11", "membresia_id": "M-A03", "estado": "activa"},
+    {"uid_nfc": "04:C3:5A", "membresia_id": "M-A04", "estado": "activa"},
+    {"uid_nfc": "04:D4:9C", "membresia_id": "M-A05", "estado": "activa"},
+    {"uid_nfc": "04:F1:07", "membresia_id": "M-A07", "estado": "activa"},
+    {"uid_nfc": "04:F2:08", "membresia_id": "M-A08", "estado": "activa"},
+    {"uid_nfc": "04:F3:09", "membresia_id": "M-A09", "estado": "activa"},
+    {"uid_nfc": "04:99:01", "membresia_id": "M-A10", "estado": "revocada", "_nota": "Debe decir «Tarjeta no válida. Habla con tu administrador de obra.»"},
+    {"uid_nfc": "04:E5:21", "membresia_id": "M-B02", "estado": "activa"},
+    {"uid_nfc": "04:00:00", "membresia_id": null, "estado": "desconocida"}
+  ],
+  "dispositivos": [
+    {"id": "RAD-2", "obra_id": "A", "tipo": "modulo_radio", "nombre": "Radio 2 · Módulo Alertín", "nivel_autonomia": "sugiere", "estado": "activo"},
+    {"id": "RAD-4", "obra_id": "A", "tipo": "modulo_radio", "nombre": "Radio 4 · Módulo Alertín", "nivel_autonomia": "sugiere", "estado": "activo"},
+    {"id": "RAD-B1", "obra_id": "B", "tipo": "modulo_radio", "nombre": "Radio 1 · Módulo Alertín", "nivel_autonomia": "sugiere", "estado": "activo"}
+  ],
+  "turnos_ejemplo": [
+    {"id": "T-0001", "tarjeta_uid": "04:C3:5A", "membresia_id": "M-A04", "dispositivo_id": "RAD-4", "abierto_en": "2026-12-12T07:58:00-03:00", "vence_en": "2026-12-12T08:28:00-03:00", "regla_vencimiento": "30 min sin uso o fin de jornada"}
+  ]
+}

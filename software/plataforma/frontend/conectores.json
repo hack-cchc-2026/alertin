@@ -1,0 +1,1417 @@
+[
+{
+"n": "Adam",
+"e": "INQSOL",
+"d": "Activos arrendados: moldajes y equipos",
+"c": [
+"Gestión de proyectos y obra",
+"Materiales y métodos constructivos"
+],
+"st": "acuerdo",
+"nota": "Sin API pública conocida: se conecta por acuerdo con el proveedor.",
+"sv": 0,
+"o": "mapa"
+},
+{
+"n": "BAUDATA",
+"e": "Investigaciones y Datos",
+"d": "Datos inmobiliarios",
+"c": [
+"Marketplaces",
+"Digitalización de proyectos"
+],
+"st": "acuerdo",
+"nota": "Sin API pública conocida: se conecta por acuerdo con el proveedor.",
+"sv": 0,
+"o": "mapa"
+},
+{
+"n": "BeeRuf · APOLO",
+"e": "BeeRuf Ingeniería",
+"d": "Pruebas de estanqueidad y avance",
+"c": [
+"Administración y mantenimiento inmobiliario",
+"Materiales y métodos constructivos",
+"Gestión de proyectos y obra"
+],
+"st": "acuerdo",
+"nota": "Sin API pública conocida: se conecta por acuerdo con el proveedor.",
+"sv": 0,
+"o": "mapa"
+},
+{
+"n": "Besimplit",
+"e": "",
+"d": "Producción y costos de obra civil",
+"c": [
+"Gestión de proyectos y obra",
+"Digitalización de proyectos"
+],
+"st": "acuerdo",
+"nota": "Sin API pública conocida: se conecta por acuerdo con el proveedor.",
+"sv": 0,
+"o": "mapa"
+},
+{
+"n": "Bheed",
+"e": "",
+"d": "Gestión inmobiliaria",
+"c": [
+"Seguridad",
+"Administración y mantenimiento inmobiliario",
+"Marketplaces",
+"Digitalización de proyectos"
+],
+"st": "acuerdo",
+"nota": "Sin API pública conocida: se conecta por acuerdo con el proveedor.",
+"sv": 0,
+"o": "mapa"
+},
+{
+"n": "Big Data",
+"e": "Vulcanus",
+"d": "Datos inmobiliarios en tiempo real",
+"c": [
+"Administración y mantenimiento inmobiliario",
+"Gestión de proyectos y obra"
+],
+"st": "acuerdo",
+"nota": "Sin API pública conocida: se conecta por acuerdo con el proveedor.",
+"sv": 0,
+"o": "mapa"
+},
+{
+"n": "BIM by Hilti",
+"e": "Hilti",
+"d": "Diseño BIM de soportería MEP",
+"c": [
+"Diseño e ingeniería de proyectos",
+"Materiales y métodos constructivos",
+"Digitalización de proyectos"
+],
+"st": "export",
+"nota": "Exporta a formatos abiertos (Revit, IFC): Alertín lee el archivo.",
+"sv": 0,
+"o": "mapa"
+},
+{
+"n": "Bimtool",
+"e": "Build Station",
+"d": "Catálogo BIM de productos",
+"c": [
+"Gestión de proyectos y obra",
+"Diseño e ingeniería de proyectos",
+"Marketplaces",
+"Digitalización de proyectos",
+"Materiales y métodos constructivos"
+],
+"st": "export",
+"nota": "Exporta a formatos abiertos (Revit, IFC): Alertín lee el archivo.",
+"sv": 0,
+"o": "mapa"
+},
+{
+"n": "Bimtrazer",
+"e": "",
+"d": "IA sobre el modelo BIM y avance",
+"c": [
+"Gestión de proyectos y obra",
+"Planificación urbana",
+"Administración y mantenimiento inmobiliario"
+],
+"st": "acuerdo",
+"nota": "Sin API pública conocida: se conecta por acuerdo con el proveedor.",
+"sv": 0,
+"o": "mapa"
+},
+{
+"n": "Binario Tech",
+"e": "",
+"d": "Ingeniería y gestión de proyectos",
+"c": [
+"Gestión de proyectos y obra",
+"Diseño e ingeniería de proyectos",
+"Planificación urbana"
+],
+"st": "acuerdo",
+"nota": "Sin API pública conocida: se conecta por acuerdo con el proveedor.",
+"sv": 0,
+"o": "mapa"
+},
+{
+"n": "Boetek",
+"e": "",
+"d": "Central térmica con monitoreo",
+"c": [
+"Diseño e ingeniería de proyectos",
+"Materiales y métodos constructivos"
+],
+"st": "acuerdo",
+"nota": "Sin API pública conocida: se conecta por acuerdo con el proveedor.",
+"sv": 0,
+"o": "mapa"
+},
+{
+"n": "BorK",
+"e": "",
+"d": "Precios de materiales",
+"c": [
+"Digitalización de proyectos"
+],
+"st": "acuerdo",
+"nota": "Sin API pública conocida: se conecta por acuerdo con el proveedor.",
+"sv": 0,
+"o": "mapa"
+},
+{
+"n": "BREAL",
+"e": "",
+"d": "Gestión inmobiliaria",
+"c": [
+"Administración y mantenimiento inmobiliario"
+],
+"st": "acuerdo",
+"nota": "Sin API pública conocida: se conecta por acuerdo con el proveedor.",
+"sv": 0,
+"o": "mapa"
+},
+{
+"n": "BrickWorks",
+"e": "",
+"d": "Planificación en MS Project, 360° y dron",
+"c": [
+"Gestión de proyectos y obra",
+"Digitalización de proyectos",
+"Administración y mantenimiento inmobiliario"
+],
+"st": "export",
+"nota": "Entrega archivos de MS Project: Alertín los lee.",
+"sv": 0,
+"o": "mapa"
+},
+{
+"n": "BuildaLab",
+"e": "CIMAS Ingeniería",
+"d": "Configuraciones tempranas de diseño",
+"c": [
+"Diseño e ingeniería de proyectos"
+],
+"st": "export",
+"nota": "Exporta a formatos abiertos (Revit, IFC): Alertín lee el archivo.",
+"sv": 0,
+"o": "mapa",
+"inactivo": "Sin actividad visible: el sitio buildalab.io muestra un dominio desconectado (revisado el 8-dic-2026)."
+},
+{
+"n": "Calidad Cloud",
+"e": "",
+"d": "Calidad, recepción y hormigón",
+"c": [
+"Gestión de proyectos y obra"
+],
+"st": "api",
+"nota": "API pública documentada (clave de solo lectura).",
+"sv": 0,
+"o": "mapa",
+"auth": "key"
+},
+{
+"n": "CanarIA",
+"e": "Neos AI",
+"d": "Prevención por voz y cámaras",
+"c": [
+"Seguridad"
+],
+"st": "acuerdo",
+"nota": "No pudimos leer su sitio: estado por confirmar.",
+"sv": 1,
+"o": "mapa"
+},
+{
+"n": "Ciudatum",
+"e": "LAB ICT",
+"d": "Datos para planificación urbana",
+"c": [
+"Planificación urbana"
+],
+"st": "acuerdo",
+"nota": "Sin API pública conocida: se conecta por acuerdo con el proveedor.",
+"sv": 0,
+"o": "mapa",
+"inactivo": "Sin actividad visible: el dominio ciudatum.com está a la venta (revisado el 8-dic-2026)."
+},
+{
+"n": "Citify",
+"e": "",
+"d": "Plataforma urbana e inmobiliaria",
+"c": [
+"Gestión de proyectos y obra",
+"Planificación urbana",
+"Marketplaces",
+"Inversión y financiamiento inmobiliario",
+"Digitalización de proyectos"
+],
+"st": "acuerdo",
+"nota": "Sin API pública conocida: se conecta por acuerdo con el proveedor.",
+"sv": 0,
+"o": "mapa"
+},
+{
+"n": "Cliperty",
+"e": "",
+"d": "Administración de propiedades",
+"c": [
+"Marketplaces",
+"Digitalización de proyectos",
+"Seguridad",
+"Administración y mantenimiento inmobiliario"
+],
+"st": "acuerdo",
+"nota": "Sin API pública conocida: se conecta por acuerdo con el proveedor.",
+"sv": 0,
+"o": "mapa"
+},
+{
+"n": "ComunidadFeliz",
+"e": "",
+"d": "Administración de comunidades",
+"c": [
+"Seguridad",
+"Digitalización de proyectos",
+"Inversión y financiamiento inmobiliario",
+"Administración y mantenimiento inmobiliario"
+],
+"st": "acuerdo",
+"nota": "Sin API pública conocida: se conecta por acuerdo con el proveedor.",
+"sv": 0,
+"o": "mapa"
+},
+{
+"n": "ConProjecto",
+"e": "",
+"d": "Costos, OC y flujo de caja",
+"c": [
+"Digitalización de proyectos"
+],
+"st": "acuerdo",
+"nota": "Declara integraciones, sin documentación pública.",
+"sv": 0,
+"o": "mapa"
+},
+{
+"n": "Corte y Doblado",
+"e": "Bim Technology Design",
+"d": "Del modelo a la planta de acero",
+"c": [
+"Digitalización de proyectos",
+"Materiales y métodos constructivos",
+"Gestión de proyectos y obra"
+],
+"st": "acuerdo",
+"nota": "Sin API pública conocida: se conecta por acuerdo con el proveedor.",
+"sv": 0,
+"o": "mapa"
+},
+{
+"n": "Crew Plan",
+"e": "Incoval",
+"d": "Last Planner por hora",
+"c": [
+"Gestión de proyectos y obra"
+],
+"st": "acuerdo",
+"nota": "Su sitio no respondió: estado por confirmar.",
+"sv": 1,
+"o": "mapa",
+"inactivo": "Por confirmar: crewplan.app no respondió el 8-dic-2026."
+},
+{
+"n": "Didox",
+"e": "Digitech",
+"d": "Flujos documentales",
+"c": [
+"Gestión de proyectos y obra",
+"Administración y mantenimiento inmobiliario",
+"Digitalización de proyectos"
+],
+"st": "acuerdo",
+"nota": "No pudimos leer su sitio: estado por confirmar.",
+"sv": 1,
+"o": "mapa"
+},
+{
+"n": "Discóbolo",
+"e": "",
+"d": "Certificados verificables de trabajadores",
+"c": [
+"Gestión de proyectos y obra",
+"Seguridad"
+],
+"st": "acuerdo",
+"nota": "Sin API pública conocida: se conecta por acuerdo con el proveedor.",
+"sv": 0,
+"o": "mapa"
+},
+{
+"n": "PlanOK Documentos",
+"e": "PlanOK",
+"d": "Gestión documental de proyectos",
+"c": [
+"Administración y mantenimiento inmobiliario"
+],
+"st": "acuerdo",
+"nota": "Declara integración a ERP, sin API pública.",
+"sv": 0,
+"o": "mapa"
+},
+{
+"n": "EPECI",
+"e": "Trend Group America",
+"d": "Ranking de inmobiliarias",
+"c": [
+"Digitalización de proyectos"
+],
+"st": "acuerdo",
+"nota": "Sin API pública conocida: se conecta por acuerdo con el proveedor.",
+"sv": 0,
+"o": "mapa"
+},
+{
+"n": "eSkuad",
+"e": "",
+"d": "Formularios móviles offline",
+"c": [
+"Gestión de proyectos y obra",
+"Digitalización de proyectos",
+"Seguridad",
+"Administración y mantenimiento inmobiliario"
+],
+"st": "api",
+"nota": "Publica documentación de API; aún no revisamos sus endpoints.",
+"sv": 0,
+"o": "mapa",
+"auth": "any"
+},
+{
+"n": "Flip",
+"e": "",
+"d": "Microlearning para terreno",
+"c": [
+"Gestión de proyectos y obra",
+"Seguridad",
+"Digitalización de proyectos"
+],
+"st": "acuerdo",
+"nota": "Sin API pública conocida: se conecta por acuerdo con el proveedor.",
+"sv": 0,
+"o": "mapa"
+},
+{
+"n": "Foco en Obra",
+"e": "",
+"d": "Planificación, avance y prevención",
+"c": [
+"Gestión de proyectos y obra",
+"Digitalización de proyectos"
+],
+"st": "acuerdo",
+"nota": "Declara integraciones, sin documentación pública.",
+"sv": 0,
+"o": "mapa"
+},
+{
+"n": "Followit",
+"e": "",
+"d": "Oficina técnica y obra conectadas",
+"c": [
+"Digitalización de proyectos",
+"Gestión de proyectos y obra"
+],
+"st": "acuerdo",
+"nota": "Sin API pública conocida: se conecta por acuerdo con el proveedor.",
+"sv": 0,
+"o": "mapa"
+},
+{
+"n": "PlanOK Gestión Comercial",
+"e": "PlanOK",
+"d": "Venta inmobiliaria",
+"c": [
+"Administración y mantenimiento inmobiliario"
+],
+"st": "acuerdo",
+"nota": "Sin API pública conocida: se conecta por acuerdo con el proveedor.",
+"sv": 0,
+"o": "mapa"
+},
+{
+"n": "TusMaquinas",
+"e": "Grupo TusMaquinas",
+"d": "Maquinaria",
+"c": [
+"Gestión de proyectos y obra",
+"Marketplaces",
+"Digitalización de proyectos"
+],
+"st": "acuerdo",
+"nota": "Sin API pública conocida: se conecta por acuerdo con el proveedor.",
+"sv": 0,
+"o": "mapa"
+},
+{
+"n": "Holo",
+"e": "",
+"d": "4D, Takt y Last Planner",
+"c": [
+"Gestión de proyectos y obra",
+"Digitalización de proyectos",
+"Materiales y métodos constructivos"
+],
+"st": "acuerdo",
+"nota": "Sin API pública conocida: se conecta por acuerdo con el proveedor.",
+"sv": 0,
+"o": "mapa"
+},
+{
+"n": "Homespotter",
+"e": "",
+"d": "Inversión inmobiliaria",
+"c": [
+"Inversión y financiamiento inmobiliario"
+],
+"st": "acuerdo",
+"nota": "Sin API pública conocida: se conecta por acuerdo con el proveedor.",
+"sv": 0,
+"o": "mapa"
+},
+{
+"n": "Huella Estructural",
+"e": "",
+"d": "Salud estructural en tiempo real",
+"c": [
+"Administración y mantenimiento inmobiliario"
+],
+"st": "acuerdo",
+"nota": "Sin API pública conocida: se conecta por acuerdo con el proveedor.",
+"sv": 0,
+"o": "mapa"
+},
+{
+"n": "iClavis",
+"e": "PlanOK",
+"d": "Digitalización inmobiliaria",
+"c": [
+"Digitalización de proyectos"
+],
+"st": "acuerdo",
+"nota": "Sin API pública conocida: se conecta por acuerdo con el proveedor.",
+"sv": 0,
+"o": "mapa"
+},
+{
+"n": "iConstruye",
+"e": "",
+"d": "Compras, recepción y bodega",
+"c": [
+"Gestión de proyectos y obra"
+],
+"st": "api",
+"nota": "Portal de desarrolladores con OAuth2; credencial por empresa.",
+"sv": 0,
+"o": "mapa",
+"auth": "oauth"
+},
+{
+"n": "IGEO Digital Twin",
+"e": "Velociti",
+"d": "Gemelo digital para operación",
+"c": [
+"Administración y mantenimiento inmobiliario"
+],
+"st": "export",
+"nota": "Exporta a formatos abiertos (Revit, IFC): Alertín lee el archivo.",
+"sv": 0,
+"o": "mapa"
+},
+{
+"n": "IMOVA",
+"e": "Immersive Lab",
+"d": "Capacitación con realidad virtual",
+"c": [
+"Seguridad",
+"Digitalización de proyectos",
+"Materiales y métodos constructivos"
+],
+"st": "acuerdo",
+"nota": "Sin API pública conocida: se conecta por acuerdo con el proveedor.",
+"sv": 0,
+"o": "mapa"
+},
+{
+"n": "Kizeo Forms",
+"e": "",
+"d": "Formularios de terreno",
+"c": [
+"Gestión de proyectos y obra"
+],
+"st": "acuerdo",
+"nota": "Tiene API conocida; no logramos abrir su documentación.",
+"sv": 1,
+"o": "mapa"
+},
+{
+"n": "Kraaft",
+"e": "Kraaft",
+"d": "Chat de obra con fotos",
+"c": [
+"Gestión de proyectos y obra",
+"Digitalización de proyectos"
+],
+"st": "acuerdo",
+"nota": "Sin API pública conocida: se conecta por acuerdo con el proveedor.",
+"sv": 0,
+"o": "mapa"
+},
+{
+"n": "Kubic",
+"e": "",
+"d": "BIM y KPIs",
+"c": [
+"Gestión de proyectos y obra",
+"Diseño e ingeniería de proyectos",
+"Digitalización de proyectos"
+],
+"st": "acuerdo",
+"nota": "Sin API pública conocida: se conecta por acuerdo con el proveedor.",
+"sv": 0,
+"o": "mapa"
+},
+{
+"n": "TOCTOC",
+"e": "",
+"d": "Información inmobiliaria",
+"c": [
+"Marketplaces"
+],
+"st": "acuerdo",
+"nota": "Sin API pública conocida: se conecta por acuerdo con el proveedor.",
+"sv": 0,
+"o": "mapa"
+},
+{
+"n": "ECMAT",
+"e": "",
+"d": "Precios de materiales",
+"c": [
+"Gestión de proyectos y obra"
+],
+"st": "acuerdo",
+"nota": "Sin API pública conocida: se conecta por acuerdo con el proveedor.",
+"sv": 0,
+"o": "mapa"
+},
+{
+"n": "Luuk",
+"e": "",
+"d": "Controles diarios, EPP y checklist",
+"c": [
+"Seguridad",
+"Administración y mantenimiento inmobiliario",
+"Gestión de proyectos y obra"
+],
+"st": "api",
+"nota": "API REST y avisos (webhooks) documentados.",
+"sv": 0,
+"o": "mapa",
+"auth": "any"
+},
+{
+"n": "Mawi",
+"e": "",
+"d": "Presupuesto, inspecciones y RFI",
+"c": [
+"Gestión de proyectos y obra",
+"Digitalización de proyectos"
+],
+"st": "acuerdo",
+"nota": "Sin API pública conocida: se conecta por acuerdo con el proveedor.",
+"sv": 0,
+"o": "mapa"
+},
+{
+"n": "Nawi",
+"e": "",
+"d": "Monitoreo ambiental con vecinos",
+"c": [
+"Gestión de proyectos y obra"
+],
+"st": "acuerdo",
+"nota": "No pudimos leer su sitio: estado por confirmar.",
+"sv": 1,
+"o": "mapa"
+},
+{
+"n": "Nearway",
+"e": "",
+"d": "Flujos de inspección y avance",
+"c": [
+"Gestión de proyectos y obra",
+"Digitalización de proyectos"
+],
+"st": "acuerdo",
+"nota": "Declara integraciones, sin documentación pública.",
+"sv": 0,
+"o": "mapa"
+},
+{
+"n": "Nubatic",
+"e": "",
+"d": "Presupuesto, avance e inventario",
+"c": [
+"Gestión de proyectos y obra",
+"Administración y mantenimiento inmobiliario"
+],
+"st": "acuerdo",
+"nota": "Sin API pública conocida: se conecta por acuerdo con el proveedor.",
+"sv": 0,
+"o": "mapa"
+},
+{
+"n": "Nupav",
+"e": "",
+"d": "Gestión de construcción",
+"c": [
+"Gestión de proyectos y obra",
+"Diseño e ingeniería de proyectos",
+"Digitalización de proyectos",
+"Administración y mantenimiento inmobiliario"
+],
+"st": "acuerdo",
+"nota": "Su sitio no tenía contenido legible: estado por confirmar.",
+"sv": 1,
+"o": "mapa"
+},
+{
+"n": "ObraLink",
+"e": "",
+"d": "Avance con cámara en grúa",
+"c": [
+"Gestión de proyectos y obra",
+"Digitalización de proyectos",
+"Planificación urbana"
+],
+"st": "acuerdo",
+"nota": "Sin API pública conocida: se conecta por acuerdo con el proveedor.",
+"sv": 0,
+"o": "mapa"
+},
+{
+"n": "ON!Track",
+"e": "Hilti",
+"d": "Herramientas, equipos y certificaciones",
+"c": [
+"Gestión de proyectos y obra",
+"Digitalización de proyectos",
+"Administración y mantenimiento inmobiliario",
+"Seguridad"
+],
+"st": "acuerdo",
+"nota": "Tiene API en otros mercados; no la verificamos.",
+"sv": 1,
+"o": "mapa"
+},
+{
+"n": "OnStageObra",
+"e": "",
+"d": "Calidad y avance con IA, visor IFC",
+"c": [
+"Gestión de proyectos y obra",
+"Digitalización de proyectos"
+],
+"st": "acuerdo",
+"nota": "Sin API pública conocida: se conecta por acuerdo con el proveedor.",
+"sv": 0,
+"o": "mapa"
+},
+{
+"n": "Paperlux Touch",
+"e": "",
+"d": "Planos y presentación de proyectos",
+"c": [
+"Gestión de proyectos y obra",
+"Diseño e ingeniería de proyectos",
+"Planificación urbana"
+],
+"st": "acuerdo",
+"nota": "Sin API pública conocida: se conecta por acuerdo con el proveedor.",
+"sv": 0,
+"o": "mapa"
+},
+{
+"n": "Pignus Rehaviour",
+"e": "",
+"d": "Capacitación conductual",
+"c": [
+"Seguridad"
+],
+"st": "acuerdo",
+"nota": "Sin API pública conocida: se conecta por acuerdo con el proveedor.",
+"sv": 0,
+"o": "mapa"
+},
+{
+"n": "Plan Go · GO360",
+"e": "",
+"d": "Venta inmobiliaria",
+"c": [
+"Digitalización de proyectos"
+],
+"st": "acuerdo",
+"nota": "Sin API pública conocida: se conecta por acuerdo con el proveedor.",
+"sv": 0,
+"o": "mapa"
+},
+{
+"n": "Pop Estate",
+"e": "",
+"d": "Gestión inmobiliaria",
+"c": [
+"Administración y mantenimiento inmobiliario"
+],
+"st": "acuerdo",
+"nota": "Sin API pública conocida: se conecta por acuerdo con el proveedor.",
+"sv": 0,
+"o": "mapa"
+},
+{
+"n": "PortalTerreno",
+"e": "",
+"d": "Terrenos",
+"c": [
+"Marketplaces"
+],
+"st": "acuerdo",
+"nota": "Sin API pública conocida: se conecta por acuerdo con el proveedor.",
+"sv": 0,
+"o": "mapa"
+},
+{
+"n": "PlanOK Postventa",
+"e": "PlanOK",
+"d": "Postventa inmobiliaria",
+"c": [
+"Administración y mantenimiento inmobiliario"
+],
+"st": "acuerdo",
+"nota": "Declara integración a ERP, sin API pública.",
+"sv": 0,
+"o": "mapa"
+},
+{
+"n": "Proactiveoffice",
+"e": "",
+"d": "Proyectos y contratos",
+"c": [
+"Gestión de proyectos y obra",
+"Inversión y financiamiento inmobiliario",
+"Digitalización de proyectos"
+],
+"st": "acuerdo",
+"nota": "Sin API pública conocida: se conecta por acuerdo con el proveedor.",
+"sv": 0,
+"o": "mapa"
+},
+{
+"n": "PROFIS Engineering",
+"e": "Hilti",
+"d": "Diseño de anclajes",
+"c": [
+"Diseño e ingeniería de proyectos",
+"Materiales y métodos constructivos"
+],
+"st": "export",
+"nota": "Exporta a formatos abiertos (Revit, IFC): Alertín lee el archivo.",
+"sv": 0,
+"o": "mapa"
+},
+{
+"n": "ReBuilding",
+"e": "",
+"d": "Materiales recuperados",
+"c": [
+"Materiales y métodos constructivos",
+"Marketplaces",
+"Planificación urbana",
+"Gestión de proyectos y obra"
+],
+"st": "acuerdo",
+"nota": "Sin API pública conocida: se conecta por acuerdo con el proveedor.",
+"sv": 0,
+"o": "mapa"
+},
+{
+"n": "Recylink",
+"e": "",
+"d": "Gestión de residuos",
+"c": [
+"Gestión de proyectos y obra"
+],
+"st": "acuerdo",
+"nota": "Sin API pública conocida: se conecta por acuerdo con el proveedor.",
+"sv": 0,
+"o": "mapa"
+},
+{
+"n": "Rendalomaq",
+"e": "",
+"d": "Arriendo de maquinaria",
+"c": [
+"Marketplaces"
+],
+"st": "acuerdo",
+"nota": "Sin API pública conocida: se conecta por acuerdo con el proveedor.",
+"sv": 0,
+"o": "mapa"
+},
+{
+"n": "Replikes",
+"e": "BIMSUR",
+"d": "Gemelos digitales",
+"c": [
+"Digitalización de proyectos",
+"Planificación urbana",
+"Administración y mantenimiento inmobiliario"
+],
+"st": "export",
+"nota": "Exporta a formatos abiertos (Revit, IFC): Alertín lee el archivo.",
+"sv": 0,
+"o": "mapa"
+},
+{
+"n": "Revaloriza",
+"e": "",
+"d": "Residuos de construcción",
+"c": [
+"Gestión de proyectos y obra",
+"Planificación urbana",
+"Marketplaces",
+"Materiales y métodos constructivos",
+"Digitalización de proyectos"
+],
+"st": "acuerdo",
+"nota": "Sin API pública conocida: se conecta por acuerdo con el proveedor.",
+"sv": 0,
+"o": "mapa"
+},
+{
+"n": "SafetyMind",
+"e": "",
+"d": "Visión artificial para seguridad",
+"c": [
+"Seguridad"
+],
+"st": "acuerdo",
+"nota": "No pudimos leer su sitio: estado por confirmar.",
+"sv": 1,
+"o": "mapa"
+},
+{
+"n": "Sharemaq",
+"e": "",
+"d": "Maquinaria compartida",
+"c": [
+"Gestión de proyectos y obra"
+],
+"st": "acuerdo",
+"nota": "Sin API pública conocida: se conecta por acuerdo con el proveedor.",
+"sv": 0,
+"o": "mapa"
+},
+{
+"n": "Sistema Oval",
+"e": "Territorial Data Solutions",
+"d": "Monitoreo ambiental y satelital",
+"c": [
+"Seguridad",
+"Planificación urbana",
+"Gestión de proyectos y obra"
+],
+"st": "acuerdo",
+"nota": "Sin API pública conocida: se conecta por acuerdo con el proveedor.",
+"sv": 0,
+"o": "mapa"
+},
+{
+"n": "Spay cork",
+"e": "Isolcork",
+"d": "Complemento Revit de colgadores",
+"c": [
+"Materiales y métodos constructivos"
+],
+"st": "export",
+"nota": "Exporta a formatos abiertos (Revit, IFC): Alertín lee el archivo.",
+"sv": 0,
+"o": "mapa"
+},
+{
+"n": "Subcargo",
+"e": "",
+"d": "Logística de obra",
+"c": [
+"Gestión de proyectos y obra",
+"Digitalización de proyectos",
+"Planificación urbana"
+],
+"st": "acuerdo",
+"nota": "Aún no revisamos su documentación: estado por confirmar.",
+"sv": 1,
+"o": "mapa"
+},
+{
+"n": "Tazki",
+"e": "",
+"d": "Prevención y hallazgos HSEC",
+"c": [
+"Gestión de proyectos y obra",
+"Seguridad",
+"Digitalización de proyectos"
+],
+"st": "export",
+"nota": "Exporta a Excel: Alertín lee el archivo.",
+"sv": 0,
+"o": "mapa"
+},
+{
+"n": "Vetro+",
+"e": "Materiales Avanzados",
+"d": "Nuevos materiales",
+"c": [
+"Materiales y métodos constructivos"
+],
+"st": "acuerdo",
+"nota": "Sin API pública conocida: se conecta por acuerdo con el proveedor.",
+"sv": 0,
+"o": "mapa"
+},
+{
+"n": "Wbuild",
+"e": "",
+"d": "Inversión y tokenización",
+"c": [
+"Marketplaces",
+"Inversión y financiamiento inmobiliario"
+],
+"st": "acuerdo",
+"nota": "Sin API pública conocida: se conecta por acuerdo con el proveedor.",
+"sv": 0,
+"o": "mapa"
+},
+{
+"n": "Wymaq",
+"e": "",
+"d": "Datos de maquinaria",
+"c": [
+"Marketplaces",
+"Digitalización de proyectos",
+"Gestión de proyectos y obra"
+],
+"st": "acuerdo",
+"nota": "Sin API pública conocida: se conecta por acuerdo con el proveedor.",
+"sv": 0,
+"o": "mapa"
+},
+{
+"n": "Yaku",
+"e": "Yaku Biofiltro",
+"d": "Reutilización de aguas grises",
+"c": [
+"Gestión de proyectos y obra",
+"Diseño e ingeniería de proyectos"
+],
+"st": "acuerdo",
+"nota": "Sin API pública conocida: se conecta por acuerdo con el proveedor.",
+"sv": 0,
+"o": "mapa"
+},
+{
+"n": "Yoy",
+"e": "YOY Simulators",
+"d": "Simuladores de capacitación",
+"c": [
+"Diseño e ingeniería de proyectos",
+"Seguridad",
+"Digitalización de proyectos"
+],
+"st": "acuerdo",
+"nota": "Sin API pública conocida: se conecta por acuerdo con el proveedor.",
+"sv": 0,
+"o": "mapa"
+},
+{
+"n": "Buk",
+"e": "",
+"d": "Remuneraciones y asistencia",
+"c": [
+"Gestión de proyectos y obra"
+],
+"st": "api",
+"nota": "Su API solo aparece en un espejo de terceros: se confirma con Buk.",
+"sv": 1,
+"o": "cl"
+},
+{
+"n": "Talana",
+"e": "",
+"d": "Asistencia y turnos",
+"c": [
+"Gestión de proyectos y obra"
+],
+"st": "api",
+"nota": "Portal de desarrolladores con avisos (webhooks); clave por empresa.",
+"sv": 0,
+"o": "cl",
+"auth": "key"
+},
+{
+"n": "GeoVictoria",
+"e": "",
+"d": "Asistencia en obra",
+"c": [
+"Gestión de proyectos y obra"
+],
+"st": "api",
+"nota": "API pública en PDF de 2021: falta confirmar la versión vigente.",
+"sv": 0,
+"o": "cl",
+"auth": "any"
+},
+{
+"n": "Rex+",
+"e": "",
+"d": "Remuneraciones y RR.HH.",
+"c": [
+"Gestión de proyectos y obra"
+],
+"st": "acuerdo",
+"nota": "Anuncia centro de integraciones; sin documentación leída.",
+"sv": 0,
+"o": "cl"
+},
+{
+"n": "Softland",
+"e": "",
+"d": "ERP y RR.HH.",
+"c": [
+"Digitalización de proyectos"
+],
+"st": "acuerdo",
+"nota": "Página de APIs sin referencia técnica abierta.",
+"sv": 0,
+"o": "cl"
+},
+{
+"n": "Defontana",
+"e": "",
+"d": "ERP pyme",
+"c": [
+"Digitalización de proyectos"
+],
+"st": "acuerdo",
+"nota": "Sin documentación pública.",
+"sv": 0,
+"o": "cl"
+},
+{
+"n": "Nubox",
+"e": "",
+"d": "Contabilidad y facturación",
+"c": [
+"Digitalización de proyectos"
+],
+"st": "api",
+"nota": "Portal de desarrolladores público.",
+"sv": 0,
+"o": "cl",
+"auth": "any"
+},
+{
+"n": "Mercado Público",
+"e": "ChileCompra",
+"d": "Licitaciones del Estado",
+"c": [
+"Marketplaces"
+],
+"st": "api",
+"nota": "API pública con ticket gratuito.",
+"sv": 0,
+"o": "cl",
+"auth": "key"
+},
+{
+"n": "SAP",
+"e": "",
+"d": "ERP de grandes constructoras",
+"c": [
+"Gestión de proyectos y obra",
+"Digitalización de proyectos"
+],
+"st": "api",
+"nota": "APIs públicas; el acceso depende de la instalación de tu constructora.",
+"sv": 0,
+"o": "intl",
+"auth": "any"
+},
+{
+"n": "Autodesk APS · ACC",
+"e": "Autodesk",
+"d": "Modelo, observaciones y documentos",
+"c": [
+"Digitalización de proyectos",
+"Diseño e ingeniería de proyectos",
+"Gestión de proyectos y obra"
+],
+"st": "api",
+"nota": "API pública con OAuth y avisos (webhooks).",
+"sv": 0,
+"o": "intl",
+"auth": "oauth"
+},
+{
+"n": "Procore",
+"e": "",
+"d": "Gestión de obra",
+"c": [
+"Gestión de proyectos y obra"
+],
+"st": "api",
+"nota": "API pública con OAuth y avisos (webhooks).",
+"sv": 0,
+"o": "intl",
+"auth": "oauth"
+},
+{
+"n": "Trimble Connect",
+"e": "Trimble",
+"d": "Modelos, Tekla e incidencias",
+"c": [
+"Digitalización de proyectos",
+"Diseño e ingeniería de proyectos"
+],
+"st": "api",
+"nota": "API pública y SDK.",
+"sv": 0,
+"o": "intl",
+"auth": "any"
+},
+{
+"n": "Bentley iTwin",
+"e": "Bentley",
+"d": "Infraestructura y gemelos",
+"c": [
+"Digitalización de proyectos",
+"Diseño e ingeniería de proyectos",
+"Planificación urbana"
+],
+"st": "api",
+"nota": "API pública.",
+"sv": 0,
+"o": "intl",
+"auth": "any"
+},
+{
+"n": "Dalux",
+"e": "",
+"d": "BIM en terreno",
+"c": [
+"Gestión de proyectos y obra",
+"Digitalización de proyectos"
+],
+"st": "api",
+"nota": "API pública; la clave solo se entrega con licencia empresa.",
+"sv": 0,
+"o": "intl",
+"auth": "key"
+},
+{
+"n": "Fieldwire",
+"e": "Hilti",
+"d": "Gestión de obra para subcontratos",
+"c": [
+"Gestión de proyectos y obra"
+],
+"st": "api",
+"nota": "API pública (OpenAPI).",
+"sv": 0,
+"o": "intl",
+"auth": "any"
+},
+{
+"n": "Oracle Aconex",
+"e": "Oracle",
+"d": "Documentos y correspondencia de megaproyectos",
+"c": [
+"Gestión de proyectos y obra",
+"Digitalización de proyectos"
+],
+"st": "api",
+"nota": "APIs documentadas por módulo, con BCF.",
+"sv": 0,
+"o": "intl",
+"auth": "any"
+},
+{
+"n": "Oracle Primavera P6",
+"e": "Oracle",
+"d": "Programación de proyectos",
+"c": [
+"Gestión de proyectos y obra"
+],
+"st": "api",
+"nota": "API REST pública.",
+"sv": 0,
+"o": "intl",
+"auth": "any"
+},
+{
+"n": "Catenda",
+"e": "",
+"d": "Entorno común de datos openBIM",
+"c": [
+"Digitalización de proyectos"
+],
+"st": "api",
+"nota": "API pública con BCF.",
+"sv": 0,
+"o": "intl",
+"auth": "any"
+},
+{
+"n": "MS Project · Excel",
+"e": "Microsoft",
+"d": "El programa de casi toda obra",
+"c": [
+"Gestión de proyectos y obra"
+],
+"st": "export",
+"nota": "Por archivo (.mpp, XML, .xlsx).",
+"sv": 0,
+"o": "intl"
+},
+{
+"n": "IFC · BCF",
+"e": "buildingSMART",
+"d": "Estándar abierto de modelos y observaciones",
+"c": [
+"Digitalización de proyectos",
+"Diseño e ingeniería de proyectos"
+],
+"st": "export",
+"nota": "Estándar abierto: cualquier software BIM lo exporta.",
+"sv": 0,
+"o": "intl"
+},
+{
+"n": "OpenSpace",
+"e": "",
+"d": "Captura 360° de obra",
+"c": [
+"Gestión de proyectos y obra",
+"Digitalización de proyectos"
+],
+"st": "acuerdo",
+"nota": "Declara integraciones; no verificamos su API.",
+"sv": 1,
+"o": "intl"
+},
+{
+"n": "Evercam",
+"e": "",
+"d": "Cámaras de obra",
+"c": [
+"Gestión de proyectos y obra",
+"Seguridad"
+],
+"st": "acuerdo",
+"nota": "API por solicitud al proveedor.",
+"sv": 0,
+"o": "intl"
+},
+{
+"n": "OxBlue",
+"e": "",
+"d": "Cámaras de obra",
+"c": [
+"Gestión de proyectos y obra",
+"Seguridad"
+],
+"st": "acuerdo",
+"nota": "No pudimos abrir su documentación: estado por confirmar.",
+"sv": 1,
+"o": "intl"
+},
+{
+"n": "EarthCam",
+"e": "",
+"d": "Cámaras de obra",
+"c": [
+"Gestión de proyectos y obra",
+"Seguridad"
+],
+"st": "acuerdo",
+"nota": "No pudimos abrir su documentación: estado por confirmar.",
+"sv": 1,
+"o": "intl"
+},
+{
+"n": "DroneDeploy",
+"e": "",
+"d": "Vuelos de dron y mapas",
+"c": [
+"Digitalización de proyectos",
+"Gestión de proyectos y obra"
+],
+"st": "acuerdo",
+"nota": "No pudimos abrir su documentación: estado por confirmar.",
+"sv": 1,
+"o": "intl"
+},
+{
+"n": "Pix4D",
+"e": "",
+"d": "Fotogrametría",
+"c": [
+"Digitalización de proyectos",
+"Gestión de proyectos y obra"
+],
+"st": "acuerdo",
+"nota": "No pudimos abrir su documentación: estado por confirmar.",
+"sv": 1,
+"o": "intl"
+},
+{
+"n": "SmartRock",
+"e": "Giatec",
+"d": "Sensores de madurez del hormigón",
+"c": [
+"Materiales y métodos constructivos",
+"Gestión de proyectos y obra"
+],
+"st": "acuerdo",
+"nota": "No pudimos abrir su documentación: estado por confirmar.",
+"sv": 1,
+"o": "intl"
+},
+{
+"n": "Maturix",
+"e": "",
+"d": "Sensores de hormigón",
+"c": [
+"Materiales y métodos constructivos",
+"Gestión de proyectos y obra"
+],
+"st": "api",
+"nota": "No pudimos abrir su documentación: estado por confirmar.",
+"sv": 1,
+"o": "intl"
+}
+]

@@ -1,0 +1,1635 @@
+[
+ {
+  "id": 0,
+  "n": "Adam",
+  "e": "INQSOL",
+  "d": "Activos arrendados: moldajes y equipos",
+  "o": "mapa",
+  "st_actual": "acuerdo",
+  "ficha": "https://www.mapacontech.cl/soluciones/ch-adam",
+  "producto": "Adam",
+  "empresa": "INQSOL",
+  "desc": "ADAM es un sistema diseñado para mejorar la gestión de activos arrendados en la construcción, como moldajes, equipos y herramientas. Controla inventarios, pagos y presupuestos.",
+  "links": [
+   "https://inqsol.cl/es-cl/",
+   "https://youtu.be/bzDst4CfR4o",
+   "https://www.linkedin.com/company/inqsol/",
+   "https://twitter.com/inqsol",
+   "https://www.instagram.com/inqsol.cl/",
+   "https://www.facebook.com/inqsol/"
+  ],
+  "logo_src": "https://cdn.prod.website-files.com/67cf191f7294e03740949a45/68c20abec5c3b38235de935e_689cdfb997fa94791f278b9c_689cd9e4cad2a6001ca2c54b_adam-2023.png"
+ },
+ {
+  "id": 1,
+  "n": "BAUDATA",
+  "e": "Investigaciones y Datos",
+  "d": "Datos inmobiliarios",
+  "o": "mapa",
+  "st_actual": "acuerdo",
+  "ficha": "https://www.mapacontech.cl/soluciones/ch-baudata",
+  "producto": "BAUDATA",
+  "empresa": "Investigaciones Y Datos SpA",
+  "desc": "Levantamos todo anteproyectos y permisos de edificación de obra nueva superiores a 100 m2, abarcando las comunas que poseen mayor dinamismo constructivo, además de proyectos ingresados al SEIA y su actualización diaria.La información es digitalizada y disponible en la nube, donde georreferenciamos las obras y disponemos a nuestros clientes un conjunto de métricas, filtros y bases de datos con datos de las obras e info de los actores asociados a cada uno de ellas, junto con datos de contacto",
+  "links": [
+   "https://www.baudata.cl/",
+   "https://www.youtube.com/watch?v=2HBtHScYoNw.",
+   "https://www.linkedin.com/company/bau-data/"
+  ],
+  "logo_src": "https://cdn.prod.website-files.com/67cf191f7294e03740949a45/68c20abec0c14c3e89585382_689ceea92ff38f5c805c6120_689cd9e4cad2a6001ca2c664_Mapa24_0000s_0000s_0012_Logo-BauData.png"
+ },
+ {
+  "id": 2,
+  "n": "BeeRuf · APOLO",
+  "e": "BeeRuf Ingeniería",
+  "d": "Pruebas de estanqueidad y avance",
+  "o": "mapa",
+  "st_actual": "acuerdo",
+  "ficha": "https://www.mapacontech.cl/soluciones/ch-beeruf",
+  "producto": "BeeRuf",
+  "empresa": "BEERUF INGENIERÍA",
+  "desc": "Realizamos pruebas eléctricas de estanqueidad en impermeabilizaciones y junto a nuestra plataforma APOLO, revolucionamos el área de control de calidad eliminando la prueba de agua y reduciendo un 95% los costos de postventa entrando en obra. APOLO, permite controlar el avance, descargar informes de inspección, estadísticas de errores y avance, control de subcontratos, y más. El sistema de Calidad Total en la impermeabilización de BeeRuf integra todo el proceso: desde diseño especializado, revisión de proyectos, hasta inspección técnica durante la instalación, pruebas de calidad certificadas y localización precisa de filtraciones, garantizando resultados óptimos y un ahorro significativo.",
+  "links": [
+   "https://www.beeruf.cl",
+   "https://youtube.com/shorts/VLC0Q-jigQ0",
+   "https://www.linkedin.com/company/beeruf/",
+   "https://www.instagram.com/beeruf_spa/"
+  ],
+  "logo_src": "https://cdn.prod.website-files.com/67cf191f7294e03740949a45/68c2087baf6bb27bda5b3f26_beeruf.png"
+ },
+ {
+  "id": 3,
+  "n": "Besimplit",
+  "e": "",
+  "d": "Producción y costos de obra civil",
+  "o": "mapa",
+  "st_actual": "acuerdo",
+  "ficha": "https://www.mapacontech.cl/soluciones/ch-besimplit",
+  "producto": "Besimplit",
+  "empresa": "Besimplit",
+  "desc": "Besimplit es una plataforma en la nube que centraliza la información de las constructoras, optimizando gestión y operaciones. Permite planificar y registrar producción y costos, obtener informes financieros y gestionar certificaciones. A nivel operativo, controla consumo de petróleo, ingreso/salida de camiones, reportes de trabajo, mantenciones y documentación. Además, nuestras apps Bediesel y Bechecker registran en terreno el consumo de combustible y el flujo de camiones.",
+  "links": [
+   "https://www.besimplit.com",
+   "https://www.linkedin.com/company/besimplit/"
+  ],
+  "logo_src": "https://cdn.prod.website-files.com/67cf191f7294e03740949a45/68c2087c99c723d387dbda14_689cdfb6cf480f0283b1911d_689cd9e4cad2a6001ca2c66d_BeSimplit.png"
+ },
+ {
+  "id": 4,
+  "n": "Bheed",
+  "e": "",
+  "d": "Gestión inmobiliaria",
+  "o": "mapa",
+  "st_actual": "acuerdo",
+  "ficha": "https://www.mapacontech.cl/soluciones/ch-bheed",
+  "producto": "Bheed",
+  "empresa": "BHEED",
+  "desc": "bheed es una plataforma modular SaaS (Software as a Service) All in One de Gestión de Activos Inmobiliarios, con soluciones especializadas en todos los ciclos e hitos para la generación de proyectos.",
+  "links": [
+   "https://www.bheed.io/",
+   "https://www.linkedin.com/company/bheed/"
+  ],
+  "logo_src": "https://cdn.prod.website-files.com/67cf191f7294e03740949a45/68c2087b23d62d62f43d31b1_bheed.png"
+ },
+ {
+  "id": 5,
+  "n": "Big Data",
+  "e": "Vulcanus",
+  "d": "Datos inmobiliarios en tiempo real",
+  "o": "mapa",
+  "st_actual": "acuerdo",
+  "ficha": "https://www.mapacontech.cl/soluciones/ch-big",
+  "producto": "Big Data",
+  "empresa": "Vulcanus Spa",
+  "desc": "Contamos con información de los principales portales inmobiliarios del país y administradoras de multifamily, permitiendo todo tipo de análisis del sector.\n\nEntre nuestros datos, destacamos las zonas de mayor plusvalía, cap rates, brecha arriendo/dividendo para inversionistas, velocidades de venta, factor de ocupación proyectos multifamily, brecha mercado sombra - nuevas propiedades, entre otros.",
+  "links": [
+   "https://vulcanus.cl/inmobiliario",
+   "https://www.linkedin.com/company/bheed/posts/?feedView=all"
+  ],
+  "logo_src": "https://cdn.prod.website-files.com/67cf191f7294e03740949a45/68c20ac340c50a31471c2e71_689cdfbc9898b7a98f8a1cc1_689cd9e4cad2a6001ca2c682_Vulcanus%252520-%252520Big%252520Data.png"
+ },
+ {
+  "id": 6,
+  "n": "BIM by Hilti",
+  "e": "Hilti",
+  "d": "Diseño BIM de soportería MEP",
+  "o": "mapa",
+  "st_actual": "export",
+  "ficha": "https://www.mapacontech.cl/soluciones/ch-bim",
+  "producto": "BIM by HILTI",
+  "empresa": "HILTI",
+  "desc": "Hilti se esfuerza por ofrecer soluciones innovadoras y compatibles en BIM a sus clientes. Estas soluciones hacen su modelo y planificación del proyecto más eficientes ofreciendo una gran flexibilidad y compatibilidad. En la biblioteca BIM/CAD podrá encontrar una amplia gama de productos Hilti en formato objeto CAD con datos BIM. El programa de cálculo Hilti PROFIS le permite diseñar y calcular la solución óptima para su aplicación.",
+  "links": [
+   "https://www.hilti.cl/content/hilti/W2/CL/es/business/business/trends/bim-equipment-and-services/building-information-modeling-bim.html",
+   "https://www.youtube.com/watch?v=M_3LLIYK-YU",
+   "https://www.linkedin.com/company/hilti/"
+  ],
+  "logo_src": "https://cdn.prod.website-files.com/67cf191f7294e03740949a45/68c20abc84f7c1bd72eabeca_689cdfb7df2e0038bc8e3cfe_689cd9e4cad2a6001ca2c67a_Mapa24_0000s_0000s_0001_Iconos-servicios-de-Hilti_I-II.png"
+ },
+ {
+  "id": 7,
+  "n": "Bimtool",
+  "e": "Build Station",
+  "d": "Catálogo BIM de productos",
+  "o": "mapa",
+  "st_actual": "export",
+  "ficha": "https://www.mapacontech.cl/soluciones/ch-bimtool",
+  "producto": "Bimtool",
+  "empresa": "Build Station",
+  "desc": "Bimtool es la primera plataforma y catálogo BIM de Latinoamérica. Conectamos proveedores con usuarios que buscan y descargan, productos y servicios para sus proyectos de arquitectura y construcción.",
+  "links": [
+   "https://www.bimtool.com/",
+   "https://www.linkedin.com/company/bimtool/"
+  ],
+  "logo_src": "https://cdn.prod.website-files.com/67cf191f7294e03740949a45/68c20abb6935c99f7620e72a_689cdfb66e51fd6c24eae790_689cd9e4cad2a6001ca2c678_bimtool-logo-2023.png"
+ },
+ {
+  "id": 8,
+  "n": "Bimtrazer",
+  "e": "",
+  "d": "IA sobre el modelo BIM y avance",
+  "o": "mapa",
+  "st_actual": "acuerdo",
+  "ficha": "https://www.mapacontech.cl/soluciones/ch-bimtrazer",
+  "producto": "BIMTRAZER",
+  "empresa": "BIMTRAZER S.A",
+  "desc": "IA aplicada a modelos BIM prioriza bloques constructivos y detecta las secuencias óptimas de obra. Bimtrazer calcula porcentajes de avance, atraso en días, bloques de alta prioridad, en atraso, disponibles para ejecutar y anticipables. Monitorea el avance en el Digital Twin, simula secuencias constructivas y asegura con Blockchain la trazabilidad de las certificaciones. El Worktable es una herramienta dinámica que muestra avances específicos ideales para la gestión de subcontratos.",
+  "links": [
+   "https://bimtrazer.com/",
+   "https://www.youtube.com/watch?v=vZUMvxR_kek&amp;ab_channel=Bimtrazer",
+   "https://www.linkedin.com/company/bimtrazer/"
+  ],
+  "logo_src": "https://cdn.prod.website-files.com/67cf191f7294e03740949a45/68c2087d907dc3b9a417a857_bimtrazer.png"
+ },
+ {
+  "id": 9,
+  "n": "Binario Tech",
+  "e": "",
+  "d": "Ingeniería y gestión de proyectos",
+  "o": "mapa",
+  "st_actual": "acuerdo",
+  "ficha": "https://www.mapacontech.cl/soluciones/ch-binario",
+  "producto": "Binario Tech",
+  "empresa": "BINARIO TECH",
+  "desc": "Las soluciones de Binario Tech, Reiniger y Krais abordan eficazmente la escasez de agua en la construcción, ofreciendo herramientas para una gestión sostenible del recurso hídrico. Nuestros sistemas utilizan procesos avanzados de tratamiento que pueden recuperar hasta el 95% del agua tratada y permiten su reutilización en diversos usos industriales. Cuentan con componentes IoT para operación remota y simple. Todo esto permite hacer de la construcción una industria más sostenible.",
+  "links": [
+   "https://binariotech.cl/",
+   "https://www.linkedin.com/company/binariotech/"
+  ],
+  "logo_src": "https://cdn.prod.website-files.com/67cf191f7294e03740949a45/68c20ab8527a501721cc38ec_689cdfb5f992cef3058f4023_689cd9e4cad2a6001ca2c552_binario-tech-logo-2023.png"
+ },
+ {
+  "id": 10,
+  "n": "Boetek",
+  "e": "",
+  "d": "Central térmica con monitoreo",
+  "o": "mapa",
+  "st_actual": "acuerdo",
+  "ficha": "https://www.mapacontech.cl/soluciones/ch-boetek",
+  "producto": "Boetek",
+  "empresa": "BOETEK",
+  "desc": "Central térmica prefabricada. Modelos a gas y eléctricos que llegan 100% terminados a la obra y cuentan con tecnología de monitoreo, control y alta eficiencia en generación de agua caliente.",
+  "links": [
+   "https://www.boetek.cl/",
+   "https://www.youtube.com/watch?v=VLWkmeGigwo",
+   "https://www.linkedin.com/company/wymaq-com/"
+  ],
+  "logo_src": "https://cdn.prod.website-files.com/67cf191f7294e03740949a45/68c2087ba29d60750b9132b7_boeteck.png"
+ },
+ {
+  "id": 11,
+  "n": "BorK",
+  "e": "",
+  "d": "Precios de materiales",
+  "o": "mapa",
+  "st_actual": "acuerdo",
+  "ficha": "https://www.mapacontech.cl/soluciones/ch-bork",
+  "producto": "BorK",
+  "empresa": "BORK",
+  "desc": "BORK, plataforma SaaS de predicción de precios de materias primas mediante IA, colabora con líderes en Latinoamérica y España. Ofrece más de 10 modelos de machine learning respaldados por analistas de mercados para predicciones precisas. La combinación de IA y conocimiento humano garantiza grandes ahorros al prever el momento óptimo de adquisición de materias primas.",
+  "links": [
+   "https://www.bork.cl",
+   "https://youtu.be/xNl2yzV34fg",
+   "https://www.linkedin.com/company/bork-ai/"
+  ],
+  "logo_src": "https://cdn.prod.website-files.com/67cf191f7294e03740949a45/68c20ab965dc321a25412c6c_689ceea3b8dad1d6e639f476_689cd9e4cad2a6001ca2c65d_bork-logo-2023.png"
+ },
+ {
+  "id": 12,
+  "n": "BREAL",
+  "e": "",
+  "d": "Gestión inmobiliaria",
+  "o": "mapa",
+  "st_actual": "acuerdo",
+  "ficha": "https://www.mapacontech.cl/soluciones/ch-breal",
+  "producto": "BREAL",
+  "empresa": "BREAL",
+  "desc": "BReal es una plataforma en la nube que digitaliza y automatiza la gestión de arriendos residenciales, comerciales e industriales. Administra contratos, pagos, reajustes, cobranza y conciliación bancaria desde un solo sistema. Incluye portales de autoatención para arrendatarios, propietarios y proveedores, y se integra con bancos, portales y servicios. Desarrollada sobre Salesforce, garantiza seguridad, escalabilidad y eficiencia, reduciendo hasta un 70% el tiempo de gestión.",
+  "links": [
+   "https://www.breal.cl/",
+   "https://www.youtube.com/watch?v=FcbaGkEr90s",
+   "https://www.linkedin.com/company/brealestatecl/"
+  ],
+  "logo_src": "https://cdn.prod.website-files.com/67cf191f7294e03740949a45/68c20ab998b01bb1862af346_689cdfb64a0e5dd46c379f23_689cd9e4cad2a6001ca2c671_Breal.png"
+ },
+ {
+  "id": 13,
+  "n": "BrickWorks",
+  "e": "",
+  "d": "Planificación en MS Project, 360° y dron",
+  "o": "mapa",
+  "st_actual": "export",
+  "ficha": "https://www.mapacontech.cl/soluciones/ch-brickworks",
+  "producto": "BrickWorks",
+  "empresa": "Brickworks",
+  "desc": "1) Nos integramos como externos, liderando la planificación y programando en MS Project con alta densidad de campos, permitiendo análisis detallado vía gráficos dinámicos, cubriendo el control y reprogramaciones. 2) En recorridos virtuales, empleamos cámaras 360 y dron para generación de recorridos virtuales mediante elección de la plataforma SaaS que mejor se adapte a necesidades del cliente.",
+  "links": [
+   "https://brickworks.cl/",
+   "https://www.linkedin.com/company/brickworkscl/"
+  ],
+  "logo_src": "https://cdn.prod.website-files.com/67cf191f7294e03740949a45/68c20ab999c723d387dc615d_689ceea4ee243b377c8b8c5f_689cd9e4cad2a6001ca2c673_Brickworks.png"
+ },
+ {
+  "id": 14,
+  "n": "BuildaLab",
+  "e": "CIMAS Ingeniería",
+  "d": "Configuraciones tempranas de diseño",
+  "o": "mapa",
+  "st_actual": "export",
+  "ficha": "https://www.mapacontech.cl/soluciones/ch-buildalab",
+  "producto": "BuildaLab",
+  "empresa": "CIMAS Ingenieria Ltda.",
+  "desc": "BuildaLab es una herramienta digital que se integra en las etapas tempranas de planificación de proyectos, permitiendo optimizar y comparar configuraciones de obra gruesa en tiempo real. Utiliza inteligencia artificial y simulaciones numéricas para predecir métricas clave desde el inicio, eliminando la dependencia de especialistas en fases posteriores. Responde preguntas sobre costos, impacto y eficiencia, mejorando la productividad y sostenibilidad de los proyectos desde sus primeras fases.",
+  "links": [
+   "https://www.buildalab.io",
+   "https://www.linkedin.com/company/buildalab/"
+  ],
+  "logo_src": "https://cdn.prod.website-files.com/67cf191f7294e03740949a45/68c20abb36003fd12075d70d_689cdfb618eb93821f73c32a_689cd9e4cad2a6001ca2c672_Buildalab.png"
+ },
+ {
+  "id": 15,
+  "n": "Calidad Cloud",
+  "e": "",
+  "d": "Calidad, recepción y hormigón",
+  "o": "mapa",
+  "st_actual": "api",
+  "ficha": "https://www.mapacontech.cl/soluciones/ch-calidad",
+  "producto": "Calidad Cloud",
+  "empresa": "Calidad Cloud",
+  "desc": "Calidad Cloud es un software de gestión de calidad y productividad, conectando a todo el equipo del proyecto en una plataforma única. Ayuda a controlar los procesos constructivos desde excavaciones hasta postventa en diferentes tipologías de proyectos.",
+  "links": [
+   "https://www.calidadcloud.com",
+   "https://www.youtube.com/watch?v=WCzg3o50-F4&amp;ab_channel=CalidadCloud",
+   "https://www.linkedin.com/company/calidad-cloud/"
+  ],
+  "logo_src": "https://cdn.prod.website-files.com/67cf191f7294e03740949a45/68c20aba5e341714182b8580_689ceea477e075c2a0a05036_689cd9e4cad2a6001ca2c54f_calidad-cloud-logo.jpeg"
+ },
+ {
+  "id": 16,
+  "n": "CanarIA",
+  "e": "Neos AI",
+  "d": "Prevención por voz y cámaras",
+  "o": "mapa",
+  "st_actual": "acuerdo",
+  "ficha": "https://www.mapacontech.cl/soluciones/ch-canaria",
+  "producto": "CanarIA",
+  "empresa": "Neos AI",
+  "desc": "Plataforma B2B para prevención y gestión de riesgos laborales, impulsada por nuestro SafetyAgent CanarIA. CanarIA optimiza procesos documentales de prevención a través de la voz y mitiga riesgos en tiempo real mediante toda cámaras de seguridad existente. Así, incrementamos la identificación de peligros, agilizamos la gestión documental y disminuimos la siniestralidad.",
+  "links": [
+   "https://www.getneos.cl",
+   "https://youtu.be/e541XNEsrxc",
+   "https://www.linkedin.com/company/ai-neos/posts/?feedView=all"
+  ],
+  "logo_src": "https://cdn.prod.website-files.com/67cf191f7294e03740949a45/68c20abf7eaa5bd75c96450d_689cdfb96e15cfea79abc3ec_689cd9e4cad2a6001ca2c680_CanarIA%252520-%252520Neo%252520AI.png"
+ },
+ {
+  "id": 17,
+  "n": "Ciudatum",
+  "e": "LAB ICT",
+  "d": "Datos para planificación urbana",
+  "o": "mapa",
+  "st_actual": "acuerdo",
+  "ficha": "https://www.mapacontech.cl/soluciones/ch-cidatum",
+  "producto": "Ciudatum",
+  "empresa": "LAB ICT",
+  "desc": "Plataforma digital de planificación urbana avanzada. Visualiza y analiza datos dinámicos que anticipan, disminuyen riesgos en inversiones con óptima toma de decisiones para smart cities",
+  "links": [
+   "https://ciudatum.com/",
+   "https://www.linkedin.com/company/ciudatum/"
+  ],
+  "logo_src": "https://cdn.prod.website-files.com/67cf191f7294e03740949a45/68c20abe0e6b82d6fef4b30f_689ceeaa88a459cbd5ff82ba_689cd9e4cad2a6001ca2c57f_ciudatum-logo-2023.png"
+ },
+ {
+  "id": 18,
+  "n": "Citify",
+  "e": "",
+  "d": "Plataforma urbana e inmobiliaria",
+  "o": "mapa",
+  "st_actual": "acuerdo",
+  "ficha": "https://www.mapacontech.cl/soluciones/ch-citify",
+  "producto": "Citify",
+  "empresa": "CITIFY",
+  "desc": "Citify es un portal de promoción de venta de terrenos para desarrollo inmobiliario.Los terrenos se presentan con un estudio de cabida para la optima toma de decisiones de vendedores y compradores.",
+  "links": [
+   "https://app.citify.cl/",
+   "https://www.linkedin.com/company/citify-spa/"
+  ],
+  "logo_src": "https://cdn.prod.website-files.com/67cf191f7294e03740949a45/68c20abafdc386124852da54_689cdfb61f07b09198c492d4_689cd9e4cad2a6001ca2c4e7_citify-logo-2023.png"
+ },
+ {
+  "id": 19,
+  "n": "Cliperty",
+  "e": "",
+  "d": "Administración de propiedades",
+  "o": "mapa",
+  "st_actual": "acuerdo",
+  "ficha": "https://www.mapacontech.cl/soluciones/ch-cliperty",
+  "producto": "Cliperty",
+  "empresa": "Cliperty",
+  "desc": "Cliperty es una plataforma para la venta inmobiliaria, desde la captación hasta la postventa, optimizando procesos, reduciendo costos y mejorando la experiencia de inmobiliarias, corredores y compradores. Incluye CRM Comercial, Cobranza, Postventa y WhatsApp 24/7, además de un CRM para corredores (suscripción, 4.000+ unidades, 90+ proyectos, 100% comisión). Sus beneficios abarcan eficiencia, control, menores costos y mejor atención, impulsando la digitalización del sector.",
+  "links": [
+   "https://cliperty.com/",
+   "https://www.linkedin.com/company/cliperty/"
+  ],
+  "logo_src": "https://cdn.prod.website-files.com/67cf191f7294e03740949a45/68c20abb5e341714182b8591_689cdfb64f90e010d16bf66e_689cd9e4cad2a6001ca2c674_Cliperty.png"
+ },
+ {
+  "id": 20,
+  "n": "ComunidadFeliz",
+  "e": "",
+  "d": "Administración de comunidades",
+  "o": "mapa",
+  "st_actual": "acuerdo",
+  "ficha": "https://www.mapacontech.cl/soluciones/ch-comunidadfeliz",
+  "producto": "ComunidadFeliz",
+  "empresa": "ComunidadFeliz",
+  "desc": "ComunidadFeliz es una plataforma SaaS que automatiza la administración de edificios y condominios. Entrega transparencia financiera, gestión de gastos comunes, comunicación centralizada, reservas de espacios, control de personal y cumplimiento legal, todo desde una app web y móvil. Mejora la eficiencia operativa, la convivencia y el acceso a la información en tiempo real, reduciendo errores y fortaleciendo la confianza entre vecinos y administradores.",
+  "links": [
+   "https://www.ComunidadFeliz.com",
+   "https://youtu.be/LHcILA6tioY?si=acI4tJkpb9joG2ux",
+   "https://www.linkedin.com/company/comunidadfeliz/"
+  ],
+  "logo_src": "https://cdn.prod.website-files.com/67cf191f7294e03740949a45/68c20aba321ab3a1e7a798ad_689cdfb6ab70eb345fe13ee7_689cd9e4cad2a6001ca2c676_ComunidadFeliz.png"
+ },
+ {
+  "id": 21,
+  "n": "ConProjecto",
+  "e": "",
+  "d": "Costos, OC y flujo de caja",
+  "o": "mapa",
+  "st_actual": "acuerdo",
+  "ficha": "https://www.mapacontech.cl/soluciones/ch-conprojecto",
+  "producto": "ConProjecto",
+  "empresa": "ConProjecto",
+  "desc": "ConProjecto es una plataforma integral que optimiza la gestión financiera apoyada con inteligencia artificial. Permite la emisión y gestión automatizada de órdenes de compra, asegurando eficiencia y trazabilidad. Controla costos en función de proyecciones detalladas, generando reportes en tiempo real. Emite flujos económicos basados en la planificación del proyecto, facilitando la toma de decisiones estratégicas. Además, administra arriendos de equipos y herramientas, optimizando su uso y costos",
+  "links": [
+   "https://www.conprojecto.cl",
+   "https://www.linkedin.com/company/conprojecto/"
+  ],
+  "logo_src": "https://cdn.prod.website-files.com/67cf191f7294e03740949a45/68c20abb406f8f241e797123_689cdfb691253241c00ffd6b_689cd9e4cad2a6001ca2c675_ConProjecto.png"
+ },
+ {
+  "id": 22,
+  "n": "Corte y Doblado",
+  "e": "Bim Technology Design",
+  "d": "Del modelo a la planta de acero",
+  "o": "mapa",
+  "st_actual": "acuerdo",
+  "ficha": "https://www.mapacontech.cl/soluciones/ch-corte",
+  "producto": "Corte y Doblado",
+  "empresa": "Bim Technology Design",
+  "desc": "Corte y Doblado es una plataforma digital que conecta modelos virtuales con plantas de fabricación de acero, optimizando la gestión del refuerzo en la construcción. Garantizamos que el material llegue a obra en las dimensiones exactas. Además, ofrecemos herramientas digitales que mejoran la eficiencia en la búsqueda y montaje del acero, reduciendo pérdidas, errores y tiempos de instalación, lo que contribuye a una obra más ordenada y sustentable.",
+  "links": [
+   "https://www.corteydoblado.cl",
+   "https://youtu.be/8psN_5ijpQ0"
+  ],
+  "logo_src": "https://cdn.prod.website-files.com/67cf191f7294e03740949a45/68c2087d4ea88149762cc992_689cdfb678f5ef831c861e11_689cd9e4cad2a6001ca2c66f_Corte%252526Doblado.png"
+ },
+ {
+  "id": 23,
+  "n": "Crew Plan",
+  "e": "Incoval",
+  "d": "Last Planner por hora",
+  "o": "mapa",
+  "st_actual": "acuerdo",
+  "ficha": "https://www.mapacontech.cl/soluciones/ch-crew",
+  "producto": "Crew Plan",
+  "empresa": "Incoval",
+  "desc": "Es un software (SaaS), de fácil aplicación y muy intuitivo.Basado en la metodologia LPS\n\n1ro Se carga la planificación de las tareas del dia\n\n2do Se actualiza el estatus de las tareas cada hora,\n\n3ro Esta actualización es el estatus de las tareas y se asocia a un color : Iniciada , No iniciada , Detenida , Replanificada Terminada No terminada\n\n4to se genera alerta con estatus críticos durante la ejecucion: Detenida, No Iniciada asegura el flujo de trabajo",
+  "links": [
+   "https://crewplan.app/",
+   "https://lnkd.in/ehEJmdDP",
+   "https://www.linkedin.com/company/crewplan/"
+  ],
+  "logo_src": "https://cdn.prod.website-files.com/67cf191f7294e03740949a45/68c20abe1fb7b17b2ab4054b_689cdfb8d529cd08f4ae46f3_689cd9e4cad2a6001ca2c643_Mapa24_crewplan.png"
+ },
+ {
+  "id": 24,
+  "n": "Didox",
+  "e": "Digitech",
+  "d": "Flujos documentales",
+  "o": "mapa",
+  "st_actual": "acuerdo",
+  "ficha": "https://www.mapacontech.cl/soluciones/ch-didox",
+  "producto": "Didox - Digitech",
+  "empresa": "DIGITECH SOLUTIONS",
+  "desc": "Didox permite la digitalización de flujos de trabajo, gestionar digitalmente cualquier tipo de operación. Mantiene los datos e información ordenada y de rápido acceso, facilitando el trabajo diario.",
+  "links": [
+   "https://www.digitech.cl/",
+   "https://www.linkedin.com/company/noventiqegypt24/"
+  ],
+  "logo_src": "https://cdn.prod.website-files.com/67cf191f7294e03740949a45/68c20abb6f4046ce3242dd08_689ceea55732ec606f92ef08_689cd9e4cad2a6001ca2c551_digitech-solutions-2023.png"
+ },
+ {
+  "id": 25,
+  "n": "Discóbolo",
+  "e": "",
+  "d": "Certificados verificables de trabajadores",
+  "o": "mapa",
+  "st_actual": "acuerdo",
+  "ficha": "https://www.mapacontech.cl/soluciones/ch-discobolo",
+  "producto": "Discóbolo partner Latam",
+  "empresa": "Discóbolo S.p.A.",
+  "desc": "Nuestra solución permite a las empresas generar documentos full digital, verificables a 1 click, a prueba de falsificaciones, compartibles fácilmente y amigables con el media ambiente. Estos aplicados a la gestión de trabajadores les permite contar con un inventario de talentos, historia de acciones de capacitación y prevención, siendo capaces de responder rápidamente a auditorias y fiscalizaciones",
+  "links": [
+   "https://www.discobolo.cl/",
+   "https://www.linkedin.com/company/discobolo-credencialesdigitales/"
+  ],
+  "logo_src": "https://cdn.prod.website-files.com/67cf191f7294e03740949a45/68c20abbd44ef876f888952e_689ceea58bb1f67acb6f0002_689cd9e4cad2a6001ca2c68d_Discobolo%2525202.png"
+ },
+ {
+  "id": 26,
+  "n": "PlanOK Documentos",
+  "e": "PlanOK",
+  "d": "Gestión documental de proyectos",
+  "o": "mapa",
+  "st_actual": "acuerdo",
+  "ficha": "https://www.mapacontech.cl/soluciones/ch-documentos",
+  "producto": "Documentos- Plan Ok",
+  "empresa": "PLANOK",
+  "desc": "Software de gestión documental \"as a service\" para proyectos de construcción. Centraliza la documentación, evita errores y facilita la identificación de responsables en la gestión de la construcción.",
+  "links": [
+   "https://www.planok.com/es-cl/",
+   "https://www.linkedin.com/company/planok-latam/"
+  ],
+  "logo_src": "https://cdn.prod.website-files.com/67cf191f7294e03740949a45/68c20ac1f97f0f8f77502362_689cdfba9898b7a98f8a1c6b_689cd9e4cad2a6001ca2c68f_Logos%252520Sistemas-03.png"
+ },
+ {
+  "id": 27,
+  "n": "EPECI",
+  "e": "Trend Group America",
+  "d": "Ranking de inmobiliarias",
+  "o": "mapa",
+  "st_actual": "acuerdo",
+  "ficha": "https://www.mapacontech.cl/soluciones/ch-epeci",
+  "producto": "Epeci By #tga",
+  "empresa": "Trend Group America",
+  "desc": "EPECI es una solución tecnológica que centraliza, analiza, compara y rankea a las inmobiliarias basados en un análisis estratégico a sus proyectos y la satisfacción de sus clientes.",
+  "links": [
+   "https://www.trendgroupamerica.com/",
+   "https://www.linkedin.com/company/trendgroupamerica/"
+  ],
+  "logo_src": "https://cdn.prod.website-files.com/67cf191f7294e03740949a45/68c20ac37d9a7fe7285bd085_689ceeafe6eecae25b8475e4_689cd9e4cad2a6001ca2c665_TGA.png"
+ },
+ {
+  "id": 28,
+  "n": "eSkuad",
+  "e": "",
+  "d": "Formularios móviles offline",
+  "o": "mapa",
+  "st_actual": "api",
+  "ficha": "https://www.mapacontech.cl/soluciones/ch-eskuad",
+  "producto": "Eskuad",
+  "empresa": "Eskuad",
+  "desc": "Eskuad digitaliza el trabajo en terreno reemplazando el papel por formularios móviles y automatizando la captura de datos. Agiliza flujos de trabajo, ofrece informes en tiempo real y se integra con herramientas de BI. Esto mejora la precisión y eficiencia de la información, facilitando la toma de decisiones en las operaciones de campo.",
+  "links": [
+   "https://eskuad.com",
+   "https://drive.google.com/file/d/1_h7U9yIj_nnC_dGzrVbiufPr9WRVkwGP/view?usp=sharing",
+   "https://www.linkedin.com/company/eskuad/posts/?feedView=all"
+  ],
+  "logo_src": "https://cdn.prod.website-files.com/67cf191f7294e03740949a45/68c20abb9a8c0a63749560ee_689cdfb7faed09310dbed8cc_689cd9e4cad2a6001ca2c677_Eskuad.png"
+ },
+ {
+  "id": 29,
+  "n": "Flip",
+  "e": "",
+  "d": "Microlearning para terreno",
+  "o": "mapa",
+  "st_actual": "acuerdo",
+  "ficha": "https://www.mapacontech.cl/soluciones/ch-flip",
+  "producto": "Flip",
+  "empresa": "FLIP",
+  "desc": "Aplicación móvil, videos didácticos en base a diseño instruccional y acompañamiento en implementación con foco en el aprendizaje digital de trabajadores de terreno o primera línea.",
+  "links": [
+   "https://www.flip.tools/",
+   "https://www.linkedin.com/company/flip-tools/"
+  ],
+  "logo_src": "https://cdn.prod.website-files.com/67cf191f7294e03740949a45/68c20abbce7c0b31f09dd117_689cdfb7c7be95ab98d39436_689cd9e4cad2a6001ca2c555_flip-logo-2023.png"
+ },
+ {
+  "id": 30,
+  "n": "Foco en Obra",
+  "e": "",
+  "d": "Planificación, avance y prevención",
+  "o": "mapa",
+  "st_actual": "acuerdo",
+  "ficha": "https://www.mapacontech.cl/soluciones/ch-foco",
+  "producto": "Foco en Obra",
+  "empresa": "FOCO EN OBRA",
+  "desc": "La suite FocoenObra, es una plataforma que se compone de varios módulos que se conectan entre sí y van desde la planificación, control de avance, calidad, productividad, prevención y control de costo.",
+  "links": [
+   "https://focoenobra.com/",
+   "https://youtu.be/2UlpcgTd5ME?si=ns8qrwlSYYam8RlL",
+   "https://www.linkedin.com/company/focoenobra/"
+  ],
+  "logo_src": "https://cdn.prod.website-files.com/67cf191f7294e03740949a45/68c20abca963a6f41f9b1494_689cdfb7f20defcfcd028e51_689cd9e4cad2a6001ca2c54d_foco-en-obra-logo-2023.png"
+ },
+ {
+  "id": 31,
+  "n": "Followit",
+  "e": "",
+  "d": "Oficina técnica y obra conectadas",
+  "o": "mapa",
+  "st_actual": "acuerdo",
+  "ficha": "https://www.mapacontech.cl/soluciones/ch-followit",
+  "producto": "Followit",
+  "empresa": "Followit",
+  "desc": "Followit conecta en tiempo real la oficina técnica y el sitio de obra mediante una app móvil intuitiva. Permite a los trabajadores actualizar tareas, reportar problemas y acceder a planos 24/7. Genera estados de pago según el progreso real del proyecto y ayuda a detectar retrasos, gestionar riesgos y optimizar recursos. Su diseño modular y métricas personalizables se adaptan a cada cliente, mejorando la productividad y eficiencia en la gestión de proyectos de construcción.",
+  "links": [
+   "https://www.followit.cloud",
+   "https://youtu.be/J9SO1LvQi40",
+   "https://www.linkedin.com/company/getfollowit/"
+  ],
+  "logo_src": "https://cdn.prod.website-files.com/67cf191f7294e03740949a45/68c20abc1c228e1697f7cd61_689cdfb760e6a06e86e17f7a_689cd9e4cad2a6001ca2c679_Followit.png"
+ },
+ {
+  "id": 32,
+  "n": "PlanOK Gestión Comercial",
+  "e": "PlanOK",
+  "d": "Venta inmobiliaria",
+  "o": "mapa",
+  "st_actual": "acuerdo",
+  "ficha": "https://www.mapacontech.cl/soluciones/ch-gestion",
+  "producto": "Gestión Comercial Inmobiliaria - Plan Ok",
+  "empresa": "PLANOK",
+  "desc": "Es un CRM inmobiliario que integra desde el 1mer contacto, ya sea digital o presencial hasta la entrega de la propiedad a cliente. Ten el control del proceso de preventa de leads, seguimiento y más",
+  "links": [
+   "https://www.planok.com/gestion-comercial-inmobiliaria-planok-gestion-inmobiliaria/",
+   "https://www.linkedin.com/company/planok-latam/"
+  ],
+  "logo_src": "https://cdn.prod.website-files.com/67cf191f7294e03740949a45/68c20ac04be1f53febfceb27_689ceeabac520ad72981243e_689cd9e4cad2a6001ca2c690_Logos%252520Sistemas-04.png"
+ },
+ {
+  "id": 33,
+  "n": "TusMaquinas",
+  "e": "Grupo TusMaquinas",
+  "d": "Maquinaria",
+  "o": "mapa",
+  "st_actual": "acuerdo",
+  "ficha": "https://www.mapacontech.cl/soluciones/ch-grupo",
+  "producto": "Grupo TusMaquinas",
+  "empresa": "GRUPO TUSMAQUINAS",
+  "desc": "Conectamos máquinas para compra, arriendo y financiamiento con sus faena de forma simple, innovadora y eficiente.",
+  "links": [
+   "https://www.grupotusmaquinas.com",
+   "https://www.youtube.com/watch?v=ba53XSIEcFY",
+   "https://www.linkedin.com/company/grupotusmaquinas-com/"
+  ],
+  "logo_src": "https://cdn.prod.website-files.com/67cf191f7294e03740949a45/68c20abce0a2ed77bb76ab7f_689ceea7c05e0a527d579eba_689cd9e4cad2a6001ca2c550_grupo-tus-maquinas-nuevo-logo-2023.png"
+ },
+ {
+  "id": 34,
+  "n": "Holo",
+  "e": "",
+  "d": "4D, Takt y Last Planner",
+  "o": "mapa",
+  "st_actual": "acuerdo",
+  "ficha": "https://www.mapacontech.cl/soluciones/ch-holo",
+  "producto": "Holo",
+  "empresa": "HOLO",
+  "desc": "HOLO es una plataforma online para la gestión de obras que permite anticipar errores de construcción y optimizar tareas mediante BIM, Realidad Aumentada e Inteligencia de negocios",
+  "links": [
+   "https://www.holo.cl/",
+   "https://www.youtube.com/watch?v=QYW8KfsmorQ",
+   "https://www.linkedin.com/company/holo-xr/"
+  ],
+  "logo_src": "https://cdn.prod.website-files.com/67cf191f7294e03740949a45/68c20abdf6fefa8162e2dafe_689cdfb84a6548a8bc64b35f_689cd9e4cad2a6001ca2c553_holo-logo-2023-2.png"
+ },
+ {
+  "id": 35,
+  "n": "Homespotter",
+  "e": "",
+  "d": "Inversión inmobiliaria",
+  "o": "mapa",
+  "st_actual": "acuerdo",
+  "ficha": "https://www.mapacontech.cl/soluciones/ch-homespotter",
+  "producto": "Homespotter",
+  "empresa": "Homespotter",
+  "desc": "Homespotter es una plataforma que permite a inmobiliarias, constructoras y corredores acceder a datos en tiempo real sobre personas y propiedades. A través de nuestro motor de búsqueda y generación de informes, ofrecemos estudios de deuda, valorización y análisis inmobiliario avanzado mediante inteligencia artificial y selección geográfica por polígonos, todo con fuentes oficiales como SII, CMF, MiNVU y CBR.",
+  "links": [
+   "https://www.homespotter.app",
+   "https://www.linkedin.com/company/homespotterapp/"
+  ],
+  "logo_src": "https://cdn.prod.website-files.com/67cf191f7294e03740949a45/68c20abd500790d3c7d30806_689cdfb8e2fecf6614f20dd8_689cd9e4cad2a6001ca2c67b_HomeSpotter.png"
+ },
+ {
+  "id": 36,
+  "n": "Huella Estructural",
+  "e": "",
+  "d": "Salud estructural en tiempo real",
+  "o": "mapa",
+  "st_actual": "acuerdo",
+  "ficha": "https://www.mapacontech.cl/soluciones/ch-huella",
+  "producto": "Huella Estructural",
+  "empresa": "Huella Estructural",
+  "desc": "En Chile, el terremoto del 2010 produjo daños por más treinta mil millones de dólares, equivalentes al 18% del PIB nacional. Este año en México 26 personas murieron y 70 quedaron heridas por el colapso de un puente del Metro y así otras. Hechos como estos, no queremos que vuelvan a ocurrir. Los daños en las estructuras no son solo producto de sismos, sino también por el desgaste de sus materiales al pasar del tiempo, la sobre carga de las mismas como en el caso de los puentes, la modificación no controlada por profesionales que las supervisen. Las estructuras no son seres biológicos que se auto reparan, debemos cuidarlas para proteger así la vida de las personas. En Huella Estructural hemos creado sensores propios de medición de vibraciones, llamados acelerómetros. Estos son dispositivos que se ubican en puntos estratégicos de la estructura y entregan información que permite generar informes sobre el estado de salud del edificio, puente o monumento nacional.",
+  "links": [
+   "https://huellaestructural.cl/",
+   "https://www.linkedin.com/company/huella-estructural/"
+  ],
+  "logo_src": "https://cdn.prod.website-files.com/67cf191f7294e03740949a45/68c20abd4638531a2ee9702d_689ceea8d8d354e6d286e4dd_689cd9e4cad2a6001ca2c663_HuellaEstructural.png"
+ },
+ {
+  "id": 37,
+  "n": "iClavis",
+  "e": "PlanOK",
+  "d": "Digitalización inmobiliaria",
+  "o": "mapa",
+  "st_actual": "acuerdo",
+  "ficha": "https://www.mapacontech.cl/soluciones/ch-iclavis",
+  "producto": "Iclavis - Plan Ok",
+  "empresa": "PLANOK",
+  "desc": "App móvil conectada con Sistema Comercial y de Postventa PlanOK. Relaciona a propietarios con la inmobiliaria desde la promesa hasta la postventa. Pueden ver estado del proyecto, descargar docs y más",
+  "links": [
+   "https://www.planok.com/iclavis/",
+   "https://www.linkedin.com/company/planok-latam/"
+  ],
+  "logo_src": "https://cdn.prod.website-files.com/67cf191f7294e03740949a45/68c20ac06cb122964bdad737_689ceeac5a8e124a7f985ddb_689cd9e4cad2a6001ca2c68e_Logos%252520Sistemas_Mesa%252520de%252520trabajo%2525201.png"
+ },
+ {
+  "id": 38,
+  "n": "iConstruye",
+  "e": "",
+  "d": "Compras, recepción y bodega",
+  "o": "mapa",
+  "st_actual": "api",
+  "ficha": "https://www.mapacontech.cl/soluciones/ch-iconstruye",
+  "producto": "ICONSTRUYE",
+  "empresa": "ICONSTRUYE",
+  "desc": "En ICONSTRUYE buscamos conectar a todos en la construcción en la más completa plataforma de gestión de abastecimiento, ciclo financiero, y marketplace de materiales y servicios para la industria, así solo queda que te dediques a construir",
+  "links": [
+   "https://www.iconstruye.com/",
+   "https://www.linkedin.com/company/iconstruye/"
+  ],
+  "logo_src": "https://cdn.prod.website-files.com/67cf191f7294e03740949a45/68c20abde6ac1c4fd668cdb3_689cdfb82f21609bddaf7ad2_689cd9e4cad2a6001ca2c466_iconstruye-logo-2023.png"
+ },
+ {
+  "id": 39,
+  "n": "IGEO Digital Twin",
+  "e": "Velociti",
+  "d": "Gemelo digital para operación",
+  "o": "mapa",
+  "st_actual": "export",
+  "ficha": "https://www.mapacontech.cl/soluciones/ch-igeo",
+  "producto": "IGEO Digital Twin",
+  "empresa": "VELOCITI",
+  "desc": "IGEO es una Plataforma de apoyo a la Gestión de Infraestructura para organizaciones en las áreas de Infraestructura, Operaciones y Mantenimiento de estas. Un “Gemelo Digital” de la realidad existente y dinámica para la toma de decisiones en base a datos.",
+  "links": [
+   "https://velociti-web.pages.dev/",
+   "https://www.linkedin.com/company/veloci-ti/"
+  ],
+  "logo_src": "https://cdn.prod.website-files.com/67cf191f7294e03740949a45/68c20ac353203770605d7034_689ceeaf0ab2819636d6afcc_689cd9e4cad2a6001ca2c621_igeo-logo-2023.png"
+ },
+ {
+  "id": 40,
+  "n": "IMOVA",
+  "e": "Immersive Lab",
+  "d": "Capacitación con realidad virtual",
+  "o": "mapa",
+  "st_actual": "acuerdo",
+  "ficha": "https://www.mapacontech.cl/soluciones/ch-imova",
+  "producto": "IMOVA",
+  "empresa": "Immersive Lab Spa",
+  "desc": "Módulos en realidad virtual, que permiten al jugador experimentar procesos constructivos. El usuario deberá ser capaz de analizar, desarrollar y visualizar casos de prueba y entrenamiento en la obra.",
+  "links": [
+   "https://www.imova.cl",
+   "https://www.youtube.com/watch?v=RIc_WIFOtIg",
+   "https://www.linkedin.com/company/imovavr-ar/"
+  ],
+  "logo_src": "https://cdn.prod.website-files.com/67cf191f7294e03740949a45/68c20abdd44ef876f888957e_689cdfb836b04fe375edbfc8_689cd9e4cad2a6001ca2c67c_Imova.png"
+ },
+ {
+  "id": 41,
+  "n": "Kizeo Forms",
+  "e": "",
+  "d": "Formularios de terreno",
+  "o": "mapa",
+  "st_actual": "acuerdo",
+  "ficha": "https://www.mapacontech.cl/soluciones/ch-kizeo",
+  "producto": "Kizeo",
+  "empresa": "KIZEO SPA",
+  "desc": "Kizeo Forms es una aplicación 100% personalizable que permite digitalizar gran parte de los procesos de la construcción como: registros de ingreso a la obra, solicitud de material, control de obra, reportes de incidentes, asignar tareas y mucho más.",
+  "links": [
+   "https://www.kizeo-forms.com/lat/",
+   "https://www.youtube.com/watch?v=k7vUBySgEjY",
+   "https://www.linkedin.com/company/kizeo-latam/"
+  ],
+  "logo_src": "https://cdn.prod.website-files.com/67cf191f7294e03740949a45/68c20abeed690fa2ac59016e_689cdfb86fc75e2c0bf04b8a_689cd9e4cad2a6001ca2c54e_KizeoForms.png"
+ },
+ {
+  "id": 42,
+  "n": "Kraaft",
+  "e": "",
+  "d": "Chat de obra con fotos",
+  "o": "mapa",
+  "st_actual": "acuerdo",
+  "ficha": "https://www.mapacontech.cl/soluciones/ch-kraaft",
+  "producto": "Kraaft",
+  "empresa": "Kizeo Spa",
+  "desc": "Kraaft es una app móvil que centraliza la comunicación y gestión en construcción. Permite compartir fotos, mensajes y documentos por proyecto, con geolocalización y marcas temporales. Facilita la generación de informes en Word, PDF y Excel, optimizando trazabilidad y control. Se integra con SharePoint y Kizeo Forms, mejorando la eficiencia operativa. Reduce malentendidos, optimiza tiempos y costos, y mejora la calidad del trabajo en obras.",
+  "links": [
+   "https://www.kubic.cl/",
+   "https://www.youtube.com/watch?v=IkGSExZRHuE"
+  ],
+  "logo_src": "https://cdn.prod.website-files.com/67cf191f7294e03740949a45/68c20abe6bc49232f9540507_689cdfb97bcceec3a643c4a8_689cd9e4cad2a6001ca2c67d_Kraaft.png"
+ },
+ {
+  "id": 43,
+  "n": "Kubic",
+  "e": "",
+  "d": "BIM y KPIs",
+  "o": "mapa",
+  "st_actual": "acuerdo",
+  "ficha": "https://www.mapacontech.cl/soluciones/ch-kubic",
+  "producto": "Kubic",
+  "empresa": "KUBIC",
+  "desc": "KUBIC transforma la gestión de proyectos al integrar BIM con análisis algorítmico, rompiendo silos de información y creando un entorno colaborativo. Nuestra plataforma trifásica maneja datos desde la entrada hasta el análisis, generando reportes detallados y KPIs para optimizar la toma de decisiones. Este enfoque, centrado en el análisis y la optimización, distingue a KUBIC en el mercado, satisfaciendo una necesidad crítica no abordada por las grandes firmas de software BIM.",
+  "links": [
+   "https://www.kubic.cl/",
+   "https://youtu.be/8zBzPZwKOVY",
+   "https://www.linkedin.com/company/kubic/"
+  ],
+  "logo_src": "https://cdn.prod.website-files.com/67cf191f7294e03740949a45/68c20abe95b590d27d82933d_689cdfb824be2716db78ab35_689cd9e4cad2a6001ca2c648_Mapa24_Kubic.png"
+ },
+ {
+  "id": 44,
+  "n": "TOCTOC",
+  "e": "",
+  "d": "Información inmobiliaria",
+  "o": "mapa",
+  "st_actual": "acuerdo",
+  "ficha": "https://www.mapacontech.cl/soluciones/ch-lorem-c532d",
+  "producto": "Lorem Ipsum",
+  "empresa": "TOCTOC",
+  "desc": "TOCTOC tiene como propósito transformar la industria inmobiliaria para que las personas y empresas tomen mejores decisiones, ofreciendo soluciones de tecnología e información para el mundo inmobiliario en gran parte de sus etapas.",
+  "links": [
+   "https://www.toctoc.com/",
+   "https://www.linkedin.com/company/toctoc-com/"
+  ],
+  "logo_src": "https://cdn.prod.website-files.com/67cf191f7294e03740949a45/68c20ac3e78d82aee348aa6c_689ceeadd2cf05f44fb84105_689cd9e4cad2a6001ca2c59b_toc-toc-logo-2023.png"
+ },
+ {
+  "id": 45,
+  "n": "ECMAT",
+  "e": "",
+  "d": "Precios de materiales",
+  "o": "mapa",
+  "st_actual": "acuerdo",
+  "ficha": "https://www.mapacontech.cl/soluciones/ch-lorem",
+  "producto": "Lorem Ipsum",
+  "empresa": "ECMAT",
+  "desc": "Una plataforma que ofrece a pequeños proveedores de materiales de construcción, inteligencia de mercado de materiales a partir de datos recolectados en constructoras pyme a cambio de un sistema de gestión de suministros disruptivo, pero económico.",
+  "links": [
+   "https://www.ecmat.cl/",
+   "https://www.linkedin.com/company/ecmatchile/"
+  ],
+  "logo_src": "https://cdn.prod.website-files.com/67cf191f7294e03740949a45/68c20abb313bc4211ca6d4e2_689cdfb71e72c2739ca1332a_689cd9e4cad2a6001ca2c482_ecmat-logo-2023.jpeg"
+ },
+ {
+  "id": 46,
+  "n": "Luuk",
+  "e": "",
+  "d": "Controles diarios, EPP y checklist",
+  "o": "mapa",
+  "st_actual": "api",
+  "ficha": "https://www.mapacontech.cl/soluciones/ch-luuk",
+  "producto": "Luuk",
+  "empresa": "LUUK",
+  "desc": "Luuk digitaliza los controles diarios en obra: EPP, ingresos, checklist de maquinaria, incidencias y más. Todo desde el celular, incluso offline. Automatiza flujos, notifica responsables y genera reportes en la nube, mejorando trazabilidad, tiempos y control sin cambiar la forma en que ya trabaja tu equipo",
+  "links": [
+   "https://luuk.cl",
+   "https://www.linkedin.com/company/luuk-chile/"
+  ],
+  "logo_src": "https://cdn.prod.website-files.com/67cf191f7294e03740949a45/68c20abe237840a1dc7b3bad_689cdfb9e2fecf6614f20f06_689cd9e4cad2a6001ca2c67e_Luuk.png"
+ },
+ {
+  "id": 47,
+  "n": "Mawi",
+  "e": "",
+  "d": "Presupuesto, inspecciones y RFI",
+  "o": "mapa",
+  "st_actual": "acuerdo",
+  "ficha": "https://www.mapacontech.cl/soluciones/ch-mawi",
+  "producto": "Mawi",
+  "empresa": "MAWI",
+  "desc": "Mawi digitaliza la gestión de construcción. Ofrecemos módulos para licitaciones, control de presupuestos, seguimiento diario, incluyendo inspecciones y RFIs, gestión de planos y documentos. Esta plataforma integral mejora la planificación, ejecución y monitoreo de proyectos, permitiendo un control preciso de costos y cronogramas. Mawi transforma la gestión de proyectos, optimizando la eficiencia, minimizando sobrecostos y retrasos, y fomentando la colaboración efectiva.",
+  "links": [
+   "https://mawi.io/",
+   "https://www.loom.com/share/b662ad012a774222902ea21538abecea?sid=8de39646-e1ee-446a-bf21-a2233f3bc09f",
+   "https://www.linkedin.com/company/mawi-inc/"
+  ],
+  "logo_src": "https://cdn.prod.website-files.com/67cf191f7294e03740949a45/68c20abeba1571a38fb92de7_689cdfb97d380859663a829e_689cd9e4cad2a6001ca2c646_Mapa24_0000s_0000s_0004_logo-vertical-purple.png"
+ },
+ {
+  "id": 48,
+  "n": "Nawi",
+  "e": "",
+  "d": "Monitoreo ambiental con vecinos",
+  "o": "mapa",
+  "st_actual": "acuerdo",
+  "ficha": "https://www.mapacontech.cl/soluciones/ch-nawi",
+  "producto": "Nawi",
+  "empresa": "NAWI",
+  "desc": "Nawi ofrece un servicio integral de monitoreo ambiental en tiempo real, utilizando tecnologías de IoT. Implementamos sistemas de alerta temprana que activa protocolos consensuados en caso de superar los límites establecidos. Instalamos sensores estratégicamente para monitorear ruido, material particulado y gases, proporcionando datos precisos, con el objetivo de identificar las actividades que general más molestias, proponiendo medidas para mitigar y reducir las externalidades negativas.",
+  "links": [
+   "https://www.nawi.cl/",
+   "https://youtu.be/HveRnDaaYzU",
+   "https://www.linkedin.com/company/nawichile/"
+  ],
+  "logo_src": "https://cdn.prod.website-files.com/67cf191f7294e03740949a45/68c20abea6832d289ec5b30f_689cdfb97b3ffe351570d0f3_689cd9e4cad2a6001ca2c644_Mapa24_0000s_0000s_0010_Logo-JPG-Verde.png"
+ },
+ {
+  "id": 49,
+  "n": "Nearway",
+  "e": "",
+  "d": "Flujos de inspección y avance",
+  "o": "mapa",
+  "st_actual": "acuerdo",
+  "ficha": "https://www.mapacontech.cl/soluciones/ch-nearway",
+  "producto": "Nearway",
+  "empresa": "Nearway",
+  "desc": "Nearway es una plataforma SaaS web y móvil que digitaliza y optimiza procesos en construcción con flujos 100% personalizados con IA avanzada. Ofrece módulos configurables para inspecciones y avances, captura datos en terreno (fotos, notas, codigos y más) incluso sin conexión, genera reportes automáticos al cliente final, asigna tareas con notificaciones y se integra con sistemas existentes. Esto elimina papel, centraliza información y mejora trazabilidad, estandarización y eficiencia en obra.",
+  "links": [
+   "https://nearway.com/",
+   "https://www.linkedin.com/company/nearway-spa/"
+  ],
+  "logo_src": "https://cdn.prod.website-files.com/67cf191f7294e03740949a45/68c20abfc0c14c3e89585511_689cdfb924be2716db78abb9_689cd9e4cad2a6001ca2c67f_Nearway.png"
+ },
+ {
+  "id": 50,
+  "n": "Nubatic",
+  "e": "",
+  "d": "Presupuesto, avance e inventario",
+  "o": "mapa",
+  "st_actual": "acuerdo",
+  "ficha": "https://www.mapacontech.cl/soluciones/ch-nubatic",
+  "producto": "Nubatic Spa",
+  "empresa": "NUBATIC SPA",
+  "desc": "Control presupuestario y avance de obras en tiempo real, OC con firmas electrónicas desde cualquier dispositivo móvil, inventarios y entrega de materiales por unidad física soporte para KIT de entrega",
+  "links": [
+   "https://www.nubatic.com/",
+   "https://www.linkedin.com/company/nubatic-spa/"
+  ],
+  "logo_src": "https://cdn.prod.website-files.com/67cf191f7294e03740949a45/68c20abf4638531a2ee97089_689ceeaa73b1a1a873e3a77c_689cd9e4cad2a6001ca2c549_nubatic-logo-2023.png"
+ },
+ {
+  "id": 51,
+  "n": "Nupav",
+  "e": "",
+  "d": "Gestión de construcción",
+  "o": "mapa",
+  "st_actual": "acuerdo",
+  "ficha": "https://www.mapacontech.cl/soluciones/ch-nupav",
+  "producto": "Nupav",
+  "empresa": "NUPAV",
+  "desc": "Software para todas las verticales de un proyecto inmobiliario y de construcción, desde la etapa de anteproyecto, licitación, permisologia, construcción, recepción y posterior mantenimiento; con el fin de crear alertas tempranas y reportera en tiempo real con la data rescatada desde distintas fuentes de información que genera un valor agregado reduciendo las horas hombres dedicadas en este proceso y eliminado el riesgo del retorceos administrativo.",
+  "links": [
+   "https://www.nupav.com/",
+   "https://www.linkedin.com/company/nupav/"
+  ],
+  "logo_src": "https://cdn.prod.website-files.com/67cf191f7294e03740949a45/68c20abf1893bcc52f27982c_689cdfb91b5133fc1a421dfe_689cd9e4cad2a6001ca2c4cb_nupav-logo-2023.png"
+ },
+ {
+  "id": 52,
+  "n": "ObraLink",
+  "e": "",
+  "d": "Avance con cámara en grúa",
+  "o": "mapa",
+  "st_actual": "acuerdo",
+  "ficha": "https://www.mapacontech.cl/soluciones/ch-obralink",
+  "producto": "ObraLink",
+  "empresa": "OBRALINK",
+  "desc": "ObraLink es un servicio tecnológico INTEGRAL que automatiza procesos y tareas manuales en la ejecución de proyectos de construcción, para disminuir la dependencia del factor humano, reducir costos y plazos en la industria. En ObraLink combinamos tecnologías como BIM, computer vision, termografía infrarroja y lidar, y que nos permiten entre otras cosas, detectar avances de obra, automatizar gran parte de la planificación y medir resistencias de hormigón en tiempo real.",
+  "links": [
+   "https://obralink.com/",
+   "https://drive.google.com/file/d/1kvARh4xkPA7ie51FyxjW1a9zNiGzhgkf/view?usp=sharing",
+   "https://www.linkedin.com/company/obralink/"
+  ],
+  "logo_src": "https://cdn.prod.website-files.com/67cf191f7294e03740949a45/68c20abfc5183e6309f82dab_689cdfba165532694900b263_689cd9e4cad2a6001ca2c649_Mapa24_0000s_0000s_0007_logo_obralink-1-(3).png"
+ },
+ {
+  "id": 53,
+  "n": "ON!Track",
+  "e": "Hilti",
+  "d": "Herramientas, equipos y certificaciones",
+  "o": "mapa",
+  "st_actual": "acuerdo",
+  "ficha": "https://www.mapacontech.cl/soluciones/ch-on-track",
+  "producto": "ON!Track - Hilti",
+  "empresa": "HILTI",
+  "desc": "La solución ON!Track de Hilti se diseñó específicamente para ayudar a resolver los problemas relacionados con la administración de sus herramientas, sus servicios, sus trabajadores y sus certificaciones de seguridad. Utilizando un software específico de gestión de activos para controlar herramientas, equipos y materiales de la obra. ON!Track proporciona claridad y productividad instantánea en los lugares de trabajo.",
+  "links": [
+   "https://www.hilti.cl/content/hilti/W2/CL/es/business/business/equipment/on-track.html",
+   "https://youtu.be/PNwiWvLtiP4?si=0ZFabjlZ7-9UlJWn",
+   "https://www.linkedin.com/company/hilti/"
+  ],
+  "logo_src": "https://cdn.prod.website-files.com/67cf191f7294e03740949a45/68c20abcf93dc4adda5da996_689cdfb798e5a7a73792caae_689cd9e4cad2a6001ca2c65f_Mapa24_0000s_0000s_0002_Iconos-servicios-de-Hilti_I-I.png"
+ },
+ {
+  "id": 54,
+  "n": "OnStageObra",
+  "e": "",
+  "d": "Calidad y avance con IA, visor IFC",
+  "o": "mapa",
+  "st_actual": "acuerdo",
+  "ficha": "https://www.mapacontech.cl/soluciones/ch-onstageobra",
+  "producto": "OnStageObra",
+  "empresa": "ONSTAGEOBRA",
+  "desc": "Software de Gestión de Calidad y Avance para la Construcción que permite reducir tiempos de retrabajo y aumentar la productividad, mediante IA predictiva, visualización 5D, y avances automáticos.",
+  "links": [
+   "https://onstageobra.cl/",
+   "https://youtu.be/1pyrMMaOBWo",
+   "https://www.linkedin.com/company/onstageobra/"
+  ],
+  "logo_src": "https://cdn.prod.website-files.com/67cf191f7294e03740949a45/68c20abf98b01bb1862af3fb_689cdfba1b5133fc1a421e29_689cd9e4cad2a6001ca2c54c_on-stage-obra-2023.png"
+ },
+ {
+  "id": 55,
+  "n": "Paperlux Touch",
+  "e": "",
+  "d": "Planos y presentación de proyectos",
+  "o": "mapa",
+  "st_actual": "acuerdo",
+  "ficha": "https://www.mapacontech.cl/soluciones/ch-paperlux",
+  "producto": "Paperlux Touch",
+  "empresa": "PAPERLUX",
+  "desc": "Un pequeño sensor y lápiz que transforma cualquier pantalla (TV o proyector) en una pantalla touch interactiva de alta precisión, a un precio 15 veces menor a las que hoy existen en el mercado.",
+  "links": [
+   "https://paperlux.cl/",
+   "https://www.youtube.com/watch?v=kPGbqexlrbU",
+   "https://www.linkedin.com/company/paperluxtouch/"
+  ],
+  "logo_src": "https://cdn.prod.website-files.com/67cf191f7294e03740949a45/68c20ac075ff08ababccffbb_689ceeabef5162d52a5e7085_689cd9e4cad2a6001ca2c65b_paperlux_logo.png"
+ },
+ {
+  "id": 56,
+  "n": "Pignus Rehaviour",
+  "e": "",
+  "d": "Capacitación conductual",
+  "o": "mapa",
+  "st_actual": "acuerdo",
+  "ficha": "https://www.mapacontech.cl/soluciones/ch-pignus",
+  "producto": "Pignus - Rehaviour",
+  "empresa": "PIGNUS",
+  "desc": "Herramienta tecnológica que permite mejorar la seguridad conductual del personal operacional y de supervisión directamente en la obra utilizando realidad virtual, psicología e inteligencia artificial.",
+  "links": [
+   "https://www.pignus.cl/",
+   "https://www.linkedin.com/company/pignuscl/"
+  ],
+  "logo_src": "https://cdn.prod.website-files.com/67cf191f7294e03740949a45/68c20ac0e4db883cb1d008cd_689cdfba594c5e1cd0fabf08_689cd9e4cad2a6001ca2c566_pignus-logo-2023.png"
+ },
+ {
+  "id": 57,
+  "n": "Plan Go · GO360",
+  "e": "",
+  "d": "Venta inmobiliaria",
+  "o": "mapa",
+  "st_actual": "acuerdo",
+  "ficha": "https://www.mapacontech.cl/soluciones/ch-plan",
+  "producto": "Plan Go - GO360",
+  "empresa": "PLANGO",
+  "desc": "SellGO es una plataforma SaaS integral que unifica tareas de venta, seguimiento, marketing e inventario para inmobiliarias. Automatiza tareas repetitivas y gestiona datos eficientemente, ofreciendo una visión completa del proceso de ventas. Destaca por su enfoque integral, interfaz intuitiva y flexibilidad para adaptarse a cada empresa. Además, aplica Big Data para mejorar la captación, análisis y procesamiento de datos, facilitando la prospección y conexión de clientes con las inmobiliarias.",
+  "links": [
+   "https://plango.digital/",
+   "https://www.youtube.com/watch?v=0QkyQAnCdy4&amp;feature=youtu.be",
+   "https://www.linkedin.com/company/plango/"
+  ],
+  "logo_src": "https://cdn.prod.website-files.com/67cf191f7294e03740949a45/68c20ac08daa91013ad92cb0_689cdfba98e5a7a73792cb9c_689cd9e4cad2a6001ca2c669_PLANGO_1.png"
+ },
+ {
+  "id": 58,
+  "n": "Pop Estate",
+  "e": "",
+  "d": "Gestión inmobiliaria",
+  "o": "mapa",
+  "st_actual": "acuerdo",
+  "ficha": "https://www.mapacontech.cl/soluciones/ch-pop",
+  "producto": "Pop Estate",
+  "empresa": "POPESTATE",
+  "desc": "Plataforma desarrollada para democratizar la gestión inteligente de propiedades y diseñada para convertir en el ecosistema más grande de inversionistas, administradores y arrendatarios.",
+  "links": [
+   "https://popestate.com/",
+   "https://www.linkedin.com/company/pop-estate/"
+  ],
+  "logo_src": "https://cdn.prod.website-files.com/67cf191f7294e03740949a45/68c20ac04be1f53febfceb27_689ceeabac520ad72981243e_689cd9e4cad2a6001ca2c690_Logos%252520Sistemas-04.png"
+ },
+ {
+  "id": 59,
+  "n": "PortalTerreno",
+  "e": "",
+  "d": "Terrenos",
+  "o": "mapa",
+  "st_actual": "acuerdo",
+  "ficha": "https://www.mapacontech.cl/soluciones/ch-portalterreno",
+  "producto": "PortalTerreno",
+  "empresa": "PORTALTERRENO",
+  "desc": "PortalTerreno.com es el principal portal inmobiliario de terrenos en Chile. Con nuestras herramientas especializadas, vende, arrienda o encuentra tu terreno ideal. Más de 10.000 personas nos visitan diariamente para encontrar el terreno de sus sueños.",
+  "links": [
+   "https://www.portalterreno.com/cl/",
+   "https://www.linkedin.com/company/portalterreno/"
+  ],
+  "logo_src": "https://cdn.prod.website-files.com/67cf191f7294e03740949a45/68c20ac1c14a4861104887d9_689cdfba1b5133fc1a421e4d_689cd9e4cad2a6001ca2c5d2_portalterreno-logo-2023.png"
+ },
+ {
+  "id": 60,
+  "n": "PlanOK Postventa",
+  "e": "PlanOK",
+  "d": "Postventa inmobiliaria",
+  "o": "mapa",
+  "st_actual": "acuerdo",
+  "ficha": "https://www.mapacontech.cl/soluciones/ch-postventa",
+  "producto": "Postventa Inmobiliaria - Plan Ok",
+  "empresa": "PLANOK",
+  "desc": "Plataforma centraliza todas las etapas del proceso de postventa. Según el perfil de usuario, podrán acceder a la documentación en forma segura, ágil y sencilla. Se generan respaldos y estadísticas que permiten acumular conocimiento para futuros proyectos.",
+  "links": [
+   "https://www.planok.com/postventa-inmobiliaria-planok-gestion-inmobiliaria/",
+   "https://www.linkedin.com/company/planok-latam/"
+  ],
+  "logo_src": "https://cdn.prod.website-files.com/67cf191f7294e03740949a45/68c20ac18a9a7ecfe80f9615_689cdfbade153f30b458d56e_689cd9e4cad2a6001ca2c691_Logos%252520Sistemas-02.png"
+ },
+ {
+  "id": 61,
+  "n": "Proactiveoffice",
+  "e": "",
+  "d": "Proyectos y contratos",
+  "o": "mapa",
+  "st_actual": "acuerdo",
+  "ficha": "https://www.mapacontech.cl/soluciones/ch-proactiveoffice-com",
+  "producto": "Proactiveoffice.com",
+  "empresa": "PROACTIVEOFFICE",
+  "desc": "Suite de Iniciativas, Proyectos y Contratos, autónoma o integrable con sistemas de planificación, costos, operaciones; permite sistematizar todos los procesos desde la selección de la idea hasta un proyecto desagregado con sus tareas y cada tarea en múltiples contratos ofreciendo para cada etapa una plataforma web y App móvil permitiendo gestionar colaborativa e integradamente los aspectos relevantes ( Plazo, Costos, Calidad, Comunicaciones, Compromisos, Entregables, Aprobaciones, Docs, etc)",
+  "links": [
+   "https://proactiveoffice.com",
+   "https://youtu.be/Zg1pkEP_VxY?si=m94Cd1gyTUNygsZQ",
+   "https://www.linkedin.com/company/proactiveoffice/"
+  ],
+  "logo_src": "https://cdn.prod.website-files.com/67cf191f7294e03740949a45/68c20ac14552eb8755850529_689cdfbb96fc715067130603_689cd9e4cad2a6001ca2c557_Logo_Proactive3D_cuadradoengif.gif"
+ },
+ {
+  "id": 62,
+  "n": "PROFIS Engineering",
+  "e": "Hilti",
+  "d": "Diseño de anclajes",
+  "o": "mapa",
+  "st_actual": "export",
+  "ficha": "https://www.mapacontech.cl/soluciones/ch-profis",
+  "producto": "PROFIS ENGINEERING - Hilti",
+  "empresa": "HILTI",
+  "desc": "PROFIS Engineering es un software de diseño de Hilti. Actualmente tenemos disponibles en Latinoamérica los módulos para los diseños de las siguientes: conexiones. Acero a hormigón , de hormigón a hormigón, hormigón sobre deck metálico y pronto estará disponible diseño de muro cortina. Además de ofrece el portafolio de anclajes y fijaciones disponibles en el país.",
+  "links": [
+   "https://www.hilti.cl/c/CLS_CUSTOMER_SOFTWARE/CLS_FASTENING_DESIGN_SOFTWARE/r6502279",
+   "https://www.youtube.com/watch?v=9bUEHuxLj9A",
+   "https://www.linkedin.com/company/hilti/"
+  ],
+  "logo_src": "https://cdn.prod.website-files.com/67cf191f7294e03740949a45/68c20abcbeff55c672ed4cf9_689cdfb76e15cfea79abc356_689cd9e4cad2a6001ca2c661_Mapa24_Profis.png"
+ },
+ {
+  "id": 63,
+  "n": "ReBuilding",
+  "e": "",
+  "d": "Materiales recuperados",
+  "o": "mapa",
+  "st_actual": "acuerdo",
+  "ficha": "https://www.mapacontech.cl/soluciones/ch-rebuilding",
+  "producto": "ReBuilding",
+  "empresa": "REBUILDING",
+  "desc": "Nuestra solución se enfoca en utilizar nuestra plataforma y tecnología para mejorar la calidad de vida de las personas mediante la gestión eficiente de los RCD. Por un lado, las empresas registran y ofertan sus residuos en la plataforma, y",
+  "links": [
+   "https://www.rebuilding.cl"
+  ],
+  "logo_src": "https://cdn.prod.website-files.com/67cf191f7294e03740949a45/68c20ac27390b995bf571d92_689cdfbb9a126cfce2564907_689cd9e4cad2a6001ca2c681_Rebuilding.png"
+ },
+ {
+  "id": 64,
+  "n": "Recylink",
+  "e": "",
+  "d": "Gestión de residuos",
+  "o": "mapa",
+  "st_actual": "acuerdo",
+  "ficha": "https://www.mapacontech.cl/soluciones/ch-recylink",
+  "producto": "Recylink",
+  "empresa": "RECYLINK",
+  "desc": "Somos la plataforma de gestión sustentable de residuos industriales. Acompañamos a empresas a que sean más sustentables, eficientes y 100% digitales. Trabajamos para apoyarlos en cumplir objetivos específicos de residuos a través de una correcta gestión.",
+  "links": [
+   "https://www.recylink.com/",
+   "https://www.youtube.com/watch?v=F1EsdJU-Afg&amp;ab_channel=RECYLINK",
+   "https://www.linkedin.com/company/recylink/"
+  ],
+  "logo_src": "https://cdn.prod.website-files.com/67cf191f7294e03740949a45/68c20ac1313bc4211ca6d56b_689cdfbb163db96e7e32b8d2_689cd9e4cad2a6001ca2c4a2_recylink-logo-2023.png"
+ },
+ {
+  "id": 65,
+  "n": "Rendalomaq",
+  "e": "",
+  "d": "Arriendo de maquinaria",
+  "o": "mapa",
+  "st_actual": "acuerdo",
+  "ficha": "https://www.mapacontech.cl/soluciones/ch-rendalomaq",
+  "producto": "Rendalomaq",
+  "empresa": "RENDALO MAQ",
+  "desc": "Rendalo Maq es la primera corredora digital de maquinaria en Latinoamérica. Ayudamos a los proveedores administrar su inventario, y a las empresas constructoras adquirir los equipos que necesitan rápidamente mejorando su productividad y eficiencia.",
+  "links": [
+   "https://www.rendalomaq.cl/",
+   "https://www.linkedin.com/company/rendalomaq/"
+  ],
+  "logo_src": "https://cdn.prod.website-files.com/67cf191f7294e03740949a45/68c20ac1907dc3b9a4180548_689cdfbb22f2378c825c4eda_689cd9e4cad2a6001ca2c65c_rendalomaq-logo.jpeg"
+ },
+ {
+  "id": 66,
+  "n": "Replikes",
+  "e": "BIMSUR",
+  "d": "Gemelos digitales",
+  "o": "mapa",
+  "st_actual": "export",
+  "ficha": "https://www.mapacontech.cl/soluciones/ch-replikes",
+  "producto": "Replikes",
+  "empresa": "BIMSUR Arquitectos Ltda",
+  "desc": "Replikes desarrolla gemelos digitales de ciudades y edificaciones civiles, infraestructura pública y plantas industriales, creando representaciones virtuales precisas que integran datos en tiempo real. Esto permite una gestión eficiente durante todo el ciclo de vida de los proyectos, desde el diseño y la construcción hasta la operación y el mantenimiento. La solución es escalable, adaptándose a las necesidades específicas de cada cliente y proyecto.",
+  "links": [
+   "https://www.replikes.com/"
+  ],
+  "logo_src": "https://cdn.prod.website-files.com/67cf191f7294e03740949a45/68c2087c2791b20e52c49054_replikes.png"
+ },
+ {
+  "id": 67,
+  "n": "Revaloriza",
+  "e": "",
+  "d": "Residuos de construcción",
+  "o": "mapa",
+  "st_actual": "acuerdo",
+  "ficha": "https://www.mapacontech.cl/soluciones/ch-revaloriza",
+  "producto": "Revaloriza",
+  "empresa": "REVALORIZA",
+  "desc": "REVALORIZA recupera y valoriza materias primas contenida en los residuos a través de alta tecnología y vincula a los actores de la cadena, a través de una plataforma de trazabilidad ambiental.",
+  "links": [
+   "https://www.revaloriza.cl/",
+   "https://www.youtube.com/watch?v=GqLLiGtaUTA&amp;t=13s",
+   "https://www.linkedin.com/company/revalorizachile/"
+  ],
+  "logo_src": "https://cdn.prod.website-files.com/67cf191f7294e03740949a45/68c20ac2fe5f17a106ff7ee0_689cdfbbc42e7ea58d50088f_689cd9e4cad2a6001ca2c519_revaloriza-logo-2023.png"
+ },
+ {
+  "id": 68,
+  "n": "SafetyMind",
+  "e": "",
+  "d": "Visión artificial para seguridad",
+  "o": "mapa",
+  "st_actual": "acuerdo",
+  "ficha": "https://www.mapacontech.cl/soluciones/ch-safetymind",
+  "producto": "SafetyMind",
+  "empresa": "SAFETYMIND SPA",
+  "desc": "SafetyMind revoluciona la seguridad con IA, ofreciendo detección de anomalías, reconocimiento de patrones, alertas automáticas y análisis predictivo. Se integra fácilmente, mejorando la vigilancia y prevención de riesgos en tiempo real.",
+  "links": [
+   "https://safetymind.ai/",
+   "https://youtu.be/X2NsNTQ5qXQ",
+   "https://www.linkedin.com/company/safetymind/"
+  ],
+  "logo_src": "https://cdn.prod.website-files.com/67cf191f7294e03740949a45/68c20ac2c237182e28b86ea6_689ceeadd56e33711b498151_689cd9e4cad2a6001ca2c662_Mapa24_0000s_0000s_0009_Logo-Safetymind.png"
+ },
+ {
+  "id": 69,
+  "n": "Sharemaq",
+  "e": "",
+  "d": "Maquinaria compartida",
+  "o": "mapa",
+  "st_actual": "acuerdo",
+  "ficha": "https://www.mapacontech.cl/soluciones/ch-sharemaq",
+  "producto": "Sharemaq",
+  "empresa": "SHAREMAQ",
+  "desc": "Plataforma de gestión de arriendo de maquinaria en cosntrucción. Integramos, de forma directa, constructoras, arrendadores, distribuidores, servicios financieros y servicios de mantención.",
+  "links": [
+   "https://www.sharemaq.com/",
+   "https://www.linkedin.com/company/sharemaq/"
+  ],
+  "logo_src": "https://cdn.prod.website-files.com/67cf191f7294e03740949a45/68c20ac26935c99f7620e853_689cdfbbf9ec4d1536be87d3_689cd9e4cad2a6001ca2c641_SHARE_MAQ.png"
+ },
+ {
+  "id": 70,
+  "n": "Sistema Oval",
+  "e": "Territorial Data Solutions",
+  "d": "Monitoreo ambiental y satelital",
+  "o": "mapa",
+  "st_actual": "acuerdo",
+  "ficha": "https://www.mapacontech.cl/soluciones/ch-sistema",
+  "producto": "Sistema Oval",
+  "empresa": "Territorial Data Solutions",
+  "desc": "Territorial Data Solutions (TEDS), spin-off de Cinnda, integra monitoreo ambiental, análisis geoespacial e inteligencia territorial para datos precisos en tiempo real. Fusiona sensores IoT, satélites, procesamiento de imágenes y modelado predictivo. En ciudades, supervisa variables críticas (aire, islas de calor, agua) y detecta patrones con IA para optimizar recursos. En industrias, cumple D.S.694/D.S.44 y mejora seguridad y productividad con monitoreo continuo y análisis predictivo.",
+  "links": [
+   "https://territorialdata.com",
+   "https://www.youtube.com/watch?v=Q0SWne-9_4E"
+  ],
+  "logo_src": "https://cdn.prod.website-files.com/67cf191f7294e03740949a45/68c20ac354323ad67d551653_689cdfbcc0190fd6ba96eab4_689cd9e4cad2a6001ca2c683_Sitema%252520Oval.png"
+ },
+ {
+  "id": 71,
+  "n": "Spay cork",
+  "e": "Isolcork",
+  "d": "Complemento Revit de colgadores",
+  "o": "mapa",
+  "st_actual": "export",
+  "ficha": "https://www.mapacontech.cl/soluciones/ch-spay",
+  "producto": "Spay cork",
+  "empresa": "ISOLCORK",
+  "desc": "Aplicación BIM para Plataforma Revit, permite crear colgadores de elementos lineales de instalaciones (tuberías, bandejas, conductos y ductos) de forma automatizada y rápida, a partir de BIM de instalaciones. 4 modelos de colgadores modificables.",
+  "links": [
+   "https://www.isolcork.com/",
+   "https://www.linkedin.com/company/isolcork/"
+  ],
+  "logo_src": "https://cdn.prod.website-files.com/67cf191f7294e03740949a45/68c20abd262594462abe8791_689cdfb8bd89d0cc09a4970a_689cd9e4cad2a6001ca2c5b6_logoisolcork-logo-2023-v2.jpeg"
+ },
+ {
+  "id": 72,
+  "n": "Subcargo",
+  "e": "",
+  "d": "Logística de obra",
+  "o": "mapa",
+  "st_actual": "acuerdo",
+  "ficha": "https://www.mapacontech.cl/soluciones/ch-subcargo",
+  "producto": "Subcargo",
+  "empresa": "SUBCARGO",
+  "desc": "Subcargo conecta digitalmente a generadores de carga y transportistas, obteniendo una planificación, seguimiento de procesos, con precios más competitivos y con un mejor servicio.",
+  "links": [
+   "https://subcargo.com",
+   "https://www.youtube.com/watch?v=syVo5LptnV0",
+   "https://www.linkedin.com/company/subcargo/"
+  ],
+  "logo_src": "https://cdn.prod.website-files.com/67cf191f7294e03740949a45/68c20ac295d1792ba7321d03_689cdfbc9cf94131b02edd90_689cd9e4cad2a6001ca2c554_subcargo-logo-2023.png"
+ },
+ {
+  "id": 73,
+  "n": "Tazki",
+  "e": "",
+  "d": "Prevención y hallazgos HSEC",
+  "o": "mapa",
+  "st_actual": "export",
+  "ficha": "https://www.mapacontech.cl/soluciones/ch-tazki",
+  "producto": "Tazki",
+  "empresa": "TAZKI",
+  "desc": "Saas que facilita cultura de seguridad laboral, digitaliza gestión de HSEC, con prestaciones de planificación (incorpora PEC Mutual), ejecución, documentación y reportabilidad de procesos y hallazgos",
+  "links": [
+   "https://tazki.cl/",
+   "https://www.youtube.com/watch?v=-BxjCQ4gqqg",
+   "https://www.linkedin.com/company/tazki/"
+  ],
+  "logo_src": "https://cdn.prod.website-files.com/67cf191f7294e03740949a45/68c20ac27390b995bf571dec_689cdfbcc34d8f8ed0339b4e_689cd9e4cad2a6001ca2c54a_tazki-logo-2023.png"
+ },
+ {
+  "id": 74,
+  "n": "Vetro+",
+  "e": "Materiales Avanzados",
+  "d": "Nuevos materiales",
+  "o": "mapa",
+  "st_actual": "acuerdo",
+  "ficha": "https://www.mapacontech.cl/soluciones/ch-vetro",
+  "producto": "Vetro+",
+  "empresa": "MATERIALES AVANZADOS SPA",
+  "desc": "VETRO+ es una superficie de vidrio decorativa y antimicrobiana que elimina virus, bacterias y hongos con una amplia versatilidad en diseño y opciones de uso para revestimiento o cubierta de mobiliario",
+  "links": [
+   "https://vetromas.cl/",
+   "https://www.linkedin.com/company/vetrocompany/"
+  ],
+  "logo_src": "https://cdn.prod.website-files.com/67cf191f7294e03740949a45/68c20abf83d1bd3b63259438_689ceeaa198e2b58e9682c48_689cd9e4cad2a6001ca2c606_vetro-logo-2023.png"
+ },
+ {
+  "id": 75,
+  "n": "Wbuild",
+  "e": "",
+  "d": "Inversión y tokenización",
+  "o": "mapa",
+  "st_actual": "acuerdo",
+  "ficha": "https://www.mapacontech.cl/soluciones/ch-wbuild",
+  "producto": "Wbuild",
+  "empresa": "WBUILD",
+  "desc": "Un marketplace de inversiones inmobiliarias tokenizadas. Cualquiera puede invertir desde 50 dólares en propiedades y/o desarrollos mundiales, 100% en línea y guiado por métricas de sustentabilidad.",
+  "links": [
+   "https://www.wbuild.io/",
+   "https://www.linkedin.com/company/wbuild-io/"
+  ],
+  "logo_src": "https://cdn.prod.website-files.com/67cf191f7294e03740949a45/68c20ac37390b995bf571e2f_689cdfbc23a5aa94bbd18b23_689cd9e4cad2a6001ca2c666_w.png"
+ },
+ {
+  "id": 76,
+  "n": "Wymaq",
+  "e": "",
+  "d": "Datos de maquinaria",
+  "o": "mapa",
+  "st_actual": "acuerdo",
+  "ficha": "https://www.mapacontech.cl/soluciones/ch-wymaq",
+  "producto": "Wymaq",
+  "empresa": "WYMAQ",
+  "desc": "Wymaq es una Infraestructura Digital que conecta el ecosistema de la maquinaria de forma confiable, eficiente y sustentable. Digitaliza datos y los convierte en informacion accionable.",
+  "links": [
+   "https://www.wymaq.com/",
+   "https://www.youtube.com/watch?v=EOeFV0si7KY",
+   "https://www.linkedin.com/company/wymaq-com/"
+  ],
+  "logo_src": "https://cdn.prod.website-files.com/67cf191f7294e03740949a45/68c2087d237840a1dc7ad29c_689ceeb014c756e035c992eb_689cd9e4cad2a6001ca2c5ec_wymaq-logo-2023.png"
+ },
+ {
+  "id": 77,
+  "n": "Yaku",
+  "e": "Yaku Biofiltro",
+  "d": "Reutilización de aguas grises",
+  "o": "mapa",
+  "st_actual": "acuerdo",
+  "ficha": "https://www.mapacontech.cl/soluciones/ch-yaku",
+  "producto": "Yaku",
+  "empresa": "YAKU BIOFILTRO",
+  "desc": "El Biofiltro Yaku® es una innovadora tecnología (patent pending) basada en microorganismos que purifican el agua gris (duchas, lavamanos y lavadoras), permitiendo su reutilización en riego, descarga de inodoros y procesos industriales. Con esto, se contribuye al uso circular y eficiente del agua, reduciendo el consumo de agua potable hasta un 70%. Ofrecemos un servicio integral desde diseño del proyecto, instalación, mantenciones y reportes, a clientes B2B como constructoras e inmobiliarias.",
+  "links": [
+   "https://yaku.cl/",
+   "https://youtu.be/SfjqIZLUMG8?feature=shared",
+   "https://www.linkedin.com/company/yaku-biofiltro/"
+  ],
+  "logo_src": "https://cdn.prod.website-files.com/67cf191f7294e03740949a45/68c2087d339fa2b333e1884d_689cdfbdcf41b0da67b3cd62_689cd9e4cad2a6001ca2c645_Mapa24_0000s_0000s_0008_Logo-YAKU.png"
+ },
+ {
+  "id": 78,
+  "n": "Yoy",
+  "e": "YOY Simulators",
+  "d": "Simuladores de capacitación",
+  "o": "mapa",
+  "st_actual": "acuerdo",
+  "ficha": "https://www.mapacontech.cl/soluciones/ch-yoy",
+  "producto": "Yoy",
+  "empresa": "YOY SIMULATORS",
+  "desc": "Aceleramos capacitación con tecnología (RV, RA, web). Aprendes de los errores sin riesgos de las personas ni las máquinas.",
+  "links": [
+   "https://yoy.cl/",
+   "https://www.linkedin.com/company/yoy-simulators/"
+  ],
+  "logo_src": "https://cdn.prod.website-files.com/67cf191f7294e03740949a45/68c2087db00b293fa8275265_689cdfbd5c0daece7ae82939_689cd9e4cad2a6001ca2c660_YOY.png"
+ },
+ {
+  "id": 79,
+  "n": "Buk",
+  "e": "",
+  "d": "Remuneraciones y asistencia",
+  "o": "cl",
+  "st_actual": "acuerdo",
+  "web": "https://www.buk.cl"
+ },
+ {
+  "id": 80,
+  "n": "Talana",
+  "e": "",
+  "d": "Asistencia y turnos",
+  "o": "cl",
+  "st_actual": "api",
+  "web": "https://talana.com"
+ },
+ {
+  "id": 81,
+  "n": "GeoVictoria",
+  "e": "",
+  "d": "Asistencia en obra",
+  "o": "cl",
+  "st_actual": "api",
+  "web": "https://www.geovictoria.com"
+ },
+ {
+  "id": 82,
+  "n": "Rex+",
+  "e": "",
+  "d": "Remuneraciones y RR.HH.",
+  "o": "cl",
+  "st_actual": "acuerdo",
+  "web": "https://www.rexmas.cl"
+ },
+ {
+  "id": 83,
+  "n": "Softland",
+  "e": "",
+  "d": "ERP y RR.HH.",
+  "o": "cl",
+  "st_actual": "acuerdo",
+  "web": "https://www.softland.com"
+ },
+ {
+  "id": 84,
+  "n": "Defontana",
+  "e": "",
+  "d": "ERP pyme",
+  "o": "cl",
+  "st_actual": "acuerdo",
+  "web": "https://www.defontana.com"
+ },
+ {
+  "id": 85,
+  "n": "Nubox",
+  "e": "",
+  "d": "Contabilidad y facturación",
+  "o": "cl",
+  "st_actual": "api",
+  "web": "https://www.nubox.com"
+ },
+ {
+  "id": 86,
+  "n": "Mercado Público",
+  "e": "ChileCompra",
+  "d": "Licitaciones del Estado",
+  "o": "cl",
+  "st_actual": "api",
+  "web": "https://www.mercadopublico.cl"
+ },
+ {
+  "id": 87,
+  "n": "SAP",
+  "e": "",
+  "d": "ERP de grandes constructoras",
+  "o": "intl",
+  "st_actual": "api",
+  "web": "https://www.sap.com"
+ },
+ {
+  "id": 88,
+  "n": "Autodesk APS · ACC",
+  "e": "Autodesk",
+  "d": "Modelo, observaciones y documentos",
+  "o": "intl",
+  "st_actual": "api",
+  "web": "https://construction.autodesk.com"
+ },
+ {
+  "id": 89,
+  "n": "Procore",
+  "e": "",
+  "d": "Gestión de obra",
+  "o": "intl",
+  "st_actual": "api",
+  "web": "https://www.procore.com"
+ },
+ {
+  "id": 90,
+  "n": "Trimble Connect",
+  "e": "Trimble",
+  "d": "Modelos, Tekla e incidencias",
+  "o": "intl",
+  "st_actual": "api",
+  "web": "https://connect.trimble.com"
+ },
+ {
+  "id": 91,
+  "n": "Bentley iTwin",
+  "e": "Bentley",
+  "d": "Infraestructura y gemelos",
+  "o": "intl",
+  "st_actual": "api",
+  "web": "https://www.bentley.com/software/itwin-platform/"
+ },
+ {
+  "id": 92,
+  "n": "Dalux",
+  "e": "",
+  "d": "BIM en terreno",
+  "o": "intl",
+  "st_actual": "api",
+  "web": "https://www.dalux.com"
+ },
+ {
+  "id": 93,
+  "n": "Fieldwire",
+  "e": "Hilti",
+  "d": "Gestión de obra para subcontratos",
+  "o": "intl",
+  "st_actual": "api",
+  "web": "https://www.fieldwire.com"
+ },
+ {
+  "id": 94,
+  "n": "Oracle Aconex",
+  "e": "Oracle",
+  "d": "Documentos y correspondencia de megaproyectos",
+  "o": "intl",
+  "st_actual": "api",
+  "web": "https://www.oracle.com/construction-engineering/aconex/"
+ },
+ {
+  "id": 95,
+  "n": "Oracle Primavera P6",
+  "e": "Oracle",
+  "d": "Programación de proyectos",
+  "o": "intl",
+  "st_actual": "api",
+  "web": "https://www.oracle.com/construction-engineering/primavera-p6/"
+ },
+ {
+  "id": 96,
+  "n": "Catenda",
+  "e": "",
+  "d": "Entorno común de datos openBIM",
+  "o": "intl",
+  "st_actual": "api",
+  "web": "https://catenda.com"
+ },
+ {
+  "id": 97,
+  "n": "MS Project · Excel",
+  "e": "Microsoft",
+  "d": "El programa de casi toda obra",
+  "o": "intl",
+  "st_actual": "export",
+  "web": "https://www.microsoft.com/microsoft-365/project"
+ },
+ {
+  "id": 98,
+  "n": "IFC · BCF",
+  "e": "buildingSMART",
+  "d": "Estándar abierto de modelos y observaciones",
+  "o": "intl",
+  "st_actual": "export",
+  "web": "https://www.buildingsmart.org"
+ },
+ {
+  "id": 99,
+  "n": "OpenSpace",
+  "e": "",
+  "d": "Captura 360° de obra",
+  "o": "intl",
+  "st_actual": "acuerdo",
+  "web": "https://www.openspace.ai"
+ },
+ {
+  "id": 100,
+  "n": "Evercam",
+  "e": "",
+  "d": "Cámaras de obra",
+  "o": "intl",
+  "st_actual": "acuerdo",
+  "web": "https://evercam.io"
+ },
+ {
+  "id": 101,
+  "n": "OxBlue",
+  "e": "",
+  "d": "Cámaras de obra",
+  "o": "intl",
+  "st_actual": "acuerdo",
+  "web": "https://www.oxblue.com"
+ },
+ {
+  "id": 102,
+  "n": "EarthCam",
+  "e": "",
+  "d": "Cámaras de obra",
+  "o": "intl",
+  "st_actual": "acuerdo",
+  "web": "https://www.earthcam.net"
+ },
+ {
+  "id": 103,
+  "n": "DroneDeploy",
+  "e": "",
+  "d": "Vuelos de dron y mapas",
+  "o": "intl",
+  "st_actual": "acuerdo",
+  "web": "https://www.dronedeploy.com"
+ },
+ {
+  "id": 104,
+  "n": "Pix4D",
+  "e": "",
+  "d": "Fotogrametría",
+  "o": "intl",
+  "st_actual": "acuerdo",
+  "web": "https://www.pix4d.com"
+ },
+ {
+  "id": 105,
+  "n": "SmartRock",
+  "e": "Giatec",
+  "d": "Sensores de madurez del hormigón",
+  "o": "intl",
+  "st_actual": "acuerdo",
+  "web": "https://www.giatecscientific.com/products/concrete-sensors/smartrock-maturity-meter/"
+ },
+ {
+  "id": 106,
+  "n": "Maturix",
+  "e": "",
+  "d": "Sensores de hormigón",
+  "o": "intl",
+  "st_actual": "acuerdo",
+  "web": "https://www.maturix.com"
+ }
+]
