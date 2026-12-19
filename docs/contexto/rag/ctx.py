@@ -56,6 +56,7 @@ ALIAS = {   # abreviaturas de las citas de CONTEXTO.md
     "mon": "software/plataforma/app/src/components/Monitor.tsx", "tip": "software/plataforma/app/src/lib/tipos.ts",
     "dat": "software/plataforma/app/src/lib/datos.ts", "eje": "software/plataforma/app/src/lib/ejemplo.ts",
     "adat": "software/agente/servidor/src/datos.mjs",
+    "mdl": "software/plataforma/app/src/lib/modulo.ts", "umo": "software/plataforma/app/src/lib/useModulo.ts",
 }
 PARADAS = set("""de la el en y a los las un una que es por con para se su al lo como mas pero sus le ya o este si porque esta
 entre cuando muy sin sobre tambien me hasta hay donde quien desde todo nos durante todos uno les ni contra otros ese eso ante
