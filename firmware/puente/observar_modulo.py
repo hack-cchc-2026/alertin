@@ -49,6 +49,8 @@ class Observador:
         self.problemas: list[str] = []
         self.pendientes: list[tuple[float, int, bytes]] = []   # (cuándo, tipo, payload) de la respuesta de mentira
         self.ultima_tarjeta = ""
+        self.hola_visto = False
+        self.ultimo_nivel: tuple[float, float] | None = None
 
     def enviar(self, tipo: int, payload: bytes = b"") -> None:
         self.ser.write(p.codificar(tipo, self.seq, payload))
@@ -73,6 +75,7 @@ class Observador:
     def atender(self, t: p.Trama) -> None:
         if t.tipo == p.HOLA:
             h = p.leer_hola(t.payload)
+            self.hola_visto = True
             self.decir(f"HOLA  módulo {h['modulo']} · firmware {h['version']} · protocolo {h['proto']}")
         elif t.tipo == p.TARJETA:
             self.ultima_tarjeta = p.leer_tarjeta(t.payload)
@@ -109,6 +112,7 @@ class Observador:
         if abs(seg * 1000 - f["duracion_ms"]) > 40:
             self.problemas.append(f"la duración declarada ({f['duracion_ms']} ms) no cuadra con el audio recibido ({seg * 1000:.0f} ms)")
         if pcm:
+            self.ultimo_nivel = (pico, medio)
             os.makedirs(self.carpeta, exist_ok=True)
             self.n_capturas += 1
             ruta = os.path.join(self.carpeta, f"captura-{time.strftime('%H%M%S')}-{self.n_capturas}.wav")

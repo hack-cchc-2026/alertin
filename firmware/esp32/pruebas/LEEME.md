@@ -78,3 +78,11 @@ cd ../.. && python3 -I firmware/puente/observar_modulo.py --responder
 
 Pruebas de la lógica sin placa: `firmware/esp32/pruebas/nativas/correr.sh` (protocolo y máquina de estados, con sanitizers) y
 `python3 -I firmware/puente/test_observador.py`. Para probar solo un pitido o el LED: `--acuse 0..3`, `--led 0..4`, `--volumen 0..100`.
+
+### Probar sin hacer ruido y probar el sonido después
+
+- **Sin sonido** (de noche, en la sala): `python3 -I firmware/puente/observar_modulo.py --responder --volumen 0`. Los pitidos quedan en
+  silencio, pero tarjeta, botón, captura y estados se ven igual en pantalla.
+- **Todo lo que suena, junto y guiado:** `python3 -I firmware/puente/prueba_sonido.py` (pasos 1 a 5: pitidos, volumen, tarjeta aceptada y
+  rechazada, botón con tarjeta, botón sin tarjeta). Te pregunta qué oíste y entrega un resumen. `--solo 1,2` corre solo esos pasos.
+  Sus pruebas sin placa: `python3 -I firmware/puente/test_prueba_sonido.py`.
