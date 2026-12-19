@@ -134,6 +134,12 @@
       ],
       "texto_denegado": "Esa consulta la puede hacer el administrador, el jefe de terreno o prevención.",
       "_nota": "Consejo 19-dic: asistencia FICTICIA servida por la plataforma de Alertín. Una persona por consulta, nunca listas ni rankings (regla 15). Acotada a administrador de obra, jefe de terreno y prevención: la fila 20 de PERMISOS.md también da V a oficina técnica y P al capataz y al maestro, pero para la demo se deja en estos tres. El dato sale por WhatsApp; por radio, solo «te lo mando al WhatsApp» (minimización, Ley 21.719)."
+    },
+    "parte_diario": {
+      "clase": "C3",
+      "herramientas": [],
+      "propuesta": false,
+      "_nota": "Parte diario (20-dic): resumen del día con lo que ya registró Alertín (consultas, alertas, propuestas) y la asistencia de ejemplo en CONTEO, nunca nombres ni horas. No es una herramienta del modelo: es un comando que pasa por la pasarela; el detalle va al WhatsApp."
     }
   },
   "cargos": {
@@ -149,7 +155,8 @@
         "documentos_obra": "V",
         "correo_contacto": "E",
         "memoria_confirmar": "E",
-        "dotacion_asistencia": "V"
+        "dotacion_asistencia": "V",
+        "parte_diario": "V"
       }
     },
     "oficina_tecnica": {
@@ -163,7 +170,8 @@
         "anotacion_plano": "E",
         "documentos_obra": "E",
         "correo_contacto": "E",
-        "memoria_confirmar": "E"
+        "memoria_confirmar": "E",
+        "parte_diario": "V"
       }
     },
     "jefe_terreno": {
@@ -177,7 +185,8 @@
         "documentos_obra": "V",
         "correo_contacto": "E",
         "memoria_confirmar": "E",
-        "dotacion_asistencia": "V"
+        "dotacion_asistencia": "V",
+        "parte_diario": "V"
       }
     },
     "prevencionista": {
@@ -188,7 +197,8 @@
         "documentos_obra": "V",
         "correo_contacto": "E",
         "memoria_confirmar": "E",
-        "dotacion_asistencia": "V"
+        "dotacion_asistencia": "V",
+        "parte_diario": "V"
       }
     },
     "bodeguero": {
@@ -238,7 +248,8 @@
     "documentos_obra": "el jefe de terreno",
     "correo_contacto": "el jefe de terreno",
     "memoria_confirmar": "el jefe de terreno",
-    "dotacion_asistencia": "el administrador, el jefe de terreno o prevención"
+    "dotacion_asistencia": "el administrador, el jefe de terreno o prevención",
+    "parte_diario": "el jefe de terreno"
   },
   "_alcance": "Las celdas P (parcial por frente) se aplican a nivel de obra en la demo: los datos ficticios aún no traen frente_id. Pendiente para después del hack."
 }
