@@ -1,54 +1,83 @@
 <!doctype html>
-<html lang="es">
+<html lang="es" data-tema="oscuro">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Alertín · mesa</title>
 <style>
   /* Pantalla para proyectar: escenario fijo 1920×1080 que se escala a la ventana. Letra ≥ 40 px. */
-  :root { --fondo:#0b131c; --panel:#132131; --borde:#2a3d52; --texto:#f2f5f8; --suave:#9fb0c2; --naranjo:#ff6a13; --verde:#2fbf71; --ambar:#f2b134; --rojo:#ff4d4d; }
+  /* Vidrio de Alertín (mismo lenguaje que /firmware y la plataforma): oscuro, tarjetas de cristal, acento naranjo #F26B1D.
+     Contraste (WCAG 2.1): #F5F5F7 sobre #0F0E15 = 17,9:1 · #B9B8C0 = 9,6:1 · #FF8A4C como texto = 7,4:1. */
+  :root { color-scheme:dark; --ink:#F5F5F7; --ink-2:#B9B8C0; --ink-3:rgba(235,235,245,.58); --hair:rgba(255,255,255,.1); --fill:rgba(255,255,255,.08);
+    --acc:#F26B1D; --acc-ink:#FF8A4C; --acc-soft:rgba(242,107,29,.2); --acc-rgb:242,107,29;
+    --amber:#ffb53d; --amber-ink:#FFC567; --amber-soft:rgba(255,181,61,.16); --green:#34c759; --green-ink:#30D158; --red:#ff3b30; --red-ink:#FF6B61;
+    --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display",system-ui,"Segoe UI",Roboto,sans-serif;
+    --display:-apple-system,BlinkMacSystemFont,"SF Pro Display",system-ui,"Segoe UI",Roboto,sans-serif;
+    --mono:"SF Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; --ease:cubic-bezier(.2,.8,.2,1); }
+  .wallpaper { position:fixed; inset:0; z-index:-1; overflow:hidden; background:radial-gradient(120% 90% at 50% 0%,#17131a 0%,#0F0E15 60%); }
+  .wallpaper i { position:absolute; display:block; border-radius:50%; }
+  .wallpaper .b1 { width:62vw; height:54vw; left:-16vw; top:-20vw; background:radial-gradient(closest-side,rgba(242,107,29,.17),rgba(242,107,29,0)); }
+  .wallpaper .b2 { width:46vw; height:40vw; left:30vw; top:-18vw; background:radial-gradient(closest-side,rgba(255,170,60,.10),rgba(255,170,60,0)); }
+  .wallpaper .b3 { width:54vw; height:50vw; right:-18vw; top:14vh; background:radial-gradient(closest-side,rgba(10,132,255,.10),rgba(10,132,255,0)); }
+  .wallpaper .b4 { width:56vw; height:46vw; left:2vw; bottom:-24vw; background:radial-gradient(closest-side,rgba(140,100,255,.13),rgba(140,100,255,0)); }
+  .glass { position:relative; background:linear-gradient(180deg,rgba(255,255,255,.11),rgba(255,255,255,.045)); -webkit-backdrop-filter:blur(34px) saturate(1.4); backdrop-filter:blur(34px) saturate(1.4);
+    box-shadow:0 0 0 1px rgba(255,255,255,.13),0 1px 2px rgba(0,0,0,.3),0 24px 60px -28px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.07); }
+  .glass::before { content:""; position:absolute; inset:0; border-radius:inherit; padding:1px; pointer-events:none;
+    background:linear-gradient(135deg,rgba(255,255,255,.2) 0%,rgba(255,255,255,.05) 22%,rgba(255,255,255,0) 45%,rgba(255,255,255,0) 65%,rgba(255,255,255,.04) 88%,rgba(255,255,255,.12) 100%);
+    -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0); -webkit-mask-composite:xor; mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0); }
+  .appicon { flex:none; width:44px; height:44px; border-radius:12px; display:grid; place-items:center; color:#fff; background:linear-gradient(160deg,#ff9a5c 0%,#F26B1D 55%,#d9540c 100%);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -1px 0 rgba(150,50,0,.25),0 4px 10px -3px rgba(230,100,20,.5); }
+  .appicon svg { width:26px; height:26px; }
+
+
+  /* La mesa usa el vidrio con letra de proyección (≥ 40 px). */
+  :root { --fondo:#0F0E15; --texto:var(--ink); --suave:var(--ink-2); --naranjo:var(--acc-ink); --verde:var(--green-ink); --ambar:var(--amber-ink); --rojo:var(--red-ink); --borde:var(--hair); }
   * { box-sizing:border-box; margin:0; }
   html, body { width:100%; height:100%; background:#000; overflow:hidden; }
-  body { color:var(--texto); font:40px/1.2 -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; }
-  #escenario { position:absolute; left:0; top:0; width:1920px; height:1080px; background:var(--fondo); transform-origin:0 0; }
-  .caja { position:absolute; background:var(--panel); border:2px solid var(--borde); border-radius:22px; overflow:hidden; }
-  .rot { color:var(--suave); font-size:40px; }
+  body { color:var(--ink); font:40px/1.2 var(--font); -webkit-font-smoothing:antialiased; }
+  #escenario { position:absolute; left:0; top:0; width:1920px; height:1080px; transform-origin:0 0; overflow:hidden; background:#0F0E15; }
+  #escenario .wallpaper { position:absolute; }
+  .caja { position:absolute; border-radius:32px; overflow:hidden; }
+  .rot { color:var(--ink-2); font-size:40px; }
 
   #barra { position:absolute; left:40px; top:18px; width:1840px; height:72px; display:flex; align-items:center; gap:28px; white-space:nowrap; }
-  #barra h1 { font-size:56px; font-weight:900; color:var(--naranjo); letter-spacing:.5px; }
+  #barra h1 { font:700 56px/1 var(--display); color:var(--ink); letter-spacing:-.02em; }
+  #barra .appicon { width:64px; height:64px; border-radius:16px; } #barra .appicon svg { width:38px; height:38px; }
   #barra .der { margin-left:auto; }
-  #aviso { position:absolute; left:40px; top:100px; width:1840px; height:72px; display:grid; place-items:center; border-radius:999px; border:3px solid var(--verde); color:var(--verde); font-weight:700; white-space:nowrap; }
+  #aviso { position:absolute; left:40px; top:100px; width:1840px; height:72px; display:grid; place-items:center; border-radius:999px; color:var(--green-ink); background:rgba(52,199,89,.12); box-shadow:inset 0 0 0 2px rgba(52,199,89,.45); font-weight:650; white-space:nowrap; }
 
   /* Teléfono 9:16: queda vacío y negro para poner encima QuickTime o scrcpy. */
-  #telefono { left:40px; top:200px; width:461px; height:819px; background:#000; border:3px dashed var(--borde); display:grid; place-items:center; text-align:center; }
-  #telefono span { color:#3b4f66; padding:0 40px; }
+  #telefono { left:40px; top:200px; width:461px; height:819px; background:#000; box-shadow:inset 0 0 0 2px rgba(255,255,255,.14); display:grid; place-items:center; text-align:center; }
+  #telefono span { color:rgba(235,235,245,.3); padding:0 40px; }
 
   #centro { left:541px; top:200px; width:859px; height:650px; display:flex; flex-direction:column; }
-  #escena { padding:18px 28px 10px; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #escena { padding:20px 30px 10px; font:650 40px/1.2 var(--display); letter-spacing:-.015em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   #escena .n { color:var(--naranjo); }
   #vista { flex:1; display:grid; place-items:center; padding:10px 24px; min-height:0; }
-  #vista img { max-width:100%; max-height:100%; background:#fff; border-radius:10px; }
-  #vista .tarjeta { width:100%; padding:28px; border-radius:18px; background:#1b2c40; font-size:40px; line-height:1.25; white-space:pre-line; max-height:100%; overflow:hidden; }
-  #vista .alerta { background:#3a1414; border:3px solid var(--rojo); }
-  #vista .vacio { color:#3b4f66; text-align:center; }
+  #vista img { max-width:100%; max-height:100%; background:#fff; border-radius:18px; }
+  #vista .tarjeta { width:100%; padding:30px; border-radius:24px; background:rgba(255,255,255,.07); box-shadow:inset 0 0 0 1px rgba(255,255,255,.1); font-size:40px; line-height:1.25; white-space:pre-line; max-height:100%; overflow:hidden; }
+  #vista .alerta { background:rgba(255,59,48,.14); box-shadow:inset 0 0 0 2px rgba(255,107,97,.55); }
+  #vista .vacio { color:rgba(235,235,245,.3); text-align:center; }
   #pie { padding:8px 28px 18px; color:var(--suave); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 
   #derecha { left:1430px; top:200px; width:450px; height:650px; display:flex; flex-direction:column; padding:24px 28px; gap:14px; }
-  #crono { font-size:150px; font-weight:900; line-height:1; font-variant-numeric:tabular-nums; letter-spacing:-3px; }
+  #crono { font:700 150px/1 var(--display); font-variant-numeric:tabular-nums; line-height:1; font-variant-numeric:tabular-nums; letter-spacing:-3px; }
   #crono small { font-size:60px; letter-spacing:0; }
   #crono.corre { color:var(--ambar); } #crono.ok { color:var(--verde); } #crono.lento { color:var(--rojo); }
-  #voz { font-weight:700; overflow:hidden; flex:1; }
+  #voz { font:650 40px/1.2 var(--display); letter-spacing:-.01em; overflow:hidden; flex:1; }
 
   #franja { left:541px; top:880px; width:1339px; height:139px; display:grid; grid-template-columns:420px 420px 250px 245px; }
-  #franja > div { padding:14px 24px; border-right:2px solid var(--borde); display:flex; flex-direction:column; justify-content:center; overflow:hidden; }
+  #franja > div { padding:14px 26px; border-right:1px solid var(--hair); display:flex; flex-direction:column; justify-content:center; overflow:hidden; }
   #franja > div:last-child { border-right:0; }
-  #franja b { font-size:46px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #franja b { font:650 46px/1.15 var(--display); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .si { color:var(--verde); } .no { color:var(--rojo); } .med { color:var(--ambar); }
 </style>
 </head>
 <body>
 <div id="escenario">
+  <div class="wallpaper" aria-hidden="true"><i class="b1"></i><i class="b2"></i><i class="b3"></i><i class="b4"></i></div>
   <div id="barra">
+    <span class="appicon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 4v16M8 8v8M16 7v10M4 11v2M20 10v4"/></svg></span>
     <h1>Alertín</h1>
     <span class="rot">Agente de obra</span>
     <span class="rot der">Obra demo · datos ficticios</span>
@@ -57,20 +86,20 @@
 
   <div class="caja" id="telefono"><span>Teléfono<br>(QuickTime o scrcpy encima)</span></div>
 
-  <div class="caja" id="centro">
+  <div class="caja glass" id="centro">
     <div id="escena"><span class="n">·</span> Esperando la primera escena</div>
     <div id="vista"><div class="vacio">Aquí sale la lámina<br>o el mensaje de cada acción</div></div>
     <div id="pie">—</div>
   </div>
 
-  <div class="caja" id="derecha">
+  <div class="caja glass" id="derecha">
     <div class="rot">Reporte → acción</div>
     <div id="crono">0.0<small> s</small></div>
     <div class="rot">Alertín dijo</div>
     <div id="voz">—</div>
   </div>
 
-  <div class="caja" id="franja">
+  <div class="caja glass" id="franja">
     <div><span class="rot">Tarjeta</span><b id="fTarjeta" class="no">sin tarjeta</b></div>
     <div><span class="rot">Cargo</span><b id="fCargo">—</b></div>
     <div><span class="rot">Botón</span><b id="fBoton">suelto</b></div>
