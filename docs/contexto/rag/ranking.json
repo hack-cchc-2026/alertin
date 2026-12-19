@@ -1,5 +1,5 @@
 {
-  "_nota": "Autoridad de cada documento para programar el firmware (19-dic-2026). Gana la primera regla que calza. estado: vigente | parcial | reemplazado | archivo | codigo. autoridad: 0 a 1; el buscador multiplica el puntaje por ella. Si un documento choca con uno más nuevo, baja aquí; no se borra.",
+  "_nota": "Autoridad de cada documento para programar el firmware y la plataforma (19-dic-2026). Gana la primera regla que calza. estado: vigente | parcial | reemplazado | archivo | codigo. autoridad: 0 a 1; el buscador multiplica el puntaje por ella. Si un documento choca con uno más nuevo, baja aquí; no se borra.",
   "peso_sin_clasificar": 0.5,
   "estados_con_aviso": [
     "reemplazado",
@@ -30,7 +30,18 @@
     "software/agente/servidor/src/servidor.mjs",
     "software/agente/servidor/src/pasarela.mjs",
     "software/agente/servidor/src/config.mjs",
-    "software/agente/whatsapp/bot.mjs"
+    "software/agente/whatsapp/bot.mjs",
+    "software/plataforma/backend/supabase/migrations/0001_esquema.sql",
+    "software/plataforma/backend/supabase/migrations/0002_rls.sql",
+    "software/plataforma/backend/supabase/migrations/0003_modulo.sql",
+    "software/plataforma/backend/pruebas/rls.test.mjs",
+    "software/plataforma/backend/scripts/generar_seed.py",
+    "software/plataforma/app/src/components/Monitor.tsx",
+    "software/plataforma/app/src/components/Franja.tsx",
+    "software/plataforma/app/src/lib/tipos.ts",
+    "software/plataforma/app/src/lib/datos.ts",
+    "software/plataforma/app/src/lib/ejemplo.ts",
+    "software/plataforma/app/src/lib/modulo.ts"
   ],
   "documentos": [
     {
@@ -253,6 +264,60 @@
       "estado": "parcial",
       "autoridad": 0.5,
       "motivo": "Qué se declaró como previo"
+    },
+    {
+      "ruta": "software/plataforma/CONTEXTO.md",
+      "estado": "vigente",
+      "autoridad": 1.0,
+      "motivo": "Resumen citado y verificado de la plataforma (web y Supabase)"
+    },
+    {
+      "ruta": "software/plataforma/CLAUDE.md",
+      "estado": "vigente",
+      "autoridad": 0.95,
+      "motivo": "Reglas para programar la plataforma"
+    },
+    {
+      "ruta": "software/plataforma/backend/supabase/migrations/*.sql",
+      "estado": "codigo",
+      "autoridad": 0.9,
+      "motivo": "Esquema y permisos reales de la base; la migración con número mayor manda"
+    },
+    {
+      "ruta": "software/plataforma/backend/README.md",
+      "estado": "vigente",
+      "autoridad": 0.9,
+      "motivo": "Tablas, protecciones y contrato de escritura del agente"
+    },
+    {
+      "ruta": "software/plataforma/app/README.md",
+      "estado": "vigente",
+      "autoridad": 0.85,
+      "motivo": "Rutas de la app, modo ejemplo y despliegue"
+    },
+    {
+      "ruta": "software/plataforma/README.md",
+      "estado": "vigente",
+      "autoridad": 0.8,
+      "motivo": "Mapa de la plataforma y cómo encaja con el agente"
+    },
+    {
+      "ruta": "software/plataforma/app/src/**",
+      "estado": "codigo",
+      "autoridad": 0.8,
+      "motivo": "App web del evento (monitor, bitácora, propuestas)"
+    },
+    {
+      "ruta": "software/plataforma/backend/**",
+      "estado": "codigo",
+      "autoridad": 0.7,
+      "motivo": "Pruebas de permisos y generador de la semilla"
+    },
+    {
+      "ruta": "software/plataforma/frontend/**",
+      "estado": "parcial",
+      "autoridad": 0.3,
+      "motivo": "Consola de conectores estática: trabajo previo al 18-dic, sigue publicada"
     },
     {
       "ruta": "software/**",
