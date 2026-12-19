@@ -33,6 +33,11 @@
   .ok { color:var(--verde); } .aviso { color:var(--ambar); } .error { color:var(--rojo); } .accion { color:#7cc4ff; } .voz { color:#fff; font-weight:700; }
   #conexion { font-size:14px; color:var(--suave); }
   footer { padding:0 24px 18px; color:var(--suave); font-size:14px; }
+  #conectores .con { display:flex; justify-content:space-between; gap:8px; padding:5px 0; border-bottom:1px solid #1e2f42; font-size:16px; }
+  #conectores .con small { color:var(--suave); display:block; font-size:13px; }
+  #conectores .prep { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+  #conectores .prep span { font-size:13px; padding:3px 9px; border-radius:999px; border:1px dashed var(--borde); color:var(--suave); }
+  .chip.por_conectar { border-style:dashed; color:var(--suave); }
 </style>
 </head>
 <body>
@@ -50,6 +55,7 @@
         <button data-tarjeta="maestro">🪪 Maestro</button>
         <button data-tarjeta="capataz">🪪 Capataz</button>
         <button data-tarjeta="administrador">🪪 Administradora</button>
+        <button data-tarjeta="jefe_terreno">🪪 Jefe de terreno</button>
         <button data-tarjeta="revocada">🚫 Revocada</button>
       </div>
     </section>
@@ -62,7 +68,16 @@
       <button class="caso" data-caso="3b"><span class="n">3b</span><span>Canal grúa → llamada (alternativa)<small>«Ojo, hay viento… la carga está pendulando»</small></span></button>
       <button class="caso" data-caso="4"><span class="n">4</span><span>Capataz pregunta un costo → no<small>«¿Cuánto cuesta la partida de moldaje?»</small></span></button>
       <button class="caso" data-caso="4b"><span class="n">4b</span><span>Administradora, misma pregunta → WhatsApp<small>«¿Cuánto cuesta la partida de moldaje?»</small></span></button>
+      <button class="caso" data-caso="5"><span class="n">5</span><span>Anotar el plano (plataforma BIM)<small>Jefe de terreno: «anotación en la S01, cruce eje C con eje 4: se actualizaron las medidas»</small></span></button>
+      <button class="caso" data-caso="5b"><span class="n">5b</span><span>Maestro intenta anotar → no<small>La pasarela no le ofrece la herramienta</small></span></button>
+      <button class="caso" data-caso="6"><span class="n">6</span><span>Borrador a Fabián (Gmail)<small>«prepara un correo a Fabián diciéndole que tiene que detener la faena del S-1…»</small></span></button>
+      <button class="caso" data-caso="7"><span class="n">7</span><span>Acta en Drive<small>«¿qué dice el acta de la última reunión de coordinación sobre el S-1?»</small></span></button>
       <button class="caso" data-caso="fumando"><span class="n">+</span><span>Reporte desde el módulo<small>Maestro: «Están fumando en la zona de acopio»</small></span></button>
+    </section>
+    <section id="conectores">
+      <h2>Conectores</h2>
+      <div id="reales">—</div>
+      <div class="prep" id="preparados"></div>
     </section>
     <section>
       <h2>A mano</h2>
@@ -98,7 +113,7 @@ async function estado() {
   const s = e.servicios;
   const chip = (n, m) => `<span class="chip ${m}">${n}: ${m}</span>`;
   $('#chips').innerHTML = `<span class="chip">motor: ${esc(s.motor)}${s.motor === 'claude' ? ' · ' + esc(s.modelo) : ''}</span>` +
-    chip('WhatsApp', s.whatsapp) + chip('llamada', s.llamada) + chip('voz', s.voz) + chip('correo', s.correo) +
+    chip('WhatsApp', s.whatsapp) + chip('llamada', s.llamada) + chip('voz', s.voz) + chip('correo', s.correo) + chip('BIM', s.bim) + chip('Drive', s.drive) +
     `<span class="chip ${s.url_publica === 'definida' ? 'real' : 'simulado'}">URL pública: ${s.url_publica}</span>`;
   const t = e.turnos.PANEL;
   if (t) pintarTurno(t.nombre, t.cargo, t.obra);
@@ -148,7 +163,12 @@ ev.onmessage = (m) => {
   if (e.imagen) medio(`<figure style="margin:0"><img src="${esc(e.imagen)}" alt="lámina"><figcaption>${esc(e.imagen.split('/').pop())} · WhatsApp ${esc(e.modo)}</figcaption></figure>`);
   if (e.audio) medio(`<div>📞 Voz de la llamada<br><audio controls src="${esc(e.audio)}"></audio></div>`);
 };
-estado(); setInterval(estado, 10000);
+async function conectores() {
+  const c = await (await fetch('/conectores')).json();
+  $('#reales').innerHTML = c.reales.map((x) => `<div class="con"><span>${esc(x.nombre)}<small>${esc(x.faltan.length ? 'faltan: ' + x.faltan.join(', ') : (x.respaldo ? 'respaldo: ' + x.respaldo : ''))}</small></span><span class="chip ${esc(x.modo)}">${esc(x.modo)}</span></div>`).join('');
+  $('#preparados').innerHTML = c.preparados.map((x) => `<span title="${esc(x.categoria)}">${esc(x.nombre)} · por conectar</span>`).join('');
+}
+estado(); setInterval(estado, 10000); conectores(); setInterval(conectores, 30000);
 </script>
 </body>
 </html>
