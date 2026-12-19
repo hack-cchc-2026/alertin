@@ -30,6 +30,7 @@ function contenido(e) {
     const turnos = (e.transcripcion || []).map((t) => `[${hora(t.seg)}] ${t.quien === 'Alertín' ? 'Alertín' : 'Persona'}: ${t.texto}`).join('\n');
     return `${cab}\n${turnos}${e.resumen ? `\n\nResumen: ${e.resumen}` : ''}`;
   }
+  if (e.tipo === 'alerta' && e.historial) return e.texto;
   if (e.tipo === 'alerta') return `🚨 Alerta${e.canal_radio ? ` (${e.canal_radio})` : ''}${e.hora ? ` · ${e.hora}` : ''}: ${e.texto} · llamada ${typeof e.llamada === 'string' ? 'hecha' : 'no hecha'} · WhatsApp ${e.whatsapp === 'enviado' ? 'enviado' : 'no enviado'}`;
   if (e.tipo === 'audio') return `🎙️ (audio transcrito) ${e.texto}`;
   if (e.tipo === 'plano') return `🗺️ ${e.texto}`;

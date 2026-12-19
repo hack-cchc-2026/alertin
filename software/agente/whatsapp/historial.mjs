@@ -18,7 +18,7 @@ while (url) {
     if (m.from !== de && m.to !== de) continue;
     const entra = m.to === de, t = tel(entra ? m.from : m.to), per = personas[t];
     out.push({ ts: new Date(m.date_created).toISOString(), canal: 'whatsapp', dir: entra ? 'entra' : 'sale', tel: t, nombre: per?.nombre || '', cargo: per?.cargo || 'visitante',
-      tipo: Number(m.num_media) > 0 ? (entra ? 'adjunto' : 'plano') : 'texto', texto: m.body || '', estado: m.status, error: m.error_code, sid: m.sid, historial: true });
+      tipo: !entra && /^🚨 Alerta de Alertín/.test(m.body || '') ? 'alerta' : Number(m.num_media) > 0 ? (entra ? 'adjunto' : 'plano') : 'texto', texto: m.body || '', estado: m.status, error: m.error_code, sid: m.sid, historial: true });
   }
   url = j.next_page_uri ? `https://api.twilio.com${j.next_page_uri}` : null;
 }
