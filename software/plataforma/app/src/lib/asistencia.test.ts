@@ -1,0 +1,92 @@
+// npm test · API de asistencia (datos de ejemplo)
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { buscarPersona, responderAsistencia, tokenCorrecto } from './asistencia.ts';
+import { rutaInterna, puedeVer, rolValido } from './demo/roles.ts';
+
+const TOKEN = 'token-de-prueba-123';
+const q = (s: string) => new URLSearchParams(s);
+const ok = `Bearer ${TOKEN}`;
+
+test('sin variable de entorno responde 503', () => {
+  assert.equal(responderAsistencia(q('obra=CCHC&persona=camila'), ok, undefined).status, 503);
+  assert.equal(responderAsistencia(q('obra=CCHC&persona=camila'), ok, '').status, 503);
+});
+
+test('token faltante o erróneo responde 401', () => {
+  assert.equal(responderAsistencia(q('obra=CCHC&persona=camila'), null, TOKEN).status, 401);
+  assert.equal(responderAsistencia(q('obra=CCHC&persona=camila'), 'Bearer otro', TOKEN).status, 401);
+  assert.equal(responderAsistencia(q('obra=CCHC&persona=camila'), TOKEN, TOKEN).status, 401); // sin «Bearer »
+  assert.equal(tokenCorrecto(`Bearer ${TOKEN}x`, TOKEN), false);
+});
+
+test('token correcto: una persona, con el contrato exacto y sin RUT', () => {
+  const r = responderAsistencia(q('obra=CCHC&persona=Camila Rojas'), ok, TOKEN);
+  assert.equal(r.status, 200);
+  assert.deepEqual(r.body, {
+    ficticio: true, obra: 'CCHC', persona: 'Camila Rojas', cargo: 'administradora de obra', presente: true,
+    hora_entrada: '07:42', fuente: 'control de acceso (datos de ejemplo)',
+  });
+  assert.equal(JSON.stringify(r.body).toLowerCase().includes('rut'), false);
+});
+
+test('mismo dato que el respaldo del agente (asistencia-demo.json)', () => {
+  const esperado: [string, string, boolean, string | null][] = [
+    ['Pedro Soto', 'capataz de moldaje', true, '07:42'],
+    ['Andrés Soto', 'jefe de terreno', true, '07:15'],
+    ['Luis Paredes', 'capataz de enfierradura', true, '07:38'],
+    ['Rosa Díaz', 'maestra de enfierradura', true, '07:51'],
+    ['Jorge Muñoz', 'bodeguero', false, null],
+    ['Martina Leiva', 'practicante', true, '08:30'],
+  ];
+  for (const [persona, cargo, presente, hora] of esperado) {
+    const r = responderAsistencia(q(`obra=CCHC&persona=${encodeURIComponent(persona.toUpperCase())}`), ok, TOKEN);
+    assert.equal(r.status, 200, persona);
+    assert.deepEqual(r.body, { ficticio: true, obra: 'CCHC', persona, cargo, presente, hora_entrada: hora, fuente: 'control de acceso (datos de ejemplo)' });
+  }
+  // «andres soto» sin tilde encuentra a Andrés Soto; «soto» solo es ambiguo.
+  assert.equal(responderAsistencia(q('obra=CCHC&persona=andres soto'), ok, TOKEN).body.persona, 'Andrés Soto');
+  assert.equal(responderAsistencia(q('obra=CCHC&persona=soto'), ok, TOKEN).body.ambigua, true);
+});
+
+test('búsqueda por cargo y sin tildes', () => {
+  const r = responderAsistencia(q('obra=CCHC&persona=operador de grua'), ok, TOKEN);
+  assert.equal(r.status, 200);
+  assert.equal(r.body.persona, 'Iván Saavedra');
+});
+
+test('ausente: presente false y hora null', () => {
+  const r = responderAsistencia(q('obra=CCHC&persona=rigger'), ok, TOKEN);
+  assert.equal(r.body.presente, false);
+  assert.equal(r.body.hora_entrada, null);
+});
+
+test('búsqueda ambigua devuelve candidatos sin horas ni presencia', () => {
+  const r = responderAsistencia(q('obra=CCHC&persona=capataz'), ok, TOKEN);
+  assert.equal(r.status, 200);
+  assert.equal(r.body.ambigua, true);
+  const c = r.body.candidatos as Record<string, unknown>[];
+  assert.equal(c.length, 3);
+  for (const x of c) {
+    assert.deepEqual(Object.keys(x).sort(), ['cargo', 'persona']);
+  }
+});
+
+test('obra desconocida, texto corto o sin coincidencia', () => {
+  assert.equal(responderAsistencia(q('obra=A&persona=camila'), ok, TOKEN).status, 404);
+  assert.equal(responderAsistencia(q('obra=CCHC&persona=a'), ok, TOKEN).status, 400);
+  assert.equal(responderAsistencia(q('obra=CCHC'), ok, TOKEN).status, 400);
+  assert.equal(responderAsistencia(q('obra=CCHC&persona=zzzz'), ok, TOKEN).status, 404);
+  assert.equal(buscarPersona('').tipo, 'ninguna');
+});
+
+test('roles de demo: menú por rol y redirección solo interna', () => {
+  assert.equal(puedeVer('CAP', 'asistencia'), false);
+  assert.equal(puedeVer('AO', 'asistencia'), true);
+  assert.equal(puedeVer('GRU', 'monitor'), false);
+  assert.equal(rolValido('X'), 'AO');
+  assert.equal(rutaInterna('//evil.com'), '/');
+  assert.equal(rutaInterna('/\\evil.com'), '/');
+  assert.equal(rutaInterna('https://evil.com'), '/');
+  assert.equal(rutaInterna('/organigrama'), '/organigrama');
+});
