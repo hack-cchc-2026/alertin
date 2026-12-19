@@ -18,7 +18,7 @@ Cada hecho lleva `[alias:línea «ancla»]` (alias: ver `ALIAS` en `ctx.py`) que
 
 ## Energía y audio
 - Módulo 18650 da 5,0 V a ESP32 VIN, UDA1334A y amplificador [plano:23 «OUT+ (5.0 V)»] [plano:25 «ESP32 5V (o VIN)»]. Hoy el 5 V del módulo está desconectado: la placa va solo por USB [dec:14 «5 V del módulo»]. Sin ese 5 V, UDA1334A y PAM8403 no se alimentan hasta puentearlos al VIN [I]. Con ambos fuentes, no sin verificar [I].
-- No hay divisor de batería: `bateria_mv` no se mide; el servidor tolera que falte [mod:39 «bateria_mv || '?'»].
+- No hay divisor de batería: `bateria_mv` no se mide; el servidor tolera que falte [mod:59 «bateria_mv || '?'»].
 - Salida: UDA1334A, canal L, a PAM8403 y parlante 8 Ω 5 W, ya no audífono [plano:45 «Canal izquierdo»] [plano:48 «Parlante ZX 8Ω 5W»]. Picos del parlante pueden reiniciar la ESP32: limitar volumen y capacitor en 5 V [I].
 - I2S0 dúplex, 16 kHz, slots de 32 bits (el INMP441 entrega 24 bits) [I]. Con el parlante sonando el mic va apagado, por eco [I].
 - Capta solo con el botón apretado [claude:27 «solo capta mientras se aprieta»]. El módulo nunca transmite por radio [claude:31 «El módulo no transmite por radio»].
@@ -26,16 +26,16 @@ Cada hecho lleva `[alias:línea «ancla»]` (alias: ver `ALIAS` en `ctx.py`) que
 ## Protocolo (v1) y servidor
 - Trama binaria con CRC16, igual por USB serie (921.600 baudios) y por WebSocket [proto:3 «921.600 baudios»] [proto:20 «CRC-16/CCITT-FALSE»]. El firmware no imprime texto por ese puerto.
 - Audio PCM s16, 16 kHz, mono, hasta 960 bytes (30 ms) por trama, en las dos direcciones [proto:36 «PCM s16 little-endian, 16 kHz, mono»] [proto:51 «2 a 960 bytes»].
-- Servidor: `POST /modulo/evento` en el puerto 8790 [cfg:44 «8790»], solo desde loopback o con `DEMO_TOKEN` [srv:70 «export function esLocal»]. El puente del PC (nuestro) une ESP32 y servidor.
-- Eventos que entiende: `hola`, `estado`, `error`, `tarjeta`, `boton`, `audio_fin`, `consulta` [mod:36 «case 'hola'»]. Responde `mensajes[]` (`rol`, `led`, `acuse`) y `voz` en texto.
-- El servidor no transcribe: `audio_fin` devuelve «Todavía no transcribo audio» [mod:21 «return null»]. El puente hace la voz a texto (ElevenLabs) y manda `consulta` con `texto`; la voz de vuelta se convierte a audio en el puente.
+- Servidor: `POST /modulo/evento` en el puerto 8790 [cfg:44 «8790»], solo desde loopback o con `DEMO_TOKEN` [srv:77 «export function esLocal»]. El puente del PC (nuestro) une ESP32 y servidor.
+- Eventos que entiende: `hola`, `estado`, `error`, `tarjeta`, `boton`, `audio_fin`, `consulta` [mod:54 «case 'hola'»]. Responde `mensajes[]` (`rol`, `led`, `acuse`) y `voz` en texto.
+- El servidor no transcribe: `audio_fin` devuelve «Todavía no transcribo audio» [mod:24 «return null»]. El puente hace la voz a texto (ElevenLabs) y manda `consulta` con `texto`; la voz de vuelta se convierte a audio en el puente.
 - UID: el servidor ignora mayúsculas y separadores [pas:5 «normalizarUid»]. Tarjetas reales entran por alias en el puente, fuera de git.
-- Sin turno responde «Pasa tu tarjeta primero.» [mod:66 «Pasa tu tarjeta primero.»]. El turno vence a los 30 min [mod:7 «TURNO_MS»].
+- Sin turno responde «Pasa tu tarjeta primero.» [mod:90 «Pasa tu tarjeta primero.»]. El turno vence a los 30 min [mod:10 «TURNO_MS»].
 - Con un solo LED, el color de `led` y `rol` se traduce a patrón: azul fijo = habilitado, naranjo = parpadeo rápido, parpadeo lento = sin conexión [I].
 
 ## Tiempos
 - Acuse en menos de 1 s [claude:35 «Acuse en menos de 1 s»]. Botón suelto a primera palabra ≤ 6 s en 18 de 20 [arq:128 «≤ 6 s»].
-- El servidor corta a los 5 s con «Lo busco y te llega al WhatsApp.» (CLAUDE.md dice 4 s) [mod:70 «5000»].
+- El servidor corta a los 5 s con «Lo busco y te llega al WhatsApp.» (CLAUDE.md dice 4 s) [mod:94 «5000»].
 - Si un paso no llega en 8 s, se dispara a mano desde el panel [demo:15 «8 s»]. Respuesta por voz de 15 palabras o menos [claude:61 «15 palabras o menos»].
 
 ## Sin red (MicroSD)
