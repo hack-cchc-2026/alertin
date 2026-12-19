@@ -1,6 +1,8 @@
 import Link from 'next/link';
 import type { Obra } from '@/lib/tipos';
-import { SECCIONES, nombreRol, puedeVer, type Seccion } from '@/lib/demo/roles';
+import { SECCIONES, nodoDeRol, nombreRol, puedeVer, type Seccion } from '@/lib/demo/roles';
+import { nodo } from '@/lib/demo/obra';
+import { Avatar } from './Avatar';
 import { rolDemo } from '@/lib/demo/rol-servidor';
 import { SelectorRol } from './SelectorRol';
 import { BotonMenu, BotonTema, Velo } from './Cromo';
@@ -34,26 +36,31 @@ function Icono({ id }: { id: string }) {
   return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={ICONO[id]} /></svg>;
 }
 
+// Menú final (19-dic, feedback del administrador de obra). Asistencia, Franja, Bitácora, Consola, Comunicaciones y Obra
+// salen del menú (las rutas siguen): la asistencia la cubre Dispositivos (cada dispositivo tiene su persona).
+const MENU: Seccion[] = ['monitor', 'propuestas', 'organigrama', 'dispositivos', 'conectores', 'automatizaciones'];
+
+// «Obra Sede CChC (demo)» → «Sede CChC».
+const obraCorta = (nombre: string) => nombre.replace(/^Obra\s+/i, '').replace(/\s*\(demo\)\s*$/i, '');
+
 export async function Encabezado({ activo, modo, obra, obras, correo }: Props) {
   const rol = await rolDemo();
   const porDefecto = obras[0]?.id === obra.id && modo === 'ejemplo';
   const conObra = (ruta: string) => (porDefecto ? ruta : `${ruta}?obra=${encodeURIComponent(obra.id)}`);
-  const visibles = SECCIONES.filter((s) => puedeVer(rol, s.id));
-  const principales = visibles.filter((s) => s.principal);
-  const otras = visibles.filter((s) => !s.principal);
+  const menu = MENU.map((id) => SECCIONES.find((s) => s.id === id)!).filter((s) => puedeVer(rol, s.id));
   const otrasObras = obras.filter((o) => o.id !== obra.id);
-  const iniciales = nombreRol(rol).split(' ').filter((p) => p.length > 2).slice(0, 2).map((p) => p[0]).join('').toUpperCase();
+  // Quién entra: la persona del organigrama demo que tiene ese cargo (el administrador de obra es Rodrigo Requena).
+  const yo = nodo(nodoDeRol(rol));
+  const nombreYo = yo?.nombre ?? nombreRol(rol);
+  const cargoYo = yo?.cargo ?? nombreRol(rol);
 
-  const obraYRol = (
-    <>
-      <span className="al-obra">
-        <span className="al-obra-nombre">{obra.nombre}</span>
-        {otrasObras.map((o) => (
-          <Link key={o.id} className="al-obra-otra" href={`/?obra=${encodeURIComponent(o.id)}`}>{o.nombre}{o.estado === 'pasada' ? ' (pasada)' : ''}</Link>
-        ))}
-      </span>
-      <SelectorRol rol={rol} />
-    </>
+  const obraSel = (
+    <span className="al-obra">
+      <span className="al-obra-corta" title={obra.nombre}>{obraCorta(obra.nombre)}</span>
+      {otrasObras.map((o) => (
+        <Link key={o.id} className="al-obra-otra" href={`/?obra=${encodeURIComponent(o.id)}`}>{obraCorta(o.nombre)}</Link>
+      ))}
+    </span>
   );
 
   return (
@@ -63,51 +70,43 @@ export async function Encabezado({ activo, modo, obra, obras, correo }: Props) {
           <BotonMenu />
           <Link href={conObra('/')} className="g-top__brand al-marca-movil"><span className="marca-punto" aria-hidden />Alertín</Link>
         </div>
-        <div className="al-pildora">{obraYRol}</div>
+        <div className="al-pildora">{obraSel}</div>
         <div className="g-top__acts">
-          {modo === 'ejemplo' ? (
-            <span className="g-est is-warn al-ejemplo" role="status" title="Supabase sin configurar: ver software/plataforma/app/README.md">
-              <span className="al-ejemplo-largo">Modo ejemplo · datos ficticios</span><span className="al-ejemplo-corto">Ejemplo</span>
-            </span>
-          ) : null}
           <BotonTema />
-          {correo ? (
-            <form action="/salir" method="post" className="al-salir">
-              <button className="g-btn g-btn--sm" type="submit" title={correo}>Salir</button>
-            </form>
-          ) : null}
+          <details className="al-yo">
+            <summary aria-label={`${nombreYo}, ${cargoYo}`} title={correo ?? undefined}>
+              <Avatar nombre={nombreYo} area={yo?.area ?? 'mando'} foto={yo?.foto} tam={34} />
+              <span className="al-yo-txt"><b>{nombreYo}</b><span>{cargoYo}</span></span>
+            </summary>
+            <div className="al-yo-menu">
+              <SelectorRol rol={rol} />
+              {correo ? (
+                <form action="/salir" method="post" className="al-salir">
+                  <button className="g-btn g-btn--sm" type="submit" title={correo}>Salir</button>
+                </form>
+              ) : null}
+            </div>
+          </details>
         </div>
       </header>
 
       <div className="al-luz" aria-hidden />
       <aside className="g-side al-side" id="al-side" data-open="false" aria-label="Menú">
         <Link href={conObra('/')} className="g-side__brand"><span className="marca-punto" aria-hidden /><b>Alertín</b></Link>
-        <div className="al-side-movil">{obraYRol}</div>
+        <div className="al-side-movil">{obraSel}</div>
         <nav className="g-nav" aria-label="Secciones">
-          {principales.map((s) => (
+          {menu.map((s) => (
             <Link key={s.id} href={conObra(s.ruta)} className="g-nav__i" aria-current={s.id === activo ? 'page' : undefined}>
               <Icono id={s.id} /><span>{s.nombre}</span>
             </Link>
           ))}
-          <hr className="g-nav__sep" />
-          <p className="g-nav__t">Más</p>
-          {otras.map((s) => (
-            <Link key={s.id} href={conObra(s.ruta)} className="g-nav__i" aria-current={s.id === activo ? 'page' : undefined}>
-              <Icono id={s.id} /><span>{s.nombre}</span>
-            </Link>
-          ))}
-          <a href="/conectores" className="g-nav__i"><Icono id="consola" /><span>Consola</span></a>
           <a href="/onboarding" className="g-nav__i"><Icono id="onboarding" /><span>Onboarding</span></a>
         </nav>
-        <div className="g-me">
-          <span className="g-av" aria-hidden>{iniciales}</span>
-          <div><b>{nombreRol(rol)}</b><span>Vista de demo: no da acceso real</span></div>
-        </div>
       </aside>
       <Velo />
 
       {obra.pausada ? (
-        <div className="franja-pausa" role="status">Alertín está en pausa en esta obra: no responde por radio ni WhatsApp.</div>
+        <div className="franja-pausa" role="status">Alertín está en pausa en esta obra.</div>
       ) : null}
     </>
   );

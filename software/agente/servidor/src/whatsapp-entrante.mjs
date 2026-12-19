@@ -18,6 +18,7 @@ import { enSegundoPlano } from './segundo-plano.mjs';
 import { anotarTurno } from './memoria/conversacion.mjs';
 import { conversar } from './conversacion.mjs';
 import { vaciarBitacora } from './bitacora.mjs';
+import { registrarTurno } from './conversaciones.mjs';
 
 const LIMITE_MS = 8_000; // Twilio corta a los 15 s: pasado esto se manda un acuse y la respuesta sale después por la API
 export const ACUSE_LENTO = 'Lo estoy revisando. Te respondo aquí en un momento.';
@@ -63,6 +64,7 @@ function recordar(ctx, usuario, mensajes, tipo) {
   if (tipo === 'dotacion_asistencia') { usuario = 'consulta de asistencia · 1 persona'; mensajes = mensajes.map((m) => ({ ...m, texto: m.redactar || 'asistencia · 1 persona' })); }
   const alertin = mensajes.map((m) => m.texto || '').filter(Boolean).join('\n');
   guardarJsonl('conversaciones.jsonl', { canal: 'whatsapp', de: enmascarar(ctx.telefono), cargo: ctx.cargo, obra: ctx.obra_id, tipo: tipo || null, entra: String(usuario || '').slice(0, 500), sale: alertin.slice(0, 500), planos: mensajes.filter((m) => m.media).length });
+  registrarTurno({ canal: 'whatsapp', quien: { nombre: ctx.nombre, cargo: ctx.cargo_nombre }, pregunta: usuario, respuesta: alertin, acciones: mensajes.some((m) => m.media) ? [{ herramienta: 'whatsapp.enviar', media: true }] : [] });
   enSegundoPlano(anotarTurno(ctx, { usuario, alertin, tipo }));
 }
 
