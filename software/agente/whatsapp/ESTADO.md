@@ -35,7 +35,7 @@ Archivos fuera del repo (en `.gitignore`): `.env`, `personas.local.json`, `plano
 `pilares.json`, `marcas/`), `registro/`.
 
 Para regenerar los planos y los pilares desde el modelo: `preparar_planos_bim.py` y `extraer_pilares.py`
-(IfcOpenShell 0.9 + Pillow).
+(IfcOpenShell 0.9 + Pillow), con `MODELO_SEDE_DIR` (carpeta del modelo) y `REEMPLAZOS_JSON` (textos del rótulo de origen → rótulo del equipo), ambos fuera del repo.
 
 ## Pendiente, en orden
 

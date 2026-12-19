@@ -4,18 +4,15 @@
 import json, os, subprocess, sys, pathlib
 SRC = pathlib.Path(sys.argv[1]); OUT = pathlib.Path(sys.argv[2]); TMP = pathlib.Path(sys.argv[3])
 BRAVE = '/Applications/Brave Browser.app/Contents/MacOS/Brave Browser'
-REEMPLAZOS = [
-  ('Generador Metabuild BIM', 'Equipo Alertín'),
-  ('Meta Build City SpA · bim.metabuild.city', 'Equipo Alertín · Hack CChC 2026'),
-  ('METABUILD BIM', 'ALERTÍN · PLANOS DE LA OBRA'),
-  ('Reconstruido por Meta Build City desde', 'Reconstruido por el equipo Alertín desde'),
-]
+# Los textos del rótulo de origen se reemplazan por los del equipo. La lista vive fuera del repo
+# (REEMPLAZOS_JSON: [["texto de origen", "texto Alertín"], ...]) para no nombrar marcas de terceros aquí.
+REEMPLAZOS = json.loads(open(os.environ['REEMPLAZOS_JSON'], encoding='utf-8').read())
 man = json.load(open(SRC / 'manifiesto.json'))
 cat = {}
 for p in man['pisos']:
     svg = (SRC / f"{p['id']}.svg").read_text(encoding='utf-8')
     for a, b in REEMPLAZOS: svg = svg.replace(a, b)
-    if any(x in svg.lower() for x in ['metabuild', 'meta build']): sys.exit(f"marca en {p['id']}")
+    if any(a.lower() in svg.lower() for a, _ in REEMPLAZOS): sys.exit(f"quedó un texto de origen en {p['id']}")
     (TMP / f"{p['id']}.svg").write_text(svg, encoding='utf-8')
     html = TMP / f"{p['id']}.html"
     html.write_text(f'<html><body style="margin:0;background:#fff"><img src="{p["id"]}.svg" style="width:2800px;height:1978px;display:block"></body></html>')
