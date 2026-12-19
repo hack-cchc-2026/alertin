@@ -7,8 +7,8 @@
 // PLATAFORMA: si app.alertin.cl todavía no apunta a Vercel, pon la URL del deploy.
 // WHATSAPP: número en formato internacional sin «+» ni espacios (ej. 569XXXXXXXX). Vacío = no se muestra.
 window.ALERTIN={
- PLATAFORMA:'https://app.alertin.cl/onboarding',
- PLATAFORMA_INICIO:'https://app.alertin.cl',
+ PLATAFORMA:'https://alertin-agente.vercel.app/portal',
+ PLATAFORMA_INICIO:'https://alertin-agente.vercel.app/portal',
  CONECTORES:'https://conectores.alertin.cl',
  PORTAL:'https://alertin-agente.vercel.app/portal',
  WHATSAPP:'',
@@ -369,7 +369,7 @@ body.presentar #ayuda{display:block}
 <body>
 <script>{const q=new URLSearchParams(location.search);if(q.has('presentar'))document.body.classList.add('presentar','cine-on')}</script>
 <a id="marca" href="#inicio" aria-label="Alertín, inicio"><i><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="24" cy="38" r="7" fill="#120d09"/><path d="M34 30a12 12 0 0 1 0 16M40 22a21 21 0 0 1 0 32" stroke="#120d09" stroke-width="6" fill="none" stroke-linecap="round"/></svg></i>Alertín</a>
-<a id="entrar" href="https://app.alertin.cl/onboarding" rel="noopener">Entrar a la plataforma<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4l4 4-4 4" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+<a id="entrar" href="https://alertin-agente.vercel.app/portal" rel="noopener">Entrar a la plataforma<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4l4 4-4 4" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
 <div id="pista" aria-hidden="true"><span></span>Desliza</div>
 <canvas id="fondo"></canvas>
 <div class="grano"></div>
@@ -660,7 +660,7 @@ body.presentar #ayuda{display:block}
   <h2 class="a" style="--d:1">Todo <span class="or">Alertín</span>,<br>en un lugar.</h2>
   <p class="sub a" style="--d:2">Entra con tu cuenta de Google, acepta el consentimiento y conecta tus herramientas.</p>
   <nav class="hub" aria-label="Accesos de Alertín">
-   <a class="glass prin a" style="--d:3" data-k="PLATAFORMA" href="https://app.alertin.cl/onboarding" rel="noopener"><em>Empieza aquí</em><b>Plataforma</b><small>Organigrama de la obra, dispositivos, permisos y registro de lo que hace el agente.</small></a>
+   <a class="glass prin a" style="--d:3" data-k="PLATAFORMA" href="https://alertin-agente.vercel.app/portal" rel="noopener"><em>Empieza aquí</em><b>Plataforma</b><small>Organigrama de la obra, dispositivos, permisos y registro de lo que hace el agente.</small></a>
    <a class="glass a" style="--d:4" data-k="CONECTORES" href="https://conectores.alertin.cl" rel="noopener"><em>Integraciones</em><b>Conectores</b><small>Drive, Gmail, Calendar, planos y las herramientas que ya usa la obra.</small></a>
    <a class="glass a" style="--d:5" data-k="PORTAL" href="https://alertin-agente.vercel.app/portal" rel="noopener"><em>En vivo</em><b>Portal del agente</b><small>Conversaciones, alertas y llamadas que Alertín ya ejecutó.</small></a>
    <a class="glass a" style="--d:6" data-k="WHATSAPP" href="#" rel="noopener" hidden><em>Pruébalo</em><b>Habla con Alertín</b><small>Escríbele por WhatsApp y pregúntale por la obra.</small></a>
