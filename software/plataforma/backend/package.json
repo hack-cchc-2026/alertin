@@ -1,0 +1,13 @@
+{
+  "name": "alertin-plataforma-backend",
+  "private": true,
+  "type": "module",
+  "description": "Esquema, RLS y semilla de Alertín (Supabase). Las pruebas corren en memoria con PGlite: nunca contra una base real.",
+  "scripts": {
+    "seed": "python3 scripts/generar_seed.py",
+    "test": "node pruebas/rls.test.mjs"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.6.3"
+  }
+}
