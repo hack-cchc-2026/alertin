@@ -23,10 +23,10 @@ Cada hecho lleva `[alias:línea «ancla»]` (alias: ver `ALIAS` en `ctx.py`) que
 - I2S0 dúplex, 16 kHz, slots de 32 bits (el INMP441 entrega 24 bits) [I]. Con el parlante sonando el mic va apagado, por eco [I].
 - Capta solo con el botón apretado [claude:27 «solo capta mientras se aprieta»]. El módulo nunca transmite por radio [claude:31 «El módulo no transmite por radio»].
 
-## Protocolo (v0) y servidor
-- USB serie 921.600 baudios; wifi: `ws://<pc>:8787/modulo` [proto:8 «921.600 baudios»] [proto:9 «ws://<ip-del-pc>:8787/modulo»]. Una línea JSON por mensaje.
-- Audio PCM 16 bits, 16 kHz, mono; bloques `0xA1` hacia el PC y `0xA2` de vuelta [proto:39 «PCM 16 bits, 16 kHz, mono»] [proto:41 «0xA2»].
-- Servidor: `POST /modulo/evento` en el puerto 8790 [cfg:31 «8790»], solo desde loopback o con `DEMO_TOKEN` [srv:46 «export function esLocal»]. El puente del PC (nuestro) une ESP32 y servidor.
+## Protocolo (v1) y servidor
+- Trama binaria con CRC16, igual por USB serie (921.600 baudios) y por WebSocket [proto:3 «921.600 baudios»] [proto:20 «CRC-16/CCITT-FALSE»]. El firmware no imprime texto por ese puerto.
+- Audio PCM s16, 16 kHz, mono, hasta 960 bytes (30 ms) por trama, en las dos direcciones [proto:36 «PCM s16 little-endian, 16 kHz, mono»] [proto:51 «2 a 960 bytes»].
+- Servidor: `POST /modulo/evento` en el puerto 8790 [cfg:44 «8790»], solo desde loopback o con `DEMO_TOKEN` [srv:70 «export function esLocal»]. El puente del PC (nuestro) une ESP32 y servidor.
 - Eventos que entiende: `hola`, `estado`, `error`, `tarjeta`, `boton`, `audio_fin`, `consulta` [mod:36 «case 'hola'»]. Responde `mensajes[]` (`rol`, `led`, `acuse`) y `voz` en texto.
 - El servidor no transcribe: `audio_fin` devuelve «Todavía no transcribo audio» [mod:21 «return null»]. El puente hace la voz a texto (ElevenLabs) y manda `consulta` con `texto`; la voz de vuelta se convierte a audio en el puente.
 - UID: el servidor ignora mayúsculas y separadores [pas:5 «normalizarUid»]. Tarjetas reales entran por alias en el puente, fuera de git.
