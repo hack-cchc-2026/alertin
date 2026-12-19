@@ -78,7 +78,7 @@ export const ORGANIGRAMA: NodoObra[] = [
     interacciones: [{ hora: '09:55', tipo: 'radio', texto: 'Visto bueno a enfierradura losa S-1 eje C' }],
   },
   {
-    id: 'JT', nombre: 'Martín', cargo: 'Jefe de terreno', equipo: true, sigla: 'JT', area: 'terreno', depende: 'AO',
+    id: 'JT', nombre: 'Martín', cargo: 'Jefe de terreno', foto: '/equipo/martin.webp', equipo: true, sigla: 'JT', area: 'terreno', depende: 'AO',
     radio: { id: 'RAD-3', estado: 'en_linea', senalHaceMin: 0, placaHack: false, tarjeta: '****3D' },
     canales: [CANALES.mando, CANALES.terreno, CANALES.grua, CANALES.prevencion], software: ['whatsapp', 'gmail', 'drive', 'calendar', 'bim', 'asistencia', 'llamada'],
     rol: 'Ve terreno completo · decide avances',
