@@ -190,6 +190,7 @@ export function BorradoresListos({ modo, borradores: iniciales, miCargo }: Props
   const [textos, setTextos] = useState<Record<string, string>>(() => Object.fromEntries(iniciales.map((b) => [b.id, b.cuerpo])));
   const [abierto, setAbierto] = useState<string | null>(null);
   const [filtro, setFiltro] = useState<'pendientes' | 'todas'>('pendientes');
+  const [canal, setCanal] = useState<CanalBorrador | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [pendiente, iniciar] = useTransition();
 
@@ -201,7 +202,9 @@ export function BorradoresListos({ modo, borradores: iniciales, miCargo }: Props
 
   const yoDecido = (b: Borrador) => miCargo === b.aprueba_cargo || miCargo === 'AO';
   const pendientes = lista.filter((b) => b.estado === 'pendiente');
-  const visibles = filtro === 'pendientes' ? pendientes : lista;
+  const visibles = (filtro === 'pendientes' ? pendientes : lista).filter((b) => !canal || b.canal === canal);
+  const base = filtro === 'pendientes' ? pendientes : lista;
+  const canales = (['gmail', 'whatsapp', 'alertin'] as CanalBorrador[]).map((c) => ({ c, n: base.filter((b) => b.canal === c).length })).filter((x) => x.n > 0);
   const actual = lista.find((b) => b.id === abierto) ?? null;
 
   function marcar(b: Borrador, aprobar: boolean) {
@@ -230,6 +233,14 @@ export function BorradoresListos({ modo, borradores: iniciales, miCargo }: Props
         <div className="g-seg" role="tablist" aria-label="Filtro">
           <button type="button" role="tab" aria-selected={filtro === 'pendientes'} onClick={() => setFiltro('pendientes')}>Pendientes <span className="g-num">{pendientes.length}</span></button>
           <button type="button" role="tab" aria-selected={filtro === 'todas'} onClick={() => setFiltro('todas')}>Todas <span className="g-num">{lista.length}</span></button>
+        </div>
+        <div className="pp-canales" role="group" aria-label="Canal">
+          {canales.map(({ c, n }) => (
+            <button key={c} type="button" className="pp-canal" aria-pressed={canal === c} onClick={() => setCanal(canal === c ? null : c)}
+              aria-label={`${c === 'gmail' ? 'Gmail' : c === 'whatsapp' ? 'WhatsApp' : 'Alertín'}: ${n}`}>
+              <LogoCanal canal={c} tam={30} /><span className="g-num">{n}</span>
+            </button>
+          ))}
         </div>
       </div>
 

@@ -5,7 +5,8 @@
 .inv-cab { display: flex; align-items: center; gap: 14px; flex-wrap: wrap }
 .inv-cab .marca { display: inline-flex; align-items: center; gap: 9px; text-decoration: none; font-weight: 800; font-size: 18px }
 .inv-titulo { font: 700 24px/1 var(--g-font-display); letter-spacing: var(--g-track); color: var(--g-ink); margin: 0 4px 0 6px }
-.inv-seg > button { height: 34px; font: 600 13.5px/1 var(--g-font); color: var(--g-ink); background: none; cursor: pointer }
+.inv-seg > button { height: 34px; font: 600 13.5px/1 var(--g-font); cursor: pointer }
+.inv-seg > button:not([aria-selected="true"]) { background: none; color: var(--g-ink) }
 .inv-demo { font: 700 11.5px/1 var(--g-font); padding: 6px 10px; border-radius: var(--g-r-pill); background: var(--g-warn-bg);
   color: var(--g-warn); border: 1px solid var(--g-warn-line) }
 
@@ -14,6 +15,8 @@
 
 /* ── Invitar a una persona ── */
 .inv-una { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(320px, 1fr); gap: 16px; align-items: stretch }
+.inv-una-pie { grid-column: 1 / -1 }
+.inv-masiva { display: grid; gap: 16px }
 .inv-elegir { padding: 18px; display: grid; gap: 14px; align-content: start }
 .inv-cargos { display: grid; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: 8px }
 .inv-cargo { display: grid; justify-items: center; gap: 7px; padding: 12px 8px 10px; border-radius: var(--g-r-md); border: 1px solid var(--g-line);
@@ -140,11 +143,33 @@
   .inv-cab .g-sp { display: none }
   .inv-seg { order: 5; width: 100%; overflow-x: auto }
   .inv-seg > button { flex: 1 0 auto; justify-content: center }
-  .inv-cargos { grid-template-columns: repeat(3, minmax(0, 1fr)) }
-  .inv-cargo { font-size: 11.5px; padding: 10px 4px 8px }
+  .inv-cargos { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px }
+  .inv-cargo { font-size: 10.5px; padding: 8px 2px 7px; gap: 5px }
+  .inv-cargo .avatar { width: 30px; height: 30px }
+  .inv-elegir { padding: 14px; gap: 10px }
   .inv-soltar { min-height: 280px; padding: 20px }
   .inv-flujo-i { width: 54px; height: 54px }
   .inv-masiva-lado { grid-auto-flow: row }
   .inv-caja { padding: 14px 16px 12px }
   .inv-paso h1 { font-size: 23px }
+}
+
+/* Recorrido de la persona: 5 pasos con imagen, debajo de Invitar y Carga masiva */
+.inv-recorrido { padding: 16px 18px 18px; display: grid; gap: 12px }
+.inv-recorrido-cab { display: flex; align-items: center; gap: 10px }
+.inv-recorrido-cab .g-btn { margin-left: auto; text-decoration: none }
+.inv-recorrido ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; counter-reset: paso }
+.inv-recorrido li { position: relative; display: grid; justify-items: center; gap: 10px; padding: 16px 8px 14px; border-radius: var(--g-r-md);
+  background: var(--g-row); border: 1px solid var(--g-line); font: 700 13.5px/1.2 var(--g-font); text-align: center; counter-increment: paso }
+.inv-recorrido li::before { content: counter(paso); position: absolute; top: 8px; left: 10px; font: 800 12px/1 var(--g-font); color: var(--brand-ink) }
+.inv-recorrido li:not(:last-child)::after { content: ""; position: absolute; right: -9px; top: 50%; width: 8px; height: 2px; background: var(--brand) }
+.inv-rec-i { width: 64px; height: 64px; display: grid; place-items: center; border-radius: 20px; background: var(--brand); color: var(--brand-on) }
+.inv-rec-i.is-blanco { background: #fff }
+.inv-rec-i.is-ok { background: var(--g-pos); color: #04130a }
+.inv-rec-i .avatar { border-radius: 50% }
+@media (max-width: 640px) {
+  .inv-recorrido ol { grid-template-columns: repeat(5, 64px); overflow-x: auto; padding-bottom: 4px }
+  .inv-recorrido li { padding: 10px 4px; font-size: 11px }
+  .inv-recorrido li::before, .inv-recorrido li::after { display: none }
+  .inv-rec-i { width: 48px; height: 48px; border-radius: 14px }
 }

@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Avatar } from './Avatar';
 import { QR, svgQR } from './QR';
+import { RecorridoPersona } from './OnboardingPersona';
 import {
   CARGOS_OBRA, PLANTILLA_CSV, areaDe, crearCodigo, leerCsv, textoWhatsApp, type CargoObra, type FilaCsv,
 } from '@/lib/invitacion';
@@ -80,7 +81,7 @@ export function InvitarUna() {
       <section className="inv-elegir g-glass">
         <h2 className="inv-h">Cargo</h2>
         <div className="inv-cargos" role="radiogroup" aria-label="Cargo">
-          {CARGOS_OBRA.map((c) => (
+          {CARGOS_OBRA.filter((c) => c !== 'Practicante').map((c) => (
             <button key={c} type="button" role="radio" aria-checked={c === cargo} className="inv-cargo" onClick={() => setCargo(c)}>
               <Avatar nombre={c} area={areaDe(c)} tam={40} />
               <span>{c}</span>
@@ -114,6 +115,7 @@ export function InvitarUna() {
         </div>
         <p className="inv-nota">Código de demo: no da acceso real.</p>
       </section>
+      <div className="inv-una-pie"><RecorridoPersona cargo={cargo} enlace={origen ? enlace : undefined} /></div>
       {aviso ? <div className="g-toast" role="status"><Ic d={D.ok} />{aviso}</div> : null}
     </div>
   );
@@ -227,6 +229,7 @@ export function CargaMasiva() {
           )}
         </section>
       )}
+      <RecorridoPersona cargo={validas[0]?.cargo ?? 'Capataz'} />
       {aviso ? <div className="g-toast" role="status"><Ic d={D.ok} />{aviso}</div> : null}
     </div>
   );

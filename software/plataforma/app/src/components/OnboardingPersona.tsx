@@ -167,3 +167,22 @@ export function InvitacionNoValida() {
     </main>
   );
 }
+
+// Lo que verá la persona invitada, en 5 imágenes. Va debajo de Invitar y de Carga masiva.
+export function RecorridoPersona({ cargo, enlace }: { cargo: string; enlace?: string }) {
+  return (
+    <section className="inv-recorrido g-glass" aria-label="Lo que verá la persona">
+      <div className="inv-recorrido-cab">
+        <h2 className="inv-h">Lo que verá la persona</h2>
+        {enlace ? <a className="g-btn g-btn--sm" href={enlace} target="_blank" rel="noopener noreferrer">Probar su enlace</a> : null}
+      </div>
+      <ol>
+        <li><span className="inv-rec-i is-blanco"><LogoGoogle tam={30} /></span>Entra con Google</li>
+        <li><span className="inv-rec-i is-blanco"><Avatar nombre={cargo} area={areaDe(cargo)} tam={56} /></span>Confirma su cargo</li>
+        <li><span className="inv-rec-i"><Ic d={D.boton} tam={30} /></span>Cómo escucha</li>
+        <li><span className="inv-rec-i"><Ic d={D.nfc} tam={30} /></span>Su tarjeta</li>
+        <li><span className="inv-rec-i is-ok"><Ic d={D.ok} tam={30} /></span>Listo</li>
+      </ol>
+    </section>
+  );
+}
