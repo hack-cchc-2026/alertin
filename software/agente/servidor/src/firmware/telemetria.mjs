@@ -12,10 +12,12 @@ import { log } from '../bitacora.mjs';
 import { ID_MODULO } from './modulos.mjs';
 
 export const UMBRAL_SIN_SENAL_MS = 15_000;
-export const MAX_MUESTRAS = 120, MAX_LATENCIAS = 30, MAX_EVENTOS = 50;
+export const MAX_MUESTRAS = 180, MAX_LATENCIAS = 30, MAX_EVENTOS = 50, MAX_CONSULTAS = 10;
 const ESCRIBIR_CADA_MS = 15_000;
 // firmware/PROTOCOLO.md: `maquina` y `pieza` (los números de la trama → nombre).
 export const MAQUINA = { 0: 'arranque', 1: 'reposo', 2: 'con tarjeta', 3: 'captando', 4: 'esperando respuesta', 5: 'hablando', 6: 'error' };
+// firmware/PROTOCOLO.md: patrones del LED (mismo orden que la trama LED).
+export const PATRONES_LED = ['apagado', 'fijo', 'parpadeo_lento', 'parpadeo_rapido', 'doble_destello'];
 export const PIEZAS = { 1: 'nfc', 2: 'mic', 3: 'dac', 4: 'wifi', 5: 'sd', 6: 'enlace', 7: 'bateria' };
 
 const mem = new Map();          // modulo → registro
@@ -44,7 +46,12 @@ export function normalizarMuestra(b = {}) {
   const errores = [].concat(b.errores || []).slice(0, 5).map((e) => ({
     pieza: typeof e?.pieza === 'number' ? PIEZAS[e.pieza] || String(e.pieza) : texto(e?.pieza, 12), codigo: num(e?.codigo, 0, 255), detalle: texto(e?.detalle, 80),
   })).filter((e) => e.pieza);
+  // Opcionales del monitor (sin dato = null; nunca se inventan).
+  const boton = b.boton === true || b.boton === 1 || /^(on|apretado|1)$/i.test(String(b.boton ?? '')) ? 1
+    : b.boton === false || b.boton === 0 || /^(off|suelto|0)$/i.test(String(b.boton ?? '')) ? 0 : null;
+  const led = typeof b.led === 'number' ? PATRONES_LED[b.led] || null : PATRONES_LED.includes(String(b.led)) ? String(b.led) : null;
   return {
+    mic_nivel: num(b.mic_nivel, 0, 100), boton, led, led_color: led ? texto(b.led_color, 12) : null,
     version, proto: num(b.proto, 0, 255), uptime_s: num(b.uptime_s, 0, 1e9), heap: num(b.heap, 0, 1e9),
     wifi_rssi: num(b.wifi_rssi, -127, 0), maquina, bateria_mv: num(b.bateria_mv, 0, 10000),
     rtt_ms: num(b.rtt_ms, 0, 60000), seq: num(b.seq, 0, 1e9),
@@ -91,11 +98,14 @@ export async function registrarMuestra(modulo, cuerpo, { fuente = 'wifi', ahora 
   if (m.contadores && r.contadores) {
     for (const [k, v] of Object.entries(m.contadores)) if (r.contadores[k] != null && v > r.contadores[k]) evento(r, 'contador', `${k} ${r.contadores[k]} → ${v}`, ahora);
   }
-  for (const k of ['version', 'proto', 'uptime_s', 'heap', 'wifi_rssi', 'maquina', 'bateria_mv']) if (m[k] != null) r[k] = m[k];
+  for (const k of ['version', 'proto', 'uptime_s', 'heap', 'wifi_rssi', 'maquina', 'bateria_mv', 'mic_nivel', 'boton', 'led', 'led_color']) if (m[k] != null) r[k] = m[k];
+  // La versión se registra sola: la primera vez que un módulo reporta una versión que no está en el historial.
+  if (m.version && fuente !== 'simulado') await versionVista(m.version, modulo, ahora);
   if (m.latencias) r.latencias_esp = { ...(r.latencias_esp || {}), ...m.latencias };
   if (m.contadores) r.contadores = { ...(r.contadores || {}), ...m.contadores };
-  r.ultima_ms = ahora; r.ultima = new Date(ahora).toISOString(); r.fuente = fuente;
-  r.muestras.push({ t: r.ultima, rssi: m.wifi_rssi, heap: m.heap, rtt_ms: m.rtt_ms, uptime_s: m.uptime_s, maquina: m.maquina });
+  r.ultima_ms = ahora; r.ultima = new Date(ahora).toISOString(); r.fuente = fuente; r.lecturas = (r.lecturas || 0) + 1;
+  r.muestras.push({ t: r.ultima, rssi: m.wifi_rssi, heap: m.heap, rtt_ms: m.rtt_ms, uptime_s: m.uptime_s, maquina: m.maquina,
+    mic: m.mic_nivel, boton: m.boton, led: m.led, tarjeta_ms: m.latencias?.tarjeta_cargo_ms ?? null });
   if (r.muestras.length > MAX_MUESTRAS) r.muestras.splice(0, r.muestras.length - MAX_MUESTRAS);
   await guardar(r, forzar || r.muestras.length === 1, ahora);
   return { registro: r, desconexion_ms: desconexion };
@@ -127,21 +137,24 @@ export async function listarVersiones() {
   return (v.lista || []).slice().sort((a, b) => compararVersion(b.version, a.version));
 }
 
-/** Registra una versión (la sube Vicente desde el panel). Sin binarios ni OTA: número, notas, fecha y hash opcional. */
-export async function registrarVersion({ version, notas = '', fecha = null, hash = null } = {}) {
-  if (!versionValida(version)) return { ok: false, status: 400, error: 'version debe ser MAYOR.MENOR.PARCHE (p. ej. 1.2.0)' };
-  const h = hash ? String(hash).trim().toLowerCase() : null;
-  if (h && !/^[0-9a-f]{64}$/.test(h)) return { ok: false, status: 400, error: 'hash debe ser SHA-256 en hexadecimal (64 caracteres)' };
-  const f = fecha ? String(fecha).slice(0, 10) : new Date().toISOString().slice(0, 10);
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(f)) return { ok: false, status: 400, error: 'fecha debe ser AAAA-MM-DD' };
+/** Agrega una versión al historial la primera vez que algún módulo la reporta (sin binarios ni OTA). */
+export async function versionVista(version, modulo, ahora = Date.now()) {
+  if (!versionValida(version)) return false;
   const actual = await leerSeguro(CLAVE_VERSIONES, { lista: [] });
   const lista = actual.lista || [];
-  if (lista.some((x) => x.version === version)) return { ok: false, status: 409, error: `la versión ${version} ya está registrada` };
-  const fila = { version, notas: texto(notas, 500) || '', fecha: f, hash: h, registrada: new Date().toISOString() };
-  lista.push(fila);
-  await almacen.escribir(CLAVE_VERSIONES, { lista: lista.slice(-100) });
-  log('ok', `Firmware: versión ${version} registrada`, { servicio: 'firmware' });
-  return { ok: true, version: fila };
+  if (lista.some((x) => x.version === version)) return false;
+  lista.push({ version, modulo, fecha: new Date(ahora).toISOString() });
+  await escribirSeguro(CLAVE_VERSIONES, { lista: lista.slice(-100) });
+  log('ok', `Firmware: versión ${version} vista por primera vez en ${modulo}`, { servicio: 'firmware' });
+  return true;
+}
+
+/** Consultas por voz recientes (texto oído, respuesta, tiempos e ids de audio de laboratorio). Máx. 10 por módulo. */
+export async function registrarConsulta(modulo, c, ahora = Date.now()) {
+  if (!ID_MODULO.test(modulo)) return;
+  const r = await cargar(modulo);
+  r.consultas = [...(r.consultas || []), { t: new Date(ahora).toISOString(), ...c }].slice(-MAX_CONSULTAS);
+  await guardar(r, true, ahora);
 }
 
 /** al_dia | atrasado | adelantado (más nueva que la última registrada) | no_registrada | desconocida (el módulo no la dijo) */
@@ -173,5 +186,16 @@ export async function resumen(ahora = Date.now()) {
   }
   return { ahora: new Date(ahora).toISOString(), umbral_sin_senal_ms: UMBRAL_SIN_SENAL_MS, ultima_version: ultima, versiones, modulos };
 }
+
+/** Cada cuánto se le pide al módulo que mande telemetría (se devuelve en `intervalo_s`). 1, 2 o 5 s. */
+export const INTERVALOS_S = [1, 2, 5];
+export async function fijarIntervalo(modulo, seg) {
+  if (!ID_MODULO.test(modulo) || !INTERVALOS_S.includes(seg)) return false;
+  const r = await cargar(modulo);
+  r.intervalo_s = seg;
+  await guardar(r, true, Date.now());
+  return true;
+}
+export const intervaloDe = async (modulo) => (await cargar(modulo)).intervalo_s || 5;
 
 export const _olvidarTelemetria = () => { mem.clear(); escrito.clear(); };
