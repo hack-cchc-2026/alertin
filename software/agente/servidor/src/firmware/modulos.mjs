@@ -80,12 +80,24 @@ export function leerCuerpo(req, max) {
 // MODULOS_TARJETAS=RAD-2=04D49C|04B211,RAD-4=04C35A (configuración del servidor, nunca en el repo).
 // Denegación por defecto: un módulo con token y sin lista no acepta ninguna tarjeta. La tarjeta prueba posesión, no
 // persona; en obra real se usará una tarjeta con autenticación criptográfica (roadmap en FIRMWARE-SERVIDOR.md).
-export function tarjetasDe(modulo, v = process.env.MODULOS_TARJETAS) {
+//
+// Tarjetas FÍSICAS (alias): `UID_REAL>UID_FICTICIO`. El módulo manda el UID real; el servidor lo cambia por el ficticio de la demo ANTES de
+// resolver la persona, así el UID real no llega a la bitácora ni al almacén (el repo es público y los datos son ficticios). Es lo que por
+// USB hacía el archivo de alias del puente. Ejemplo (valores inventados): MODULOS_TARJETAS=RAD-2=A1B2C3D4>04D49C|0A0B0C0D>04B211|04C35A
+// El UID ficticio NO sirve al presentar la tarjeta (es público): solo se acepta el real; el ficticio solo identifica el turno ya abierto.
+const ENTRADA = /^([0-9A-F]{4,20})(?:>([0-9A-F]{4,20}))?$/;
+function entradasDe(modulo, v = process.env.MODULOS_TARJETAS) {
   for (const par of String(v || '').split(',')) {
     const i = par.indexOf('=');
     if (i < 1 || par.slice(0, i).trim().toUpperCase() !== modulo) continue;
-    return new Set(par.slice(i + 1).split('|').map((u) => u.trim().toUpperCase()).filter((u) => /^[0-9A-F]{4,20}$/.test(u)));
+    return par.slice(i + 1).split('|').map((u) => ENTRADA.exec(u.trim().toUpperCase())).filter(Boolean).map((m) => ({ real: m[1], resuelto: m[2] || m[1] }));
   }
-  return new Set();
+  return [];
 }
+/** UID que el módulo puede PRESENTAR (los reales). */
+export const tarjetasDe = (modulo, v) => new Set(entradasDe(modulo, v).map((e) => e.real));
 export const tarjetaAsignada = (modulo, uid) => !!uid && tarjetasDe(modulo).has(String(uid).toUpperCase());
+/** UID real presentado → el que usa el servidor para resolver la persona (el ficticio si hay alias; si no, el mismo). */
+export const uidResuelto = (modulo, uid) => entradasDe(modulo).find((e) => e.real === String(uid).toUpperCase())?.resuelto || String(uid).toUpperCase();
+/** ¿Este UID ya resuelto pertenece al turno de una tarjeta asignada a este módulo? (el audio lo revisa con el UID del turno) */
+export const turnoAsignado = (modulo, uidDelTurno) => !!uidDelTurno && entradasDe(modulo).some((e) => e.resuelto === String(uidDelTurno).toUpperCase());

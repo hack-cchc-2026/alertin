@@ -13,7 +13,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { log } from '../bitacora.mjs';
 import { eventoModulo } from '../modulo.mjs';
-import { moduloDeToken, traeBearer, dentroDeFrecuencia, leerCuerpo, modulosPermitidos, ID_MODULO, tarjetaAsignada } from './modulos.mjs';
+import { moduloDeToken, traeBearer, dentroDeFrecuencia, leerCuerpo, modulosPermitidos, ID_MODULO, tarjetaAsignada, uidResuelto } from './modulos.mjs';
 import { estadoCuota } from '../cuota-elevenlabs.mjs';
 import { registrarMuestra, resumen, estadoVersion, listarVersiones, UMBRAL_SIN_SENAL_MS, fijarIntervalo, intervaloDe } from './telemetria.mjs';
 import { leerLab, labActivo, LAB_MS } from './lab.mjs';
@@ -78,7 +78,9 @@ export async function rutaFirmware(req, res, url, { esLocal, leerJson }) {
         return json(res, 200, { mensajes: [{ tipo: 'rol', cargo: null, nombre: null, permitido: false }, { tipo: 'led', color: 'naranjo', modo: 'parpadeo' }], voz: 'Esta tarjeta no está asignada a este módulo.' }), true;
       }
     }
-    const r = await eventoModulo({ ...ev, modulo: q.modulo, fuente: 'wifi' });
+    // Tarjeta física: el UID real se cambia por el ficticio antes de resolver la persona (ver modulos.mjs).
+    const evFinal = ev?.tipo === 'tarjeta' ? { ...ev, uid: uidResuelto(q.modulo, String(ev.uid || '').toUpperCase().slice(0, 20)) } : ev;
+    const r = await eventoModulo({ ...evFinal, modulo: q.modulo, fuente: 'wifi' });
     json(res, r.error ? 400 : 200, r);
     return true;
   }

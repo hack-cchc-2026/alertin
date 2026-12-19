@@ -37,6 +37,14 @@ raíz del dominio (no `setInsecure()`).
 | Errores | Sin token o token malo → `401`. Comparación en tiempo constante. |
 | Tarjetas | Cada módulo con token solo acepta las tarjetas asignadas a él: `MODULOS_TARJETAS=RAD-2=04D49C\|04B211,...` (configuración del servidor, no el repo). Sin lista, ninguna. Una tarjeta no asignada se rechaza como una revocada. |
 
+### Tarjetas físicas: UID real y alias
+
+Las personas de la demo tienen UID ficticios de 3 bytes (`04D49C`); una tarjeta MIFARE real manda 4, 7 o 10. Por USB lo resolvía el archivo
+de alias del puente. Por wifi directo lo resuelve el servidor con la misma variable: `MODULOS_TARJETAS=RAD-2=<uid real>><uid ficticio>|…`
+(inventado: `RAD-2=A1B2C3D4>04D49C|0A0B0C0D>04B211`). El UID real se cambia por el ficticio **antes** de resolver la persona, así no queda
+en la bitácora ni en el almacén. Al presentar la tarjeta solo vale el real: el ficticio es público y no abre turno. La consulta de voz
+revisa el turno con el UID ya resuelto. Los UID reales viven solo en `.env.local` o en Vercel, nunca en el repo.
+
 ### La tarjeta prueba posesión, no persona
 
 El UID lo declara el módulo y una tarjeta MIFARE común se copia. Mitigación de hoy: tarjetas asignadas por módulo,

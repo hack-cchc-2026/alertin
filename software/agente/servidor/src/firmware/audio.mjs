@@ -15,7 +15,7 @@ import { eventoModulo, turnoVigente } from '../modulo.mjs';
 import { whatsappEnviar } from '../herramientas/whatsapp.mjs';
 import { registrarLatencia, registrarConsulta } from './telemetria.mjs';
 import { guardarLab, labActivo } from './lab.mjs';
-import { tarjetaAsignada } from './modulos.mjs';
+import { turnoAsignado } from './modulos.mjs';
 import { gastarCuota } from '../cuota-elevenlabs.mjs';
 
 export const TASA = 16_000;
@@ -144,7 +144,7 @@ export async function consultaPorVoz(modulo, buf, tipo, { textoPrueba = null, ba
   const t0 = Date.now();
   let turno = await turnoVigente(modulo);
   // Un módulo con token solo habla con tarjetas asignadas a él (S3-3). El panel (PANEL) prueba con las de demo.
-  if (turno && !panel && !tarjetaAsignada(modulo, turno.uid)) turno = null;
+  if (turno && !panel && !turnoAsignado(modulo, turno.uid)) turno = null;
   // Con Accept: audio/wav el WAV va en la misma respuesta: no se guarda copia de un solo uso.
   const guardar = async (wav) => (directo ? null : guardarAudioUnUso(wav, modulo));
   const respuestaCorta = async (status, extra, textoVoz) => {
@@ -187,7 +187,7 @@ export async function consultaPorVoz(modulo, buf, tipo, { textoPrueba = null, ba
     log('aviso', `Módulo ${modulo}: texto a voz falló (${v.motivo}); respaldo «${FRASE_RESPALDO}»`, { servicio: 'firmware', modulo });
     const ctx = turno.ctx;
     // Solo al teléfono de una tarjeta asignada a este módulo (nunca a quien un módulo ajeno declare).
-    if (textoResp !== FRASE_RESPALDO && ctx?.telefono && tarjetaAsignada(modulo, turno.uid)) await whatsappEnviar({ para: ctx.telefono, texto: `Alertín · ${textoResp}` }).catch(() => null);
+    if (textoResp !== FRASE_RESPALDO && ctx?.telefono && turnoAsignado(modulo, turno.uid)) await whatsappEnviar({ para: ctx.telefono, texto: `Alertín · ${textoResp}` }).catch(() => null);
     const f = await fraseFija(FRASE_RESPALDO);
     v = f.ok ? { ...f, ms: v.ms + f.ms } : { ok: false, ms: v.ms, motivo: v.motivo };
     textoResp = FRASE_RESPALDO;
