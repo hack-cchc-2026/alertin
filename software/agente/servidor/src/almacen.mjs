@@ -105,7 +105,9 @@ const nube = {
   },
   async escribirBinario(k, buf, { tipo = 'application/octet-stream', ttlDias = 2 } = {}) {
     const { put } = await sdk();
-    await put(PREFIJO + validar(k), buf, { access: 'private', addRandomSuffix: false, allowOverwrite: true, contentType: tipo, ttlDays: ttlDias }).catch(async (e) => {
+    const op = { access: 'private', addRandomSuffix: false, allowOverwrite: true, contentType: tipo };
+    if (ttlDias) op.ttlDays = ttlDias;
+    await put(PREFIJO + validar(k), buf, op).catch(async (e) => {
       if (!/ttl/i.test(String(e?.message))) throw e;
       await put(PREFIJO + k, buf, { access: 'private', addRandomSuffix: false, allowOverwrite: true, contentType: tipo });
     });

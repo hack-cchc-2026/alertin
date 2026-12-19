@@ -10,7 +10,8 @@
   "scripts": {
     "start": "node src/servidor.mjs",
     "test": "node --test test/",
-    "conocimiento": "node src/conocimiento/compilar.mjs"
+    "conocimiento": "node src/conocimiento/compilar.mjs",
+    "subir-planos-bim": "node scripts/subir-planos-bim.mjs"
   },
   "optionalDependencies": {
     "@anthropic-ai/sdk": "^1.23.0"

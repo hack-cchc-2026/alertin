@@ -120,7 +120,7 @@ export function respuestaSinModelo(ctx) {
  * Responde en conversación libre. ctx = persona acreditada (o null = visitante: solo conocimiento público, sin obra).
  * → { texto, fuentes[], aprendido|null, modelo|null, simulado? }
  */
-export async function conversar(ctx, texto) {
+export async function conversar(ctx, texto, { extra = '' } = {}) {
   const pregunta = String(texto || '').slice(0, 1500);
   const visitante = !ctx;
   if (cfg.modo('libre') !== 'real') return { texto: respuestaSinModelo(ctx), fuentes: [], aprendido: null, modelo: null, simulado: true };
@@ -141,6 +141,7 @@ export async function conversar(ctx, texto) {
     `<conocimiento>\n${bloqueConocimiento(frags) || '(nada relevante)'}\n</conocimiento>`,
     visitante ? '' : `<aprendido>\n${bloqueAprendido(hechos) || '(nada aún)'}\n</aprendido>`,
     mem?.resumen ? `<historial>Antes, esta persona pidió:\n${mem.resumen.replace(/</g, '‹')}</historial>` : '',
+    extra,
     `Hora en Chile: ${new Date().toLocaleString('es-CL', { timeZone: 'America/Santiago' })}`,
   ].filter(Boolean).join('\n\n');
   const neutro = (s) => String(s || '').replace(/<\/?(mensaje_usuario|conocimiento|aprendido|historial|quien|puede_ver)[^>]*>/gi, '');
