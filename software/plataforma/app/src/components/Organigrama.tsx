@@ -17,10 +17,12 @@ const POS: Record<string, [number, number]> = {
   PR: [1, 3], JO: [2.5, 3], BOD: [4, 3],
   MAE: [0, 4], CAP1: [1, 4], CAP2: [2, 4], CAP3: [3, 4], GRU: [4, 4], RIG: [5, 4],
 };
-const COL = 168, W = 150, TEXTO = 52;
-const TOP = [0, 226, 420, 620, 806];          // y de cada fila
-const FOTO = [124, 92, 92, 84, 76];           // diámetro de la foto en cada fila
-const DESTACADO: Record<string, number> = { JT: 104 };
+// Pensado para proyectar (1920x1080): letra grande, filas juntas y todo el árbol en una pantalla.
+const COL = 200, W = 188, TEXTO = 58;
+const FOTO = [128, 100, 100, 92, 88];         // diámetro de la foto en cada fila
+const GAP = 40;                               // aire entre el texto de una fila y la foto de la siguiente (pasa la línea)
+const TOP = FOTO.reduce<number[]>((ys, f, i) => (i ? [...ys, ys[i - 1] + FOTO[i - 1] + TEXTO + GAP] : [0]), []);
+const DESTACADO: Record<string, number> = { JT: 108 };
 const ANCHO = 6 * COL, ALTO = TOP[4] + FOTO[4] + TEXTO + 8;
 
 const tam = (id: string) => DESTACADO[id] ?? FOTO[POS[id][1]];
@@ -50,7 +52,7 @@ export function Organigrama({ rol, yo }: { rol: RolDemo; yo: string }) {
     return () => window.removeEventListener('keydown', k);
   }, []);
 
-  // El árbol se escala para caber en el ancho disponible (hasta 70 %); si aun así no cabe, scroll con aviso en el borde.
+  // El árbol se escala para caber en el ancho y en el alto de la pantalla (hasta 70 %); si aun así no cabe, scroll con aviso.
   const envoltura = useRef<HTMLDivElement>(null);
   const [escala, setEscala] = useState(1);
   const [corte, setCorte] = useState({ izq: false, der: false });
@@ -58,15 +60,17 @@ export function Organigrama({ rol, yo }: { rol: RolDemo; yo: string }) {
     const el = envoltura.current;
     if (!el) return;
     const medir = () => {
-      setEscala(Math.max(0.7, Math.min(1, el.clientWidth / ANCHO)));
+      const alto = window.innerHeight - (el.getBoundingClientRect().top + window.scrollY) - 28;
+      setEscala(Math.max(0.7, Math.min(1, el.clientWidth / ANCHO, alto / ALTO)));
       const max = el.scrollWidth - el.clientWidth;
       setCorte({ izq: el.scrollLeft > 2, der: max - el.scrollLeft > 2 });
     };
     medir();
     const ro = new ResizeObserver(medir);
     ro.observe(el);
+    window.addEventListener('resize', medir);
     el.addEventListener('scroll', medir, { passive: true });
-    return () => { ro.disconnect(); el.removeEventListener('scroll', medir); };
+    return () => { ro.disconnect(); el.removeEventListener('scroll', medir); window.removeEventListener('resize', medir); };
   }, []);
 
   const hijosDe = (id: string) => ORGANIGRAMA.filter((n) => n.depende === id && !n.lateral).map((n) => n.id);

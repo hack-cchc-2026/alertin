@@ -179,7 +179,7 @@ p { margin: 0; }
 .punto { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #b3b6bc; flex-shrink: 0; }
 .punto-en_linea { background: var(--ok); box-shadow: 0 0 0 3px #e6f5ec; }
 .punto-sin_senal { background: var(--no); box-shadow: 0 0 0 3px #fde8dc; }
-.org-panel { padding: 20px 16px; }
+.org-panel { padding: 16px 16px 8px; }
 .org-lienzo-envoltura { overflow-x: auto; padding-bottom: 6px; }
 .org-lienzo { position: relative; margin: 0 auto; }
 .org-lineas { position: absolute; inset: 0; pointer-events: none; }
@@ -465,8 +465,8 @@ body.g-app { font-family: var(--g-font); }
 .org-persona:focus-visible { outline: none; }
 .org-persona:focus-visible .org-foto, .org-persona.org-sel .org-foto { box-shadow: 0 0 0 3px var(--brand, #f26b1d), 0 14px 32px rgb(20 22 26 / .16); }
 .org-persona.org-yo .org-foto { background: var(--brand-2, #ffc629); }
-.org-nombre { margin-top: 10px; font-weight: 700; font-size: 15px; line-height: 1.2; color: var(--g-ink, var(--tinta)); }
-.org-cargo { margin-top: 2px; font-size: 13px; line-height: 1.25; color: var(--g-ink-2, var(--tinta-2)); }
+.org-nombre { margin-top: 10px; font-weight: 700; font-size: 17px; line-height: 1.2; color: var(--g-ink, var(--tinta)); }
+.org-cargo { margin-top: 2px; font-size: 14.5px; line-height: 1.25; color: var(--g-ink-2, var(--tinta-2)); }
 .org-tu { font-style: normal; font-weight: 700; color: var(--brand-ink, var(--naranja)); }
 .avatar-foto { display: block; object-fit: cover; border-radius: 50%; }
 .org-lista { display: none; list-style: none; margin: 0; padding: 0; }
