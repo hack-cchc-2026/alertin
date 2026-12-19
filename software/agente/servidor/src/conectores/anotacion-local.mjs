@@ -33,6 +33,13 @@ export function grillaDeSvg(svg) {
     if (/^\d+$/.test(k)) { if (!(k in numeros)) { numeros[k] = { x, y }; posN.push({ x, y }); } }
     else if (!(k in letras)) { letras[k] = { x, y }; posL.push({ x, y }); }
   }
+  // Solo los rótulos del marco o de los ejes: los números comparten la misma fila (o columna) y las letras también.
+  // Así la escala gráfica (0, 4, 8, 16, 20…) no se confunde con ejes.
+  const moda = (arr) => { const n = new Map(); for (const v of arr) n.set(v, (n.get(v) || 0) + 1); return [...n.entries()].sort((a, b) => b[1] - a[1])[0]?.[0]; };
+  const filtrar = (obj, eje) => { const v = moda(Object.values(obj).map((p) => Math.round(p[eje]))); for (const [k, p] of Object.entries(obj)) if (Math.round(p[eje]) !== v) delete obj[k]; };
+  const filaN = posN.length && (Math.max(...posN.map((p) => p.y)) - Math.min(...posN.map((p) => p.y)) > Math.max(...posN.map((p) => p.x)) - Math.min(...posN.map((p) => p.x))) ? 'x' : 'y';
+  filtrar(numeros, filaN); filtrar(letras, filaN === 'y' ? 'x' : 'y');
+  posL.length = 0; posL.push(...Object.values(letras));
   const rango = (arr, c) => (arr.length ? Math.max(...arr.map((p) => p[c])) - Math.min(...arr.map((p) => p[c])) : 0);
   const ejeLetras = rango(posL, 'y') < rango(posL, 'x') ? 'x' : 'y'; // si las letras van en fila, la letra da la x
   const ejeNumeros = ejeLetras === 'x' ? 'y' : 'x';

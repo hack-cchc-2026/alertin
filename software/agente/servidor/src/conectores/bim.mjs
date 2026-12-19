@@ -39,7 +39,11 @@ async function llamar(metodo, ruta, { params = {}, cuerpo = null, idem = null } 
   }
 }
 
-const esUrlHttps = (u) => typeof u === 'string' && /^https:\/\/[^\s]+$/.test(u) && u.length < 2048;
+/** La imagen firmada solo se acepta si viene del mismo origen que BIM_API_BASE (nada de URLs a terceros). */
+const esUrlHttps = (u) => {
+  if (typeof u !== 'string' || u.length > 2048 || !/^https:\/\/\S+$/.test(u)) return false;
+  try { return new URL(u).origin === new URL(cfg.bimBase).origin; } catch { return false; }
+};
 
 /** GET lamina/ por piso (-1, S1…) o código. → { ok, voz, detalle, imagen_url, codigo, revision, titulo, grilla, … } */
 export async function bimLamina({ piso = null, codigo = null, canal = 'whatsapp', quien = null, pregunta = null } = {}) {
@@ -66,7 +70,9 @@ export async function bimAnotar({ lamina = null, piso = null, eje_letra, eje_num
     eje_letra: recorta(eje_letra, 4), eje_numero: recorta(eje_numero, 4), texto: recorta(texto, 280), tipo,
     canal: CANALES.has(canal) ? canal : 'otro', quien: recorta(quien, 60), transcripcion: recorta(transcripcion, 500),
   }).filter(([, v]) => v != null && v !== ''));
-  const r = await llamar('POST', 'anotacion', { cuerpo, idem });
+  let r = await llamar('POST', 'anotacion', { cuerpo, idem });
+  // Sin respuesta (timeout): la plataforma pudo guardarla. Un reintento con la MISMA clave no duplica.
+  if (r.status === 0 || r.status === 409) r = await llamar('POST', 'anotacion', { cuerpo, idem });
   if (r.status === 201 || (r.ok && r.j?.ok)) {
     const j = r.j || {};
     return { ok: true, ms: r.ms, id: recorta(j.id, 60), revision: recorta(j.revision || j.imagen?.revision, 20), voz: recorta(j.voz, 300), imagen_url: esUrlHttps(j.imagen_url) ? j.imagen_url : null, repetido: Boolean(j.repetido) };

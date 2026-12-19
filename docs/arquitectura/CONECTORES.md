@@ -73,7 +73,7 @@ memoria del proceso, 30 min; `memoria.mjs`). Sin lámina previa: «Primero píde
 **Ejes.** Antes de escribir se revisa el cruce contra la `grilla` de la plataforma (o la cuadrícula del SVG local); si
 no existe, se aclara y no se manda nada.
 **Respaldo.** Plataforma caída o credencial sin permiso → la anotación se dibuja sobre el SVG local, se convierte a PNG
-(sips en macOS, rsvg-convert en Linux), se sirve en `/anotaciones/<id>.png` y la voz dice «anoté en el PC».
+(sips en macOS, rsvg-convert en Linux), se sirve en `/anotaciones/<id>.png` y la voz dice «anotación propuesta guardada en el PC».
 
 ## 5. Permisos (decisión del equipo, 19-dic)
 
@@ -96,12 +96,21 @@ no existe, se aclara y no se manda nada.
 - **Inyección**: el texto de un documento va delimitado al modelo (`<documento>`) con la instrucción de no seguir órdenes;
   las líneas con órdenes para Alertín se sacan del extracto y se registran como hallazgo (el acta ficticia del 17-dic
   trae una a propósito).
+- **La carpeta de Drive es C2**: cualquier archivo que caiga ahí lo ve un cargo con `documentos_obra` (incluido capataz
+  P). Solo se leen Google Docs, texto y PDF (planillas fuera); si la respuesta trae montos, no se manda y se pide abrir
+  el link. Un PDF lo lee el modelo entero: la respuesta sale marcada «sin verificar».
+- **URL firmada**: no se guarda en `salida/whatsapp.jsonl` ni en el panel (se registra sin la firma).
 - **Idempotencia**: una anotación repetida por un reintento de Twilio usa el mismo MessageSid y la plataforma responde
-  la misma anotación (`repetido: true`).
+  la misma anotación (`repetido: true`). Si el POST no responde a tiempo, se reintenta una vez con la misma clave antes
+  del respaldo local.
+- **C0 primero**: si una frase pide un correo y además reporta un riesgo, primero va la llamada y el borrador queda
+  después (solo si el cargo puede). Con el motor claude, un riesgo detectado por reglas nunca se reclasifica.
 - **Datos personales**: a la plataforma va el cargo, no el nombre ni el teléfono; en la lámina anotada, igual.
 
 ## 7. Pendiente
 
+- Una carpeta de Drive y un directorio por obra (hoy son de la obra de la demo; otra obra recibe «sin fuente»).
+- Confirmar con la plataforma que una anotación pendiente NO cambia la revisión que `lamina/` entrega como vigente.
 - Leer PDF de Drive sin modelo (hoy, sin `ANTHROPIC_API_KEY`, se responde con el link).
 - Subcarpetas de Drive y Drives compartidos con permisos por obra.
 - Adaptadores reales de los preparados (el primero que llegue con credencial de prueba).

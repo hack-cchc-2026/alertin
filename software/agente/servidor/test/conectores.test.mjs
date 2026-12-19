@@ -111,7 +111,7 @@ test('anotación: plataforma caída → respaldo local dibujado en el PC, y lo d
   bim._usarFetch(fetchFalso({ 'POST anotacion/': [503, { ok: false }] }));
   const r = await responder(ctx(JT), 'genera una anotación en la lámina S01, eje C con eje 4, indicando que se actualizaron las medidas');
   assert.equal(r.decision, 'propuesta');
-  assert.match(r.voz, /anoté en el PC/);
+  assert.match(r.voz, /propuesta guardada en el PC/);
   const a = r.acciones.find((x) => x.herramienta === 'bim.anotar');
   assert.equal(a.modo, 'respaldo');
   const svg = fs.readFileSync(path.join(SALIDA, 'anotaciones', `${a.id}.svg`), 'utf8');
@@ -214,4 +214,40 @@ test('GET /conectores: protegido como /estado (403 por el túnel)', async () => 
   s.close();
   assert.equal(a.status, 200); assert.equal(b.status, 403);
   assert.equal(e.conectores.bim, 'real'); assert.equal(e.servicios.drive, 'simulado');
+});
+
+test('C0 primero: «manda un correo a Fabián, hay un trabajador herido» → llamada; el borrador queda después solo si el cargo puede', async () => {
+  const m = await responder(ctx(MAESTRO), 'Manda un correo a Fabián, hay un trabajador herido en el S-1');
+  assert.equal(m.tipo, 'seguridad'); assert.ok(m.acciones.some((a) => a.herramienta === 'llamada.hacer'));
+  assert.ok(!m.acciones.some((a) => a.herramienta === 'correo.contacto'), 'el maestro no deja borradores');
+  const j = await responder(ctx(JT), 'Prepara un correo a Fabián: hay un trabajador herido en el S-1');
+  assert.equal(j.tipo, 'seguridad');
+  const i = j.acciones.findIndex((a) => a.herramienta === 'llamada.hacer'), c = j.acciones.findIndex((a) => a.herramienta === 'correo.contacto');
+  assert.ok(i >= 0 && c > i, 'primero la llamada, después el borrador');
+  const k = await responder(ctx(JT), 'Hay uno sin arnés en el piso 4, avisa por correo al jefe');
+  assert.equal(k.tipo, 'seguridad');
+});
+
+test('«busca … en bodega» es bodega, no documentos', async () => {
+  const r = await responder(ctx('04C35A'), 'Busca cuántos sacos de cemento quedan en bodega');
+  assert.equal(r.tipo, 'bodega');
+});
+
+test('la escala gráfica de la lámina no son ejes: «eje C con eje 20» se aclara', async () => {
+  const r = await responder(ctx(JT), 'genera una anotación en la lámina S01, eje C con eje 20, indicando que ojo');
+  assert.equal(r.decision, 'aclarar'); assert.match(r.voz, /C-20/);
+});
+
+test('Drive y directorio son de la obra conectada: otra obra no los ve', async () => {
+  const { obraDemo } = await import('../src/datos.mjs');
+  const otra = { ...ctx(JT), obra_id: 'A' };
+  assert.equal((await responder(otra, '¿Qué dice el acta de la última reunión de coordinación?')).decision, 'sin_fuente');
+  assert.equal((await responder(otra, 'Prepara un correo a Fabián diciéndole que pare')).decision, 'sin_fuente');
+  assert.equal(obraDemo(), 'CCHC');
+});
+
+test('una imagen_url de otro origen no se acepta como MediaUrl', async () => {
+  bim._usarFetch(fetchFalso({ 'GET lamina/': [200, { ...LAMINA_OK[1], imagen_url: 'https://otro.ejemplo.test/x.png' }] }));
+  const r = await responder(ctx(MAESTRO), 'mándame la planta del subterráneo menos uno');
+  assert.equal(r.acciones[0].archivoPlano, 'S01-revR03.png', 'cae a la lámina local');
 });

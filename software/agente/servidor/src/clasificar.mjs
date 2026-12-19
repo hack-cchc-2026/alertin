@@ -72,17 +72,19 @@ export function clasificarGravedad(texto) {
 
 /**
  * Intención de una consulta al módulo → plan { tipo, args } para la pasarela.
- * Orden: borrador pedido explícito, seguridad (C0 nunca se pierde), costo, proveedor, anotación, plano, documentos, avance, bodega.
+ * Orden: seguridad (C0 nunca se pierde; si además piden correo, queda el borrador), correo pedido, costo, proveedor,
+ * anotación, plano, bodega, documentos, avance.
  */
 export function clasificarIntencion(texto) {
   const t = normalizar(texto);
   const lugar = extraerLugar(texto);
   const g = clasificarGravedad(texto);
-  // Borrador pedido explícitamente («prepara un correo a Fabián…»): es un borrador, no una alerta (lo envía una persona).
+  // Borrador pedido explícitamente («prepara un correo a Fabián…»): lo envía una persona.
   const pideCorreo = /\b(prepara\w*|redacta\w*|escribe\w*|deja\w*|arma\w*|haz|hazme|manda\w*|envia\w*|genera\w*)\b.{0,30}\b(correo|mail|email|borrador)\b|\b(correo|mail|email|borrador)\s+(a|al|para)\b/.test(t);
   const esProveedor = /\b(proveedor|camion|despacho|hormigonera|factura)\b/.test(t);
-  if (pideCorreo && !esProveedor) return { tipo: 'correo_contacto', args: { texto: String(texto).slice(0, 500), alerta: g.grave } };
-  if (g.grave) return { tipo: 'seguridad', args: { motivos: g.motivos, etiquetas: g.etiquetas, lugar: lugar.texto } };
+  // C0 primero, siempre: si además piden un correo, después de la llamada queda el borrador (args.borrador).
+  if (g.grave) return { tipo: 'seguridad', args: { motivos: g.motivos, etiquetas: g.etiquetas, lugar: lugar.texto, ...(pideCorreo && !esProveedor ? { borrador: String(texto).slice(0, 500) } : {}) } };
+  if (pideCorreo && !esProveedor) return { tipo: 'correo_contacto', args: { texto: String(texto).slice(0, 500) } };
   if (/\b(cuanto (cuesta|vale|sale|salio|cobran|se ha gastado|llevamos gastado)|costo|precio|presupuesto|monto|valor de)\b/.test(t)) {
     const partida = (t.match(/\b(enfierradura|fierro|moldaje|hormigonado|hormigon|cemento)\b/) || [])[1] || null;
     return { tipo: 'costo_directo', args: { partida, piso: lugar.piso } };
@@ -102,15 +104,15 @@ export function clasificarIntencion(texto) {
     const especialidad = /\b(arquitectura|planta|tabique|shaft)\b/.test(t) ? 'arquitectura' : 'estructura';
     return { tipo: 'planos_vigentes', args: { lamina: lam ? (lam[1] === 'S' ? `S${lam[2]}` : `${lam[1]}-${lam[2]}`) : null, piso: lugar.piso, especialidad } };
   }
-  if (/\b(drive|acta|actas|minuta|especificacion\w*|procedimiento|documento|documentos|reunion de coordinacion|busca\w*)\b/.test(t)) {
-    return { tipo: 'documentos_obra', args: { pregunta: String(texto).slice(0, 300) } };
-  }
-  if (/\b(como va|como vamos|resumen|avance|estado de la obra)\b/.test(t) && !/\b(bodega|stock)\b/.test(t)) {
-    return { tipo: 'avance_fisico', args: { piso: lugar.piso } };
-  }
   if (/\b(bodega|stock|cuanto (hay|queda)|cuantos (sacos|quedan)|sacos|cemento|aditivo|separador)\b/.test(t)) {
     const material = (t.match(/\b(cemento|aditivo|ceramica|separador|fierro)\b/) || [])[1] || null;
     return { tipo: 'bodega', args: { material } };
+  }
+  if (/\b(drive|acta|actas|minuta|especificacion\w*|procedimiento|documento|documentos|reunion de coordinacion|busca\w*)\b/.test(t)) {
+    return { tipo: 'documentos_obra', args: { pregunta: String(texto).slice(0, 300) } };
+  }
+  if (/\b(como va|como vamos|resumen|avance|estado de la obra)\b/.test(t) && !/\b(bodega|stock|sacos?)\b/.test(t)) {
+    return { tipo: 'avance_fisico', args: { piso: lugar.piso } };
   }
   return { tipo: null, args: {} };
 }
