@@ -15,6 +15,7 @@ import { ARCHIVO_RESPALDO } from './conectores/asistencia.mjs';
 
 export const COMANDO_PARTE = /\bparte (diario|del d[ií]a)\b|\bresumen del d[ií]a\b|\bc[oó]mo (va|fue|estuvo) el d[ií]a\b/i;
 const CLAVE_CORTE = 'demo/corte.json';
+const ETIQUETA = { propuesta: 'con propuesta', whatsapp: 'por WhatsApp', respondida: 'respondidas', denegada: 'negadas', sin_fuente: 'sin fuente', aclarar: 'por aclarar', solo_whatsapp: 'por WhatsApp' };
 
 const hoy = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Santiago' }).format(new Date()); // AAAA-MM-DD
 const diaDe = (iso) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Santiago' }).format(new Date(iso));
@@ -67,9 +68,9 @@ export async function parteDiario(ctx) {
   const voz = `Hoy: ${plural(consultas.length, 'consulta', 'consultas')}, ${plural(alertas.length, 'alerta', 'alertas')}, ${plural(pendientes.length, 'propuesta pendiente', 'propuestas pendientes')}. Detalle al WhatsApp.`;
   const lineas = [
     `Alertín · Parte diario · ${ctx.obra_nombre} · ${hoy()}`,
-    `Consultas: ${consultas.length}${consultas.length ? ` (${Object.entries(porDecision).map(([k, v]) => `${v} ${k.replace('_', ' ')}`).join(', ')})` : ''}.`,
+    `Consultas: ${consultas.length}${consultas.length ? ` (${Object.entries(porDecision).map(([k, v]) => `${v} ${ETIQUETA[k] || k.replace('_', ' ')}`).join(', ')})` : ''}.`,
     `Alertas del canal: ${alertas.length}${alertas.map((a) => `\n• ${a.lugar || 'sin lugar'} · ${(a.motivos || []).join(', ')} · llamada ${a.llamada ? 'hecha' : 'no salió'}`).join('')}`,
-    `Propuestas: ${props.length} (${aprobadas.length} aprobadas, ${pendientes.length} pendientes)${props.map((p) => `\n• ${p.estado === 'aprobada' ? '✔' : '…'} ${p.cargo_nombre}: ${p.resumen}`).join('')}`,
+    `Propuestas: ${props.length} (${plural(aprobadas.length, 'aprobada', 'aprobadas')}, ${plural(pendientes.length, 'pendiente', 'pendientes')})${props.map((p) => `\n• ${p.estado === 'aprobada' ? '✔' : '…'} ${p.cargo_nombre}: ${p.resumen}`).join('')}`,
     ajenos ? `Intentos de aprobar con otra tarjeta: ${ajenos} (negados).` : null,
     asis ? `Asistencia: ${asis.presentes} de ${asis.total} con entrada marcada (${asis.fuente}, datos ficticios).` : null,
     'Fuente: bitácora de Alertín de hoy. Sin audio, sin nombres.',

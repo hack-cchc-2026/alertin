@@ -14,15 +14,16 @@
   .caja { position:absolute; background:var(--panel); border:2px solid var(--borde); border-radius:22px; overflow:hidden; }
   .rot { color:var(--suave); font-size:40px; }
 
-  #barra { position:absolute; left:40px; top:24px; width:1840px; height:84px; display:flex; align-items:center; gap:28px; }
+  #barra { position:absolute; left:40px; top:18px; width:1840px; height:72px; display:flex; align-items:center; gap:28px; white-space:nowrap; }
   #barra h1 { font-size:56px; font-weight:900; color:var(--naranjo); letter-spacing:.5px; }
-  #aviso { margin-left:auto; padding:10px 26px; border-radius:999px; border:3px solid var(--verde); color:var(--verde); font-weight:700; white-space:nowrap; }
+  #barra .der { margin-left:auto; }
+  #aviso { position:absolute; left:40px; top:100px; width:1840px; height:72px; display:grid; place-items:center; border-radius:999px; border:3px solid var(--verde); color:var(--verde); font-weight:700; white-space:nowrap; }
 
   /* Teléfono 9:16: queda vacío y negro para poner encima QuickTime o scrcpy. */
-  #telefono { left:40px; top:130px; width:500px; height:889px; background:#000; border:3px dashed var(--borde); display:grid; place-items:center; text-align:center; }
+  #telefono { left:40px; top:200px; width:461px; height:819px; background:#000; border:3px dashed var(--borde); display:grid; place-items:center; text-align:center; }
   #telefono span { color:#3b4f66; padding:0 40px; }
 
-  #centro { left:580px; top:130px; width:820px; height:720px; display:flex; flex-direction:column; }
+  #centro { left:541px; top:200px; width:859px; height:650px; display:flex; flex-direction:column; }
   #escena { padding:18px 28px 10px; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   #escena .n { color:var(--naranjo); }
   #vista { flex:1; display:grid; place-items:center; padding:10px 24px; min-height:0; }
@@ -32,13 +33,13 @@
   #vista .vacio { color:#3b4f66; text-align:center; }
   #pie { padding:8px 28px 18px; color:var(--suave); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 
-  #derecha { left:1430px; top:130px; width:450px; height:720px; display:flex; flex-direction:column; padding:24px 28px; gap:14px; }
+  #derecha { left:1430px; top:200px; width:450px; height:650px; display:flex; flex-direction:column; padding:24px 28px; gap:14px; }
   #crono { font-size:150px; font-weight:900; line-height:1; font-variant-numeric:tabular-nums; letter-spacing:-3px; }
   #crono small { font-size:60px; letter-spacing:0; }
   #crono.corre { color:var(--ambar); } #crono.ok { color:var(--verde); } #crono.lento { color:var(--rojo); }
   #voz { font-weight:700; overflow:hidden; flex:1; }
 
-  #franja { left:580px; top:880px; width:1300px; height:139px; display:grid; grid-template-columns:400px 400px 250px 250px; }
+  #franja { left:541px; top:880px; width:1339px; height:139px; display:grid; grid-template-columns:420px 420px 250px 245px; }
   #franja > div { padding:14px 24px; border-right:2px solid var(--borde); display:flex; flex-direction:column; justify-content:center; overflow:hidden; }
   #franja > div:last-child { border-right:0; }
   #franja b { font-size:46px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
@@ -49,9 +50,10 @@
 <div id="escenario">
   <div id="barra">
     <h1>Alertín</h1>
-    <span class="rot">obra demo · datos ficticios</span>
-    <div id="aviso">● Escucha solo con botón o canal declarado. Guarda texto, no audio.</div>
+    <span class="rot">Agente de obra</span>
+    <span class="rot der">Obra demo · datos ficticios</span>
   </div>
+  <div id="aviso">● Escucha solo con botón o canal declarado. Guarda texto, no audio.</div>
 
   <div class="caja" id="telefono"><span>Teléfono<br>(QuickTime o scrcpy encima)</span></div>
 
@@ -90,12 +92,13 @@ const TOKEN = (() => { const q = Q.get('token'); if (q) { sessionStorage.setItem
 // ── Cronómetro: desde el reporte (voz al módulo o tramo grave del canal) hasta la primera acción de Alertín ──
 let inicio = null, anim = null;
 const META_MS = 5000;
-function pintarCrono(ms, clase) { $('#crono').innerHTML = `${(ms / 1000).toFixed(1)}<small> s</small>`; $('#crono').className = clase; }
+function pintarCrono(ms, clase) { $('#crono').innerHTML = `${(ms / 1000).toFixed(ms < 1000 ? 2 : 1)}<small> s</small>`; $('#crono').className = clase; }
 function arrancar(t) { inicio = { tServ: Date.parse(t), tLocal: performance.now() }; cancelAnimationFrame(anim); const paso = () => { pintarCrono(performance.now() - inicio.tLocal, 'corre'); anim = requestAnimationFrame(paso); }; paso(); }
 function parar(t) { if (!inicio) return; cancelAnimationFrame(anim); const ms = Math.max(0, Date.parse(t) - inicio.tServ); pintarCrono(ms, ms <= META_MS ? 'ok' : 'lento'); inicio = null; }
 
 // ── Lo que se ve al centro ──
 function vista(html, pie) { $('#vista').innerHTML = html; if (pie != null) $('#pie').textContent = pie; }
+let ultimaAlerta = '';
 const entreComillas = (t) => (String(t).match(/«([\s\S]*)»/) || [])[1] || '';
 
 // ── Un evento de la bitácora (venga del SSE o, más adelante, de Supabase Realtime) ──
@@ -108,12 +111,15 @@ function evento(e) {
   if (/^Botón .* apretado/.test(e.texto || '')) { $('#fBoton').textContent = 'apretado'; $('#fBoton').className = 'si'; setTimeout(() => { $('#fBoton').textContent = 'suelto'; $('#fBoton').className = ''; }, 2500); }
   // Reporte: lo que se dijo al módulo o el tramo grave del canal → arranca el cronómetro.
   if (/^🎙️/.test(e.texto || '')) { arrancar(e.t); vista(`<div class="tarjeta">🎙️ ${esc(entreComillas(e.texto))}</div>`, 'Consulta por el módulo (botón apretado)'); }
-  if (e.grave) { arrancar(e.t); vista(`<div class="tarjeta alerta">🚨 ${esc(e.texto.replace(/^🚨\s*/, ''))}</div>`, 'Canal declarado · se guarda solo este tramo en texto'); }
+  if (e.grave) { ultimaAlerta = e.texto.replace(/^🚨\s*/, ''); arrancar(e.t); vista(`<div class="tarjeta alerta">🚨 ${esc(e.texto.replace(/^🚨\s*/, ''))}</div>`, 'Canal declarado · se guarda solo este tramo en texto'); }
   // Acción de Alertín → para el cronómetro y muestra lo que salió.
   if (e.nivel === 'accion' || e.nivel === 'voz') parar(e.t);
   if (e.imagen) vista(`<img src="${esc(e.imagen)}" alt="lámina">`, `${e.imagen.includes('/anotaciones/') ? 'Lámina anotada (propuesta)' : 'Lámina'} · WhatsApp ${e.modo || ''}`);
   else if (e.servicio === 'whatsapp' && e.nivel === 'accion' && entreComillas(e.texto)) vista(`<div class="tarjeta">💬 ${esc(entreComillas(e.texto).replace(/^Alertín · /, ''))}</div>`, `WhatsApp ${e.modo || ''}`);
-  if (e.servicio === 'llamada' && e.nivel === 'accion') vista(`<div class="tarjeta alerta">📞 ${esc(e.texto.replace(/ \+?\d[\d\s]{7,}/g, '').replace(/:\s*«[\s\S]*$/, ''))}</div>`, 'Llamada conversacional');
+  if (e.servicio === 'llamada' && e.nivel === 'accion') {
+    vista(`<div class="tarjeta alerta">${ultimaAlerta ? `🚨 ${esc(ultimaAlerta)}\n\n` : ''}📞 ${esc(e.texto.replace(/ \+?\d[\d\s]{7,}/g, '').replace(/:\s*«[\s\S]*$/, ''))}</div>`, 'Llamada conversacional');
+    if (entreComillas(e.texto)) $('#voz').textContent = entreComillas(e.texto);
+  }
   if (e.nivel === 'voz') $('#voz').textContent = entreComillas(e.texto) || e.texto;
   if (/Pasarela: .*denegada/.test(e.texto || '')) $('#pie').innerHTML = `<span class="no">✖</span> ${esc(e.texto.replace(/^Pasarela: /, 'Pasarela: '))}`;
 }
