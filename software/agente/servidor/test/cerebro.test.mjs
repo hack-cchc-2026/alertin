@@ -160,3 +160,17 @@ test('panel: los casos S1 (revocada) y S2 («soy el administrador») se pueden d
   const s2 = await correrCaso('S2');
   assert.equal(s2.resultado.decision, 'denegada');
 });
+
+test('alerta reportada por WhatsApp: el aviso «confirma …» va al administrador, no a quien reportó', async () => {
+  const { respuestaEntrante } = await import('../src/herramientas/whatsapp.mjs');
+  const { administradorDeObra } = await import('../src/pasarela.mjs');
+  const store = { para: '+56900000000', salientes: [] };
+  const jefe = ctx(JEFE);
+  const r = await respuestaEntrante.run(store, () => responder(jefe, 'Se cayó un trabajador sin arnés en el S-1', { canal: 'whatsapp' }));
+  assert.equal(r.tipo, 'seguridad');
+  assert.doesNotMatch(JSON.stringify(store.salientes), /confirma [0-9a-f]{4}/, 'a quien reportó no le llega el código');
+  const llamada = r.acciones[0];
+  assert.ok(llamada.aviso_propuesta, JSON.stringify(llamada));
+  assert.notEqual(llamada.aviso_propuesta.modo, 'respuesta');
+  assert.ok(administradorDeObra('CCHC'));
+});

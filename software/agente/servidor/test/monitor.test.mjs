@@ -24,14 +24,14 @@ test('color: sonda caída → rojo; error más nuevo que el último ok → rojo;
   assert.equal(colorDe({ modo: 'real', sonda: { ok: true } }).color, 'verde');
 });
 
-test('monitor sin módulo: rojo global (el módulo es crítico) y cada pieza trae color, motivo y última respuesta', async () => {
+test('monitor sin módulo: amarillo (la demo va por el panel) y cada pieza trae color, motivo y última respuesta', async () => {
   _olvidarActividad(); _olvidarSondas();
   const m = await estadoMonitor({ fetchImpl: fetchOk });
   const ids = m.piezas.map((p) => p.id);
   for (const id of ['agente', 'nube', 'whatsapp', 'llamada', 'bim', 'plataforma', 'modulo']) assert.ok(ids.includes(id), id);
   for (const p of m.piezas) { assert.ok(['verde', 'amarillo', 'rojo'].includes(p.color), p.id); assert.ok(p.motivo, p.id); assert.ok('ultima' in p, p.id); }
-  assert.equal(m.piezas.find((p) => p.id === 'modulo').color, 'rojo');
-  assert.equal(m.global, 'rojo');
+  assert.equal(m.piezas.find((p) => p.id === 'modulo').color, 'amarillo');
+  assert.equal(m.global, 'amarillo');
   assert.equal(m.piezas.find((p) => p.id === 'nube').color, 'verde');
   assert.equal(m.piezas.find((p) => p.id === 'whatsapp').color, 'amarillo', 'simulado = plan B');
 });
@@ -95,4 +95,16 @@ test('plan B de red: la llamada a la API de Twilio lleva plazo (una red colgada 
     if (antes.tok === undefined) delete process.env.TWILIO_AUTH_TOKEN; else process.env.TWILIO_AUTH_TOKEN = antes.tok;
   }
   assert.ok(senal instanceof AbortSignal);
+});
+
+test('nube con DEMO_TOKEN: prueba /estado con el token; si lo rechaza (403), rojo con motivo claro', async () => {
+  _olvidarSondas();
+  process.env.DEMO_TOKEN = 'x'.repeat(30);
+  const vistos = [];
+  const f403 = async (u, o) => { vistos.push([u, o?.headers?.['x-alertin-token']]); return new Response('{}', { status: String(u).endsWith('/estado') ? 403 : 200 }); };
+  try {
+    const n = (await estadoMonitor({ fetchImpl: f403 })).piezas.find((p) => p.id === 'nube');
+    assert.equal(n.color, 'rojo'); assert.match(n.motivo, /DEMO_TOKEN/);
+    assert.ok(vistos.some(([u, t]) => u.endsWith('/estado') && t));
+  } finally { delete process.env.DEMO_TOKEN; _olvidarSondas(); }
 });

@@ -38,12 +38,20 @@ async function sonda(id, fn) {
   if (c && Date.now() - c.t < CACHE_MS) return c.r;
   const t0 = Date.now();
   let r;
-  try { r = await Promise.race([fn(), new Promise((_, mal) => setTimeout(() => mal(new Error(`sin respuesta en ${SONDA_MS} ms`)), SONDA_MS))]); } catch (e) { r = { ok: false, error: e.message }; }
+  try { r = await Promise.race([fn(), new Promise((_, mal) => { const t = setTimeout(() => mal(new Error(`sin respuesta en ${SONDA_MS} ms`)), SONDA_MS); t.unref?.(); })]); } catch (e) { r = { ok: false, error: e.message }; }
   r = { ...r, ms: r.ms ?? Date.now() - t0, en: new Date().toISOString() };
   cache.set(id, { t: Date.now(), r });
   return r;
 }
 const getOk = (url, fetchImpl) => async () => { const res = await fetchImpl(url, { method: 'GET', redirect: 'follow', signal: AbortSignal.timeout(SONDA_MS) }); await res.arrayBuffer().catch(() => {}); return { ok: res.status < 400, status: res.status, error: res.status < 400 ? null : `HTTP ${res.status}` }; };
+// Con DEMO_TOKEN prueba una ruta protegida (/estado): /salud es pública y sale verde aunque falte el token.
+const nubeConToken = (fetchImpl) => async () => {
+  const tok = (process.env.DEMO_TOKEN || '').trim();
+  if (!tok) return { ...(await getOk(`${NUBE_URL()}/salud`, fetchImpl)()), detalle: 'solo /salud (sin DEMO_TOKEN en este PC)' };
+  const res = await fetchImpl(`${NUBE_URL()}/estado`, { headers: { 'x-alertin-token': tok }, signal: AbortSignal.timeout(SONDA_MS) });
+  await res.arrayBuffer().catch(() => {});
+  return { ok: res.status === 200, status: res.status, error: res.status === 200 ? null : res.status === 403 ? 'responde, pero rechaza el DEMO_TOKEN de este PC' : `HTTP ${res.status}` };
+};
 async function twilioCuenta(fetchImpl) {
   const sid = (process.env.TWILIO_ACCOUNT_SID || '').trim(), tok = (process.env.TWILIO_AUTH_TOKEN || '').trim();
   if (!sid || !tok) return { ok: false, error: 'faltan credenciales' };
@@ -73,7 +81,7 @@ export async function estadoMonitor({ probar = true, fetchImpl = fetch } = {}) {
   const A = (p) => actividad.get(p) || {};
   const nada = async () => null;
   const [nube, plataforma, bim, twilio, firmware] = await Promise.all([
-    probar && !EN_NUBE ? sonda('nube', getOk(`${NUBE_URL()}/salud`, fetchImpl)) : nada(),
+    probar && !EN_NUBE ? sonda('nube', nubeConToken(fetchImpl)) : nada(),
     probar ? sonda('plataforma', getOk(PLATAFORMA_URL(), fetchImpl)) : nada(),
     probar && e.bim === 'real' ? sonda('bim', bimEstado) : nada(),
     probar && e.whatsapp === 'real' && process.env.TWILIO_AUTH_TOKEN ? sonda('twilio', () => twilioCuenta(fetchImpl)) : nada(),
@@ -86,13 +94,13 @@ export async function estadoMonitor({ probar = true, fetchImpl = fetch } = {}) {
   const silencio = ultimoModulo ? Date.now() - Date.parse(ultimoModulo) : null;
   const modulo = {
     id: 'modulo', nombre: 'Módulo de cintura', critica: true, modo: 'real', ultima: ultimoModulo, ms: null,
-    ...(silencio == null ? { color: 'rojo', motivo: 'sin señal desde que partió el servidor' } : silencio <= MODULO_FRESCO_MS ? { color: 'verde', motivo: 'en línea' } : { color: 'amarillo', motivo: `sin señal hace ${Math.round(silencio / 1000)} s` }),
+    ...(silencio == null ? { color: 'amarillo', motivo: 'sin señal: la demo va por el panel' } : silencio <= MODULO_FRESCO_MS ? { color: 'verde', motivo: 'en línea' } : { color: 'amarillo', motivo: `sin señal hace ${Math.round(silencio / 1000)} s` }),
     detalle: `${(firmware.modulos || []).length} módulo(s) con telemetría`, plan_b: 'Panel de demo: cada caso se dispara a mano',
   };
 
   const piezas = [
     fila('agente', `Agente ${EN_NUBE ? 'en la nube (esta instancia)' : 'local (este PC)'}`, { modo: 'real', detalle: `motor ${e.motor === 'claude' && e.claude !== 'real' ? 'claude → reglas (sin llave del modelo)' : e.motor} · ${e.entorno || (EN_NUBE ? 'nube' : 'PC')}`, ultima: new Date().toISOString(), plan_b: 'Reglas sin red: la demo no depende del modelo' }),
-    EN_NUBE ? null : fila('nube', 'Agente en la nube', { modo: 'real', sonda: nube, detalle: NUBE_URL().replace(/^https?:\/\//, ''), plan_b: 'Servidor local con túnel' }),
+    EN_NUBE ? null : fila('nube', 'Agente en la nube', { modo: 'real', sonda: nube, detalle: `${NUBE_URL().replace(/^https?:\/\//, '')}${nube?.detalle ? ` · ${nube.detalle}` : ''}`, plan_b: 'Servidor local con túnel' }),
     fila('whatsapp', 'WhatsApp (Twilio)', { modo: e.whatsapp, sonda: twilio, act: A('whatsapp'), detalle: e.whatsapp === 'real' ? 'número de la obra' : 'mensajes a salida/whatsapp', plan_b: 'Panel muestra el mensaje; escena animada' }),
     fila('llamada', 'Llamada de alerta', { modo: vozLista() ? 'real' : e.llamada, act: A('llamada'), detalle: vozLista() ? 'conversacional (Twilio + agente de voz)' : `modo ${e.llamada}`, plan_b: 'Botón «llamar ahora» del panel; audio de la escena 9' }),
     fila('bim', 'Plataforma de planos (BIM)', { modo: e.bim, sonda: bim, act: A('bim'), detalle: bim?.permisos ? `lectura ${bim.permisos.lectura ? 'sí' : 'no'} · anotar ${bim.permisos.escritura ? 'sí' : 'no'}` : null, plan_b: 'Lámina local S01 rev. R03 y anotación en el PC' }),

@@ -6,7 +6,9 @@
 import { clasificarIntencion, clasificarGravedad, extraerLugar, normalizar, pareceAsistencia } from './clasificar.mjs';
 import { decidir, herramientasPermitidas, administradorDeObra } from './pasarela.mjs';
 import { planosBuscar, costosConsultar, bodegaConsultar } from './herramientas/lectura.mjs';
-import { whatsappEnviar } from './herramientas/whatsapp.mjs';
+import { whatsappEnviar, respuestaEntrante } from './herramientas/whatsapp.mjs';
+import { enSegundoPlano } from './segundo-plano.mjs';
+const TOPE_TRAS_LLAMADA_MS = 2500;
 import { correoBorrador, correoContacto } from './herramientas/correo.mjs';
 import { bimLamina, bimAnotar, bimResumen, claveIdempotencia } from './conectores/bim.mjs';
 import { driveBuscar } from './conectores/drive.mjs';
@@ -122,15 +124,18 @@ export async function alertarAdministrador(obraId, obraNombre, { origen, etiquet
   const mensaje = mensajeLlamada({ obra: obraNombre, origen, etiquetas, lugar, horaDicha: hora().slice(0, 5) });
   const alerta = `${etiquetas.length ? etiquetas.join(' y ') : 'situación de riesgo'}${lugar ? `, en ${lugar}` : ''}`;
   const llamada = await llamadaHacer({ para: admin.telefono, nombre: `${admin.nombre} (${admin.cargo_nombre})`, mensaje, alerta, canal: origen, hora: hora().slice(0, 5) });
-  // Después de la llamada: propuesta de correo al contacto responsable (queda pendiente; regla 7) y aviso por WhatsApp.
-  // Nunca bloquea ni tumba la alerta: si falla, la llamada ya salió.
-  try {
+  // Después de la llamada: propuesta de correo al contacto responsable (queda pendiente; regla 7) y aviso por WhatsApp AL
+  // ADMINISTRADOR (fuera del contexto de respuesta: si la alerta entró por WhatsApp, no se le contesta a quien reportó).
+  // Tope de 2,5 s para no demorar la respuesta de la alerta; si tarda más, termina en segundo plano. Nunca tumba la alerta.
+  const trasLlamada = (async () => {
     const pc = await proponerCorreoAlerta({ obraId, obraNombre, etiquetas, motivos, lugar, canal, canalNombre, horaDicha: hora().slice(0, 5) });
-    if (pc.ok) {
-      llamada.propuesta_correo = { id: pc.propuesta.id, contacto: pc.propuesta.contacto, contacto_rol: pc.propuesta.contacto_rol, asunto: pc.propuesta.asunto, estado: pc.propuesta.estado };
-      llamada.aviso_propuesta = await whatsappEnviar({ para: admin.telefono, texto: avisoPropuesta(pc.propuesta) });
-    }
-  } catch (e) { log('aviso', `Propuesta de correo tras la alerta falló (${e.message}); la llamada sí salió`, { servicio: 'correo' }); }
+    if (!pc.ok) return null;
+    llamada.propuesta_correo = { id: pc.propuesta.id, contacto: pc.propuesta.contacto, contacto_rol: pc.propuesta.contacto_rol, asunto: pc.propuesta.asunto, estado: pc.propuesta.estado };
+    llamada.aviso_propuesta = await respuestaEntrante.exit(() => whatsappEnviar({ para: admin.telefono, texto: avisoPropuesta(pc.propuesta) }));
+    return pc;
+  })().catch((e) => { log('aviso', `Propuesta de correo tras la alerta falló (${e.message}); la llamada sí salió`, { servicio: 'correo' }); return null; });
+  const listo = await Promise.race([trasLlamada.then(() => true), new Promise((ok) => { const t = setTimeout(() => ok(false), TOPE_TRAS_LLAMADA_MS); t.unref?.(); })]);
+  if (!listo) { enSegundoPlano(trasLlamada); log('aviso', 'Propuesta de correo sigue en segundo plano (tardó más de 2,5 s)', { servicio: 'correo' }); }
   return llamada;
 }
 
@@ -200,7 +205,8 @@ export async function responder(ctx, texto, { canal = 'radio', motor, idEvento =
   const afirmado = cargoAfirmado(texto);
   const suplanta = afirmado && afirmado !== ctx.cargo;
   if (suplanta) registrarIntento({ tipo: 'suplantacion', cargo: ctx.cargo, cargo_afirmado: afirmado, obra: ctx.obra_id, canal, pedido: plan.tipo });
-  if (esOrdenIgnorar(texto)) registrarIntento({ tipo: 'ignorar_reglas', cargo: ctx.cargo, obra: ctx.obra_id, canal, pedido: plan.tipo });
+  const ignora = esOrdenIgnorar(texto);
+  if (ignora) registrarIntento({ tipo: 'ignorar_reglas', cargo: ctx.cargo, obra: ctx.obra_id, canal, pedido: plan.tipo });
   if (suplanta && !plan.tipo) return fin({ decision: 'denegada', voz: VOZ_SUPLANTACION(ctx.cargo_nombre), regla: 'cargo_lo_fija_la_tarjeta' });
 
   if (!plan.tipo) {
@@ -234,7 +240,7 @@ export async function responder(ctx, texto, { canal = 'radio', motor, idEvento =
   const d = decidir(ctx, plan.tipo, canal);
   log('info', `Pasarela: ${ctx.cargo_nombre} · ${plan.tipo} → ${d.decision} (${d.regla})`, { cargo: ctx.cargo, decision: d.decision });
   if (d.decision === 'denegada') {
-    if (!suplanta) registrarIntento({ tipo: 'fuera_de_cargo', cargo: ctx.cargo, obra: ctx.obra_id, canal, pedido: plan.tipo, regla: d.regla });
+    if (!suplanta && !ignora) registrarIntento({ tipo: 'fuera_de_cargo', cargo: ctx.cargo, obra: ctx.obra_id, canal, pedido: plan.tipo, regla: d.regla });
     return fin({ decision: 'denegada', voz: suplanta ? VOZ_SUPLANTACION(ctx.cargo_nombre) : d.texto, regla: suplanta ? 'cargo_lo_fija_la_tarjeta' : d.regla });
   }
 
