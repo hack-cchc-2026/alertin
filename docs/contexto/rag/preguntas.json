@@ -12,6 +12,14 @@
     {"pregunta": "¿Cuántas consultas guarda la cola sin red de la MicroSD y por cuánto tiempo?", "esperado": ["docs/contexto/DECISIONES.md", "firmware/CONTEXTO.md"]},
     {"pregunta": "¿Qué se dice y qué pasa en la prueba 3 de la demo por el canal de prevención?", "esperado": ["docs/estrategia/DEMO.md"]},
     {"pregunta": "¿Cuánto debe tardar el acuse del módulo?", "esperado": ["CLAUDE.md", "firmware/CONTEXTO.md", "docs/arquitectura/ARQUITECTURA.md"]},
-    {"pregunta": "¿Qué batería alimenta el módulo y a cuántos volts?", "esperado": ["firmware/CONTEXTO.md", "firmware/plano-conexiones.csv"]}
+    {"pregunta": "¿Qué batería alimenta el módulo y a cuántos volts?", "esperado": ["firmware/CONTEXTO.md", "firmware/plano-conexiones.csv"]},
+    {"pregunta": "¿Quién puede escribir en la tabla eventos_modulo de Supabase?", "esperado": ["software/plataforma/CONTEXTO.md", "software/plataforma/backend/README.md", "software/plataforma/backend/supabase/migrations/0002_rls.sql"]},
+    {"pregunta": "¿Qué cargos ven quién pasó qué tarjeta y cuándo en la bitácora?", "esperado": ["software/plataforma/CONTEXTO.md", "software/plataforma/backend/supabase/migrations/0002_rls.sql", "software/plataforma/backend/README.md"]},
+    {"pregunta": "¿Dónde va la llave de servidor de Supabase y dónde nunca?", "esperado": ["software/plataforma/CONTEXTO.md", "software/plataforma/backend/README.md", "software/plataforma/app/README.md"]},
+    {"pregunta": "¿Cómo corro las pruebas de permisos de la base de datos?", "esperado": ["software/plataforma/CONTEXTO.md", "software/plataforma/backend/README.md", "software/plataforma/README.md"]},
+    {"pregunta": "¿Qué Root Directory usa Vercel para la app web?", "esperado": ["software/plataforma/CONTEXTO.md", "software/plataforma/app/README.md"]},
+    {"pregunta": "¿Qué formato de UID de tarjeta acepta la tabla tarjetas?", "esperado": ["software/plataforma/CONTEXTO.md", "software/plataforma/backend/supabase/migrations/0001_esquema.sql"]},
+    {"pregunta": "¿Cuántos eventos guarda el monitor en pantalla?", "esperado": ["software/plataforma/CONTEXTO.md", "software/plataforma/app/src/components/Monitor.tsx"]},
+    {"pregunta": "¿Cómo decide una persona una propuesta de Alertín en la base?", "esperado": ["software/plataforma/CONTEXTO.md", "software/plataforma/backend/supabase/migrations/0002_rls.sql", "software/plataforma/backend/README.md"]}
   ]
 }

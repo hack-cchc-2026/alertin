@@ -192,9 +192,9 @@ test('borrador a Fabián: .eml formal al correo ficticio del directorio, nunca s
   assert.equal(m.decision, 'denegada', 'el maestro no deja borradores');
 });
 
-test('registro: 5 conectores reales y el catálogo preparado, todos con la interfaz común; sin valores de variables', async () => {
+test('registro: 6 conectores reales y el catálogo preparado, todos con la interfaz común; sin valores de variables', async () => {
   const l = await listarConectores();
-  assert.deepEqual(l.reales.map((c) => c.id), ['bim', 'gmail', 'drive', 'twilio-whatsapp', 'twilio-voz']);
+  assert.deepEqual(l.reales.map((c) => c.id), ['bim', 'gmail', 'drive', 'asistencia', 'twilio-whatsapp', 'twilio-voz']);
   for (const id of ['procore', 'aps-acc', 'revit', 'calidad-cloud', 'onstageobra', 'kraaft', 'catenda', 'sap', 'excel-sharepoint', 'slack', 'teams']) assert.ok(l.preparados.find((c) => c.id === id), id);
   assert.ok([...l.reales, ...l.preparados].every((c) => c.interfaz === true));
   assert.ok(l.preparados.every((c) => c.estado === 'por_conectar'));

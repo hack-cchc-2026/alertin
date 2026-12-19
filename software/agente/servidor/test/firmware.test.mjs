@@ -56,7 +56,7 @@ test('tokens: lista de módulos permitidos, ≥ 24 caracteres, solo en cabecera'
   const r = await fetch(`${base}/modulo/telemetria?token=${TOK_A}`, { method: 'POST', headers: { 'Content-Type': 'application/json', ...TUNEL }, body: '{}' });
   assert.equal(r.status, 401, 'el token en la URL no sirve');
   assert.equal((await fetch(base + '/firmware', { headers: bearer(TOK_A) })).status, 403, 'el token del módulo no abre el panel');
-  assert.equal((await fetch(base + '/firmware/version', { method: 'POST', headers: { 'Content-Type': 'application/json', ...bearer(TOK_A) }, body: '{"version":"9.9.9"}' })).status, 403, 'ni registra versiones');
+  assert.equal((await fetch(base + '/firmware/api/estado', { headers: bearer(TOK_A) })).status, 403, 'ni lee el estado');
 });
 
 test('telemetría: guarda lo permitido, responde eco y estado de versión, frena la frecuencia y el tamaño', async () => {
@@ -65,7 +65,8 @@ test('telemetría: guarda lo permitido, responde eco y estado de versión, frena
   const j = await r.json();
   assert.equal(j.modulo, 'RAD-2', 'el módulo es el del token, no el del cuerpo');
   assert.equal(j.eco_seq, 7);
-  assert.equal(j.estado_version, 'no_registrada');
+  assert.equal(j.estado_version, 'al_dia', 'la versión que reporta queda registrada sola');
+  assert.equal(j.intervalo_s, 5);
   assert.equal((await tel({ wifi_rssi: -60 })).status, 429, 'máximo 1 por segundo');
   M._olvidarFrecuencias();
   const grande = await tel({ relleno: 'x'.repeat(5000) });
@@ -103,20 +104,43 @@ test('el puente (ESTADO y HOLA de /modulo/evento) alimenta la misma telemetría'
   assert.equal(m.version, '0.9.0'); assert.equal(m.fuente, 'puente'); assert.equal(m.wifi_rssi, -70);
 });
 
-test('versiones: solo el panel registra; valida formato; compara al día / atrasado / desconocida', async () => {
-  const reg = (b) => fetch(base + '/firmware/version', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) });
-  assert.equal((await reg({ version: '1.0' })).status, 400);
-  assert.equal((await reg({ version: '1.0.0', hash: 'abc' })).status, 400);
-  assert.equal((await reg({ version: '1.0.0', notas: 'primera' })).status, 201);
-  assert.equal((await reg({ version: '1.0.0' })).status, 409);
-  assert.equal((await reg({ version: '1.2.0', notas: 'audio por wifi', hash: 'a'.repeat(64), fecha: '2026-12-19' })).status, 201);
-  assert.equal((await reg({ version: '1.10.0' })).status, 201);
+test('versiones: se registran solas la primera vez que un módulo las reporta; orden numérico; las simuladas no cuentan', async () => {
+  const t0 = Date.now();
+  await T.registrarMuestra('RAD-5', { version_firmware: '1.2.0' }, { ahora: t0 });
+  await T.registrarMuestra('RAD-6', { version_firmware: '1.10.0' }, { ahora: t0 });
+  await T.registrarMuestra('RAD-6', { version_firmware: '1.10.0' }, { ahora: t0 + 1000 });
+  await T.registrarMuestra('SIM-1', { version_firmware: '9.9.9' }, { fuente: 'simulado', ahora: t0 });
   const e = await (await fetch(base + '/firmware/api/estado')).json();
   assert.equal(e.ultima_version, '1.10.0', 'orden numérico, no alfabético');
-  assert.equal(T.estadoVersion('1.10.0', '1.10.0'), 'al_dia');
-  assert.equal(T.estadoVersion('1.2.0', '1.10.0'), 'atrasado');
+  assert.equal(e.versiones.filter((v) => v.version === '1.10.0').length, 1, 'una sola vez');
+  assert.equal(e.versiones.find((v) => v.version === '1.10.0').modulo, 'RAD-6');
+  assert.ok(!e.versiones.some((v) => v.version === '9.9.9'), 'los datos simulados no registran versiones');
+  assert.equal(e.modulos.find((m) => m.modulo === 'RAD-5').estado_version, 'atrasado');
   assert.equal(T.estadoVersion(null, '1.10.0'), 'desconocida');
   assert.equal(T.estadoVersion('2.0.0', '1.10.0'), 'adelantado');
+  assert.equal((await fetch(base + '/firmware/version', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{"version":"3.0.0"}' })).status, 404, 'ya no hay registro manual');
+});
+
+test('monitor: micrófono, botón y LED opcionales (sin dato = null, nunca inventado); frecuencia pedida al módulo', async () => {
+  M._olvidarFrecuencias();
+  await tel({ mic_nivel: 42, boton: 'on', led: 3, led_color: 'naranjo' });
+  M._olvidarFrecuencias();
+  await tel({ wifi_rssi: -60 });
+  let m = (await (await fetch(base + '/firmware/api/estado')).json()).modulos.find((x) => x.modulo === 'RAD-2');
+  const [a, b] = m.muestras.slice(-2);
+  assert.deepEqual([a.mic, a.boton, a.led], [42, 1, 'parpadeo_rapido']);
+  assert.deepEqual([b.mic, b.boton, b.led], [null, null, null], 'lo que no llega queda sin dato');
+  assert.equal(T.normalizarMuestra({ mic_nivel: 300, boton: 'quizás', led: 'arcoiris' }).mic_nivel, null);
+  const f = await fetch(base + '/firmware/api/frecuencia', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{"modulo":"RAD-2","intervalo_s":1}' });
+  assert.equal(f.status, 200);
+  assert.equal((await fetch(base + '/firmware/api/frecuencia', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{"modulo":"RAD-2","intervalo_s":0.1}' })).status, 400);
+  M._olvidarFrecuencias();
+  assert.equal((await (await tel({ wifi_rssi: -61 })).json()).intervalo_s, 1);
+  // el panel solo puede simular en local, rotulado
+  const s = await fetch(base + '/modulo/telemetria', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-alertin-modulo': 'SIM-2' }, body: '{"mic_nivel":5}' });
+  assert.equal(s.status, 200);
+  m = (await (await fetch(base + '/firmware/api/estado')).json()).modulos.find((x) => x.modulo === 'SIM-2');
+  assert.equal(m.fuente, 'simulado');
 });
 
 test('audio: sin turno de tarjeta no se transcribe (no se gastan créditos)', async () => {
@@ -286,4 +310,35 @@ test('S3-2: tope global diario de ElevenLabs (persistido): al pasarlo, respaldo 
   const e = await (await fetch(base + '/firmware/api/estado')).json();
   assert.equal(e.cuota.agotado, true); assert.equal(e.cuota.aviso, true);
   process.env.ELEVENLABS_TOPE_DIA = '1000';
+});
+
+test('voz: con FIRMWARE_AUDIO_LAB apagado no se retiene la entrada; encendido, entrada y respuesta se escuchan desde el panel', async () => {
+  const L = await import('../src/firmware/lab.mjs');
+  delete process.env.FIRMWARE_AUDIO_LAB;
+  await tarjeta('04D49C');
+  await audio(wav(1));
+  let c = (await (await fetch(base + '/firmware/api/estado')).json()).modulos.find((x) => x.modulo === 'RAD-2').consultas.at(-1);
+  assert.equal(c.entrada, null, 'sin modo laboratorio no se guarda la voz');
+  assert.equal(c.lab, false);
+  assert.equal(c.texto_oido, 'mándame el plano de la losa 8');
+  assert.ok(c.salida, 'la respuesta sintética sí');
+  assert.equal((await fetch(`${base}/firmware/api/audio/${c.salida}.wav`)).status, 200);
+  assert.equal((await fetch(`${base}/firmware/api/audio/${c.salida}.wav`, { headers: bearer(TOK_A) })).status, 403, 'solo el panel');
+  process.env.FIRMWARE_AUDIO_LAB = '1';
+  await tarjeta('04D49C');
+  await audio(wav(1));
+  c = (await (await fetch(base + '/firmware/api/estado')).json()).modulos.find((x) => x.modulo === 'RAD-2').consultas.at(-1);
+  assert.ok(c.entrada); assert.equal(c.lab, true);
+  const e = await fetch(`${base}/firmware/api/audio/${c.entrada}.wav`);
+  assert.equal(e.status, 200);
+  assert.equal(Buffer.from(await e.arrayBuffer()).readUInt32LE(24), 16000);
+  for (let i = 0; i < L.LAB_MAX + 3; i++) L.guardarLab(A.pcmAWav(A.tono(100)), 'entrada');
+  assert.equal(L.leerLab(c.entrada), null, 'máximo las últimas 10');
+  // nada de la entrada en disco aunque el modo laboratorio esté encendido (solo memoria)
+  const todo = [];
+  const recorrer = (d) => { for (const f of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, f.name); if (f.isDirectory()) recorrer(p); else todo.push(p); } };
+  recorrer(process.env.SALIDA_DIR);
+  const muestra = A.tono(1000, 523).subarray(2000, 2064);
+  for (const f of todo) assert.ok(!fs.readFileSync(f).includes(muestra), `la voz quedó en ${f}`);
+  delete process.env.FIRMWARE_AUDIO_LAB;
 });

@@ -13,7 +13,8 @@ import { log, guardarJsonl } from '../bitacora.mjs';
 import { transcribirAudio } from '../medios/interpretar.mjs';
 import { eventoModulo, turnoVigente } from '../modulo.mjs';
 import { whatsappEnviar } from '../herramientas/whatsapp.mjs';
-import { registrarLatencia } from './telemetria.mjs';
+import { registrarLatencia, registrarConsulta } from './telemetria.mjs';
+import { guardarLab, labActivo } from './lab.mjs';
 import { tarjetaAsignada } from './modulos.mjs';
 import { gastarCuota } from '../cuota-elevenlabs.mjs';
 
@@ -168,6 +169,7 @@ export async function consultaPorVoz(modulo, buf, tipo, { textoPrueba = null, ba
     log('aviso', `Módulo ${modulo}: no se transcribió la consulta (${motivoStt})`, { servicio: 'firmware', modulo });
     const r = await respuestaCorta(200, { texto_oido: null, decision: 'no_escuche', ms_stt: msStt, ms_agente: 0, ms_tts: 0, motivo: motivoStt }, 'No te escuché bien. Repite corto.');
     await registrarLatencia(modulo, { stt: msStt, total: r.cuerpo.ms_total, evento: 'stt_fallo', detalle: motivoStt });
+    await registrarConsulta(modulo, { texto_oido: null, texto_respuesta: r.cuerpo.texto_respuesta, decision: 'no_escuche', ms_audio: a.ms, ms_stt: msStt, ms_agente: 0, ms_tts: 0, ms_total: r.cuerpo.ms_total, entrada: guardarLab(pcmAWav(a.pcm), 'entrada'), salida: guardarLab(r.wav, 'salida'), lab: labActivo() });
     return r;
   }
 
@@ -194,6 +196,7 @@ export async function consultaPorVoz(modulo, buf, tipo, { textoPrueba = null, ba
   const audio = v.ok ? await guardar(v.wav) : null;
   const msTotal = Date.now() - t0;
   await registrarLatencia(modulo, { stt: msStt, agente: msAgente, tts: msTts, total: msTotal, ...(respaldo ? { evento: 'tts_respaldo', detalle: 'texto a voz falló: frase de respaldo' } : {}) });
+  await registrarConsulta(modulo, { texto_oido: textoOido, texto_respuesta: textoResp, decision: ag.resultado?.decision || null, ms_audio: a.ms, ms_stt: msStt, ms_agente: msAgente, ms_tts: msTts, ms_total: msTotal, respaldo, entrada: guardarLab(pcmAWav(a.pcm), 'entrada'), salida: guardarLab(v.ok ? v.wav : null, 'salida'), lab: labActivo() });
   guardarJsonl('modulo-audio.jsonl', { modulo, ms_audio: a.ms, bytes: buf.length, ms_stt: msStt, ms_agente: msAgente, ms_tts: msTts, ms_total: msTotal, decision: ag.resultado?.decision || null, cargo: turno.ctx?.cargo || null, respaldo });
   return {
     status: 200,

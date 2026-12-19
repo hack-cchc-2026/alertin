@@ -20,14 +20,20 @@ export const urlPlano = (archivo) => (archivo && cfg.urlPublica ? `${cfg.urlPubl
 // La URL firmada externa no se guarda en disco ni en el panel: solo su ruta, sin la firma.
 const sinFirma = (u) => (u ? String(u).split('?')[0] + (String(u).includes('?') ? '?…' : '') : u);
 
-export async function whatsappEnviar({ para, texto, archivoPlano = null, mediaUrl = null, imagenPanel = null }) {
+/**
+ * redactar: etiqueta que reemplaza el texto en la bitácora (whatsapp.jsonl) y en el log del panel, p. ej.
+ * «asistencia · 1 persona». El mensaje a la persona sale completo; a disco y al panel, solo la etiqueta (Ley 21.719).
+ */
+export async function whatsappEnviar({ para, texto, archivoPlano = null, mediaUrl = null, imagenPanel = null, redactar = null }) {
   const enCurso = respuestaEntrante.getStore();
+  const aDisco = (o) => (redactar ? { ...o, texto: redactar, redactado: true } : o);
+  const enLog = redactar || texto;
   const imagen = imagenPanel || (mediaUrl ? null : archivoPlano ? `/planos/${archivoPlano}` : null);
   if (enCurso) {
-    const r = { herramienta: 'whatsapp.enviar', modo: 'respuesta', para: enCurso.para, texto, media: mediaUrl || urlPlano(archivoPlano), archivoPlano };
+    const r = { herramienta: 'whatsapp.enviar', modo: 'respuesta', para: enCurso.para, texto, media: mediaUrl || urlPlano(archivoPlano), archivoPlano, ...(redactar ? { redactar } : {}) };
     if (imagen) log('accion', `WhatsApp (respuesta) con imagen`, { servicio: 'whatsapp', modo: 'respuesta', imagen });
     enCurso.salientes.push(r);
-    guardarJsonl('whatsapp.jsonl', { ...r, media: sinFirma(r.media) });
+    guardarJsonl('whatsapp.jsonl', aDisco({ ...r, media: sinFirma(r.media) }));
     return { ok: true, ...r };
   }
   const destino = cfg.whatsappDestino || para;
@@ -35,14 +41,14 @@ export async function whatsappEnviar({ para, texto, archivoPlano = null, mediaUr
   const real = cfg.modo('whatsapp') === 'real' && destino && !esTelefonoFicticio(destino);
   const registro = { herramienta: 'whatsapp.enviar', modo: real ? 'real' : 'simulado', para: destino, texto, media, archivoPlano };
   if (!real) {
-    guardarJsonl('whatsapp.jsonl', { ...registro, media: sinFirma(media) });
-    log('accion', `WhatsApp (simulado) a ${destino}: «${texto}»${archivoPlano ? ` + ${archivoPlano}` : ''}`, { servicio: 'whatsapp', modo: 'simulado', imagen });
+    guardarJsonl('whatsapp.jsonl', aDisco({ ...registro, media: sinFirma(media) }));
+    log('accion', `WhatsApp (simulado) a ${destino}: «${enLog}»${archivoPlano ? ` + ${archivoPlano}` : ''}`, { servicio: 'whatsapp', modo: 'simulado', imagen });
     return { ok: true, ...registro };
   }
   if (archivoPlano && !media) log('aviso', 'Falta URL_PUBLICA: el WhatsApp sale sin la imagen del plano');
   try {
     const r = await enviarWhatsApp({ to: destino, body: texto, mediaUrl: media || undefined });
-    guardarJsonl('whatsapp.jsonl', { ...registro, media: sinFirma(media), sid: r.sid, estado: r.status });
+    guardarJsonl('whatsapp.jsonl', aDisco({ ...registro, media: sinFirma(media), sid: r.sid, estado: r.status }));
     log('ok', `WhatsApp enviado (${r.status}) con ${archivoPlano || (mediaUrl ? 'imagen' : 'texto')}`, { servicio: 'whatsapp', modo: 'real', imagen });
     return { ok: true, ...registro, sid: r.sid };
   } catch (e) {

@@ -1,0 +1,756 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   VIDRIO · piel de la plataforma de Alertín (dos temas: dark y light)
+   Clases .g-* y tokens --g-* (sistema) + --brand* (identidad de Alertín).
+   Tres capas: tokens del sistema, identidad de la marca y lienzo con luces.
+   UN solo nivel de blur; filas sin blur; menús opacos; tipo oración.
+   No editar a mano los tokens --g-*: el ajuste de Alertín va en al-shell.css.
+   ═══════════════════════════════════════════════════════════════════════════ */
+/* ═══ §1 · TOKENS DEL SISTEMA ═════════════════════════════════════════════ */
+
+:root {
+  /* — Geometría: igual en los dos temas y en todas las marcas — */
+  --g-top-h: 64px;            /* barra superior */
+  --g-side-w: 248px;          /* barra lateral */
+  --g-gutter: 12px;           /* aire entre el borde de la ventana y la barra flotante */
+  --g-main-px: clamp(16px, 3vw, 40px);
+  --g-main-pt: 22px;
+  --g-main-pb: 80px;
+  --g-gap: 12px;              /* entre bloques de la página */
+  --g-gap-sm: 8px;            /* entre tarjetas KPI y piezas hermanas */
+  --g-pad: 16px;              /* padding de tarjeta */
+  --g-row-h: 40px;            /* alto de fila: TODAS las filas miden lo mismo */
+  --g-ctl-h: 36px;            /* alto de botón / campo */
+  --g-ctl-h-sm: 30px;
+
+  --g-r-xl: 26px;             /* barra lateral, hojas, héroe */
+  --g-r-lg: 20px;             /* tarjetas, KPI, listas */
+  --g-r-md: 14px;             /* barras de herramientas, tarjetas interiores */
+  --g-r-sm: 11px;             /* botones, campos, ítems del menú (12) */
+  --g-r-xs: 8px;              /* marcas, kbd */
+  --g-r-pill: 999px;          /* chips, pestañas, segmentados */
+
+  --g-blur: blur(28px) saturate(170%);
+  --g-blur-side: blur(30px) saturate(190%);
+  --g-blur-veil: blur(6px);
+
+  --g-dur-1: .14s;
+  --g-dur-2: .22s;
+  --g-dur-3: .4s;
+  --g-ease: cubic-bezier(.2, .7, .2, 1);
+
+  --g-font-sys: ui-sans-serif, -apple-system, "SF Pro Text", "Segoe UI", system-ui, sans-serif;
+  --g-font: var(--brand-font, var(--g-font-sys));
+  --g-font-display: var(--brand-font-display, var(--g-font));
+
+  /* Escala tipográfica (px / peso). Ver SPEC §4. */
+  --g-t-h1: 30px;   --g-t-h2: 22px;   --g-t-h3: 15.5px;
+  --g-t-body: 14px; --g-t-sm: 13px;   --g-t-xs: 12px;
+  --g-t-kpi: 25px;
+  --g-track: -.018em;         /* apretado de los titulares */
+}
+
+/* — Tema DARK (también el valor por defecto) — */
+:root, [data-theme="dark"] {
+  color-scheme: dark;
+  --g-bg: #060709;                                  /* casi negro azulado, NO navy */
+  --g-wash-a: 16%; --g-wash-b: 0%; --g-wash-c: 0%;  /* tinte fijo del lienzo */
+  --g-luz-a: 38%; --g-luz-b: 24%; --g-luz-c: 20%;   /* luces que derivan */
+  --g-luz-side: 50%;                                /* la luz propia de la barra */
+
+  --g-panel: rgba(255, 255, 255, .055);
+  --g-panel-2: rgba(255, 255, 255, .085);
+  --g-panel-solid: rgba(18, 20, 26, .86);
+  --g-pop: #14161c;                                 /* menús: opaco a propósito */
+  --g-row: rgba(255, 255, 255, .035);
+  --g-row-hover: rgba(255, 255, 255, .085);
+  --g-field: rgba(255, 255, 255, .06);
+  --g-line: rgba(255, 255, 255, .10);
+  --g-line-2: rgba(255, 255, 255, .17);
+  --g-hl: inset 0 1px 0 rgba(255, 255, 255, .09);   /* el filo de luz: el «bisel» del vidrio */
+  --g-shadow: 0 24px 70px rgba(0, 0, 0, .55);
+  --g-shadow-sm: 0 8px 24px rgba(0, 0, 0, .35);
+
+  --g-side-bg: linear-gradient(180deg, rgba(255, 255, 255, .085), rgba(255, 255, 255, .03));
+  --g-side-line: rgba(255, 255, 255, .14);
+  --g-side-hl: inset 0 1px 0 rgba(255, 255, 255, .16), inset 1px 0 0 rgba(255, 255, 255, .05);
+  --g-side-shadow: 0 24px 70px rgba(0, 0, 0, .45);
+  --g-top-bg: rgba(6, 7, 9, .55);
+  --g-tabs-bg: rgba(255, 255, 255, .06);
+  --g-veil: rgba(0, 0, 0, .38);
+
+  --g-ink: #ffffff;
+  --g-ink-2: rgba(255, 255, 255, .82);              /* secundario: blanco bajado, nunca gris */
+  --g-ink-3: rgba(255, 255, 255, .58);              /* SOLO placeholder y deshabilitado */
+  --g-soft: 18%;                                    /* tinte de «seleccionado suave» */
+
+  --g-pos: #4ade80; --g-pos-bg: rgba(74, 222, 128, .14);  --g-pos-line: rgba(74, 222, 128, .55);
+  --g-neg: #ff8a8a; --g-neg-bg: rgba(255, 107, 107, .14); --g-neg-line: rgba(255, 123, 123, .55);
+  --g-warn: #ffc46b; --g-warn-bg: rgba(255, 196, 107, .13); --g-warn-line: rgba(255, 196, 107, .55);
+}
+
+/* — Tema LIGHT: tintes pastel de la marca y vidrio de verdad, no blanco literal — */
+[data-theme="light"] {
+  color-scheme: light;
+  --g-bg: #f3f5f9;
+  --g-wash-a: 20%; --g-wash-b: 18%; --g-wash-c: 12%;
+  --g-luz-a: 36%; --g-luz-b: 30%; --g-luz-c: 22%;
+  --g-luz-side: 28%;
+
+  --g-panel: rgba(255, 255, 255, .46);
+  --g-panel-2: rgba(255, 255, 255, .64);
+  --g-panel-solid: rgba(250, 251, 254, .90);
+  --g-pop: #f9fafd;
+  --g-row: rgba(255, 255, 255, .40);
+  --g-row-hover: rgba(255, 255, 255, .78);
+  --g-field: rgba(255, 255, 255, .55);
+  --g-line: rgba(14, 20, 50, .10);
+  --g-line-2: rgba(14, 20, 50, .18);
+  --g-hl: inset 0 1px 0 rgba(255, 255, 255, .95), inset 0 0 0 1px rgba(255, 255, 255, .35);
+  --g-shadow: 0 24px 60px rgba(30, 40, 90, .14);
+  --g-shadow-sm: 0 8px 22px rgba(30, 40, 90, .10);
+
+  --g-side-bg: linear-gradient(180deg, rgba(255, 255, 255, .55), rgba(255, 255, 255, .30));
+  --g-side-line: rgba(255, 255, 255, .75);
+  --g-side-hl: inset 0 1px 0 rgba(255, 255, 255, .95);
+  --g-side-shadow: 0 24px 60px rgba(30, 40, 90, .16);
+  --g-top-bg: rgba(244, 246, 250, .58);
+  --g-tabs-bg: rgba(255, 255, 255, .5);
+  --g-veil: rgba(240, 243, 250, .45);
+
+  --g-ink: #070a1c;
+  --g-ink-2: rgba(7, 10, 28, .78);
+  --g-ink-3: rgba(7, 10, 28, .58);
+  --g-soft: 12%; --g-est-base: rgba(255, 255, 255, .72);
+
+  --g-pos: #0a6e35; --g-pos-bg: #e3f6ea; --g-pos-line: #86cfa2;
+  --g-neg: #c01f2a; --g-neg-bg: #fdeceb; --g-neg-line: #eea3a6;
+  --g-warn: #8a4b00; --g-warn-bg: #fdf1dc; --g-warn-line: #d9a35a;
+}
+
+/* Sin JS y sin data-theme, el sistema operativo decide. MISMO bloque que el
+   de arriba: si tocas uno, toca el otro (herramientas/verificar.mjs lo compara). */
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) {
+    color-scheme: light;
+    --g-bg: #f3f5f9;
+    --g-wash-a: 20%; --g-wash-b: 18%; --g-wash-c: 12%;
+    --g-luz-a: 36%; --g-luz-b: 30%; --g-luz-c: 22%;
+    --g-luz-side: 28%;
+
+    --g-panel: rgba(255, 255, 255, .46);
+    --g-panel-2: rgba(255, 255, 255, .64);
+    --g-panel-solid: rgba(250, 251, 254, .90);
+    --g-pop: #f9fafd;
+    --g-row: rgba(255, 255, 255, .40);
+    --g-row-hover: rgba(255, 255, 255, .78);
+    --g-field: rgba(255, 255, 255, .55);
+    --g-line: rgba(14, 20, 50, .10);
+    --g-line-2: rgba(14, 20, 50, .18);
+    --g-hl: inset 0 1px 0 rgba(255, 255, 255, .95), inset 0 0 0 1px rgba(255, 255, 255, .35);
+    --g-shadow: 0 24px 60px rgba(30, 40, 90, .14);
+    --g-shadow-sm: 0 8px 22px rgba(30, 40, 90, .10);
+
+    --g-side-bg: linear-gradient(180deg, rgba(255, 255, 255, .55), rgba(255, 255, 255, .30));
+    --g-side-line: rgba(255, 255, 255, .75);
+    --g-side-hl: inset 0 1px 0 rgba(255, 255, 255, .95);
+    --g-side-shadow: 0 24px 60px rgba(30, 40, 90, .16);
+    --g-top-bg: rgba(244, 246, 250, .58);
+    --g-tabs-bg: rgba(255, 255, 255, .5);
+    --g-veil: rgba(240, 243, 250, .45);
+
+    --g-ink: #070a1c;
+    --g-ink-2: rgba(7, 10, 28, .78);
+    --g-ink-3: rgba(7, 10, 28, .58);
+    --g-soft: 12%; --g-est-base: rgba(255, 255, 255, .72);
+
+    --g-pos: #0a6e35; --g-pos-bg: #e3f6ea; --g-pos-line: #86cfa2;
+    --g-neg: #c01f2a; --g-neg-bg: #fdeceb; --g-neg-line: #eea3a6;
+    --g-warn: #8a4b00; --g-warn-bg: #fdf1dc; --g-warn-line: #d9a35a;
+  }
+}
+
+
+/* ═══ §2 · IDENTIDAD: el único slot que cambia por plataforma ══════════════
+   --brand       relleno del acento: ítem activo, botón primario, chip elegido
+   --brand-on    texto ENCIMA de --brand (AA medido)
+   --brand-ink   el acento cuando es TEXTO, link, ícono o foco sobre el vidrio (AA medido)
+   --brand-2     segundo color: la segunda luz del fondo y los degradés
+   --brand-glow  la luz principal del fondo. Lleva su propia opacidad: los
+                 tonos luminosos (teal, lima, naranja) van bajados para que el
+                 vidrio encendido nunca le gane al texto
+   --brand-font / --brand-font-display   familias del manual de cada marca
+
+   GENERADO por herramientas/marcas.py --css desde herramientas/marcas.json
+   (ahí está el origen de cada hex y la medición de contraste). No editar a
+   mano: editar el JSON y regenerar.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* Alertín: naranjo #F26B1D como relleno (texto encima casi negro: 6,45:1; blanco solo daría 3,05:1).
+   Como texto: #FF9A5C en oscuro (≥ 6,1:1 sobre el vidrio más encendido) y #9A4210 en claro (≥ 4,9:1). */
+[data-brand="alertin"] {
+  --brand: #F26B1D; --brand-2: #FFC629; --brand-ink: #FF9A5C; --brand-on: #070a1c; --brand-glow: rgb(242 107 29 / .5);
+  --brand-font: var(--font-montserrat), "Montserrat", var(--g-font-sys); --brand-font-display: var(--font-montserrat), "Montserrat", var(--g-font-sys);
+}
+[data-theme="light"][data-brand="alertin"], [data-theme="light"] [data-brand="alertin"] {
+  --brand-ink: #9A4210; --brand-glow: rgb(242 107 29 / .55);
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme])[data-brand="alertin"] { --brand-ink: #9A4210; --brand-glow: rgb(242 107 29 / .55); }
+}
+
+/* Las familias se resuelven donde vive data-brand (por si no está en <html>). */
+[data-brand] { --g-font: var(--brand-font, var(--g-font-sys)); --g-font-display: var(--brand-font-display, var(--g-font)) }
+
+
+/* ═══ §3 · LIENZO: casi negro (o pastel) con luces que derivan ═════════════ */
+
+.g-app {
+  position: relative; isolation: isolate; margin: 0;
+  min-height: 100vh; min-height: 100dvh;
+  padding-top: var(--g-top-h);
+  color: var(--g-ink);
+  font: 500 var(--g-t-body)/1.45 var(--g-font);
+  -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  background:
+    radial-gradient(120% 80% at 0% 0%, color-mix(in srgb, var(--brand-glow) var(--g-wash-a), transparent) 0%, transparent 55%),
+    radial-gradient(90% 70% at 100% 100%, color-mix(in srgb, var(--brand-2) var(--g-wash-b), transparent) 0%, transparent 60%),
+    radial-gradient(70% 60% at 85% 10%, color-mix(in srgb, var(--brand) var(--g-wash-c), transparent) 0%, transparent 60%),
+    var(--g-bg);
+  background-attachment: fixed;
+}
+.g-app:where(.g-app--sin-top) { --g-top-h: 0px }
+.g-app *, .g-app *::before, .g-app *::after { box-sizing: border-box }
+
+/* Dos luces grandes, fijas detrás de todo, que se mueven muy lento. */
+.g-app::before, .g-app::after {
+  content: ""; position: fixed; z-index: -1; pointer-events: none;
+  border-radius: 50%; filter: blur(90px); will-change: transform;
+}
+.g-app::before {
+  width: 62vw; height: 62vw; left: -12vw; top: -18vw;
+  background: radial-gradient(circle at 40% 40%, color-mix(in srgb, var(--brand-glow) var(--g-luz-a), transparent), transparent 66%);
+  animation: g-luz-a 38s ease-in-out infinite alternate;
+}
+.g-app::after {
+  width: 56vw; height: 56vw; right: -14vw; bottom: -20vw;
+  background:
+    radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--brand-2) var(--g-luz-b), transparent), transparent 64%),
+    radial-gradient(circle at 20% 80%, color-mix(in srgb, var(--brand-glow) var(--g-luz-c), transparent), transparent 60%);
+  animation: g-luz-b 46s ease-in-out infinite alternate;
+}
+@keyframes g-luz-a {
+  0% { transform: translate(0, 0) scale(1) }
+  50% { transform: translate(18vw, 10vh) scale(1.12) }
+  100% { transform: translate(6vw, 34vh) scale(.94) }
+}
+@keyframes g-luz-b {
+  0% { transform: translate(0, 0) scale(1) }
+  50% { transform: translate(-16vw, -14vh) scale(1.1) }
+  100% { transform: translate(-30vw, -4vh) scale(1) }
+}
+
+/* Tipografía base dentro de la app */
+.g-app :where(h1, h2, h3, h4, p) { margin: 0 }
+.g-app :where(h1, h2) { font-family: var(--g-font-display) }
+.g-app :where(a) { color: inherit }
+.g-app :where(button, input, select, textarea) { font: inherit; color: inherit }
+.g-app ::selection { background: color-mix(in srgb, var(--brand) 36%, transparent) }
+.g-num { font-variant-numeric: tabular-nums }
+.g-app [hidden] { display: none !important }
+
+
+/* ═══ §4 · VIDRIO: la superficie ═══════════════════════════════════════════ */
+
+.g-glass, .g-card, .g-kpi, .g-list, .g-tools, .g-aviso {
+  position: relative;
+  background: var(--g-panel);
+  border: 1px solid var(--g-line);
+  -webkit-backdrop-filter: var(--g-blur); backdrop-filter: var(--g-blur);
+  box-shadow: var(--g-hl);
+}
+.g-glass, .g-card, .g-kpi, .g-list { border-radius: var(--g-r-lg) }
+.g-tools, .g-aviso { border-radius: var(--g-r-md) }
+.g-solid { background: var(--g-panel-solid) }
+/* Tarjeta interior: vive DENTRO de un vidrio, por eso no lleva blur. */
+.g-inset { background: var(--g-row); border: 1px solid var(--g-line); border-radius: var(--g-r-md) }
+
+
+/* ═══ §5 · BARRA SUPERIOR: logo · pestañas en píldora · acciones ═══════════ */
+
+.g-top {
+  position: fixed; inset: 0 0 auto 0; z-index: 40; height: var(--g-top-h);
+  display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 16px;
+  padding: 0 clamp(14px, 3vw, 40px);
+  background: var(--g-top-bg); border-bottom: 1px solid var(--g-line);
+  -webkit-backdrop-filter: var(--g-blur); backdrop-filter: var(--g-blur);
+}
+.g-top__brand { display: inline-flex; align-items: center; gap: 10px; justify-self: start; min-width: 0;
+  font: 700 17px/1 var(--g-font-display); letter-spacing: -.01em; color: var(--g-ink); text-decoration: none; white-space: nowrap }
+.g-top__brand img, .g-top__brand svg { height: 22px; width: auto; display: block }
+.g-top__brand b { color: var(--brand-ink); font-weight: 800 }
+.g-top__acts { grid-column: 3; display: flex; align-items: center; gap: 10px; justify-self: end }
+
+.g-tabs { grid-column: 2; display: flex; align-items: center; gap: 2px; padding: 4px; max-width: 100%; overflow-x: auto;
+  border-radius: var(--g-r-pill); background: var(--g-tabs-bg); border: 1px solid var(--g-line);
+  box-shadow: var(--g-hl); scrollbar-width: none }
+.g-tabs::-webkit-scrollbar { display: none }
+.g-tab { display: inline-flex; align-items: center; gap: 7px; flex: none; height: 38px; padding: 0 17px;
+  border: 0; border-radius: var(--g-r-pill); background: none; color: var(--g-ink); cursor: pointer;
+  font: 600 14.5px/1 var(--g-font); text-decoration: none; white-space: nowrap;
+  transition: background var(--g-dur-1) var(--g-ease), color var(--g-dur-1) var(--g-ease) }
+.g-tab:hover { background: var(--g-row-hover) }
+.g-tab:where([aria-current="page"], [aria-selected="true"]) { background: var(--brand); color: var(--brand-on);
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--brand) 32%, transparent), inset 0 1px 0 rgba(255, 255, 255, .22) }
+.g-tab svg { width: 15px; height: 15px; flex: none }
+
+/* Selector de tema: DOS estados, sol o luna. Muestra el ícono del tema activo. */
+.g-theme, .g-icon-btn { width: 40px; height: 40px; flex: none; display: grid; place-items: center; padding: 0;
+  border-radius: 12px; border: 1px solid var(--g-line-2); background: var(--g-field); color: var(--g-ink); cursor: pointer;
+  transition: background var(--g-dur-1) var(--g-ease), border-color var(--g-dur-1) var(--g-ease) }
+.g-theme:hover, .g-icon-btn:hover { background: var(--g-row-hover); border-color: var(--brand-ink) }
+.g-theme svg, .g-icon-btn svg { width: 18px; height: 18px }
+.g-theme .g-i-sun { display: none }
+:where([data-theme="light"]) .g-theme .g-i-sun { display: block }
+:where([data-theme="light"]) .g-theme .g-i-moon { display: none }
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) .g-theme .g-i-sun { display: block }
+  :root:not([data-theme]) .g-theme .g-i-moon { display: none }
+}
+.g-menu { display: none }   /* botón de menú: solo en pantalla angosta */
+
+
+/* ═══ §6 · ESQUELETO: barra lateral flotante + contenido ═══════════════════ */
+
+.g-shell { position: relative; display: grid; grid-template-columns: var(--g-side-w) minmax(0, 1fr);
+  min-height: calc(100vh - var(--g-top-h)); min-height: calc(100dvh - var(--g-top-h));
+  padding-left: var(--g-gutter) }
+/* La luz propia de la barra: fija, a la izquierda, para que el vidrio tenga
+   algo que difuminar aunque las luces que derivan estén lejos. */
+.g-shell::before { content: ""; position: fixed; z-index: -1; pointer-events: none;
+  left: -60px; top: calc(var(--g-top-h) + 40px); width: 360px; height: 70vh; border-radius: 50%; filter: blur(60px);
+  background: radial-gradient(closest-side,
+    color-mix(in srgb, var(--brand-glow) var(--g-luz-side), transparent),
+    color-mix(in srgb, var(--brand-2) calc(var(--g-luz-side) * .24), transparent) 60%, transparent) }
+
+.g-side {
+  position: sticky; top: calc(var(--g-top-h) + var(--g-gutter)); z-index: 5;
+  height: calc(100vh - var(--g-top-h) - var(--g-gutter) * 2); height: calc(100dvh - var(--g-top-h) - var(--g-gutter) * 2);
+  margin: var(--g-gutter) 0; padding: 18px 12px 12px;
+  display: flex; flex-direction: column; gap: 12px; overflow-y: auto; scrollbar-width: none;
+  border-radius: var(--g-r-xl); border: 1px solid var(--g-side-line); background: var(--g-side-bg);
+  -webkit-backdrop-filter: var(--g-blur-side); backdrop-filter: var(--g-blur-side);
+  box-shadow: var(--g-side-hl), var(--g-side-shadow);
+}
+.g-side::-webkit-scrollbar { display: none }
+.g-side__brand { display: block; padding: 2px 10px; text-decoration: none; color: var(--g-ink);
+  font: 700 20px/1.1 var(--g-font-display); letter-spacing: -.02em }
+.g-side__brand b { font-weight: 800; color: var(--brand-ink) }
+.g-side__brand img, .g-side__brand svg { height: 24px; width: auto; display: block }
+
+.g-search { position: relative; display: block }
+.g-search input { width: 100%; height: 40px; padding: 0 44px 0 34px; border-radius: var(--g-r-sm);
+  border: 1px solid var(--g-line); background: var(--g-field); color: var(--g-ink); font: 500 13.5px/1.2 var(--g-font) }
+.g-search input::placeholder { color: var(--g-ink-2) }
+.g-search > svg { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); width: 15px; height: 15px; color: var(--g-ink-2); pointer-events: none }
+.g-search kbd, .g-kbd { font: 600 10.5px/1 var(--g-font); padding: 4px 6px; border-radius: 6px; border: 1px solid var(--g-line-2); color: var(--g-ink-2) }
+.g-search kbd { position: absolute; right: 9px; top: 50%; transform: translateY(-50%) }
+
+.g-nav { display: flex; flex-direction: column; gap: 1px; margin: 0; padding: 0; list-style: none }
+.g-nav__t { padding: 0 10px; margin: 6px 0 4px; font: 600 12px/1.2 var(--g-font); color: var(--g-ink-2) }   /* tipo oración, sin versales */
+.g-nav__sep { height: 1px; margin: 8px 10px; background: var(--g-line); border: 0 }
+.g-nav__i { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; align-items: center; gap: 9px;
+  width: 100%; min-height: 37px; padding: 8px 10px; border: 1px solid transparent; border-radius: 12px; background: none;
+  color: var(--g-ink); font: 600 14px/1.2 var(--g-font); text-align: left; text-decoration: none; cursor: pointer;
+  transition: background var(--g-dur-1) var(--g-ease) }
+.g-nav__i:hover { background: var(--g-row-hover) }
+.g-nav__i:where([aria-current="page"]) { background: var(--brand); color: var(--brand-on);
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--brand) 35%, transparent), inset 0 1px 0 rgba(255, 255, 255, .22) }
+.g-nav__i svg { width: 17px; height: 17px; opacity: .92 }
+.g-nav__i > span:nth-child(2) { overflow: hidden; white-space: nowrap; text-overflow: ellipsis }
+/* Avisos de la barra: un punto, no un contador rojo. */
+.g-nav__dot, .g-dot { width: 7px; height: 7px; border-radius: 50%; justify-self: end; flex: none;
+  background: var(--brand-ink); box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand-ink) 18%, transparent) }
+.g-nav__c { justify-self: end; font: 600 12px/1 var(--g-font); color: var(--g-ink-2); font-variant-numeric: tabular-nums }
+.g-nav__i:where([aria-current="page"]) :is(.g-nav__dot) { background: var(--brand-on); box-shadow: none }
+.g-nav__i:where([aria-current="page"]) :is(.g-nav__c) { color: var(--brand-on) }
+
+.g-me { margin-top: auto; display: flex; align-items: center; gap: 10px; padding: 10px 10px 4px;
+  border-top: 1px solid var(--g-line); font-size: 12.5px; color: var(--g-ink-2); min-width: 0 }
+.g-me b { display: block; color: var(--g-ink); font-size: 13.5px; font-weight: 700 }
+.g-me > div { min-width: 0 }
+.g-me > div > * { overflow: hidden; white-space: nowrap; text-overflow: ellipsis }
+.g-av { width: 32px; height: 32px; flex: none; display: grid; place-items: center; border-radius: 50%;
+  background: linear-gradient(135deg, var(--brand-2), var(--brand)); color: var(--brand-on); font: 800 13px/1 var(--g-font) }
+
+.g-main { min-width: 0; padding: var(--g-main-pt) var(--g-main-px) var(--g-main-pb) }
+.g-main > * + * { margin-top: var(--g-gap) }
+.g-main:focus { outline: none }
+
+/* Cabecera de módulo: UNA línea. Título, cuenta, y las acciones a la derecha. */
+.g-hd { display: flex; align-items: center; gap: 14px; flex-wrap: wrap }
+.g-hd h1, .g-h1 { font: 700 var(--g-t-h1)/1.05 var(--g-font-display); letter-spacing: var(--g-track); color: var(--g-ink) }
+.g-hd__n { font: 600 14px/1 var(--g-font); color: var(--g-ink-2); font-variant-numeric: tabular-nums }
+.g-sp { flex: 1 1 0; min-width: 0 }
+.g-hd__acts { display: flex; align-items: center; gap: 6px; flex-wrap: wrap }
+.g-h2 { font: 700 var(--g-t-h2)/1.15 var(--g-font-display); letter-spacing: -.02em }
+.g-h3 { font: 700 var(--g-t-h3)/1.25 var(--g-font); letter-spacing: -.01em }
+.g-sub { font-size: var(--g-t-sm); color: var(--g-ink-2) }
+
+/* Héroe: banda oscura con la luz de la marca (o una foto difuminada con --g-hero-img). Texto siempre blanco. */
+.g-hero { position: relative; isolation: isolate; overflow: hidden; border-radius: var(--g-r-xl);
+  border: 1px solid var(--g-line); color: #fff; background: #07080c }
+.g-hero__bg { position: absolute; inset: -20px; z-index: -2; background: var(--g-hero-img, none) center / cover no-repeat;
+  filter: blur(6px) saturate(1.15); transform: scale(1.04) }
+.g-hero__veil { position: absolute; inset: 0; z-index: -1; background:
+  radial-gradient(90% 160% at 100% 0%, color-mix(in srgb, var(--brand-glow) 46%, transparent), transparent 62%),
+  radial-gradient(60% 120% at 62% 110%, color-mix(in srgb, var(--brand-2) 26%, transparent), transparent 60%),
+  linear-gradient(100deg, rgba(4, 5, 10, .94) 0%, rgba(4, 5, 10, .74) 45%, rgba(4, 5, 10, .30) 100%) }
+.g-hero__in { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  min-height: 128px; padding: 26px 22px 20px }
+.g-hero__k { font: 600 14px/1.3 var(--g-font); color: rgba(255, 255, 255, .88) }
+.g-hero h1 { margin-top: 6px; font: 700 clamp(26px, 3vw, 34px)/1.05 var(--g-font-display); letter-spacing: var(--g-track); color: #fff }
+.g-hero .g-btn, .g-hero .g-icon-btn { background: rgba(4, 5, 10, .45); border-color: rgba(255, 255, 255, .32); color: #fff }
+.g-hero .g-btn:hover, .g-hero .g-icon-btn:hover { background: rgba(4, 5, 10, .62); border-color: rgba(255, 255, 255, .6) }
+
+/* Grillas de página */
+.g-cols { display: grid; gap: var(--g-gap); grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); align-items: start }
+.g-cols:where(.g-cols--2-1) { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr) }
+.g-stack { display: flex; flex-direction: column; gap: var(--g-gap) }
+.g-flex { display: flex; align-items: center; gap: 8px; flex-wrap: wrap }
+
+
+/* ═══ §7 · TARJETAS Y KPI ══════════════════════════════════════════════════ */
+
+.g-card { padding: var(--g-pad) }
+.g-card__h { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 10px }
+.g-card__h :where(h2, h3) { font: 700 var(--g-t-h3)/1.25 var(--g-font); letter-spacing: -.01em }
+.g-card__h > span, .g-card__h > a { font-size: 13.5px; color: var(--g-ink-2) }
+
+.g-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--g-gap-sm) }
+.g-kpi { min-height: 104px; padding: 13px 15px 14px; display: flex; flex-direction: column; justify-content: space-between; gap: 6px;
+  text-align: left; color: inherit; font: inherit }
+:where(button, a).g-kpi { cursor: pointer; text-decoration: none; transition: border-color var(--g-dur-1) var(--g-ease), background var(--g-dur-1) var(--g-ease) }
+:where(button, a).g-kpi:hover { border-color: var(--brand-ink); background: var(--g-panel-2) }
+.g-kpi__l { font: 600 13px/1.2 var(--g-font); color: var(--g-ink) }
+.g-kpi__v { margin-top: auto; font: 800 var(--g-t-kpi)/1.05 var(--g-font-display); letter-spacing: -.02em; color: var(--g-ink);
+  font-variant-numeric: tabular-nums; white-space: nowrap }
+.g-kpi__s { font: 500 13.5px/1.35 var(--g-font); color: var(--g-ink-2) }
+.g-kpi:where(.is-pos) .g-kpi__v { color: var(--g-pos) }
+.g-kpi:where(.is-neg) .g-kpi__v { color: var(--g-neg) }
+.g-kpi:where(.is-brand) .g-kpi__v { color: var(--brand-ink) }
+
+/* Barra de avance: 3 px, el relleno en el color de la marca. Ancho con --v (0–100). */
+.g-bar { display: block; height: 3px; border-radius: 99px; background: var(--g-line-2); overflow: hidden }
+.g-bar > i { display: block; height: 100%; width: calc(var(--v, 0) * 1%); border-radius: inherit; background: var(--brand-ink);
+  transition: width var(--g-dur-3) var(--g-ease) }
+.g-bar:where(.is-pos) > i { background: var(--g-pos) }
+.g-bar:where(.g-bar--lg) { height: 8px }
+
+
+/* ═══ §8 · LISTAS, FILAS Y TABLAS ══════════════════════════════════════════
+   Todas las filas miden lo mismo (--g-row-h). Nada envuelve a una segunda
+   línea: cada celda recorta con puntos suspensivos. La fila NUNCA lleva blur. */
+
+.g-list { overflow: clip; padding: 0; background: var(--g-row); container-type: inline-size; container-name: glist }
+.g-head, .g-row { display: grid; align-items: center; gap: 12px; padding: 0 12px;
+  grid-template-columns: var(--g-cols, auto minmax(0, 1fr) auto auto) }
+.g-head { height: 32px; border-bottom: 1px solid var(--g-line); font: 600 12px/1 var(--g-font); color: var(--g-ink-2) }
+.g-row { width: 100%; min-height: var(--g-row-h); border: 0; border-bottom: 1px solid var(--g-line); background: none;
+  color: inherit; font: 500 13.5px/1.2 var(--g-font); text-align: left; text-decoration: none; cursor: default;
+  transition: background var(--g-dur-1) var(--g-ease) }
+:where(button, a).g-row { cursor: pointer }
+.g-row:last-child { border-bottom: 0 }
+.g-row:hover { background: var(--g-row-hover) }
+.g-row:where([aria-selected="true"], .is-on) { background: color-mix(in srgb, var(--brand) var(--g-soft), transparent) }
+.g-row > *, .g-head > * { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis }
+.g-row > b, .g-row__n { font-weight: 700; font-size: 14px }
+.g-row :where(.g-r), .g-head :where(.g-r) { text-align: right; font-variant-numeric: tabular-nums }
+.g-row__m { color: var(--g-ink-2); font-size: 13px }
+
+/* Lista que no alcanza: nunca scroll horizontal. Bajo 640 px de ANCHO DE LA LISTA se van las celdas
+   .g-ocultable y la grilla pasa a --g-cols-sm (hay que declararla si se marcan celdas ocultables). */
+@container glist (max-width: 640px) {
+  .g-head, .g-row { grid-template-columns: var(--g-cols-sm, var(--g-cols, auto minmax(0, 1fr) auto auto)) }
+  .g-ocultable { display: none }
+}
+
+/* Marca / logo de la fila: cuadrado a sangre con el color de fondo de la marca (--logo-bg). */
+.g-mark { width: 29px; height: 29px; flex: none; display: grid; place-items: center; overflow: hidden; border-radius: var(--g-r-xs);
+  background: var(--logo-bg, var(--g-panel-2)); color: var(--g-ink); font: 800 12px/1 var(--g-font) }
+.g-mark img { width: 100%; height: 100%; object-fit: cover; display: block }
+.g-mark:where(.g-mark--lg) { width: 41px; height: 41px; border-radius: var(--g-r-sm) }
+
+/* Tabla nativa con la misma piel */
+.g-table { width: 100%; border-collapse: collapse; font: 500 13.5px/1.2 var(--g-font) }
+.g-table th { height: 32px; padding: 0 12px; text-align: left; font: 600 12px/1 var(--g-font); color: var(--g-ink-2);
+  border-bottom: 1px solid var(--g-line); white-space: nowrap }
+.g-table td { height: var(--g-row-h); padding: 0 12px; border-bottom: 1px solid var(--g-line); white-space: nowrap;
+  overflow: hidden; text-overflow: ellipsis; max-width: 0 }
+.g-table tr:last-child td { border-bottom: 0 }
+.g-table tbody tr { transition: background var(--g-dur-1) var(--g-ease) }
+.g-table tbody tr:hover { background: var(--g-row-hover) }
+.g-table :where(.g-r) { text-align: right; font-variant-numeric: tabular-nums }
+.g-table td:first-child { font-weight: 700 }
+
+/* La tabla ancha se desplaza dentro de su tarjeta, no la página. */
+.g-scroll-x { overflow-x: auto; -webkit-overflow-scrolling: touch }
+.g-scroll-x > .g-table { min-width: var(--g-table-min, 520px) }
+
+/* Aviso por nivel («Para ti»): tarjeta interior con título, bajada, chips y acción. */
+.g-pt { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: start; padding: 10px 12px;
+  border-radius: var(--g-r-md); background: var(--g-row); border: 1px solid var(--g-line) }
+.g-pt b { display: block; font-size: 14px; font-weight: 700 }
+.g-pt p { font-size: 13px; color: var(--g-ink-2); margin-top: 1px }
+.g-pt__chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; align-items: center }
+.g-pt__acts { display: flex; flex-direction: column; gap: 4px; align-items: flex-end }
+.g-niv { display: grid; grid-template-columns: 10px auto minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 12px 4px 10px }
+.g-niv > i { width: 9px; height: 9px; border-radius: 50%; background: var(--brand-ink) }
+.g-niv:where(.is-neg) > i { background: var(--g-neg); box-shadow: 0 0 0 4px var(--g-neg-bg) }
+.g-niv > b { font-size: 14.5px }
+.g-niv > span { font-size: 13px; color: var(--g-ink-2); overflow: hidden; white-space: nowrap; text-overflow: ellipsis }
+.g-niv > em { font: 600 13px/1 var(--g-font); font-style: normal; color: var(--g-ink-2); font-variant-numeric: tabular-nums }
+
+
+/* ═══ §9 · PÍLDORAS: chips, estados, segmentado ════════════════════════════ */
+
+.g-chip { display: inline-flex; align-items: center; gap: 6px; max-width: 220px; height: 28px; padding: 0 11px;
+  border-radius: var(--g-r-pill); border: 1px solid var(--g-line-2); background: var(--g-panel); color: var(--g-ink);
+  font: 600 12.5px/1 var(--g-font); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-decoration: none }
+:where(button, a).g-chip { cursor: pointer; transition: border-color var(--g-dur-1) var(--g-ease), background var(--g-dur-1) var(--g-ease) }
+:where(button, a).g-chip:hover { border-color: var(--brand-ink) }
+.g-chip:where(.g-chip--lg) { height: 36px; padding: 0 14px; font-size: 14px; max-width: none }
+.g-chip:where([aria-pressed="true"], .is-on) { background: var(--brand); border-color: transparent; color: var(--brand-on);
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--brand) 30%, transparent), inset 0 1px 0 rgba(255, 255, 255, .2) }
+.g-chip > span { font-weight: 500; opacity: .86 }
+
+/* Estado: se distingue por color con significado (verde entra, rojo se debe, ámbar viejo) o por la marca. */
+.g-est { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 9px; border-radius: var(--g-r-pill);
+  border: 1px solid var(--g-line-2); background: transparent; color: var(--g-ink); font: 600 12px/1 var(--g-font); white-space: nowrap }
+.g-est::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: .9 }
+.g-est:where(.is-pos) { color: var(--g-pos); background: var(--g-pos-bg); border-color: var(--g-pos-line) }
+.g-est:where(.is-neg) { color: var(--g-neg); background: var(--g-neg-bg); border-color: var(--g-neg-line) }
+.g-est:where(.is-warn) { color: var(--g-warn); background: var(--g-warn-bg); border-color: var(--g-warn-line) }
+.g-est:where(.is-brand) { color: var(--brand-ink); background: color-mix(in srgb, var(--brand) var(--g-soft), var(--g-est-base, transparent));
+  border-color: color-mix(in srgb, var(--brand-ink) 45%, transparent) }
+.g-est:where(.is-fill) { color: var(--brand-on); background: var(--brand); border-color: transparent }
+
+.g-seg { display: inline-flex; padding: 3px; gap: 2px; border-radius: var(--g-r-pill); background: var(--g-row); border: 1px solid var(--g-line) }
+.g-seg > button { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 13px; border: 0; border-radius: var(--g-r-pill);
+  background: none; color: var(--g-ink); font: 600 13px/1 var(--g-font); cursor: pointer; white-space: nowrap }
+.g-seg > button:hover { background: var(--g-row-hover) }
+.g-seg > button:where([aria-pressed="true"], [aria-selected="true"]) { background: var(--brand); color: var(--brand-on);
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--brand) 30%, transparent) }
+.g-seg svg { width: 15px; height: 15px }
+
+
+/* ═══ §10 · BOTONES ════════════════════════════════════════════════════════ */
+
+.g-btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: var(--g-ctl-h); padding: 0 14px;
+  border-radius: var(--g-r-sm); border: 1px solid var(--g-line-2); background: var(--g-field); color: var(--g-ink);
+  font: 700 13.5px/1 var(--g-font); text-decoration: none; white-space: nowrap; cursor: pointer;
+  transition: background var(--g-dur-1) var(--g-ease), border-color var(--g-dur-1) var(--g-ease), transform var(--g-dur-1) var(--g-ease) }
+.g-btn:hover { background: var(--g-row-hover); border-color: var(--brand-ink) }
+.g-btn:active { transform: translateY(1px) }
+.g-btn svg { width: 15px; height: 15px; flex: none }
+.g-btn:where(.g-btn--pri) { background: var(--brand); border-color: transparent; color: var(--brand-on);
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--brand) 30%, transparent), inset 0 1px 0 rgba(255, 255, 255, .2) }
+.g-btn:where(.g-btn--pri):hover { background: color-mix(in srgb, var(--brand) 88%, var(--brand-on)); border-color: transparent }
+.g-btn:where(.g-btn--ghost) { background: transparent; border-color: transparent }
+.g-btn:where(.g-btn--ghost):hover { background: var(--g-row-hover); border-color: transparent }
+.g-btn:where(.g-btn--neg) { color: var(--g-neg); border-color: var(--g-neg-line) }
+.g-btn:where(.g-btn--sm) { height: var(--g-ctl-h-sm); padding: 0 10px; font-size: 12.5px }
+.g-btn:where(.g-btn--lg) { height: 44px; padding: 0 20px; font-size: 14.5px; border-radius: 13px }
+.g-btn:where(.g-btn--pill) { border-radius: var(--g-r-pill) }
+.g-btn:where([disabled], [aria-disabled="true"]) { opacity: .5; cursor: not-allowed; transform: none }
+.g-lnk { border: 0; padding: 6px 4px; background: none; color: var(--brand-ink); font: 700 13px/1 var(--g-font); cursor: pointer;
+  text-decoration: underline; text-underline-offset: 3px }
+.g-x { width: 30px; height: 30px; flex: none; display: grid; place-items: center; padding: 0; border-radius: 50%;
+  border: 1px solid var(--g-line); background: none; color: var(--g-ink); cursor: pointer }
+.g-x:hover { border-color: var(--brand-ink); background: var(--g-row-hover) }
+.g-x svg { width: 15px; height: 15px }
+
+
+/* ═══ §11 · CAMPOS ═════════════════════════════════════════════════════════ */
+
+.g-field { display: grid; gap: 6px; min-width: 0 }
+.g-field > span, .g-label { font: 600 13px/1.2 var(--g-font); color: var(--g-ink) }
+.g-field > small { font-size: 12.5px; color: var(--g-ink-2) }
+.g-input, .g-select, .g-textarea { width: 100%; height: var(--g-ctl-h); padding: 0 12px; border-radius: var(--g-r-sm);
+  border: 1px solid var(--g-line-2); background: var(--g-field); color: var(--g-ink); font: 500 14px/1.2 var(--g-font);
+  transition: border-color var(--g-dur-1) var(--g-ease), background var(--g-dur-1) var(--g-ease) }
+.g-textarea { height: auto; min-height: 88px; padding: 10px 12px; line-height: 1.45; resize: vertical }
+.g-input::placeholder, .g-textarea::placeholder { color: var(--g-ink-3) }
+.g-input:hover, .g-select:hover, .g-textarea:hover { border-color: color-mix(in srgb, var(--brand-ink) 55%, var(--g-line-2)) }
+.g-input:focus, .g-select:focus, .g-textarea:focus { border-color: var(--brand-ink); background: var(--g-row-hover) }
+.g-input:where([aria-invalid="true"]), .g-textarea:where([aria-invalid="true"]) { border-color: var(--g-neg) }
+.g-select { -webkit-appearance: none; appearance: none; padding-right: 32px; cursor: pointer;
+  background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%);
+  background-position: calc(100% - 17px) 50%, calc(100% - 12px) 50%; background-size: 5px 5px, 5px 5px; background-repeat: no-repeat }
+.g-select option { background: var(--g-pop); color: var(--g-ink) }
+
+.g-check { display: inline-flex; align-items: center; gap: 8px; font: 600 13.5px/1.2 var(--g-font); cursor: pointer }
+.g-check input { -webkit-appearance: none; appearance: none; width: 18px; height: 18px; margin: 0; flex: none; display: grid; place-items: center;
+  border-radius: 6px; border: 1px solid var(--g-line-2); background: var(--g-field); cursor: pointer }
+.g-check input[type="radio"] { border-radius: 50% }
+.g-check input:checked { background: var(--brand); border-color: transparent }
+.g-check input:checked::after { content: ""; width: 9px; height: 5px; margin-top: -2px; border: solid var(--brand-on); border-width: 0 0 2px 2px; transform: rotate(-45deg) }
+.g-check input[type="radio"]:checked::after { width: 7px; height: 7px; margin: 0; border: 0; border-radius: 50%; background: var(--brand-on); transform: none }
+
+.g-switch { -webkit-appearance: none; appearance: none; position: relative; width: 40px; height: 24px; margin: 0; flex: none; border-radius: 99px;
+  border: 1px solid var(--g-line-2); background: var(--g-field); cursor: pointer; transition: background var(--g-dur-2) var(--g-ease) }
+.g-switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%; background: var(--g-ink);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .3); transition: transform var(--g-dur-2) var(--g-ease), background var(--g-dur-2) var(--g-ease) }
+.g-switch:checked { background: var(--brand); border-color: transparent }
+.g-switch:checked::after { transform: translateX(16px); background: var(--brand-on) }
+
+/* Barra de herramientas: UNA fila que nunca envuelve. Buscador primero, modo a la derecha. */
+.g-tools { display: flex; align-items: center; gap: 4px; padding: 5px; flex-wrap: nowrap; min-width: 0; container-type: inline-size; container-name: gtools }
+.g-tools > * { flex: none }
+.g-tools > .g-sp { flex: 1 1 0 }
+.g-tools > .g-search { flex: 0 1 260px; min-width: 110px }
+.g-tools .g-search input { height: 30px; border-color: transparent; background: var(--g-row) }
+.g-tools :where(.g-btn) { height: 30px; padding: 0 10px; border-color: transparent; background: transparent; font-weight: 600; font-size: 13px }
+.g-tools :where(.g-btn):hover { background: var(--g-row-hover) }
+.g-tools :where(.g-btn.is-on) { background: color-mix(in srgb, var(--brand) var(--g-soft), transparent) }
+.g-tools :where(.g-btn) > svg { color: var(--g-ink-2) }
+.g-tools :where(.g-seg) { padding: 2px }
+.g-tools :where(.g-seg) > button { height: 26px; padding: 0 11px }
+@container gtools (max-width: 720px) {
+  .g-tools .g-lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
+}
+
+
+/* ═══ §12 · HOJA, CAJÓN, MENÚ, AVISO Y GLOBO: vidrio flotante ══════════════ */
+
+.g-veil { position: fixed; inset: 0; z-index: 60; background: var(--g-veil);
+  -webkit-backdrop-filter: var(--g-blur-veil); backdrop-filter: var(--g-blur-veil) }
+.g-sheet, .g-drawer { position: fixed; z-index: 61; display: flex; flex-direction: column; overflow: hidden;
+  border-radius: var(--g-r-xl); border: 1px solid var(--g-line-2); background: var(--g-panel-solid); color: var(--g-ink);
+  -webkit-backdrop-filter: var(--g-blur); backdrop-filter: var(--g-blur); box-shadow: var(--g-hl), var(--g-shadow) }
+/* Hoja centrada: el detalle al medio. */
+.g-sheet { top: 50%; left: 50%; transform: translate(-50%, -50%); width: min(var(--g-sheet-w, 640px), calc(100% - 32px));
+  max-height: calc(100vh - 64px); max-height: calc(100dvh - 64px); animation: g-hoja var(--g-dur-2) var(--g-ease) }
+@keyframes g-hoja { from { opacity: 0; transform: translate(-50%, -48%) scale(.98) } to { opacity: 1; transform: translate(-50%, -50%) } }
+/* Cajón: flota a 12 px del borde derecho, no pegado. */
+.g-drawer { top: 12px; right: 12px; bottom: 12px; width: min(var(--g-drawer-w, 460px), calc(100% - 24px)); animation: g-cajon var(--g-dur-2) var(--g-ease) }
+@keyframes g-cajon { from { opacity: 0; transform: translateX(24px) } to { opacity: 1; transform: none } }
+.g-sheet__cab { position: relative; padding: 22px 60px 18px 24px; border-bottom: 1px solid var(--g-line);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--brand-glow) 34%, transparent), color-mix(in srgb, var(--brand-2) 9%, transparent) 70%, transparent) }
+.g-sheet__cab h2 { margin-top: 6px; font: 700 26px/1.15 var(--g-font-display); letter-spacing: -.02em }
+.g-sheet__cab .g-x { position: absolute; top: 16px; right: 16px }
+.g-sheet__cuerpo { padding: 16px 24px 20px; overflow-y: auto; display: grid; gap: 14px }
+.g-drawer > .g-sheet__cuerpo { flex: 1 1 auto; align-content: start }
+.g-sheet__pie { display: flex; justify-content: flex-end; gap: 8px; padding: 14px 24px; border-top: 1px solid var(--g-line) }
+:where([data-open="false"]).g-veil, :where([data-open="false"]).g-sheet, :where([data-open="false"]).g-drawer, :where([hidden]).g-veil { display: none }
+
+/* Menú / popover: OPACO a propósito. Dentro de una barra vidriada su blur no vería la lista de abajo. */
+.g-pop { position: absolute; z-index: 50; min-width: 220px; padding: 6px; border-radius: var(--g-r-md);
+  border: 1px solid var(--g-line-2); background: var(--g-pop); color: var(--g-ink); box-shadow: var(--g-shadow-sm) }
+.g-pop__i { display: flex; align-items: center; gap: 9px; width: 100%; min-height: 34px; padding: 0 10px; border: 0; border-radius: var(--g-r-xs);
+  background: none; color: inherit; font: 600 13.5px/1.2 var(--g-font); text-align: left; text-decoration: none; cursor: pointer }
+.g-pop__i:hover, .g-pop__i:where([aria-selected="true"]) { background: var(--g-row-hover) }
+.g-pop__i svg { width: 15px; height: 15px; color: var(--g-ink-2) }
+.g-pop__sep { height: 1px; margin: 5px 8px; background: var(--g-line) }
+
+.g-toast, .g-fab { display: inline-flex; align-items: center; gap: 9px; border-radius: var(--g-r-pill); border: 1px solid var(--g-line-2);
+  background: var(--g-panel-solid); color: var(--g-ink); font: 600 14px/1 var(--g-font);
+  -webkit-backdrop-filter: var(--g-blur); backdrop-filter: var(--g-blur); box-shadow: var(--g-hl), var(--g-shadow) }
+.g-toast { position: fixed; z-index: 70; left: 50%; bottom: 24px; transform: translateX(-50%); padding: 12px 18px; max-width: calc(100% - 32px) }
+.g-fab { position: fixed; z-index: 30; right: 22px; bottom: 22px; height: 46px; padding: 0 20px; cursor: pointer }
+.g-fab:hover { border-color: var(--brand-ink) }
+.g-fab svg, .g-toast svg { width: 17px; height: 17px }
+
+.g-aviso { display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px; font-size: 13.5px }
+.g-aviso:where(.is-warn) { border-color: var(--g-warn-line); background: var(--g-warn-bg); color: var(--g-warn) }
+.g-aviso:where(.is-neg) { border-color: var(--g-neg-line); background: var(--g-neg-bg); color: var(--g-neg) }
+.g-aviso svg { width: 17px; height: 17px; flex: none; margin-top: 1px }
+
+/* Globo: solo CSS, con data-g-tip="texto". Dentro de una pieza biselada (HUB) hay que portalearlo. */
+[data-g-tip] { position: relative }
+[data-g-tip]::after { content: attr(data-g-tip); position: absolute; z-index: 80; left: 50%; bottom: calc(100% + 8px);
+  transform: translate(-50%, 4px); padding: 7px 10px; border-radius: var(--g-r-xs); background: var(--g-pop); color: var(--g-ink);
+  border: 1px solid var(--g-line-2); box-shadow: var(--g-shadow-sm); font: 600 12.5px/1.2 var(--g-font); white-space: nowrap;
+  opacity: 0; pointer-events: none; transition: opacity var(--g-dur-1) var(--g-ease), transform var(--g-dur-1) var(--g-ease) }
+[data-g-tip]:hover::after, [data-g-tip]:focus-visible::after { opacity: 1; transform: translate(-50%, 0) }
+[data-g-tip]:where([data-g-tip-pos="abajo"])::after { bottom: auto; top: calc(100% + 8px) }
+
+/* Estados vacíos y de carga */
+.g-vacio { display: grid; place-items: center; gap: 6px; padding: 34px 16px; text-align: center; color: var(--g-ink-2); font-size: 13.5px }
+.g-vacio b { color: var(--g-ink); font-size: 15px }
+.g-skel { border-radius: var(--g-r-xs); background: linear-gradient(90deg, var(--g-row), var(--g-row-hover), var(--g-row)); background-size: 200% 100%;
+  animation: g-skel 1.4s linear infinite; color: transparent }
+@keyframes g-skel { to { background-position: -200% 0 } }
+
+
+/* ═══ §13 · FOCO, SCROLL Y PREFERENCIAS DEL SISTEMA ════════════════════════ */
+
+.g-app :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--brand-ink); outline-offset: 2px }
+.g-app :where(.g-tab, .g-nav__i, .g-btn--pri, .g-chip, .g-seg > button):focus-visible { outline-offset: 3px }
+.g-app :where(input, select, textarea):focus { outline: none }
+.g-app :where(input, select, textarea):focus-visible { outline: 2px solid var(--brand-ink); outline-offset: 1px }
+
+.g-app, .g-app * { scrollbar-width: thin; scrollbar-color: var(--g-line-2) transparent }
+.g-app ::-webkit-scrollbar { width: 10px; height: 10px }
+.g-app ::-webkit-scrollbar-thumb { background: var(--g-line-2); border-radius: 99px; border: 3px solid transparent; background-clip: content-box }
+.g-app ::-webkit-scrollbar-track { background: transparent }
+.g-side, .g-tabs { scrollbar-width: none }
+
+@media (prefers-reduced-motion: reduce) {
+  .g-app::before, .g-app::after, .g-sheet, .g-drawer, .g-skel { animation: none }
+  .g-app * { transition-duration: .01ms !important }
+}
+/* Quien pide menos transparencia (o un navegador sin backdrop-filter) recibe paneles sólidos, no texto sobre luces. */
+@media (prefers-reduced-transparency: reduce) {
+  .g-app { --g-panel: var(--g-panel-solid); --g-panel-2: var(--g-panel-solid); --g-side-bg: var(--g-panel-solid); --g-top-bg: var(--g-pop) }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .g-app { --g-panel: var(--g-panel-solid); --g-panel-2: var(--g-panel-solid); --g-side-bg: var(--g-panel-solid); --g-top-bg: var(--g-pop) }
+}
+@media (forced-colors: active) {
+  .g-nav__i:where([aria-current="page"]), .g-tab:where([aria-current="page"]), .g-btn:where(.g-btn--pri) { outline: 2px solid Highlight }
+}
+@media print {
+  .g-app { background: #fff; color: #000; padding-top: 0 }
+  .g-app::before, .g-app::after, .g-shell::before, .g-top, .g-side, .g-fab, .g-tabbar { display: none }
+  .g-shell { display: block; padding: 0 }
+}
+
+
+/* ═══ §14 · PANTALLA ANGOSTA (≤ 900 px) ════════════════════════════════════
+   La barra lateral pasa a ser un cajón de vidrio que entra por la izquierda
+   (botón .g-menu en la barra superior). Las pestañas se van a una barra
+   inferior flotante .g-tabbar, estilo iOS. */
+
+.g-tabbar { display: none }
+@media (max-width: 900px) {
+  :root { --g-top-h: 56px; --g-main-pt: 16px; --g-main-pb: 104px; --g-t-h1: 26px }
+  .g-top { grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; padding: 0 12px }
+  .g-top > .g-tabs { display: none }
+  .g-top__acts { grid-column: 3 }
+  .g-menu { display: grid }
+  .g-shell { display: block; padding-left: 0 }
+  .g-shell::before { display: none }
+  .g-side { position: fixed; z-index: 62; top: 8px; bottom: 8px; left: 8px; width: min(300px, calc(100% - 56px)); height: auto; margin: 0;
+    background: var(--g-panel-solid); transform: translateX(calc(-100% - 16px)); visibility: hidden;
+    transition: transform var(--g-dur-2) var(--g-ease), visibility 0s linear var(--g-dur-2) }
+  .g-side:where([data-open="true"]) { transform: none; visibility: visible; transition-delay: 0s }
+  .g-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .g-cols:where(.g-cols--2-1) { grid-template-columns: minmax(0, 1fr) }
+  .g-hero__in { min-height: 112px; padding: 20px 16px 16px }
+  .g-sheet { top: auto; bottom: 8px; left: 8px; right: 8px; width: auto; transform: none; max-height: calc(100dvh - 72px); animation-name: g-cajon-abajo }
+  .g-drawer { top: auto; left: 8px; right: 8px; bottom: 8px; width: auto; max-height: calc(100dvh - 72px); animation-name: g-cajon-abajo }
+  .g-fab { bottom: 88px; right: 14px }
+  .g-toast { bottom: 88px }
+  .g-tabbar { position: fixed; z-index: 35; left: 50%; bottom: max(12px, env(safe-area-inset-bottom)); transform: translateX(-50%);
+    display: flex; gap: 2px; padding: 5px; max-width: calc(100% - 24px); border-radius: var(--g-r-pill);
+    border: 1px solid var(--g-side-line); background: var(--g-panel-solid);
+    -webkit-backdrop-filter: var(--g-blur-side); backdrop-filter: var(--g-blur-side); box-shadow: var(--g-side-hl), var(--g-shadow) }
+  .g-tabbar > :where(a, button) { display: grid; justify-items: center; gap: 3px; min-width: 62px; padding: 7px 10px 6px; border: 0;
+    border-radius: var(--g-r-pill); background: none; color: var(--g-ink); font: 600 10.5px/1 var(--g-font); text-decoration: none; cursor: pointer }
+  .g-tabbar > :where([aria-current="page"]) { background: var(--brand); color: var(--brand-on) }
+  .g-tabbar svg { width: 20px; height: 20px }
+}
+@keyframes g-cajon-abajo { from { opacity: 0; transform: translateY(24px) } to { opacity: 1; transform: none } }
+

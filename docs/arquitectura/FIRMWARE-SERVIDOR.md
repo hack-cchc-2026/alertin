@@ -33,7 +33,7 @@ raíz del dominio (no `setInsecure()`).
 | Dónde va | Cabecera `Authorization: Bearer <token>`. **Nunca en la URL** (`?token=` se rechaza con 401). |
 | Lista de módulos permitidos | Variable `MODULOS_TOKENS=RAD-2=<token>,RAD-4=<token>` en el servidor (`.env.local` o Vercel). Un módulo que no está, no entra. |
 | Quién habla | El módulo del token. Si el cuerpo dice otro `modulo`, se ignora (regla 3: lo fija el servidor). |
-| Qué NO abre | El panel, `/firmware` y `POST /firmware/version` (esos piden `DEMO_TOKEN` o estar en el PC). |
+| Qué NO abre | El panel ni `/firmware` (piden `DEMO_TOKEN` o estar en el PC). |
 | Errores | Sin token o token malo → `401`. Comparación en tiempo constante. |
 | Tarjetas | Cada módulo con token solo acepta las tarjetas asignadas a él: `MODULOS_TARJETAS=RAD-2=04D49C\|04B211,...` (configuración del servidor, no el repo). Sin lista, ninguna. Una tarjeta no asignada se rechaza como una revocada. |
 
@@ -54,12 +54,12 @@ Base: la URL del servidor (`http://<ip-del-pc>:8790` en la red de la demo, o la 
 
 ### `POST /modulo/telemetria`
 
-Cada 5 s (como `ESTADO`). Máximo 1 por segundo (si no, `429` con `Retry-After`). Cuerpo JSON ≤ 4 KB (si no, `413`).
+Cada `intervalo_s` segundos (5 por defecto; el panel puede pedir 1 o 2 desde «Frecuencia» y la ESP lo lee de la respuesta). Máximo 1 por segundo (si no, `429` con `Retry-After`). Cuerpo JSON ≤ 4 KB (si no, `413`).
 Todos los campos son opcionales; lo que no está en esta tabla se descarta. Los ejemplos `http://` de este documento son solo para la red local de pruebas.
 
 | Campo | Tipo | Nota |
 |---|---|---|
-| `version_firmware` | `"MAYOR.MENOR.PARCHE"` | Se compara con la última registrada. |
+| `version_firmware` | `"MAYOR.MENOR.PARCHE"` | **Se registra sola** la primera vez que un módulo la reporta y se compara con la más nueva vista. |
 | `uptime_s` | entero | Si baja, se registra un reinicio. |
 | `heap` | entero (bytes) | |
 | `wifi_rssi` | entero (dBm, −127…0) | |
@@ -69,6 +69,10 @@ Todos los campos son opcionales; lo que no está en esta tabla se descarta. Los 
 | `rtt_ms` | entero | Ida y vuelta medida por la ESP con la telemetría anterior (ver abajo). |
 | `latencias` | objeto ≤ 8 claves `[a-z0-9_]`, valores en ms | Ej.: `tarjeta_cargo_ms`, `boton_acuse_ms`, `wifi_conexion_ms`. `tarjeta_cargo_ms` se muestra contra la meta < 1 s. |
 | `contadores` | objeto ≤ 8 claves, enteros | Ej.: `reconexiones_wifi`, `errores_nfc`. Cada subida queda como evento. |
+| `mic_nivel` | entero 0…100 | Nivel del micrófono en % de escala completa (por ejemplo, el pico o el RMS de los últimos 100 ms). Gráfico «Micrófono». |
+| `boton` | `0`/`1`, `true`/`false`, `"on"`/`"off"` | Botón CONSULTA apretado o no. Gráfico escalón «Botón». |
+| `led` | 0…4 o texto | Patrón del LED, mismos valores que la trama LED: 0 `apagado`, 1 `fijo`, 2 `parpadeo_lento`, 3 `parpadeo_rapido`, 4 `doble_destello`. Gráfico escalón «LED». |
+| `led_color` | texto ≤ 12 | Opcional, por ejemplo `azul`, `naranjo`. |
 | `errores` | lista ≤ 5 de `{pieza, codigo, detalle}` | `pieza` 1…7 o texto (nfc, mic, dac, wifi, sd, enlace, bateria), igual que `ERROR`. |
 
 Respuesta `200`:
@@ -79,6 +83,9 @@ Respuesta `200`:
 ```
 
 `estado_version`: `al_dia`, `atrasado`, `adelantado` (más nueva que la registrada), `no_registrada`, `desconocida`.
+Un campo que no llega queda **sin dato** en el panel (nunca se rellena ni se inventa). `mic_nivel`, `boton` y `led` son
+opcionales: si el firmware no los manda todavía, sus tarjetas dicen «sin dato».
+
 Si el módulo estuvo más de 15 s sin mandar nada, la respuesta trae `desconexion_registrada_s`.
 
 **Ida y vuelta:** la ESP toma `millis()` antes del POST y al recibir la respuesta; la diferencia va como `rtt_ms` en la
@@ -88,6 +95,7 @@ siguiente telemetría. **En línea** = última señal hace ≤ 15 s (mismo umbra
 curl -sS -X POST http://<servidor>/modulo/telemetria \
   -H "Authorization: Bearer $TOKEN_MODULO" -H "Content-Type: application/json" \
   -d '{"version_firmware":"1.0.0","uptime_s":312,"heap":187000,"wifi_rssi":-61,"maquina":1,"seq":42,"rtt_ms":88,
+       "mic_nivel":12,"boton":0,"led":"fijo","led_color":"azul",
        "latencias":{"tarjeta_cargo_ms":420},"contadores":{"reconexiones_wifi":1}}'
 ```
 
@@ -160,26 +168,33 @@ consulta. `.wav` = 44 bytes de cabecera + PCM; `.pcm` = PCM crudo para escribir 
 
 `{"ok":true,"modulo":"RAD-2","servidor_ms":…,"eco":"7"}`. Para medir ida y vuelta sin escribir nada.
 
-## Versiones (panel)
+## Versiones (automáticas)
 
-`POST /firmware/version` con `x-alertin-token: <DEMO_TOKEN>` (o desde el PC de la demo):
-
-```bash
-curl -sS -X POST http://<servidor>/firmware/version -H "x-alertin-token: $DEMO_TOKEN" -H "Content-Type: application/json" \
-  -d '{"version":"1.1.0","notas":"audio por wifi","fecha":"2026-12-19","hash":"<sha256 del firmware.bin>"}'
-```
-
-`201` creada · `400` formato (versión `MAYOR.MENOR.PARCHE`, hash SHA-256 hex de 64, fecha `AAAA-MM-DD`) · `409` ya existe.
-Hash: `shasum -a 256 firmware/esp32/.pio/build/esp32dev/firmware.bin`. **No hay OTA ni subida de binarios** en esta versión:
-se registra qué versión existe y el panel muestra qué módulo está al día.
+No hay registro manual. Cada vez que un módulo reporta (HOLA del puente o `version_firmware` en la telemetría) una
+versión que no está en el historial, se agrega con la fecha y el módulo que la trajo. El panel muestra la versión de cada
+módulo contra la más nueva vista: al día, atrasado, adelantado o sin versión. Los datos simulados desde el panel no
+registran versiones. **No hay OTA ni subida de binarios** en esta versión.
 
 ## Interfaz `/firmware`
 
-Mismo acceso que `/demo` (en el PC sin token; afuera `/firmware?token=<DEMO_TOKEN>`). El `?token=` solo sirve para abrir la página; las rutas de datos exigen la cabecera `x-alertin-token`. Tarjetas: Versión (registrada vs
-reportada por módulo, historial, formulario), Conexión (en línea, RSSI, uptime, desconexiones, última señal, máquina,
-memoria, batería), Latencia (tarjeta → cargo, voz a texto, agente, texto a voz, total, con historial y meta), Errores y
-eventos, Pruebas (texto a voz con el mismo WAV de la ESP, consulta completa con el micrófono del PC o un WAV de ejemplo,
-ping) y el contrato con los curl de este servidor. Las pruebas usan el módulo «PANEL», no los reales.
+Mismo acceso que `/demo` (en el PC sin token; afuera `/firmware?token=<DEMO_TOKEN>`). El `?token=` solo sirve para abrir
+la página; las rutas de datos exigen la cabecera `x-alertin-token`. Mismo lenguaje visual que el monitor de robot que el
+equipo hizo antes (vidrio, barra lateral, sensores en tiempo real), con el acento naranjo de Alertín:
+
+- **Firmware:** versión grande del módulo elegido con su estado, datos (conexión, última señal, encendido, wifi, memoria,
+  estado de la máquina, desconexiones, protocolo, batería) y la línea de tiempo de versiones vistas.
+- **Sensores:** una tarjeta por serie con valor, unidad, gráfico con área, barra mín–máx; clic para ampliar con eje de
+  tiempo y promedio. Series: tarjeta → cargo, voz a texto, agente, texto a voz, total, ida y vuelta, señal wifi, memoria
+  libre, micrófono, botón y LED. Cabecera con Hz reales y lecturas, «Frecuencia» (le pide al módulo 1, 2 o 5 s) y
+  «Pausar». En local, «Simular módulo» alimenta un módulo `SIM-1` con datos rotulados como simulados.
+- **Voz:** últimas 10 consultas lado a lado: lo que el WAV se volvió en texto (voz a texto) y la respuesta (texto a voz),
+  con ▶ para escuchar en la app el WAV de entrada y el de respuesta, más los tiempos.
+  - El **WAV de entrada solo se retiene en modo laboratorio** (`FIRMWARE_AUDIO_LAB=1`, apagado por defecto y nunca en
+    la nube): en memoria, máximo 10 y 15 minutos, con el rótulo «audio de prueba, se borra en 15 min». Con la variable
+    apagada no se guarda (regla del repo).
+  - El WAV de respuesta (voz sintética) se retiene igual, solo en memoria y 15 minutos.
+- **Probar:** consulta por voz con el micrófono del PC o un WAV de ejemplo, texto a voz y ping. Como el módulo «PANEL».
+- **Eventos** y **Contrato** (los curl de este servidor).
 
 ## Referencia para la ESP (Arduino, ESP32)
 
@@ -248,6 +263,7 @@ Vicente; el servidor acepta las dos formas (WAV o PCM crudo).
 | `MODULOS_TOKENS` | `RAD-2=<token>,RAD-4=<token>`. Tokens ≥ 24 caracteres. Es la lista de módulos permitidos. |
 | `MODULOS_TARJETAS` | `RAD-2=<uid>\|<uid>,RAD-4=<uid>`. Tarjetas que acepta cada módulo con token. Sin lista, ninguna. |
 | `ELEVENLABS_TOPE_DIA` | Tope global diario de llamadas a ElevenLabs (por defecto 400). |
+| `FIRMWARE_AUDIO_LAB` | `1` = el panel «Voz» retiene el WAV de entrada (memoria, 10 máx., 15 min). Apagado por defecto; se ignora en la nube. |
 | `MODULO_TTS_MODELO` | Modelo de texto a voz para el módulo. Vacío = `ELEVENLABS_MODEL`. Para bajar latencia, `eleven_flash_v2_5`. |
 
 Usa también `ELEVENLABS_API_KEY`, `ELEVENLABS_VOICE_ID` y `ELEVENLABS_STT_MODEL`, que ya existían. Sin ellas todo corre

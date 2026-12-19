@@ -2,6 +2,9 @@ import { Encabezado } from '@/components/Encabezado';
 import { SinAcceso } from '@/components/SinAcceso';
 import { datosBitacora } from '@/lib/datos';
 import { resolverPagina } from '@/lib/pagina';
+import { SinPermisoRol } from '@/components/SinPermisoRol';
+import { puedeVer } from '@/lib/demo/roles';
+import { rolDemo } from '@/lib/demo/rol-servidor';
 import { ACCION, CARGOS, DECISION, hora } from '@/lib/tipos';
 
 export const dynamic = 'force-dynamic';
@@ -17,6 +20,15 @@ function usd(v: number | string | null) {
 export default async function Bitacora({ searchParams }: { searchParams: Promise<{ obra?: string }> }) {
   const ctx = await resolverPagina(searchParams);
   if (ctx.modo === 'sin_obras') return <SinAcceso correo={ctx.correo} />;
+  const rol = await rolDemo();
+  if (!puedeVer(rol, 'bitacora')) {
+    return (
+      <>
+        <Encabezado activo="bitacora" modo={ctx.modo} obra={ctx.obra} obras={ctx.obras} correo={ctx.correo} />
+        <SinPermisoRol rol={rol} seccion="Bitácora" />
+      </>
+    );
+  }
   const { consultas, acciones } = await datosBitacora(ctx.obra.id, ctx.modo);
   const costo = consultas.reduce((s, c) => s + Number(c.costo_usd ?? 0), 0);
   return (

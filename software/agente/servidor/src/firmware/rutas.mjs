@@ -7,14 +7,17 @@
 //   GET  /modulo/audio/<id>.wav|.pcm un solo uso, vence en 2 min
 //   GET  /modulo/ping                eco para medir ida y vuelta
 // Panel (loopback o DEMO_TOKEN, igual que /demo):
-//   GET  /firmware · GET /firmware/api/estado · POST /firmware/version · POST /firmware/api/tts · GET /firmware/api/ping
+//   GET  /firmware · GET /firmware/api/estado · POST /firmware/api/frecuencia · POST /firmware/api/tts · GET /firmware/api/ping
+//   GET  /firmware/api/audio/<id>.wav (audios de laboratorio, ver lab.mjs)
 import fs from 'node:fs';
 import path from 'node:path';
 import { log } from '../bitacora.mjs';
 import { eventoModulo } from '../modulo.mjs';
 import { moduloDeToken, traeBearer, dentroDeFrecuencia, leerCuerpo, modulosPermitidos, ID_MODULO, tarjetaAsignada } from './modulos.mjs';
 import { estadoCuota } from '../cuota-elevenlabs.mjs';
-import { registrarMuestra, resumen, registrarVersion, estadoVersion, listarVersiones, UMBRAL_SIN_SENAL_MS } from './telemetria.mjs';
+import { registrarMuestra, resumen, estadoVersion, listarVersiones, UMBRAL_SIN_SENAL_MS, fijarIntervalo, intervaloDe } from './telemetria.mjs';
+import { leerLab, labActivo, LAB_MS } from './lab.mjs';
+import { EN_NUBE } from '../config.mjs';
 import { consultaPorVoz, tomarAudioUnUso, hablar, tono, pcmAWav, MAX_BYTES_AUDIO, ID_AUDIO } from './audio.mjs';
 import { cfg } from '../config.mjs';
 import { rutaEsquema } from './esquema/rutas.mjs';
@@ -86,12 +89,15 @@ export async function rutaFirmware(req, res, url, { esLocal, leerJson }) {
       res.end(fs.readFileSync(PAGINA));
       return true;
     }
-    if (metodo === 'GET' && p === '/firmware/api/estado') return json(res, 200, { ...(await resumen()), cuota: await estadoCuota(), permitidos: modulosPermitidos(), voz: cfg.modo('voz'), stt: cfg.modo('stt'), base: base(req) }), true;
+    if (metodo === 'GET' && p === '/firmware/api/estado') return json(res, 200, { ...(await resumen()), cuota: await estadoCuota(), laboratorio: { local: !EN_NUBE, audio_entrada: labActivo(), vence_min: LAB_MS / 60000 }, permitidos: modulosPermitidos(), voz: cfg.modo('voz'), stt: cfg.modo('stt'), base: base(req) }), true;
     if (metodo === 'GET' && p === '/firmware/api/ping') return json(res, 200, { ok: true, servidor_ms: Date.now() }), true;
-    if (metodo === 'POST' && p === '/firmware/version') {
-      const r = await registrarVersion(await leerJson(req));
-      return json(res, r.ok ? 201 : r.status, r), true;
+    if (metodo === 'POST' && p === '/firmware/api/frecuencia') {
+      const { modulo, intervalo_s } = await leerJson(req);
+      const ok = await fijarIntervalo(String(modulo || '').toUpperCase(), Number(intervalo_s));
+      return json(res, ok ? 200 : 400, ok ? { ok: true } : { error: 'intervalo_s debe ser 1, 2 o 5' }), true;
     }
+    const lab = p.match(/^\/firmware\/api\/audio\/([0-9a-f]{24})\.wav$/);
+    if (metodo === 'GET' && lab) { const b = leerLab(lab[1]); return b ? wav(res, b) : json(res, 404, { error: 'audio de prueba vencido (15 min) o no retenido' }), true; }
     if (metodo === 'POST' && p === '/firmware/api/tts') {
       // Probar la voz: el MISMO WAV (PCM 16 kHz) que recibiría la ESP. Sin ElevenLabs: un tono, marcado como simulado.
       const { texto } = await leerJson(req);
@@ -124,11 +130,13 @@ async function rutaModulo(req, res, url, esLocal) {
     try { const b = await leerCuerpo(req, MAX_TELEMETRIA); cuerpo = JSON.parse(b.toString('utf8') || '{}'); }
     catch (e) { return json(res, e.status || 400, { error: e.status ? e.message : 'JSON inválido' }), true; }
     if (!cuerpo || typeof cuerpo !== 'object' || Array.isArray(cuerpo)) return json(res, 400, { error: 'se espera un objeto JSON' }), true;
-    const { registro, desconexion_ms } = await registrarMuestra(modulo, cuerpo, { fuente: 'wifi' });
+    // El panel puede «simular módulo» (solo en local): sus datos quedan rotulados como simulados y no registran versiones.
+    if (q.panel && EN_NUBE) return json(res, 403, { error: 'simular módulo solo en local' }), true;
+    const { registro, desconexion_ms } = await registrarMuestra(modulo, cuerpo, { fuente: q.panel ? 'simulado' : 'wifi' });
     const ultima = (await listarVersiones())[0]?.version || null;
     return json(res, 200, {
       ok: true, modulo, servidor_ms: Date.now(), eco_seq: Number.isInteger(cuerpo.seq) ? cuerpo.seq : null,
-      intervalo_s: 5, umbral_sin_senal_s: UMBRAL_SIN_SENAL_MS / 1000,
+      intervalo_s: await intervaloDe(modulo), umbral_sin_senal_s: UMBRAL_SIN_SENAL_MS / 1000,
       version_registrada: ultima, estado_version: estadoVersion(registro.version, ultima),
       ...(desconexion_ms ? { desconexion_registrada_s: Math.round(desconexion_ms / 1000) } : {}),
     }), true;
