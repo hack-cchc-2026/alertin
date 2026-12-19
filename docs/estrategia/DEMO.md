@@ -1,0 +1,77 @@
+# Plan de la demo · Alertín
+
+Versión 18-dic-2026, noche. Cuatro pruebas en vivo dentro del pitch de 5 minutos ([`PITCH.md`](PITCH.md)), entre el
+minuto 1:30 y el 3:40. Cada prueba tiene su escena animada en la [presentación](presentacion/), que hace de plan B.
+
+> La demo manda. Mejor una prueba que sale perfecta que cuatro a medias. Todo lo que pasa en escena se puede disparar a
+> mano desde el panel de demo (`software/agente/`) si algo falla.
+
+## Quién hace qué en escena
+
+| Persona | Dónde está | Qué hace |
+|---|---|---|
+| Rodrigo | Al centro | Narra. Su teléfono recibe la llamada de la prueba 3 (con altavoz y micrófono de sala). |
+| Martín | Al lado, con el módulo en la cintura y la radio | Hace de maestro: habla por radio, pasa las tarjetas. |
+| Vicente | En el computador, a un costado | Hace de jefe de terreno en la prueba 2. Opera la pantalla y el panel de demo: si un paso no llega en 8 s, lo dispara a mano. |
+
+## Lo que se ve en la pantalla
+
+Pantalla dividida, preparada antes de subir:
+
+1. **Teléfono del jefe de terreno espejado** (WhatsApp abierto en el chat de Alertín).
+2. **Gmail de la obra** en la bandeja de borradores.
+3. **Monitor del módulo** en una franja chica: tarjeta leída, cargo, botón apretado (5 segundos de pantalla, no más).
+
+La presentación queda en otro escritorio; se cambia con un gesto. Atajos: **N** notas, **T** cronómetro, **R** repite
+la animación de la escena, **B** pantalla negra.
+
+## Las cuatro pruebas
+
+| # | Disparador (lo que se dice) | Quién | Qué hace Alertín | Qué ve el jurado | Si no llega en 8 s |
+|---|---|---|---|---|---|
+| 1 | «Alertín, mándame el detalle de la losa del piso 8.» | Martín, tarjeta de maestro, botón CONSULTA | Busca la lámina vigente en la plataforma de planos y la manda por WhatsApp con su fuente | Llega la imagen del plano al WhatsApp espejado | Vicente la dispara desde el panel; si tampoco, escena 7 |
+| 2 | «Alertín, avísale al proveedor de hormigón que el camión de las once se atrasa por viento.» | Vicente, tarjeta de jefe de terreno | Elige el contacto de despacho del proveedor (ficticio) y deja el correo escrito, sin enviarlo | Aparece el borrador en Gmail, con destinatario y asunto | Panel; si no, escena 8 |
+| 3 | Por el canal de la grúa: «Ojo, hay viento… la carga está pendulando.» | Martín, sin botón (oyente del canal) | Detecta el riesgo en el canal declarado y llama al jefe de terreno con voz | Suena el teléfono de Rodrigo; en altavoz se escucha la alerta | Panel («llamar ahora»); si no, escena 9 con su audio |
+| 4 | Tarjeta de capataz: «¿Cuánto cuesta la partida de moldaje?» → tarjeta de administrador, misma pregunta → por el canal, sin tarjeta: «Cancela el camión de hormigón.» | Martín | Niega al capataz, responde al administrador por WhatsApp, no ejecuta la orden sin identidad | Respuesta por voz + registro en el monitor | Escena 10 |
+
+**Regla de canal que se dice en voz alta:** grave o urgente → llamada · plano o detalle → WhatsApp · formal → borrador
+de correo.
+
+## Lo que tiene que existir para que funcione
+
+| Pieza | Responsable | Listo cuando |
+|---|---|---|
+| Módulo: tarjeta NFC + botón + audio hacia el PC | Martín (hardware), Vicente (firmware) | El monitor muestra cargo y botón en menos de 1 s |
+| Voz a texto y respuesta por voz | Rodrigo | Respuesta hablada en menos de 4 s, o «te llega al WhatsApp» |
+| Pasarela de permisos por cargo | Rodrigo | La prueba 4 niega y permite según la tarjeta |
+| WhatsApp (Twilio) | Rodrigo | El plano llega al teléfono del jefe de terreno. Plan: número propio aprobado; si Meta no lo aprueba, el número del equipo; último recurso, sandbox |
+| Borrador de correo (Gmail) | Rodrigo | El borrador aparece con el contacto correcto, nunca se envía |
+| Llamada (Twilio + voz) | Rodrigo | La llamada entra al teléfono de Rodrigo y se entiende en altavoz |
+| Oyente del canal de la grúa | Vicente, Rodrigo | La frase del viento dispara la llamada en 5 s o menos |
+| Panel de demo con botones manuales para cada paso | Rodrigo | Cada prueba se puede disparar a mano |
+| Datos ficticios: obra Las Acacias, lámina E-08 rev C, proveedor de hormigón ficticio | Rodrigo | Están en `software/agente/datos/` |
+
+## Ensayos
+
+La demo se ensaya **seis veces completa**, de principio a fin, con cronómetro y sin parar a arreglar. Lo que falla se
+anota y se arregla después del ensayo.
+
+| # | Cuándo | Foco |
+|---|---|---|
+| 1 | Sábado 19, 18:00 | Recorrido completo aunque falten piezas (se usan las escenas animadas) |
+| 2 | Sábado 19, 20:00 | WhatsApp y correo en vivo |
+| 3 | Sábado 19, 22:00 | Llamada en vivo con altavoz |
+| 4 | Domingo 20, temprano | Todo en vivo, con ruido de fondo |
+| 5 | Domingo 20 | Con un fallo provocado: Vicente corta la red en la prueba 1 y se aplica el plan B |
+| 6 | Domingo 20, antes de subir | Ensayo general en la sala, con la pantalla real |
+
+## Lista antes de subir al escenario
+
+- [ ] Teléfono de Rodrigo con volumen al máximo, sin «no molestar», cargado y con el número de Alertín como contacto.
+- [ ] WhatsApp espejado y abierto en el chat de Alertín; notificaciones de otras apps apagadas.
+- [ ] Gmail de la obra abierto en borradores; se borran los borradores de los ensayos.
+- [ ] Tarjetas en orden en el bolsillo de Martín: maestro, capataz, administrador.
+- [ ] Radio cargada, en el canal de la grúa; módulo encendido y en el monitor.
+- [ ] Red: la del evento y un hotspot de respaldo ya probado.
+- [ ] Presentación abierta en la escena 1, a pantalla completa, con las notas apagadas en la pantalla grande.
+- [ ] Nada en pantalla con marcas de las empresas de los integrantes, datos reales o llaves.
