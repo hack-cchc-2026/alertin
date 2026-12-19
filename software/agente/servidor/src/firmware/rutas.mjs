@@ -8,6 +8,7 @@
 //   GET  /modulo/ping                eco para medir ida y vuelta
 // Panel (loopback o DEMO_TOKEN, igual que /demo):
 //   GET  /firmware · GET /firmware/api/estado · POST /firmware/api/frecuencia · POST /firmware/api/tts · GET /firmware/api/ping
+//   POST /firmware/api/config {modulo, volumen_pct?, plazo_reinicio_s?} · POST /firmware/api/comando {modulo, tipo, param?}  (control.mjs)
 //   GET  /firmware/api/audio/<id>.wav (audios de laboratorio, ver lab.mjs)
 import fs from 'node:fs';
 import path from 'node:path';
@@ -17,6 +18,7 @@ import { moduloDeToken, traeBearer, dentroDeFrecuencia, leerCuerpo, modulosPermi
 import { estadoCuota } from '../cuota-elevenlabs.mjs';
 import { registrarMuestra, resumen, estadoVersion, listarVersiones, UMBRAL_SIN_SENAL_MS, fijarIntervalo, intervaloDe } from './telemetria.mjs';
 import { leerLab, labActivo, LAB_MS } from './lab.mjs';
+import { fijarConfig, pedirComando, respuestaControl, ESQUEMA_CONFIG, COMANDOS } from './control.mjs';
 import { EN_NUBE } from '../config.mjs';
 import { consultaPorVoz, tomarAudioUnUso, hablar, tono, pcmAWav, MAX_BYTES_AUDIO, ID_AUDIO } from './audio.mjs';
 import { cfg } from '../config.mjs';
@@ -91,12 +93,20 @@ export async function rutaFirmware(req, res, url, { esLocal, leerJson }) {
       res.end(fs.readFileSync(PAGINA));
       return true;
     }
-    if (metodo === 'GET' && p === '/firmware/api/estado') return json(res, 200, { ...(await resumen()), cuota: await estadoCuota(), laboratorio: { local: !EN_NUBE, audio_entrada: labActivo(), vence_min: LAB_MS / 60000 }, permitidos: modulosPermitidos(), voz: cfg.modo('voz'), stt: cfg.modo('stt'), base: base(req) }), true;
+    if (metodo === 'GET' && p === '/firmware/api/estado') return json(res, 200, { ...(await resumen()), cuota: await estadoCuota(), laboratorio: { local: !EN_NUBE, audio_entrada: labActivo(), vence_min: LAB_MS / 60000 }, permitidos: modulosPermitidos(), control: { config: ESQUEMA_CONFIG, comandos: COMANDOS }, voz: cfg.modo('voz'), stt: cfg.modo('stt'), base: base(req) }), true;
     if (metodo === 'GET' && p === '/firmware/api/ping') return json(res, 200, { ok: true, servidor_ms: Date.now() }), true;
     if (metodo === 'POST' && p === '/firmware/api/frecuencia') {
       const { modulo, intervalo_s } = await leerJson(req);
       const ok = await fijarIntervalo(String(modulo || '').toUpperCase(), Number(intervalo_s));
       return json(res, ok ? 200 : 400, ok ? { ok: true } : { error: 'intervalo_s debe ser 1, 2 o 5' }), true;
+    }
+    if (metodo === 'POST' && (p === '/firmware/api/config' || p === '/firmware/api/comando')) {
+      // Control remoto del módulo (lista cerrada y rangos en control.mjs). Mismo acceso que el resto del panel.
+      const { modulo, ...resto } = await leerJson(req);
+      const id = String(modulo || '').toUpperCase();
+      const o = p.endsWith('/config') ? await fijarConfig(id, resto) : await pedirComando(id, resto);
+      const { status = 200, ...cuerpo } = o;
+      return json(res, o.ok ? 200 : status, cuerpo, o.status === 429 ? { 'Retry-After': '10' } : {}), true;
     }
     const lab = p.match(/^\/firmware\/api\/audio\/([0-9a-f]{24})\.wav$/);
     if (metodo === 'GET' && lab) { const b = leerLab(lab[1]); return b ? wav(res, b) : json(res, 404, { error: 'audio de prueba vencido (15 min) o no retenido' }), true; }
@@ -136,11 +146,13 @@ async function rutaModulo(req, res, url, esLocal) {
     if (q.panel && EN_NUBE) return json(res, 403, { error: 'simular módulo solo en local' }), true;
     const { registro, desconexion_ms } = await registrarMuestra(modulo, cuerpo, { fuente: q.panel ? 'simulado' : 'wifi' });
     const ultima = (await listarVersiones())[0]?.version || null;
+    const control = await respuestaControl(modulo, cuerpo);
     return json(res, 200, {
       ok: true, modulo, servidor_ms: Date.now(), eco_seq: Number.isInteger(cuerpo.seq) ? cuerpo.seq : null,
       intervalo_s: await intervaloDe(modulo), umbral_sin_senal_s: UMBRAL_SIN_SENAL_MS / 1000,
       version_registrada: ultima, estado_version: estadoVersion(registro.version, ultima),
       ...(desconexion_ms ? { desconexion_registrada_s: Math.round(desconexion_ms / 1000) } : {}),
+      ...control,
     }), true;
   }
 

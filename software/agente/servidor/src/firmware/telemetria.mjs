@@ -198,4 +198,7 @@ export async function fijarIntervalo(modulo, seg) {
 }
 export const intervaloDe = async (modulo) => (await cargar(modulo)).intervalo_s || 5;
 
+// Para control.mjs (configuración y comandos viven en el mismo registro por módulo).
+export { cargar as cargarRegistro, guardar as guardarRegistro, evento as eventoRegistro };
+
 export const _olvidarTelemetria = () => { mem.clear(); escrito.clear(); };

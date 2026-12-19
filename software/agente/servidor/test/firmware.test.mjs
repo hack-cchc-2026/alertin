@@ -372,3 +372,123 @@ test('voz: con FIRMWARE_AUDIO_LAB apagado no se retiene la entrada; encendido, e
   for (const f of todo) assert.ok(!fs.readFileSync(f).includes(muestra), `la voz quedó en ${f}`);
   delete process.env.FIRMWARE_AUDIO_LAB;
 });
+
+// ───────── Control remoto: configuración con versión y comandos (control.mjs) ─────────
+const C = await import('../src/firmware/control.mjs');
+const panel = (ruta, cuerpo, h = { ...TUNEL, 'x-alertin-token': process.env.DEMO_TOKEN }) => fetch(base + ruta, { method: 'POST', headers: { 'Content-Type': 'application/json', ...h }, body: JSON.stringify(cuerpo) });
+const telJson = async (cuerpo, tok = TOK_A) => { M._olvidarFrecuencias(); const r = await tel(cuerpo, bearer(tok)); return { status: r.status, ...(await r.json()) }; };
+const controlDe = async (id) => (await T.resumen()).modulos.find((m) => m.modulo === id)?.control;
+
+test('control: sin token del panel no hay configuración ni comandos, y el token del módulo no sirve para mandárselos a sí mismo', async () => {
+  await telJson({ uptime_s: 10 });
+  assert.equal((await panel('/firmware/api/config', { modulo: 'RAD-2', volumen_pct: 30 }, TUNEL)).status, 403);
+  assert.equal((await panel('/firmware/api/comando', { modulo: 'RAD-2', tipo: 'ping' }, TUNEL)).status, 403);
+  assert.equal((await panel('/firmware/api/comando', { modulo: 'RAD-2', tipo: 'reiniciar' }, bearer(TOK_A))).status, 403);
+});
+
+test('control: la configuración valida campos y rangos, sube de versión y viaja hasta que el módulo la confirma', async () => {
+  await telJson({ uptime_s: 20 });
+  const mal = async (v) => (await panel('/firmware/api/config', { modulo: 'RAD-2', ...v })).status;
+  assert.equal(await mal({}), 400, 'vacío');
+  assert.equal(await mal({ volumen_pct: 61 }), 400, 'sobre el tope del parlante');
+  assert.equal(await mal({ volumen_pct: -1 }), 400);
+  assert.equal(await mal({ volumen_pct: 30.5 }), 400, 'no entero');
+  assert.equal(await mal({ volumen_pct: '30' }), 400, 'texto');
+  assert.equal(await mal({ plazo_reinicio_s: 29 }), 400);
+  assert.equal(await mal({ plazo_reinicio_s: 601 }), 400);
+  assert.equal(await mal({ wifi_clave: 'x' }), 400, 'campo fuera de la lista');
+  assert.equal(await mal({ volumen_pct: 30, otro: 1 }), 400, 'todo o nada: un campo malo anula el pedido');
+  assert.equal((await panel('/firmware/api/config', { modulo: 'NUNCA-1', volumen_pct: 30 })).status, 404, 'módulo que nunca reportó');
+  assert.equal((await panel('/firmware/api/config', { modulo: 'a b', volumen_pct: 30 })).status, 400);
+  assert.equal(((await controlDe('RAD-2')) || { config: { version: 0 } }).config.version, 0, 'nada de lo anterior cambió la versión');
+
+  const ok = await (await panel('/firmware/api/config', { modulo: 'rad-2', volumen_pct: 30, plazo_reinicio_s: 90 })).json();
+  assert.equal(ok.ok, true); assert.equal(ok.config.version, 1);
+  assert.equal((await (await panel('/firmware/api/config', { modulo: 'RAD-2', volumen_pct: 30 })).json()).sin_cambios, true, 'mismo valor: no sube la versión');
+
+  const a = await telJson({ uptime_s: 25 });                          // el módulo no dice qué versión tiene: se la mandan
+  assert.deepEqual(a.config, { version: 1, volumen_pct: 30, plazo_reinicio_s: 90 });
+  const b = await telJson({ uptime_s: 30, config_version: 0 });       // tiene otra: se la mandan
+  assert.equal(b.config.version, 1);
+  assert.equal((await controlDe('RAD-2')).aplicada_version, null, 'todavía no confirmó');
+  const c = await telJson({ uptime_s: 35, config_version: 1 });       // confirma
+  assert.equal(c.config, undefined, 'ya la tiene: no se repite');
+  assert.equal((await controlDe('RAD-2')).aplicada_version, 1);
+  const d = await (await panel('/firmware/api/config', { modulo: 'RAD-2', volumen_pct: 10 })).json();
+  assert.equal(d.config.version, 2);
+  assert.equal((await controlDe('RAD-2')).aplicada_version, null, 'una versión nueva vuelve a estar pendiente');
+  assert.equal((await telJson({ uptime_s: 40, config_version: 1 })).config.volumen_pct, 10);
+  // otro módulo no se entera
+  await telJson({ uptime_s: 5 }, TOK_B);
+  assert.equal((await telJson({ uptime_s: 10 }, TOK_B)).config, undefined);
+});
+
+test('control: comandos de lista cerrada, entregados una sola vez, con resultado y vencimiento', async () => {
+  await telJson({ uptime_s: 50 });
+  const pedir = (c) => panel('/firmware/api/comando', { modulo: 'RAD-2', ...c });
+  for (const mal of [{ tipo: 'transmitir' }, { tipo: 'ptt' }, { tipo: 'audio' }, { tipo: 'led' }, { tipo: 'led', param: 'rojo' }, { tipo: 'sonido', param: 7 },
+    { tipo: 'ping', param: 'x' }, { tipo: 'reiniciar', param: 1 }, {}, { tipo: '__proto__' }, { tipo: 'constructor' }]) {
+    assert.equal((await pedir(mal)).status, 400, JSON.stringify(mal));
+  }
+  assert.equal((await panel('/firmware/api/comando', { modulo: 'NUNCA-1', tipo: 'ping' })).status, 404);
+
+  const led = (await (await pedir({ tipo: 'led', param: 'parpadeo_rapido' })).json()).comando;
+  const son = (await (await pedir({ tipo: 'sonido', param: 'aceptada' })).json()).comando;
+  assert.match(led.id, /^[0-9a-f]{8}$/);
+  const r1 = await telJson({ uptime_s: 55 });
+  assert.deepEqual(r1.comandos, [{ id: led.id, tipo: 'led', param: 'parpadeo_rapido' }, { id: son.id, tipo: 'sonido', param: 'aceptada' }]);
+  assert.equal((await telJson({ uptime_s: 60 })).comandos, undefined, 'una sola entrega: no se repite aunque no haya resultado');
+
+  // resultado: solo de comandos entregados a ESTE módulo, y una sola vez
+  await telJson({ uptime_s: 65, resultados: [{ id: led.id, ok: true }, { id: son.id, ok: false, motivo: 'sin parlante <b>' }, { id: 'inventado', ok: true }] });
+  let c = await controlDe('RAD-2');
+  assert.equal(c.comandos.find((x) => x.id === led.id).estado, 'ok');
+  const s = c.comandos.find((x) => x.id === son.id);
+  assert.equal(s.estado, 'fallo'); assert.doesNotMatch(s.motivo, /[<>]/);
+  await telJson({ uptime_s: 70, resultados: [{ id: led.id, ok: false }] });
+  assert.equal((await controlDe('RAD-2')).comandos.find((x) => x.id === led.id).estado, 'ok', 'un resultado repetido no reescribe la historia');
+  // otro módulo no puede cerrar los comandos de RAD-2
+  await telJson({ uptime_s: 5 }, TOK_B);
+  const p = (await (await pedir({ tipo: 'ping' })).json()).comando;
+  await telJson({ uptime_s: 75 });
+  await telJson({ uptime_s: 10, resultados: [{ id: p.id, ok: true }] }, TOK_B);
+  assert.equal((await controlDe('RAD-2')).comandos.find((x) => x.id === p.id).estado, 'entregado');
+  const eventos = (await T.resumen()).modulos.find((m) => m.modulo === 'RAD-2').eventos.map((e) => e.tipo + ':' + e.detalle);
+  assert.ok(eventos.some((e) => /^comando:led parpadeo_rapido pedido por panel/.test(e)), 'el pedido queda en los eventos del módulo');
+});
+
+test('control: vencen los pendientes y los entregados sin resultado; topes por minuto y de pendientes', async () => {
+  const antes = Date.now();
+  await telJson({ uptime_s: 100 });
+  M._olvidarFrecuencias();
+  const t0 = antes + 1_000_000;                                       // tiempo ficticio, sin esperar de verdad
+  const a = (await C.pedirComando('RAD-2', { tipo: 'ping' }, { ahora: t0 })).comando;
+  const b = (await C.pedirComando('RAD-2', { tipo: 'ping' }, { ahora: t0 })).comando;
+  const e1 = await C.respuestaControl('RAD-2', {}, t0 + 1000);        // entrega a y b
+  assert.equal(e1.comandos.length, 2);
+  const c = (await C.pedirComando('RAD-2', { tipo: 'reiniciar' }, { ahora: t0 + 2000 })).comando;
+  const e2 = await C.respuestaControl('RAD-2', {}, t0 + C.VIDA_COMANDO_MS + 5000);   // c venció sin entregarse; a y b quedaron sin resultado
+  assert.equal(e2.comandos, undefined, 'un comando vencido nunca se entrega (un reiniciar viejo no debe ejecutarse)');
+  const estados = Object.fromEntries((await controlDe('RAD-2')).comandos.map((x) => [x.id, x.estado]));
+  assert.equal(estados[c.id], 'vencido'); assert.equal(estados[a.id], 'sin_resultado'); assert.equal(estados[b.id], 'sin_resultado');
+  // tope de pendientes
+  const t1 = t0 + 10 * 60_000;
+  const res = [];
+  for (let i = 0; i < 5; i++) res.push((await C.pedirComando('RAD-2', { tipo: 'ping' }, { ahora: t1 + i })).status);
+  assert.deepEqual(res.slice(0, 4), [undefined, undefined, undefined, undefined]);
+  assert.equal(res[4], 429, 'el quinto pendiente se rechaza');
+  // tope por minuto
+  const t2 = t1 + 10 * 60_000;
+  await C.respuestaControl('RAD-2', {}, t2);
+  const dentro = [];
+  for (let i = 0; i < 4; i++) { dentro.push((await C.pedirComando('RAD-2', { tipo: 'ping' }, { ahora: t2 + i })).ok); }
+  assert.deepEqual(dentro, [true, true, true, true]);
+  assert.equal((await C.pedirComando('RAD-2', { tipo: 'ping' }, { ahora: t2 + 10 })).status, 429);
+});
+
+test('control: el estado del panel trae el esquema de configuración y los comandos permitidos', async () => {
+  const e = await (await fetch(base + '/firmware/api/estado', { headers: { ...TUNEL, 'x-alertin-token': process.env.DEMO_TOKEN } })).json();
+  assert.deepEqual(Object.keys(e.control.config).sort(), ['plazo_reinicio_s', 'volumen_pct']);
+  assert.deepEqual(Object.keys(e.control.comandos).sort(), ['led', 'ping', 'reiniciar', 'sonido']);
+  assert.equal(e.control.config.volumen_pct.max, 60);
+});
