@@ -1,8 +1,8 @@
 # Extrae los pilares de cada nivel del IFC de estructura de la sede, con su posición en la lámina (mm de papel) y el
 # recinto más cercano del IFC de arquitectura. Salida: planos-bim/pilares.json (fuera del repo). Requiere IfcOpenShell 0.9.
 # Uso: python extraer_pilares.py planos-bim/pilares.json   (rutas de origen en BASE)
-import json, sys, numpy as np, ifcopenshell, ifcopenshell.geom, ifcopenshell.util.placement as up, ifcopenshell.util.element as ue
-BASE = '/Users/rodrigorequena/Developer/metabuild/cchc-bim-2026-12/'
+import json, os, sys, numpy as np, ifcopenshell, ifcopenshell.geom, ifcopenshell.util.placement as up, ifcopenshell.util.element as ue
+BASE = os.environ['MODELO_SEDE_DIR'].rstrip('/') + '/'  # carpeta del modelo (fuera del repo)
 man = json.load(open(BASE + 'planos/R03/2a9092bf849cdd5f/manifiesto.json'))
 est = ifcopenshell.open(BASE + 'modelo/CCHC-REF-EST_R03.ifc'); arq = ifcopenshell.open(BASE + 'modelo/CCHC-REF-ARQ_R03.ifc')
 st = ifcopenshell.geom.settings(); st.set('use-world-coords', True)
