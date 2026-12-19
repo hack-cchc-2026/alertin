@@ -1,0 +1,2184 @@
+{
+ "_rotulo": "FICTICIO · proyecto demo de Alertín para el Hack CChC 2026. Personas, empresas, cifras, revisiones, protocolos e incidencias inventados. Solo las cotas y niveles vienen del modelo de referencia del edificio (reconstruido desde fuentes públicas; no as-built). Sin RUT, sin teléfonos, sin datos de salud.",
+ "ficticio": true,
+ "version": "2026-12-19",
+ "ficha": {
+  "obra_id": "CCHC",
+  "nombre": "Obra Sede CChC (demo)",
+  "que_es": "Torre de oficinas de 22 pisos + 9 subterráneos, tratada como obra en construcción solo para la demo",
+  "edificio": "Modelo de referencia del edificio donde se hace el Hack (Av. Apoquindo 6750, Las Condes). No as-built",
+  "constructora": "Constructora Andes (ficticia)",
+  "mandante": "Inmobiliaria Ejemplo (ficticia)",
+  "ito": "Inspección Ejemplo (ficticia)",
+  "plataforma_de_planos": "Plataforma de planos de la obra (API de integración, una credencial por obra)",
+  "etapa": "Obra gruesa de la torre en pisos 8 y 9 · terminaciones e instalaciones en el subterráneo -1 (S-1) y S-2",
+  "frentes": [
+   {
+    "piso": "P08",
+    "que": "Losa del piso 8: sector norte hormigonado el vie 18-dic; sector sur se hormigona el dom 20-dic",
+    "lamina": "E-08 rev C"
+   },
+   {
+    "piso": "P09",
+    "que": "Montaje de moldaje y enfierradura de losa",
+    "lamina": "E-09 rev A"
+   },
+   {
+    "piso": "S01",
+    "que": "Tabiquería y cielos de salones y cafetería, instalaciones; bodega de obra en el sector oriente",
+    "lamina": "S01 rev R03"
+   },
+   {
+    "piso": "S02",
+    "que": "Instalaciones sanitarias y eléctricas del auditorio",
+    "lamina": "IS-S1 rev C"
+   }
+  ],
+  "avance_fisico": {
+   "real_pct": 36,
+   "programado_pct": 38,
+   "corte": "2026-12-19"
+  },
+  "dotacion_contratada": 142,
+  "fecha_demo": "2026-12-20",
+  "semana": [
+   {
+    "dia": "2026-12-14",
+    "hito": "Hormigonado de muros de núcleo P08"
+   },
+   {
+    "dia": "2026-12-15",
+    "hito": "Protocolo de moldaje de losa P08"
+   },
+   {
+    "dia": "2026-12-16",
+    "hito": "Recepción de enfierradura de losa P08 por la ITO (E-08 rev C)"
+   },
+   {
+    "dia": "2026-12-17",
+    "hito": "Montaje de moldaje de losa P09 con la grúa GT-1"
+   },
+   {
+    "dia": "2026-12-18",
+    "hito": "Hormigonado losa P08 sector norte (3 camiones) · cierre de tabiquería en salones S-1"
+   },
+   {
+    "dia": "2026-12-19",
+    "hito": "Sábado sin faena"
+   },
+   {
+    "dia": "2026-12-20",
+    "hito": "Jornada extraordinaria: hormigonado losa P08 sector sur (camiones 09:00, 11:00 y 13:00), autorizada por el administrador de obra"
+   }
+  ]
+ },
+ "laminas": [
+  {
+   "codigo": "S01",
+   "titulo": "Planta subterráneo -1 · lobby, auditorio (nivel alto), cafetería y salones · NPT −4,88",
+   "piso": "S01",
+   "especialidad": "arquitectura",
+   "revision_vigente": "R03",
+   "fecha_vigente": "2026-12-12",
+   "emitida_por": "Oficina técnica (Tomás Vera)",
+   "revisiones": [
+    {
+     "revision": "R01",
+     "fecha": "2026-10-02",
+     "cambio": "Emisión para construcción",
+     "estado": "reemplazada"
+    },
+    {
+     "revision": "R02",
+     "fecha": "2026-11-14",
+     "cambio": "Bodega de obra en el sector oriente; reubicación de tabiques de salones",
+     "estado": "reemplazada"
+    },
+    {
+     "revision": "R03",
+     "fecha": "2026-12-12",
+     "cambio": "Modulación de cielos de cafetería y salones; puertas del foyer",
+     "estado": "vigente"
+    }
+   ],
+   "nota": "Es la planta que se manda por WhatsApp. Las anotaciones de terreno crean revisiones R03-A1, A2… pendientes de validar, en la plataforma."
+  },
+  {
+   "codigo": "E-S1",
+   "titulo": "Planta estructural subterráneo 1 · losa 0,30 m, pilares grilla 8,4 m",
+   "piso": "S01",
+   "especialidad": "estructura",
+   "revision_vigente": "A",
+   "fecha_vigente": "2026-04-10",
+   "emitida_por": "Oficina técnica (Tomás Vera)",
+   "revisiones": [
+    {
+     "revision": "A",
+     "fecha": "2026-04-10",
+     "cambio": "Emisión para construcción",
+     "estado": "vigente"
+    }
+   ],
+   "nota": ""
+  },
+  {
+   "codigo": "IS-S1",
+   "titulo": "Instalaciones sanitarias subterráneo 1",
+   "piso": "S01",
+   "especialidad": "sanitaria",
+   "revision_vigente": "C",
+   "fecha_vigente": "2026-11-28",
+   "emitida_por": "Oficina técnica (Tomás Vera)",
+   "revisiones": [
+    {
+     "revision": "A",
+     "fecha": "2026-08-20",
+     "cambio": "Emisión para construcción",
+     "estado": "reemplazada"
+    },
+    {
+     "revision": "B",
+     "fecha": "2026-10-30",
+     "cambio": "Trazado de agua potable de la cafetería",
+     "estado": "reemplazada"
+    },
+    {
+     "revision": "C",
+     "fecha": "2026-11-28",
+     "cambio": "Desagües de baños del S-1 por el shaft del eje C",
+     "estado": "vigente"
+    }
+   ],
+   "nota": ""
+  },
+  {
+   "codigo": "EL-S1",
+   "titulo": "Instalaciones eléctricas subterráneo 1 · alumbrado y enchufes",
+   "piso": "S01",
+   "especialidad": "electrica",
+   "revision_vigente": "B",
+   "fecha_vigente": "2026-11-28",
+   "emitida_por": "Oficina técnica (Tomás Vera)",
+   "revisiones": [
+    {
+     "revision": "A",
+     "fecha": "2026-08-20",
+     "cambio": "Emisión para construcción",
+     "estado": "reemplazada"
+    },
+    {
+     "revision": "B",
+     "fecha": "2026-11-28",
+     "cambio": "Bandejas sobre cielo de cafetería y circuitos de salones",
+     "estado": "vigente"
+    }
+   ],
+   "nota": ""
+  },
+  {
+   "codigo": "CL-S1",
+   "titulo": "Climatización y extracción subterráneo 1",
+   "piso": "S01",
+   "especialidad": "climatizacion",
+   "revision_vigente": "B",
+   "fecha_vigente": "2026-12-05",
+   "emitida_por": "Oficina técnica (Tomás Vera)",
+   "revisiones": [
+    {
+     "revision": "A",
+     "fecha": "2026-09-10",
+     "cambio": "Emisión para construcción",
+     "estado": "reemplazada"
+    },
+    {
+     "revision": "B",
+     "fecha": "2026-12-05",
+     "cambio": "Ducto de extracción de la cafetería (en consulta por interferencia, RFI-024)",
+     "estado": "vigente"
+    }
+   ],
+   "nota": ""
+  },
+  {
+   "codigo": "PE-S1",
+   "titulo": "Plano de evacuación y emergencia S-1",
+   "piso": "S01",
+   "especialidad": "seguridad",
+   "revision_vigente": "A",
+   "fecha_vigente": "2026-10-05",
+   "emitida_por": "Oficina técnica (Tomás Vera)",
+   "revisiones": [
+    {
+     "revision": "A",
+     "fecha": "2026-10-05",
+     "cambio": "Emisión",
+     "estado": "vigente"
+    }
+   ],
+   "nota": "Clase C0: lo recibe cualquier persona activa en la obra."
+  },
+  {
+   "codigo": "E-07",
+   "titulo": "Planta estructural losa piso 7",
+   "piso": "P07",
+   "especialidad": "estructura",
+   "revision_vigente": "C",
+   "fecha_vigente": "2026-11-12",
+   "emitida_por": "Oficina técnica (Tomás Vera)",
+   "revisiones": [
+    {
+     "revision": "A",
+     "fecha": "2026-06-18",
+     "cambio": "Emisión para construcción",
+     "estado": "reemplazada"
+    },
+    {
+     "revision": "B",
+     "fecha": "2026-09-30",
+     "cambio": "Refuerzo de vigas del eje B",
+     "estado": "reemplazada"
+    },
+    {
+     "revision": "C",
+     "fecha": "2026-11-12",
+     "cambio": "Detalle de traslapos de losa",
+     "estado": "vigente"
+    }
+   ],
+   "nota": ""
+  },
+  {
+   "codigo": "E-08",
+   "titulo": "Planta estructural losa piso 8 · detalle de losa y vigas",
+   "piso": "P08",
+   "especialidad": "estructura",
+   "revision_vigente": "C",
+   "fecha_vigente": "2026-12-02",
+   "emitida_por": "Oficina técnica (Tomás Vera)",
+   "revisiones": [
+    {
+     "revision": "A",
+     "fecha": "2026-07-22",
+     "cambio": "Emisión para construcción",
+     "estado": "reemplazada"
+    },
+    {
+     "revision": "B",
+     "fecha": "2026-10-21",
+     "cambio": "Shafts del eje C",
+     "estado": "reemplazada"
+    },
+    {
+     "revision": "C",
+     "fecha": "2026-12-02",
+     "cambio": "Viga V-B8 pasa de 25x50 a 25x60 (respuesta RFI-021); descimbre solo con ensayo de probetas",
+     "estado": "vigente"
+    }
+   ],
+   "nota": "La rev B está reemplazada: no se envía nunca."
+  },
+  {
+   "codigo": "E-09",
+   "titulo": "Planta estructural losa piso 9",
+   "piso": "P09",
+   "especialidad": "estructura",
+   "revision_vigente": "A",
+   "fecha_vigente": "2026-11-30",
+   "emitida_por": "Oficina técnica (Tomás Vera)",
+   "revisiones": [
+    {
+     "revision": "A",
+     "fecha": "2026-11-30",
+     "cambio": "Emisión para construcción",
+     "estado": "vigente"
+    }
+   ],
+   "nota": ""
+  },
+  {
+   "codigo": "A-08",
+   "titulo": "Planta de arquitectura piso 8",
+   "piso": "P08",
+   "especialidad": "arquitectura",
+   "revision_vigente": "B",
+   "fecha_vigente": "2026-09-15",
+   "emitida_por": "Oficina técnica (Tomás Vera)",
+   "revisiones": [
+    {
+     "revision": "A",
+     "fecha": "2026-07-01",
+     "cambio": "Emisión para construcción",
+     "estado": "reemplazada"
+    },
+    {
+     "revision": "B",
+     "fecha": "2026-09-15",
+     "cambio": "Núcleo de baños y shafts",
+     "estado": "vigente"
+    }
+   ],
+   "nota": ""
+  },
+  {
+   "codigo": "G-01",
+   "titulo": "Plan de izaje y radio de la grúa GT-1",
+   "piso": "obra",
+   "especialidad": "seguridad",
+   "revision_vigente": "B",
+   "fecha_vigente": "2026-12-01",
+   "emitida_por": "Oficina técnica (Tomás Vera)",
+   "revisiones": [
+    {
+     "revision": "A",
+     "fecha": "2026-05-04",
+     "cambio": "Emisión",
+     "estado": "reemplazada"
+    },
+    {
+     "revision": "B",
+     "fecha": "2026-12-01",
+     "cambio": "Umbrales de viento: paneles 30 km/h, grúa 50 km/h",
+     "estado": "vigente"
+    }
+   ],
+   "nota": ""
+  }
+ ],
+ "avance": [
+  {
+   "partida": "3.1",
+   "nombre": "Moldaje de losa y vigas",
+   "piso": "P07",
+   "real_pct": 100,
+   "programado_pct": 100,
+   "estado": "terminada",
+   "atraso": false,
+   "fecha": "2026-12-03",
+   "fuente": "protocolo de moldaje aprobado"
+  },
+  {
+   "partida": "3.2",
+   "nombre": "Enfierradura de losa y vigas",
+   "piso": "P07",
+   "real_pct": 100,
+   "programado_pct": 100,
+   "estado": "terminada",
+   "atraso": false,
+   "fecha": "2026-12-05",
+   "fuente": "protocolo de enfierradura aprobado"
+  },
+  {
+   "partida": "3.3",
+   "nombre": "Hormigonado de losa y vigas",
+   "piso": "P07",
+   "real_pct": 100,
+   "programado_pct": 100,
+   "estado": "terminada",
+   "atraso": false,
+   "fecha": "2026-12-06",
+   "fuente": "guías de despacho + protocolo de hormigonado"
+  },
+  {
+   "partida": "3.1",
+   "nombre": "Moldaje de losa y vigas",
+   "piso": "P08",
+   "real_pct": 100,
+   "programado_pct": 100,
+   "estado": "terminada",
+   "atraso": false,
+   "fecha": "2026-12-15",
+   "fuente": "protocolo PRT-P08-MOL aprobado"
+  },
+  {
+   "partida": "3.2",
+   "nombre": "Enfierradura de losa y vigas",
+   "piso": "P08",
+   "real_pct": 100,
+   "programado_pct": 100,
+   "estado": "terminada",
+   "atraso": false,
+   "fecha": "2026-12-16",
+   "fuente": "protocolo PRT-P08-ENF aprobado y liberado por la ITO"
+  },
+  {
+   "partida": "3.3",
+   "nombre": "Hormigonado de losa y vigas",
+   "piso": "P08",
+   "real_pct": 50,
+   "programado_pct": 50,
+   "estado": "en_curso",
+   "atraso": false,
+   "fecha": "2026-12-18",
+   "fuente": "sector norte hormigonado (PRT-P08-HOR-N); sector sur el dom 20-dic"
+  },
+  {
+   "partida": "3.1",
+   "nombre": "Moldaje de losa y vigas",
+   "piso": "P09",
+   "real_pct": 45,
+   "programado_pct": 60,
+   "estado": "en_curso",
+   "atraso": true,
+   "fecha": "2026-12-18",
+   "fuente": "reporte del capataz de moldaje, validado por el jefe de terreno"
+  },
+  {
+   "partida": "3.2",
+   "nombre": "Enfierradura de losa y vigas",
+   "piso": "P09",
+   "real_pct": 10,
+   "programado_pct": 20,
+   "estado": "en_curso",
+   "atraso": true,
+   "fecha": "2026-12-18",
+   "fuente": "reporte del capataz de enfierradura, validado por el jefe de terreno"
+  },
+  {
+   "partida": "3.3",
+   "nombre": "Hormigonado de losa y vigas",
+   "piso": "P09",
+   "real_pct": 0,
+   "programado_pct": 0,
+   "estado": "sin_iniciar",
+   "atraso": false,
+   "fecha": "2026-12-18",
+   "fuente": "sin inicio; programado para el 8-ene"
+  },
+  {
+   "partida": "5.1",
+   "nombre": "Tabiquería",
+   "piso": "S01",
+   "real_pct": 85,
+   "programado_pct": 80,
+   "estado": "en_curso",
+   "atraso": false,
+   "fecha": "2026-12-18",
+   "fuente": "cierre de tabiquería en salones; protocolo PRT-S1-TAB"
+  },
+  {
+   "partida": "5.2",
+   "nombre": "Cielos falsos",
+   "piso": "S01",
+   "real_pct": 40,
+   "programado_pct": 50,
+   "estado": "en_curso",
+   "atraso": true,
+   "fecha": "2026-12-18",
+   "fuente": "cielo de cafetería detenido por la interferencia INC-020"
+  },
+  {
+   "partida": "5.3",
+   "nombre": "Pintura",
+   "piso": "S01",
+   "real_pct": 0,
+   "programado_pct": 0,
+   "estado": "sin_iniciar",
+   "atraso": false,
+   "fecha": "2026-12-18",
+   "fuente": "parte en enero"
+  },
+  {
+   "partida": "5.4",
+   "nombre": "Pavimentos",
+   "piso": "S01",
+   "real_pct": 0,
+   "programado_pct": 0,
+   "estado": "sin_iniciar",
+   "atraso": false,
+   "fecha": "2026-12-18",
+   "fuente": "parte en enero"
+  },
+  {
+   "partida": "6.1",
+   "nombre": "Instalaciones eléctricas",
+   "piso": "S01",
+   "real_pct": 60,
+   "programado_pct": 65,
+   "estado": "en_curso",
+   "atraso": true,
+   "fecha": "2026-12-18",
+   "fuente": "canalizaciones aprobadas (PRT-S1-ELE)"
+  },
+  {
+   "partida": "6.2",
+   "nombre": "Instalaciones sanitarias",
+   "piso": "S01",
+   "real_pct": 70,
+   "programado_pct": 70,
+   "estado": "en_curso",
+   "atraso": false,
+   "fecha": "2026-12-18",
+   "fuente": "prueba hidráulica aprobada (PRT-S1-SAN)"
+  },
+  {
+   "partida": "6.3",
+   "nombre": "Climatización y extracción",
+   "piso": "S01",
+   "real_pct": 35,
+   "programado_pct": 45,
+   "estado": "en_curso",
+   "atraso": true,
+   "fecha": "2026-12-18",
+   "fuente": "ducto de extracción en consulta (RFI-024)"
+  },
+  {
+   "partida": "6.1",
+   "nombre": "Instalaciones eléctricas",
+   "piso": "S02",
+   "real_pct": 30,
+   "programado_pct": 35,
+   "estado": "en_curso",
+   "atraso": true,
+   "fecha": "2026-12-18",
+   "fuente": "reporte del subcontrato eléctrico"
+  },
+  {
+   "partida": "6.2",
+   "nombre": "Instalaciones sanitarias",
+   "piso": "S02",
+   "real_pct": 45,
+   "programado_pct": 40,
+   "estado": "en_curso",
+   "atraso": false,
+   "fecha": "2026-12-18",
+   "fuente": "reporte del subcontrato sanitario"
+  },
+  {
+   "partida": "7.1",
+   "nombre": "Muro cortina",
+   "piso": "P01-P03",
+   "real_pct": 55,
+   "programado_pct": 60,
+   "estado": "en_curso",
+   "atraso": true,
+   "fecha": "2026-12-18",
+   "fuente": "subcontrato de fachada (fuera de la demo)"
+  }
+ ],
+ "calidad": {
+  "protocolos": [
+   {
+    "id": "PRT-P08-MOL",
+    "tipo": "protocolo",
+    "titulo": "Moldaje de losa P08: niveles y alzaprimas",
+    "piso": "P08",
+    "partida": "3.1",
+    "fecha": "2026-12-15",
+    "estado": "aprobado",
+    "revisa": "Valentina Núñez (jefa de calidad)",
+    "obs": "Nivel de losa dentro de ±10 mm."
+   },
+   {
+    "id": "PRT-P08-ENF",
+    "tipo": "protocolo",
+    "titulo": "Recepción de enfierradura de losa P08 (E-08 rev C)",
+    "piso": "P08",
+    "partida": "3.2",
+    "fecha": "2026-12-16",
+    "estado": "aprobado",
+    "revisa": "Valentina Núñez (jefa de calidad) · liberado por Ricardo Alarcón (ITO externo)",
+    "obs": "Faltaban 3 separadores en el eje D: se corrigió antes de liberar."
+   },
+   {
+    "id": "PRT-P08-HOR-N",
+    "tipo": "protocolo",
+    "titulo": "Hormigonado losa P08 sector norte",
+    "piso": "P08",
+    "partida": "3.3",
+    "fecha": "2026-12-18",
+    "estado": "aprobado",
+    "revisa": "Valentina Núñez (jefa de calidad)",
+    "obs": "3 camiones G30, cono 12 cm, muestra de probetas M-118."
+   },
+   {
+    "id": "PRT-P08-HOR-S",
+    "tipo": "protocolo",
+    "titulo": "Hormigonado losa P08 sector sur",
+    "piso": "P08",
+    "partida": "3.3",
+    "fecha": "2026-12-20",
+    "estado": "programado",
+    "revisa": "Valentina Núñez (jefa de calidad)",
+    "obs": "Jornada extraordinaria del domingo; cono por camión y muestra de probetas."
+   },
+   {
+    "id": "PRT-P09-MOL",
+    "tipo": "protocolo",
+    "titulo": "Moldaje de losa P09",
+    "piso": "P09",
+    "partida": "3.1",
+    "fecha": "2026-12-22",
+    "estado": "programado",
+    "revisa": "Valentina Núñez (jefa de calidad)",
+    "obs": "Montaje al 45 %."
+   },
+   {
+    "id": "PRT-S1-TAB",
+    "tipo": "protocolo",
+    "titulo": "Tabiquería de salones S-1: plomo y fijaciones",
+    "piso": "S01",
+    "partida": "5.1",
+    "fecha": "2026-12-18",
+    "estado": "aprobado_con_observaciones",
+    "revisa": "Valentina Núñez (jefa de calidad)",
+    "obs": "2 tabiques con huelgo en el encuentro con el cielo: corregir antes de cerrar cielos."
+   },
+   {
+    "id": "PRT-S1-SAN",
+    "tipo": "protocolo",
+    "titulo": "Prueba hidráulica de la red de agua potable S-1",
+    "piso": "S01",
+    "partida": "6.2",
+    "fecha": "2026-12-11",
+    "estado": "aprobado",
+    "revisa": "Francisca Morales (ITO interna)",
+    "obs": "10 kg/cm² por 2 horas, sin pérdida."
+   },
+   {
+    "id": "PRT-S1-ELE",
+    "tipo": "protocolo",
+    "titulo": "Canalizaciones eléctricas sobre cielo S-1",
+    "piso": "S01",
+    "partida": "6.1",
+    "fecha": "2026-12-15",
+    "estado": "aprobado",
+    "revisa": "Francisca Morales (ITO interna)",
+    "obs": ""
+   },
+   {
+    "id": "PRT-S1-IMP",
+    "tipo": "protocolo",
+    "titulo": "Impermeabilización de baños S-1",
+    "piso": "S01",
+    "partida": "5.4",
+    "fecha": "2026-12-17",
+    "estado": "rechazado",
+    "revisa": "Valentina Núñez (jefa de calidad)",
+    "obs": "Prueba de estanqueidad con filtración en el baño de mujeres: ver NC-007."
+   },
+   {
+    "id": "PRT-S1-CIE",
+    "tipo": "protocolo",
+    "titulo": "Cielo falso de cafetería S-1",
+    "piso": "S01",
+    "partida": "5.2",
+    "fecha": null,
+    "estado": "detenido",
+    "revisa": "Valentina Núñez (jefa de calidad)",
+    "obs": "Espera la respuesta de la RFI-024 (INC-020)."
+   },
+   {
+    "id": "ENS-P07-7D",
+    "tipo": "ensayo",
+    "titulo": "Probetas losa P07 a 7 días",
+    "piso": "P07",
+    "partida": "3.3",
+    "fecha": "2026-12-13",
+    "estado": "aprobado",
+    "revisa": "Laboratorio Ensayos Ejemplo (ficticio)",
+    "obs": "24,1 MPa (80 % de G30): permite descimbrar el fondo de losa."
+   },
+   {
+    "id": "ENS-P08N-7D",
+    "tipo": "ensayo",
+    "titulo": "Probetas losa P08 sector norte a 7 días",
+    "piso": "P08",
+    "partida": "3.3",
+    "fecha": "2026-12-25",
+    "estado": "programado",
+    "revisa": "Laboratorio Ensayos Ejemplo (ficticio)",
+    "obs": "Sin resultado no se descimbra (E-08 rev C)."
+   }
+  ],
+  "inspecciones_ito": [
+   {
+    "id": "ITO-031",
+    "fecha": "2026-12-16",
+    "inspector": "Ricardo Alarcón (ITO externo)",
+    "tema": "Enfierradura de losa P08",
+    "piso": "P08",
+    "resultado": "liberada",
+    "obs": "Liberada para hormigonar tras corregir separadores del eje D."
+   },
+   {
+    "id": "ITO-032",
+    "fecha": "2026-12-18",
+    "inspector": "Ricardo Alarcón (ITO externo)",
+    "tema": "Terminaciones S-1 (tabiquería y baños)",
+    "piso": "S01",
+    "resultado": "con_observaciones",
+    "obs": "2 observaciones: huelgos de tabiques y la NC-007 de impermeabilización."
+   },
+   {
+    "id": "ITO-033",
+    "fecha": "2026-12-20",
+    "inspector": "Francisca Morales (ITO interna)",
+    "tema": "Hormigonado losa P08 sector sur",
+    "piso": "P08",
+    "resultado": "programada",
+    "obs": "Presente durante el hormigonado; la ITO externa visita a las 15:00."
+   }
+  ],
+  "no_conformidades": [
+   {
+    "id": "NC-007",
+    "titulo": "Filtración en la impermeabilización del baño de mujeres S-1",
+    "piso": "S01",
+    "abierta": "2026-12-17",
+    "estado": "abierta",
+    "responsable": "Subcontrato de terminaciones (Terminaciones Ejemplo, ficticia)",
+    "plazo": "2026-12-22",
+    "cierre": null
+   },
+   {
+    "id": "NC-006",
+    "titulo": "Recubrimiento insuficiente en la viga V-B7",
+    "piso": "P07",
+    "abierta": "2026-12-02",
+    "estado": "cerrada",
+    "responsable": "Capataz de enfierradura (Luis Paredes)",
+    "plazo": "2026-12-04",
+    "cierre": "2026-12-04"
+   }
+  ]
+ },
+ "incidencias": [
+  {
+   "id": "INC-019",
+   "tipo": "calidad",
+   "titulo": "Humedad en el muro perimetral poniente",
+   "piso": "S01",
+   "prioridad": "alta",
+   "estado": "abierta",
+   "abierta": "2026-12-17",
+   "cerrada": null,
+   "responsable": "Oficina técnica (Tomás Vera)",
+   "detalle": "Mancha de humedad bajo la cota de la plaza; se pidió revisión del drenaje perimetral."
+  },
+  {
+   "id": "INC-020",
+   "tipo": "interferencia",
+   "titulo": "Ducto de extracción de la cafetería choca con la bandeja eléctrica sobre el cielo",
+   "piso": "S01",
+   "prioridad": "media",
+   "estado": "abierta",
+   "abierta": "2026-12-18",
+   "cerrada": null,
+   "responsable": "Oficina técnica (Tomás Vera) · RFI-024 al proyectista de climatización",
+   "detalle": "CL-S1 rev B contra EL-S1 rev B. Tiene detenido el cielo de la cafetería."
+  },
+  {
+   "id": "INC-021",
+   "tipo": "observacion",
+   "titulo": "Luminarias de los salones no calzan con la modulación del cielo",
+   "piso": "S01",
+   "prioridad": "baja",
+   "estado": "abierta",
+   "abierta": "2026-12-18",
+   "cerrada": null,
+   "responsable": "Subcontrato eléctrico",
+   "detalle": "EL-S1 rev B es anterior a la modulación de S01 rev R03."
+  },
+  {
+   "id": "INC-022",
+   "tipo": "seguridad",
+   "titulo": "Bodega de obra S-1: solventes junto a los sacos de cemento y sin letrero de no fumar",
+   "piso": "S01",
+   "prioridad": "media",
+   "estado": "abierta",
+   "abierta": "2026-12-18",
+   "cerrada": null,
+   "responsable": "Prevención de riesgos (Daniela Pizarro)",
+   "detalle": "Separar solventes en gabinete y poner señalética."
+  },
+  {
+   "id": "INC-016",
+   "tipo": "calidad",
+   "titulo": "Tabique del auditorio fuera de plomo (9 mm)",
+   "piso": "S01",
+   "prioridad": "media",
+   "estado": "cerrada",
+   "abierta": "2026-12-10",
+   "cerrada": "2026-12-15",
+   "responsable": "Subcontrato de terminaciones",
+   "detalle": "Se rehízo dentro de la tolerancia de ±6 mm."
+  },
+  {
+   "id": "INC-017",
+   "tipo": "interferencia",
+   "titulo": "Desagüe del auditorio cruza bajo una viga",
+   "piso": "S02",
+   "prioridad": "media",
+   "estado": "abierta",
+   "abierta": "2026-12-16",
+   "cerrada": null,
+   "responsable": "Oficina técnica (Tomás Vera)",
+   "detalle": "Propuesta de desvío por el shaft del eje C."
+  },
+  {
+   "id": "INC-014",
+   "tipo": "seguridad",
+   "titulo": "Baranda provisoria faltante en el borde de losa, ejes D-E",
+   "piso": "P08",
+   "prioridad": "alta",
+   "estado": "abierta",
+   "abierta": "2026-12-11",
+   "cerrada": null,
+   "responsable": "Prevención de riesgos (Daniela Pizarro)",
+   "detalle": "Mientras falte, arnés con doble cola anclado."
+  },
+  {
+   "id": "RFI-021",
+   "tipo": "rfi",
+   "titulo": "Reubicación de los shafts del eje C",
+   "piso": "P08",
+   "prioridad": "media",
+   "estado": "cerrada",
+   "abierta": "2026-11-28",
+   "cerrada": "2026-12-02",
+   "responsable": "Oficina técnica (Tomás Vera)",
+   "detalle": "Respondida: la incorpora la E-08 rev C."
+  },
+  {
+   "id": "INC-018",
+   "tipo": "seguridad",
+   "titulo": "Paño sur del moldaje con alzaprimas a más de 1,2 m",
+   "piso": "P09",
+   "prioridad": "alta",
+   "estado": "cerrada",
+   "abierta": "2026-12-17",
+   "cerrada": "2026-12-17",
+   "responsable": "Capataz de moldaje (Pedro Soto)",
+   "detalle": "Se agregaron alzaprimas el mismo día."
+  },
+  {
+   "id": "INC-011",
+   "tipo": "calidad",
+   "titulo": "Recubrimiento insuficiente en la viga V-B7",
+   "piso": "P07",
+   "prioridad": "media",
+   "estado": "cerrada",
+   "abierta": "2026-12-02",
+   "cerrada": "2026-12-04",
+   "responsable": "Jefe de terreno",
+   "detalle": "Ver NC-006."
+  }
+ ],
+ "dotacion": [
+  {
+   "fecha": "2026-12-14",
+   "jornada": "normal",
+   "total": 135,
+   "antes_de_las_8": null,
+   "por_cargo": [
+    {
+     "cargo": "Administración y profesionales",
+     "empresa": "constructora",
+     "contratada": 9,
+     "presentes": 9
+    },
+    {
+     "cargo": "Inspección técnica",
+     "empresa": "ito",
+     "contratada": 2,
+     "presentes": 1
+    },
+    {
+     "cargo": "Capataces",
+     "empresa": "constructora",
+     "contratada": 5,
+     "presentes": 5
+    },
+    {
+     "cargo": "Enfierradores",
+     "empresa": "constructora",
+     "contratada": 18,
+     "presentes": 17
+    },
+    {
+     "cargo": "Cuadrilla de hormigón",
+     "empresa": "constructora",
+     "contratada": 10,
+     "presentes": 10
+    },
+    {
+     "cargo": "Moldaje",
+     "empresa": "subcontrato",
+     "contratada": 16,
+     "presentes": 16
+    },
+    {
+     "cargo": "Grúa (operador y rigger)",
+     "empresa": "constructora",
+     "contratada": 3,
+     "presentes": 3
+    },
+    {
+     "cargo": "Bodega",
+     "empresa": "constructora",
+     "contratada": 2,
+     "presentes": 2
+    },
+    {
+     "cargo": "Jornales",
+     "empresa": "constructora",
+     "contratada": 22,
+     "presentes": 20
+    },
+    {
+     "cargo": "Tabiquería y cielos S-1",
+     "empresa": "subcontrato",
+     "contratada": 22,
+     "presentes": 20
+    },
+    {
+     "cargo": "Instalaciones eléctricas",
+     "empresa": "subcontrato",
+     "contratada": 8,
+     "presentes": 8
+    },
+    {
+     "cargo": "Instalaciones sanitarias",
+     "empresa": "subcontrato",
+     "contratada": 6,
+     "presentes": 6
+    },
+    {
+     "cargo": "Muro cortina",
+     "empresa": "subcontrato",
+     "contratada": 15,
+     "presentes": 14
+    },
+    {
+     "cargo": "Aseo y apoyo",
+     "empresa": "constructora",
+     "contratada": 4,
+     "presentes": 4
+    }
+   ]
+  },
+  {
+   "fecha": "2026-12-15",
+   "jornada": "normal",
+   "total": 138,
+   "antes_de_las_8": null,
+   "por_cargo": [
+    {
+     "cargo": "Administración y profesionales",
+     "empresa": "constructora",
+     "contratada": 9,
+     "presentes": 9
+    },
+    {
+     "cargo": "Inspección técnica",
+     "empresa": "ito",
+     "contratada": 2,
+     "presentes": 1
+    },
+    {
+     "cargo": "Capataces",
+     "empresa": "constructora",
+     "contratada": 5,
+     "presentes": 5
+    },
+    {
+     "cargo": "Enfierradores",
+     "empresa": "constructora",
+     "contratada": 18,
+     "presentes": 18
+    },
+    {
+     "cargo": "Cuadrilla de hormigón",
+     "empresa": "constructora",
+     "contratada": 10,
+     "presentes": 10
+    },
+    {
+     "cargo": "Moldaje",
+     "empresa": "subcontrato",
+     "contratada": 16,
+     "presentes": 15
+    },
+    {
+     "cargo": "Grúa (operador y rigger)",
+     "empresa": "constructora",
+     "contratada": 3,
+     "presentes": 3
+    },
+    {
+     "cargo": "Bodega",
+     "empresa": "constructora",
+     "contratada": 2,
+     "presentes": 2
+    },
+    {
+     "cargo": "Jornales",
+     "empresa": "constructora",
+     "contratada": 22,
+     "presentes": 21
+    },
+    {
+     "cargo": "Tabiquería y cielos S-1",
+     "empresa": "subcontrato",
+     "contratada": 22,
+     "presentes": 21
+    },
+    {
+     "cargo": "Instalaciones eléctricas",
+     "empresa": "subcontrato",
+     "contratada": 8,
+     "presentes": 8
+    },
+    {
+     "cargo": "Instalaciones sanitarias",
+     "empresa": "subcontrato",
+     "contratada": 6,
+     "presentes": 6
+    },
+    {
+     "cargo": "Muro cortina",
+     "empresa": "subcontrato",
+     "contratada": 15,
+     "presentes": 15
+    },
+    {
+     "cargo": "Aseo y apoyo",
+     "empresa": "constructora",
+     "contratada": 4,
+     "presentes": 4
+    }
+   ]
+  },
+  {
+   "fecha": "2026-12-16",
+   "jornada": "normal",
+   "total": 134,
+   "antes_de_las_8": null,
+   "por_cargo": [
+    {
+     "cargo": "Administración y profesionales",
+     "empresa": "constructora",
+     "contratada": 9,
+     "presentes": 9
+    },
+    {
+     "cargo": "Inspección técnica",
+     "empresa": "ito",
+     "contratada": 2,
+     "presentes": 2
+    },
+    {
+     "cargo": "Capataces",
+     "empresa": "constructora",
+     "contratada": 5,
+     "presentes": 5
+    },
+    {
+     "cargo": "Enfierradores",
+     "empresa": "constructora",
+     "contratada": 18,
+     "presentes": 17
+    },
+    {
+     "cargo": "Cuadrilla de hormigón",
+     "empresa": "constructora",
+     "contratada": 10,
+     "presentes": 10
+    },
+    {
+     "cargo": "Moldaje",
+     "empresa": "subcontrato",
+     "contratada": 16,
+     "presentes": 16
+    },
+    {
+     "cargo": "Grúa (operador y rigger)",
+     "empresa": "constructora",
+     "contratada": 3,
+     "presentes": 3
+    },
+    {
+     "cargo": "Bodega",
+     "empresa": "constructora",
+     "contratada": 2,
+     "presentes": 1
+    },
+    {
+     "cargo": "Jornales",
+     "empresa": "constructora",
+     "contratada": 22,
+     "presentes": 19
+    },
+    {
+     "cargo": "Tabiquería y cielos S-1",
+     "empresa": "subcontrato",
+     "contratada": 22,
+     "presentes": 22
+    },
+    {
+     "cargo": "Instalaciones eléctricas",
+     "empresa": "subcontrato",
+     "contratada": 8,
+     "presentes": 8
+    },
+    {
+     "cargo": "Instalaciones sanitarias",
+     "empresa": "subcontrato",
+     "contratada": 6,
+     "presentes": 5
+    },
+    {
+     "cargo": "Muro cortina",
+     "empresa": "subcontrato",
+     "contratada": 15,
+     "presentes": 13
+    },
+    {
+     "cargo": "Aseo y apoyo",
+     "empresa": "constructora",
+     "contratada": 4,
+     "presentes": 4
+    }
+   ]
+  },
+  {
+   "fecha": "2026-12-17",
+   "jornada": "normal",
+   "total": 138,
+   "antes_de_las_8": null,
+   "por_cargo": [
+    {
+     "cargo": "Administración y profesionales",
+     "empresa": "constructora",
+     "contratada": 9,
+     "presentes": 9
+    },
+    {
+     "cargo": "Inspección técnica",
+     "empresa": "ito",
+     "contratada": 2,
+     "presentes": 1
+    },
+    {
+     "cargo": "Capataces",
+     "empresa": "constructora",
+     "contratada": 5,
+     "presentes": 5
+    },
+    {
+     "cargo": "Enfierradores",
+     "empresa": "constructora",
+     "contratada": 18,
+     "presentes": 18
+    },
+    {
+     "cargo": "Cuadrilla de hormigón",
+     "empresa": "constructora",
+     "contratada": 10,
+     "presentes": 10
+    },
+    {
+     "cargo": "Moldaje",
+     "empresa": "subcontrato",
+     "contratada": 16,
+     "presentes": 16
+    },
+    {
+     "cargo": "Grúa (operador y rigger)",
+     "empresa": "constructora",
+     "contratada": 3,
+     "presentes": 3
+    },
+    {
+     "cargo": "Bodega",
+     "empresa": "constructora",
+     "contratada": 2,
+     "presentes": 2
+    },
+    {
+     "cargo": "Jornales",
+     "empresa": "constructora",
+     "contratada": 22,
+     "presentes": 21
+    },
+    {
+     "cargo": "Tabiquería y cielos S-1",
+     "empresa": "subcontrato",
+     "contratada": 22,
+     "presentes": 21
+    },
+    {
+     "cargo": "Instalaciones eléctricas",
+     "empresa": "subcontrato",
+     "contratada": 8,
+     "presentes": 8
+    },
+    {
+     "cargo": "Instalaciones sanitarias",
+     "empresa": "subcontrato",
+     "contratada": 6,
+     "presentes": 6
+    },
+    {
+     "cargo": "Muro cortina",
+     "empresa": "subcontrato",
+     "contratada": 15,
+     "presentes": 14
+    },
+    {
+     "cargo": "Aseo y apoyo",
+     "empresa": "constructora",
+     "contratada": 4,
+     "presentes": 4
+    }
+   ]
+  },
+  {
+   "fecha": "2026-12-18",
+   "jornada": "normal",
+   "total": 139,
+   "antes_de_las_8": null,
+   "por_cargo": [
+    {
+     "cargo": "Administración y profesionales",
+     "empresa": "constructora",
+     "contratada": 9,
+     "presentes": 9
+    },
+    {
+     "cargo": "Inspección técnica",
+     "empresa": "ito",
+     "contratada": 2,
+     "presentes": 2
+    },
+    {
+     "cargo": "Capataces",
+     "empresa": "constructora",
+     "contratada": 5,
+     "presentes": 5
+    },
+    {
+     "cargo": "Enfierradores",
+     "empresa": "constructora",
+     "contratada": 18,
+     "presentes": 18
+    },
+    {
+     "cargo": "Cuadrilla de hormigón",
+     "empresa": "constructora",
+     "contratada": 10,
+     "presentes": 10
+    },
+    {
+     "cargo": "Moldaje",
+     "empresa": "subcontrato",
+     "contratada": 16,
+     "presentes": 15
+    },
+    {
+     "cargo": "Grúa (operador y rigger)",
+     "empresa": "constructora",
+     "contratada": 3,
+     "presentes": 3
+    },
+    {
+     "cargo": "Bodega",
+     "empresa": "constructora",
+     "contratada": 2,
+     "presentes": 1
+    },
+    {
+     "cargo": "Jornales",
+     "empresa": "constructora",
+     "contratada": 22,
+     "presentes": 21
+    },
+    {
+     "cargo": "Tabiquería y cielos S-1",
+     "empresa": "subcontrato",
+     "contratada": 22,
+     "presentes": 22
+    },
+    {
+     "cargo": "Instalaciones eléctricas",
+     "empresa": "subcontrato",
+     "contratada": 8,
+     "presentes": 8
+    },
+    {
+     "cargo": "Instalaciones sanitarias",
+     "empresa": "subcontrato",
+     "contratada": 6,
+     "presentes": 6
+    },
+    {
+     "cargo": "Muro cortina",
+     "empresa": "subcontrato",
+     "contratada": 15,
+     "presentes": 15
+    },
+    {
+     "cargo": "Aseo y apoyo",
+     "empresa": "constructora",
+     "contratada": 4,
+     "presentes": 4
+    }
+   ]
+  },
+  {
+   "fecha": "2026-12-19",
+   "jornada": "sin_faena",
+   "total": 0,
+   "antes_de_las_8": null,
+   "por_cargo": [
+    {
+     "cargo": "Administración y profesionales",
+     "empresa": "constructora",
+     "contratada": 9,
+     "presentes": 0
+    },
+    {
+     "cargo": "Inspección técnica",
+     "empresa": "ito",
+     "contratada": 2,
+     "presentes": 0
+    },
+    {
+     "cargo": "Capataces",
+     "empresa": "constructora",
+     "contratada": 5,
+     "presentes": 0
+    },
+    {
+     "cargo": "Enfierradores",
+     "empresa": "constructora",
+     "contratada": 18,
+     "presentes": 0
+    },
+    {
+     "cargo": "Cuadrilla de hormigón",
+     "empresa": "constructora",
+     "contratada": 10,
+     "presentes": 0
+    },
+    {
+     "cargo": "Moldaje",
+     "empresa": "subcontrato",
+     "contratada": 16,
+     "presentes": 0
+    },
+    {
+     "cargo": "Grúa (operador y rigger)",
+     "empresa": "constructora",
+     "contratada": 3,
+     "presentes": 0
+    },
+    {
+     "cargo": "Bodega",
+     "empresa": "constructora",
+     "contratada": 2,
+     "presentes": 0
+    },
+    {
+     "cargo": "Jornales",
+     "empresa": "constructora",
+     "contratada": 22,
+     "presentes": 0
+    },
+    {
+     "cargo": "Tabiquería y cielos S-1",
+     "empresa": "subcontrato",
+     "contratada": 22,
+     "presentes": 0
+    },
+    {
+     "cargo": "Instalaciones eléctricas",
+     "empresa": "subcontrato",
+     "contratada": 8,
+     "presentes": 0
+    },
+    {
+     "cargo": "Instalaciones sanitarias",
+     "empresa": "subcontrato",
+     "contratada": 6,
+     "presentes": 0
+    },
+    {
+     "cargo": "Muro cortina",
+     "empresa": "subcontrato",
+     "contratada": 15,
+     "presentes": 0
+    },
+    {
+     "cargo": "Aseo y apoyo",
+     "empresa": "constructora",
+     "contratada": 4,
+     "presentes": 0
+    }
+   ]
+  },
+  {
+   "fecha": "2026-12-20",
+   "jornada": "extraordinaria_hormigonado",
+   "total": 42,
+   "antes_de_las_8": 38,
+   "por_cargo": [
+    {
+     "cargo": "Administración y profesionales",
+     "empresa": "constructora",
+     "contratada": 9,
+     "presentes": 7
+    },
+    {
+     "cargo": "Inspección técnica",
+     "empresa": "ito",
+     "contratada": 2,
+     "presentes": 1
+    },
+    {
+     "cargo": "Capataces",
+     "empresa": "constructora",
+     "contratada": 5,
+     "presentes": 3
+    },
+    {
+     "cargo": "Enfierradores",
+     "empresa": "constructora",
+     "contratada": 18,
+     "presentes": 6
+    },
+    {
+     "cargo": "Cuadrilla de hormigón",
+     "empresa": "constructora",
+     "contratada": 10,
+     "presentes": 10
+    },
+    {
+     "cargo": "Moldaje",
+     "empresa": "subcontrato",
+     "contratada": 16,
+     "presentes": 4
+    },
+    {
+     "cargo": "Grúa (operador y rigger)",
+     "empresa": "constructora",
+     "contratada": 3,
+     "presentes": 1
+    },
+    {
+     "cargo": "Bodega",
+     "empresa": "constructora",
+     "contratada": 2,
+     "presentes": 0
+    },
+    {
+     "cargo": "Jornales",
+     "empresa": "constructora",
+     "contratada": 22,
+     "presentes": 10
+    },
+    {
+     "cargo": "Tabiquería y cielos S-1",
+     "empresa": "subcontrato",
+     "contratada": 22,
+     "presentes": 0
+    },
+    {
+     "cargo": "Instalaciones eléctricas",
+     "empresa": "subcontrato",
+     "contratada": 8,
+     "presentes": 0
+    },
+    {
+     "cargo": "Instalaciones sanitarias",
+     "empresa": "subcontrato",
+     "contratada": 6,
+     "presentes": 0
+    },
+    {
+     "cargo": "Muro cortina",
+     "empresa": "subcontrato",
+     "contratada": 15,
+     "presentes": 0
+    },
+    {
+     "cargo": "Aseo y apoyo",
+     "empresa": "constructora",
+     "contratada": 4,
+     "presentes": 0
+    }
+   ]
+  }
+ ],
+ "asistencia": [
+  {
+   "fecha": "2026-12-14",
+   "marcas": [
+    {
+     "nodo": "AO",
+     "presente": true,
+     "hora_entrada": "07:44"
+    },
+    {
+     "nodo": "ITOI",
+     "presente": true,
+     "hora_entrada": "08:02"
+    },
+    {
+     "nodo": "JT",
+     "presente": true,
+     "hora_entrada": "07:15"
+    },
+    {
+     "nodo": "CAL",
+     "presente": true,
+     "hora_entrada": "07:57"
+    },
+    {
+     "nodo": "OT",
+     "presente": true,
+     "hora_entrada": "07:59"
+    },
+    {
+     "nodo": "PR",
+     "presente": true,
+     "hora_entrada": "07:26"
+    },
+    {
+     "nodo": "JO",
+     "presente": true,
+     "hora_entrada": "07:16"
+    },
+    {
+     "nodo": "BOD",
+     "presente": true,
+     "hora_entrada": "07:36"
+    },
+    {
+     "nodo": "CAP1",
+     "presente": true,
+     "hora_entrada": "07:38"
+    },
+    {
+     "nodo": "MAE",
+     "presente": true,
+     "hora_entrada": "07:51"
+    },
+    {
+     "nodo": "CAP2",
+     "presente": true,
+     "hora_entrada": "07:45"
+    },
+    {
+     "nodo": "PRA",
+     "presente": true,
+     "hora_entrada": "08:05"
+    },
+    {
+     "nodo": "CAP3",
+     "presente": true,
+     "hora_entrada": "07:46"
+    },
+    {
+     "nodo": "GRU",
+     "presente": true,
+     "hora_entrada": "07:40"
+    },
+    {
+     "nodo": "RIG",
+     "presente": true,
+     "hora_entrada": "07:42"
+    }
+   ]
+  },
+  {
+   "fecha": "2026-12-15",
+   "marcas": [
+    {
+     "nodo": "AO",
+     "presente": true,
+     "hora_entrada": "07:40"
+    },
+    {
+     "nodo": "ITOI",
+     "presente": true,
+     "hora_entrada": "08:03"
+    },
+    {
+     "nodo": "JT",
+     "presente": true,
+     "hora_entrada": "07:16"
+    },
+    {
+     "nodo": "CAL",
+     "presente": true,
+     "hora_entrada": "07:58"
+    },
+    {
+     "nodo": "OT",
+     "presente": true,
+     "hora_entrada": "07:59"
+    },
+    {
+     "nodo": "PR",
+     "presente": true,
+     "hora_entrada": "07:22"
+    },
+    {
+     "nodo": "JO",
+     "presente": true,
+     "hora_entrada": "07:17"
+    },
+    {
+     "nodo": "BOD",
+     "presente": true,
+     "hora_entrada": "07:37"
+    },
+    {
+     "nodo": "CAP1",
+     "presente": true,
+     "hora_entrada": "07:39"
+    },
+    {
+     "nodo": "MAE",
+     "presente": true,
+     "hora_entrada": "07:52"
+    },
+    {
+     "nodo": "CAP2",
+     "presente": true,
+     "hora_entrada": "07:41"
+    },
+    {
+     "nodo": "PRA",
+     "presente": true,
+     "hora_entrada": "08:06"
+    },
+    {
+     "nodo": "CAP3",
+     "presente": true,
+     "hora_entrada": "07:47"
+    },
+    {
+     "nodo": "GRU",
+     "presente": true,
+     "hora_entrada": "07:41"
+    },
+    {
+     "nodo": "RIG",
+     "presente": true,
+     "hora_entrada": "07:43"
+    }
+   ]
+  },
+  {
+   "fecha": "2026-12-16",
+   "marcas": [
+    {
+     "nodo": "AO",
+     "presente": true,
+     "hora_entrada": "07:41"
+    },
+    {
+     "nodo": "ITOI",
+     "presente": true,
+     "hora_entrada": "08:04"
+    },
+    {
+     "nodo": "JT",
+     "presente": true,
+     "hora_entrada": "07:17"
+    },
+    {
+     "nodo": "CAL",
+     "presente": true,
+     "hora_entrada": "07:59"
+    },
+    {
+     "nodo": "OT",
+     "presente": true,
+     "hora_entrada": "07:58"
+    },
+    {
+     "nodo": "PR",
+     "presente": true,
+     "hora_entrada": "07:23"
+    },
+    {
+     "nodo": "JO",
+     "presente": true,
+     "hora_entrada": "07:18"
+    },
+    {
+     "nodo": "BOD",
+     "presente": false,
+     "hora_entrada": null
+    },
+    {
+     "nodo": "CAP1",
+     "presente": true,
+     "hora_entrada": "07:40"
+    },
+    {
+     "nodo": "MAE",
+     "presente": true,
+     "hora_entrada": "07:48"
+    },
+    {
+     "nodo": "CAP2",
+     "presente": true,
+     "hora_entrada": "07:42"
+    },
+    {
+     "nodo": "PRA",
+     "presente": true,
+     "hora_entrada": "08:07"
+    },
+    {
+     "nodo": "CAP3",
+     "presente": true,
+     "hora_entrada": "07:48"
+    },
+    {
+     "nodo": "GRU",
+     "presente": true,
+     "hora_entrada": "07:42"
+    },
+    {
+     "nodo": "RIG",
+     "presente": true,
+     "hora_entrada": "07:39"
+    }
+   ]
+  },
+  {
+   "fecha": "2026-12-17",
+   "marcas": [
+    {
+     "nodo": "AO",
+     "presente": true,
+     "hora_entrada": "07:42"
+    },
+    {
+     "nodo": "ITOI",
+     "presente": true,
+     "hora_entrada": "08:05"
+    },
+    {
+     "nodo": "JT",
+     "presente": true,
+     "hora_entrada": "07:18"
+    },
+    {
+     "nodo": "CAL",
+     "presente": true,
+     "hora_entrada": "07:55"
+    },
+    {
+     "nodo": "OT",
+     "presente": true,
+     "hora_entrada": "07:59"
+    },
+    {
+     "nodo": "PR",
+     "presente": true,
+     "hora_entrada": "07:24"
+    },
+    {
+     "nodo": "JO",
+     "presente": true,
+     "hora_entrada": "07:19"
+    },
+    {
+     "nodo": "BOD",
+     "presente": true,
+     "hora_entrada": "07:39"
+    },
+    {
+     "nodo": "CAP1",
+     "presente": true,
+     "hora_entrada": "07:36"
+    },
+    {
+     "nodo": "MAE",
+     "presente": true,
+     "hora_entrada": "07:49"
+    },
+    {
+     "nodo": "CAP2",
+     "presente": true,
+     "hora_entrada": "07:43"
+    },
+    {
+     "nodo": "PRA",
+     "presente": true,
+     "hora_entrada": "08:08"
+    },
+    {
+     "nodo": "CAP3",
+     "presente": true,
+     "hora_entrada": "07:49"
+    },
+    {
+     "nodo": "GRU",
+     "presente": true,
+     "hora_entrada": "07:38"
+    },
+    {
+     "nodo": "RIG",
+     "presente": true,
+     "hora_entrada": "07:40"
+    }
+   ]
+  },
+  {
+   "fecha": "2026-12-18",
+   "marcas": [
+    {
+     "nodo": "AO",
+     "presente": true,
+     "hora_entrada": "07:43"
+    },
+    {
+     "nodo": "ITOI",
+     "presente": true,
+     "hora_entrada": "08:06"
+    },
+    {
+     "nodo": "JT",
+     "presente": true,
+     "hora_entrada": "07:14"
+    },
+    {
+     "nodo": "CAL",
+     "presente": true,
+     "hora_entrada": "07:56"
+    },
+    {
+     "nodo": "OT",
+     "presente": true,
+     "hora_entrada": "07:59"
+    },
+    {
+     "nodo": "PR",
+     "presente": true,
+     "hora_entrada": "07:25"
+    },
+    {
+     "nodo": "JO",
+     "presente": true,
+     "hora_entrada": "07:20"
+    },
+    {
+     "nodo": "BOD",
+     "presente": false,
+     "hora_entrada": null
+    },
+    {
+     "nodo": "CAP1",
+     "presente": true,
+     "hora_entrada": "07:37"
+    },
+    {
+     "nodo": "MAE",
+     "presente": true,
+     "hora_entrada": "07:50"
+    },
+    {
+     "nodo": "CAP2",
+     "presente": true,
+     "hora_entrada": "07:44"
+    },
+    {
+     "nodo": "PRA",
+     "presente": true,
+     "hora_entrada": "08:09"
+    },
+    {
+     "nodo": "CAP3",
+     "presente": true,
+     "hora_entrada": "07:45"
+    },
+    {
+     "nodo": "GRU",
+     "presente": true,
+     "hora_entrada": "07:39"
+    },
+    {
+     "nodo": "RIG",
+     "presente": true,
+     "hora_entrada": "07:41"
+    }
+   ]
+  },
+  {
+   "fecha": "2026-12-19",
+   "marcas": [
+    {
+     "nodo": "AO",
+     "presente": false,
+     "hora_entrada": null,
+     "nota": "Sábado sin faena"
+    },
+    {
+     "nodo": "ITOI",
+     "presente": false,
+     "hora_entrada": null,
+     "nota": "Sábado sin faena"
+    },
+    {
+     "nodo": "JT",
+     "presente": false,
+     "hora_entrada": null,
+     "nota": "Sábado sin faena"
+    },
+    {
+     "nodo": "CAL",
+     "presente": false,
+     "hora_entrada": null,
+     "nota": "Sábado sin faena"
+    },
+    {
+     "nodo": "OT",
+     "presente": false,
+     "hora_entrada": null,
+     "nota": "Sábado sin faena"
+    },
+    {
+     "nodo": "PR",
+     "presente": false,
+     "hora_entrada": null,
+     "nota": "Sábado sin faena"
+    },
+    {
+     "nodo": "JO",
+     "presente": false,
+     "hora_entrada": null,
+     "nota": "Sábado sin faena"
+    },
+    {
+     "nodo": "BOD",
+     "presente": false,
+     "hora_entrada": null,
+     "nota": "Sábado sin faena"
+    },
+    {
+     "nodo": "CAP1",
+     "presente": false,
+     "hora_entrada": null,
+     "nota": "Sábado sin faena"
+    },
+    {
+     "nodo": "MAE",
+     "presente": false,
+     "hora_entrada": null,
+     "nota": "Sábado sin faena"
+    },
+    {
+     "nodo": "CAP2",
+     "presente": false,
+     "hora_entrada": null,
+     "nota": "Sábado sin faena"
+    },
+    {
+     "nodo": "PRA",
+     "presente": false,
+     "hora_entrada": null,
+     "nota": "Sábado sin faena"
+    },
+    {
+     "nodo": "CAP3",
+     "presente": false,
+     "hora_entrada": null,
+     "nota": "Sábado sin faena"
+    },
+    {
+     "nodo": "GRU",
+     "presente": false,
+     "hora_entrada": null,
+     "nota": "Sábado sin faena"
+    },
+    {
+     "nodo": "RIG",
+     "presente": false,
+     "hora_entrada": null,
+     "nota": "Sábado sin faena"
+    }
+   ]
+  },
+  {
+   "fecha": "2026-12-20",
+   "marcas": [
+    {
+     "nodo": "AO",
+     "presente": true,
+     "hora_entrada": "07:42"
+    },
+    {
+     "nodo": "ITOI",
+     "presente": true,
+     "hora_entrada": "08:05"
+    },
+    {
+     "nodo": "JT",
+     "presente": true,
+     "hora_entrada": "07:15"
+    },
+    {
+     "nodo": "CAL",
+     "presente": true,
+     "hora_entrada": "08:12"
+    },
+    {
+     "nodo": "OT",
+     "presente": true,
+     "hora_entrada": "08:20"
+    },
+    {
+     "nodo": "PR",
+     "presente": true,
+     "hora_entrada": "07:25"
+    },
+    {
+     "nodo": "JO",
+     "presente": true,
+     "hora_entrada": "07:18"
+    },
+    {
+     "nodo": "BOD",
+     "presente": false,
+     "hora_entrada": null,
+     "nota": "Sin marca hoy"
+    },
+    {
+     "nodo": "CAP1",
+     "presente": true,
+     "hora_entrada": "07:38"
+    },
+    {
+     "nodo": "MAE",
+     "presente": true,
+     "hora_entrada": "07:51"
+    },
+    {
+     "nodo": "CAP2",
+     "presente": true,
+     "hora_entrada": "07:42"
+    },
+    {
+     "nodo": "PRA",
+     "presente": true,
+     "hora_entrada": "08:30"
+    },
+    {
+     "nodo": "CAP3",
+     "presente": true,
+     "hora_entrada": "07:49"
+    },
+    {
+     "nodo": "GRU",
+     "presente": true,
+     "hora_entrada": "07:40"
+    },
+    {
+     "nodo": "RIG",
+     "presente": false,
+     "hora_entrada": null,
+     "nota": "Sin marca hoy"
+    }
+   ]
+  }
+ ],
+ "contactos": {
+  "nota": "Los correos y teléfonos están en software/agente/datos/contactos-proveedores.json y directorio-obra.json (dominios .example, teléfonos 5555: no marcar).",
+  "proveedores": [
+   {
+    "id": "PRV-HOR",
+    "empresa": "Hormigonera Ejemplo (ficticia)",
+    "para": "Despacho de camiones: borrador si se atrasa (prueba 2)",
+    "contacto": "Mario Gálvez (ficticio), despacho"
+   },
+   {
+    "id": "PRV-ACE",
+    "empresa": "Aceros Ejemplo (ficticia)",
+    "para": "Fierro dimensionado para P09",
+    "contacto": "Paula Núñez (ficticia), despacho"
+   },
+   {
+    "id": "PRV-MOL",
+    "empresa": "Moldajes Ejemplo (ficticia)",
+    "para": "Moldaje de losas P09",
+    "contacto": "Felipe Araya (ficticio), despacho"
+   }
+  ],
+  "directorio": [
+   {
+    "id": "DIR-ITO",
+    "nombre": "Ricardo Alarcón (ficticio)",
+    "rol": "ITO externo (Inspección Ejemplo, ficticia)"
+   },
+   {
+    "id": "DIR-FAB",
+    "nombre": "Fabián Morales (ficticio)",
+    "rol": "Contratista de terminaciones del S-1"
+   },
+   {
+    "id": "DIR-ELE",
+    "nombre": "Sebastián Ibáñez (ficticio)",
+    "rol": "Contratista eléctrico"
+   }
+  ]
+ },
+ "preguntas": [
+  {
+   "pregunta": "¿Qué revisión es la S01?",
+   "responde": "plataforma de planos · laminas/",
+   "respuesta": "S01 rev R03 del 12-12-2026 (más las anotaciones de terreno R03-A1… pendientes de validar)"
+  },
+  {
+   "pregunta": "¿Cuál es la vigente de la E-08?",
+   "responde": "plataforma de planos · laminas/",
+   "respuesta": "E-08 rev C del 2-12-2026; la rev B está reemplazada"
+  },
+  {
+   "pregunta": "Mándame la planta del S-1",
+   "responde": "plataforma de planos · lamina/",
+   "respuesta": "Imagen de la S01 rev R03 por WhatsApp"
+  },
+  {
+   "pregunta": "Anota en el cruce C-4 que se actualizaron las medidas",
+   "responde": "plataforma de planos · anotacion/",
+   "respuesta": "Revisión R03-A1 pendiente de validar, visible en la plataforma"
+  },
+  {
+   "pregunta": "¿Qué incidencias tiene el S-1?",
+   "responde": "plataforma de planos · incidencias/",
+   "respuesta": "4 abiertas (humedad muro poniente, ducto vs bandeja, luminarias, bodega) y 1 cerrada"
+  },
+  {
+   "pregunta": "¿Cómo va la calidad del piso 8?",
+   "responde": "plataforma de planos · calidad/",
+   "respuesta": "Moldaje y enfierradura aprobados, sector norte hormigonado; sector sur programado hoy"
+  },
+  {
+   "pregunta": "¿Cómo va el avance del S-1?",
+   "responde": "plataforma de planos · avance/",
+   "respuesta": "Tabiquería 85 %, cielos 40 % (atrasado por INC-020), instalaciones 35-70 %"
+  },
+  {
+   "pregunta": "¿Cuánta gente hay hoy?",
+   "responde": "plataforma Alertín · /api/dotacion",
+   "respuesta": "Conteo por cargo, sin nombres (domingo 20: 42 en la jornada de hormigonado)"
+  },
+  {
+   "pregunta": "¿Llegó el capataz de moldaje?",
+   "responde": "plataforma Alertín · /api/asistencia",
+   "respuesta": "Una persona por consulta: sí, 07:42"
+  },
+  {
+   "pregunta": "Avísale a la hormigonera que el camión de las once se atrasa",
+   "responde": "Gmail (borrador)",
+   "respuesta": "Borrador al despacho de la hormigonera ficticia, sin enviar"
+  }
+ ]
+}

@@ -239,7 +239,16 @@ test('S3-1: frases nuevas pasan por la pasarela: capataz denegado, administrador
     assert.equal(a.decision, 'whatsapp', f);
     assert.match(textos(a), /Pedro Soto .*07:42/, f);
   }
-  for (const f of ['dime quién vino hoy', '¿quién llegó tarde?', '¿cuántos vinieron hoy?']) {
+  // «¿cuántos vinieron hoy?» es un CONTEO por cargo (dotacion_conteo, proyecto demo 19-dic): mismos cargos, sin nombres.
+  {
+    const f = '¿cuántos vinieron hoy?';
+    const c = await responder(ctx(CAPATAZ), f, { canal: 'whatsapp' });
+    assert.equal(c.decision, 'denegada', f);
+    const a = await responder(ctx(ADMIN), f, { canal: 'whatsapp' });
+    assert.equal(a.tipo, 'dotacion_conteo', f);
+    assert.doesNotMatch(`${textos(a)} ${a.voz}`, NOMBRES_DEMO, f);
+  }
+  for (const f of ['dime quién vino hoy', '¿quién llegó tarde?']) {
     const c = await responder(ctx(CAPATAZ), f, { canal: 'whatsapp' });
     assert.equal(c.decision, 'denegada', f);
     const a = await responder(ctx(ADMIN), f, { canal: 'whatsapp' });
