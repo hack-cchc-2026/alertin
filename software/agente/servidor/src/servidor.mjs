@@ -2,7 +2,8 @@
 //   npm start → http://localhost:8790/demo
 // Público (lo que Twilio necesita descargar por el túnel): GET /salud, /planos/<lámina>.png, /audio/<id>.mp3, /anotaciones/<id>.png
 // Público con firma X-Twilio-Signature: POST /whatsapp/entrante y /whatsapp/estado (ver whatsapp-entrante.mjs)
-// Solo local o con DEMO_TOKEN: el panel, /estado, /conectores, /modulo/evento, /canal/transcripcion, /demo/*
+// Solo local o con DEMO_TOKEN: el panel, /estado, /conectores, /modulo/evento, /canal/transcripcion, /demo/*, /firmware
+// Con token del módulo (Authorization: Bearer, MODULOS_TOKENS): /modulo/telemetria, /modulo/audio, /modulo/evento, /modulo/ping
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -27,6 +28,7 @@ import { transcripcionCanal } from './canal.mjs';
 import { rutaEntrante, rutaEstado } from './whatsapp-entrante.mjs';
 import { listarConectores, modosConectores } from './conectores/registro.mjs';
 import { rutaPortal } from './portal/rutas.mjs';
+import { rutaFirmware } from './firmware/rutas.mjs';
 
 export const TARJETAS_DEMO = {
   maestro: { uid: '04D49C', etiqueta: 'Maestro · Rosa Díaz' },
@@ -71,9 +73,13 @@ export function tokenOk(dado) {
  * (cabecera x-alertin-token, o ?token= solo para abrir el panel y el SSE, que no pueden mandar cabeceras).
  * En Vercel nunca hay loopback: siempre hace falta el token (fail-closed si no hay DEMO_TOKEN).
  */
+const ABRIR_CON_QUERY = new Set(['/', '/demo', '/demo/eventos', '/firmware', '/firmware/']);
 export function esLocal(req) {
   if (!EN_NUBE && LOOPBACK.has(req.socket?.remoteAddress) && !PROXY.some((h) => req.headers[h])) return true;
-  return tokenOk(req.headers['x-alertin-token']) || tokenOk(new URL(req.url, 'http://x').searchParams.get('token'));
+  if (tokenOk(req.headers['x-alertin-token'])) return true;
+  // ?token= solo para ABRIR el panel (y el SSE, que no manda cabeceras): el resto exige la cabecera.
+  const u = new URL(req.url, 'http://x');
+  return req.method === 'GET' && ABRIR_CON_QUERY.has(u.pathname) && tokenOk(u.searchParams.get('token'));
 }
 
 const json = (res, status, obj) => { res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }); res.end(JSON.stringify(obj)); };
@@ -141,6 +147,10 @@ export async function manejar(req, res) {
       if (req.method === 'POST' && p === '/voz/estado') return await rutaVozEstado(req, res, url);
       // Portal (entrar con Google y conectar Gmail, Drive y WhatsApp propios): su propia sesión, ver portal/rutas.mjs.
       if (p === '/portal' || p.startsWith('/portal/')) return await rutaPortal(req, res, url);
+      // Módulo directo por wifi (token por módulo) y la interfaz de firmware: ver firmware/rutas.mjs.
+      if (p.startsWith('/modulo/') || p === '/firmware' || p.startsWith('/firmware/')) {
+        if (await rutaFirmware(req, res, url, { esLocal, leerJson })) return;
+      }
       // ── solo local / token ──
       if (!esLocal(req)) return json(res, 403, { error: 'solo desde el PC de la demo (o con DEMO_TOKEN)' });
       if (req.method === 'GET' && (p === '/' || p === '/demo')) {
