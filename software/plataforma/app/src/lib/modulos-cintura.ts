@@ -41,7 +41,7 @@ function fecha(v: unknown): number | null {
 function estadoVersion(v: unknown): ModuloCintura['estadoVersion'] {
   const s = typeof v === 'string' ? v.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[\s-]+/g, '_') : '';
   if (s === 'al_dia' || s === 'ok' || s === 'actual' || s === 'vigente') return 'al_dia';
-  if (s.startsWith('desactualizad') || s === 'antigua' || s === 'vieja' || s === 'pendiente') return 'desactualizada';
+  if (s.startsWith('desactualizad') || s === 'atrasado' || s === 'atrasada' || s === 'antigua' || s === 'vieja' || s === 'pendiente') return 'desactualizada';
   return 'sin_dato';
 }
 

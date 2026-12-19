@@ -53,3 +53,8 @@ test('urlMonitor y urlEsquema: parámetros codificados', () => {
   assert.equal(urlMonitor('https://a.cl', 'RAD-2', 't&k=1'), 'https://a.cl/firmware?vista=monitor&modulo=RAD-2&token=t%26k%3D1');
   assert.equal(urlEsquema('https://a.cl', 'tok'), 'https://a.cl/firmware/esquema?vista=monitor&token=tok');
 });
+
+test('el agente dice «atrasado» → se muestra «actualizar»', () => {
+  const [m] = normalizarModulos({ modulos: [{ modulo: 'RAD-2', en_linea: true, estado_version: 'atrasado' }] });
+  assert.equal(m.estadoVersion, 'desactualizada');
+});
