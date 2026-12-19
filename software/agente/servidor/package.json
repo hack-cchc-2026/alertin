@@ -1,0 +1,15 @@
+{
+  "name": "alertin-agente-servidor",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Servidor del agente de Alertín para la demo del Hack 2026 CChC: pasarela de permisos, herramientas y panel de demo.",
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node src/servidor.mjs",
+    "test": "node --test test/"
+  },
+  "optionalDependencies": {
+    "@anthropic-ai/sdk": "^1.23.0"
+  }
+}

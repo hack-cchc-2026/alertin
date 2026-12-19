@@ -1,0 +1,4 @@
+# Copia de la consola estática (la genera scripts/copiar-conectores.mjs desde ../frontend)
+public/conectores/
+next-env.d.ts
+*.tsbuildinfo

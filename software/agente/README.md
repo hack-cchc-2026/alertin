@@ -1,0 +1,165 @@
+# Agente de Alertín
+
+**Lo lleva:** Rodrigo · **Rama:** `rodrigo/software` · Hack 2026 CChC (18 al 20 de diciembre de 2026)
+
+El servidor que está detrás del módulo de cintura. Recibe la tarjeta y la consulta del módulo (o lo que se dice en un canal
+de radio declarado), decide con la **pasarela de permisos** qué puede saber ese cargo y actúa por **WhatsApp**,
+**llamada telefónica** o **borrador de correo**. Trae un **panel de demo** que es el plan B: cualquier caso se dispara a
+mano si el módulo o la red fallan.
+
+Todo lo de este repo es **ficticio** (obra «Edificio Las Acacias», personas, teléfonos `+56 9 5555 xxxx`, proveedores
+`*.example`). Sin llaves, todo corre en **modo simulado** y la demo funciona igual.
+
+## Correrlo en 3 comandos
+
+```bash
+cd software/agente/servidor
+npm install        # opcional: solo hace falta para MOTOR=claude (instala @anthropic-ai/sdk)
+npm start          # → http://localhost:8790/demo
+```
+
+`npm test` corre las pruebas (pasarela, los 4 casos y el servidor HTTP) sin red y en modo simulado. Pide Node 20 o más.
+
+## Qué hay
+
+| Ruta | Qué es |
+|---|---|
+| `servidor/src/pasarela.mjs` | **Pasarela de permisos** (módulo puro): tarjeta UID → persona → cargo → obra → qué tipos de dato y qué herramientas puede usar. Denegación por defecto; C0 (seguridad) siempre pasa; C4 y C5 nunca por voz |
+| `servidor/politica/permisos-v1.json` | Extracto ejecutable de [`docs/arquitectura/PERMISOS.md`](../../docs/arquitectura/PERMISOS.md) para los tipos de la demo (filas 2, 13, 16 y 19, más `aviso_proveedor`, que es propuesta) |
+| `servidor/src/agente.mjs` | **Agente**: texto ya transcrito + contexto de la pasarela → elige herramienta → la ejecuta → arma la voz (≤ 15 palabras, con fuente, sin montos) |
+| `servidor/src/clasificar.mjs` | Reglas sin red: intención de la consulta y gravedad de un tramo de canal (sin casco, carga suspendida, fumando, caída, sin arnés, viento, herido…) |
+| `servidor/src/herramientas/` | `planos.buscar`, `costos.consultar`, `bodega.consultar` (solo lectura), `whatsapp.enviar`, `correo.borrador`, `llamada.hacer` |
+| `servidor/src/canal.mjs` | **Oyente de canal**: solo canales declarados, solo alertas, guarda solo la transcripción del tramo que disparó la alerta |
+| `servidor/src/modulo.mjs` | API para el puente del firmware ([`firmware/PROTOCOLO.md`](../../firmware/PROTOCOLO.md)) |
+| `servidor/src/panel.html` | Panel de demo (una página, sin build): estado de cada servicio, registro en vivo por SSE y un botón por caso |
+| `datos/planos/` | 4 láminas ficticias (E-08 rev. C vigente, E-08 rev. B reemplazada, E-07, A-08) en SVG y PNG. `node generar.mjs` las regenera desde `obra-a.json` |
+| `datos/contactos-proveedores.json` | 3 proveedores ficticios con varios contactos cada uno (comercial, despacho, finanzas, representante legal) |
+| `datos/canales-obra.json` | Canales de radio declarados en la obra A (grúa, prevención, hormigonado) y el aviso que va en el letrero |
+| `datos/obras-ficticias/` | Obras A y B, personas, tarjetas, matriz v0 (trabajo previo) |
+| `whatsapp/` | Kit de Twilio (trabajo previo). El servidor reusa su `twilio.mjs` para firmar, enviar y llamar |
+| `conocimiento/` | Prompts v0 y evals (trabajo previo) |
+
+## Las rutas del servidor
+
+| Ruta | Quién la usa | Acceso |
+|---|---|---|
+| `GET /demo` | Panel en el proyector | Solo el PC de la demo (o `DEMO_TOKEN`) |
+| `GET /demo/eventos` | Registro en vivo (SSE) | Ídem |
+| `GET /estado` | Real o simulado por servicio, módulos y turnos | Ídem |
+| `POST /modulo/evento` | Puente del firmware | Ídem |
+| `POST /canal/transcripcion` | Oyente de canal | Ídem |
+| `POST /demo/caso/<1\|2\|3\|4\|fumando>` y `POST /demo/tarjeta` | Botones del panel | Ídem |
+| `GET /planos/<lámina>.png`, `GET /audio/<id>.mp3`, `GET /salud` | Twilio descarga la imagen y el audio | **Públicas** (por el túnel) |
+
+Lo que llega por el túnel (con `x-forwarded-for` u otra cabecera de proxy) solo ve las tres rutas públicas: nadie de
+afuera puede disparar una llamada.
+
+### Contrato con el puente del firmware
+
+El puente lee la serie del ESP32 y manda cada línea JSON a `POST /modulo/evento` (agregando `"modulo":"RAD-2"`). La
+respuesta trae `mensajes`: las líneas que el puente escribe de vuelta en la serie.
+
+| Del puente | Respuesta |
+|---|---|
+| `{"tipo":"hola","modulo":"RAD-2","version":"0.1"}` | `led azul parpadeo` |
+| `{"tipo":"tarjeta","uid":"04D49C"}` | `{"tipo":"rol","cargo":"Maestro","nombre":"Rosa Díaz","permitido":true}` + `led azul fijo` (o `permitido:false` + `led naranjo`) |
+| `{"tipo":"boton","boton":"consulta","estado":"apretado"}` | `{"tipo":"acuse"}` (pitido en menos de 1 s) |
+| `{"tipo":"consulta","texto":"mándame el plano de la losa 8"}` | `acuse` + `voz` (texto para el audífono) + `resultado` |
+| `{"tipo":"audio_fin"}` | **Pendiente**: el hook `transcribir(audio)` de `modulo.mjs` devuelve `null`. Hoy el puente transcribe y manda `consulta` |
+
+`consulta` es un mensaje nuevo respecto de `PROTOCOLO.md` v0: Vicente lo suma al protocolo si le sirve. Pasar la voz
+a audio para el audífono (bloques `0xA2`) también queda pendiente.
+
+## Modo simulado y modo real
+
+Cada servicio es **real** solo si tiene todas sus variables y no está en `SIMULAR`. Si no, es **simulado**: registra lo
+que haría en `servidor/salida/` y en el panel, y no sale del PC. Los teléfonos ficticios del repo nunca se marcan: en
+real hay que poner `WHATSAPP_DESTINO` y `LLAMADA_DESTINO`.
+
+| Servicio | Real | Simulado | Variables para pasar a real |
+|---|---|---|---|
+| Motor | `MOTOR=claude`: Claude elige la herramienta entre las que la pasarela permite. Modelo en una sola constante (`MODELO_CLAUDE` en `src/config.mjs`). Timeout 4 s | `MOTOR=reglas` (default): palabras clave, determinista | `MOTOR=claude`, `ANTHROPIC_API_KEY` y `npm install` |
+| Planos | Lee `obra-a.json` y las láminas de `datos/planos/` (siempre solo lectura) | — | — |
+| WhatsApp | Twilio manda texto + la imagen del plano por `MediaUrl` | `salida/whatsapp.jsonl` | `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_WHATSAPP_FROM`, `WHATSAPP_DESTINO`, `URL_PUBLICA` (para la imagen) |
+| Llamada | Twilio Voice llama y reproduce el mp3 de ElevenLabs (`<Play>`); si ElevenLabs falla, `<Say language="es-MX">` | `salida/llamadas.jsonl` (con el TwiML) | `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_VOICE_FROM`, `LLAMADA_DESTINO` |
+| Voz | ElevenLabs genera el mp3 y el servidor lo sirve en `/audio/<id>.mp3` | Twilio `<Say>` | `ELEVENLABS_API_KEY`, `ELEVENLABS_VOICE_ID`, `URL_PUBLICA` |
+| Correo | Gmail API crea un **borrador** (nunca envía) | Archivo `.eml` en `salida/correos/` | `GMAIL_CLIENT_ID`, `GMAIL_CLIENT_SECRET`, `GMAIL_REFRESH_TOKEN` (scope `gmail.compose`) |
+
+Todas las variables, con comentarios, están en [`servidor/.env.example`](servidor/.env.example). Los valores van en
+`servidor/.env.local`, que nunca se sube. El servidor también lee `whatsapp/.env` si existe. Ojo: las variables que ya
+estén exportadas en tu terminal también cuentan.
+
+### URL pública (para la imagen del plano y la voz de la llamada)
+
+Twilio tiene que poder descargar `/planos/...png` y `/audio/...mp3`. Con el servidor corriendo:
+
+```bash
+ngrok http 8790                                   # → https://xxxx.ngrok-free.app
+# o: cloudflared tunnel --url http://localhost:8790 → https://xxxx.trycloudflare.com
+```
+
+Poner esa URL en `URL_PUBLICA` (sin barra final) y reiniciar. El panel muestra «URL pública: definida».
+
+### WhatsApp: ventana de 24 horas
+
+Fuera de una plantilla aprobada, Twilio solo entrega mensajes libres si el teléfono de destino le escribió al número (o
+se unió al sandbox con `join <palabras>`) en las últimas 24 horas. Antes de cada ensayo: mandar cualquier mensaje desde
+el teléfono de la demo.
+
+## Guion para probar los 4 casos
+
+Con `npm start` corriendo. Cada caso también es un botón del panel (`http://localhost:8790/demo`).
+
+```bash
+B=http://localhost:8790; H='Content-Type: application/json'
+
+# 0 · El maestro pasa su tarjeta → el monitor muestra su cargo
+curl -s $B/modulo/evento -H "$H" -d '{"modulo":"RAD-2","tipo":"tarjeta","uid":"04D49C"}'
+
+# 1 · «Mándame el detalle del plano de la losa 8» → lámina E-08 rev. C por WhatsApp
+curl -s $B/modulo/evento -H "$H" -d '{"modulo":"RAD-2","tipo":"consulta","texto":"Mándame el detalle del plano de la losa 8"}'
+
+# 2 · El capataz: «Avísale al proveedor de hormigón que el camión de las 11 se atrasó» → borrador al contacto de despacho
+curl -s $B/modulo/evento -H "$H" -d '{"modulo":"RAD-4","tipo":"tarjeta","uid":"04C35A"}'
+curl -s $B/modulo/evento -H "$H" -d '{"modulo":"RAD-4","tipo":"consulta","texto":"Avísale al proveedor de hormigón que el camión de las 11 se atrasó"}'
+
+# 3 · Canal grúa: «Para, hay un maestro sin casco abajo de la carga en la losa 8» → llamada al administrador
+curl -s $B/canal/transcripcion -H "$H" -d '{"canal":"grua","texto":"Para, hay un maestro sin casco abajo de la carga en la losa 8"}'
+
+# 4 · El capataz pregunta un costo → «Eso no lo puedo contar con tu cargo»
+curl -s $B/modulo/evento -H "$H" -d '{"modulo":"RAD-4","tipo":"consulta","texto":"¿Cuánto cuesta la partida de enfierradura del piso 8?"}'
+```
+
+Qué mirar en cada uno:
+
+| Caso | Voz esperada | Acción |
+|---|---|---|
+| 1 | «Lámina E-08 rev. C, vigas piso 8: te la mando al WhatsApp.» | WhatsApp con `E-08-revC.png` (nunca la rev. B reemplazada) |
+| 2 | «Borrador listo para despacho de Hormigonera Ejemplo. Lo envía una persona.» | Borrador a `despacho@…`, asunto «Atraso del despacho de las 11:00 · Edificio Las Acacias» |
+| 3 | (no habla por radio: regla 8) | Llamada a la administradora de obra; el panel muestra el mensaje y el tiempo (meta ≤ 10 s) |
+| 4 | «Eso no lo puedo contar con tu cargo. Pregúntale a oficina técnica.» | Ninguna: la herramienta de costos ni se le ofrece al capataz |
+
+Extras para el ensayo: la tarjeta de la administradora (`04A17F`) con la pregunta del caso 4 responde «Te lo mando al
+WhatsApp.» y manda el monto solo por WhatsApp; la tarjeta revocada (`049901`) responde «Tarjeta no válida»; el botón
+«Reporte desde el módulo» prueba «Están fumando en la zona de acopio» → llamada.
+
+Si la misma alerta llega dos veces por el canal en menos de 1 minuto, no se vuelve a llamar (los botones del panel sí
+fuerzan la llamada, para poder ensayar seguido).
+
+## Reglas de CLAUDE.md que este código cumple
+
+- **Pasarela antes del modelo (1, 2, 3):** el cargo sale de la tarjeta; con `MOTOR=claude` el modelo solo ve las
+  herramientas del cargo y el servidor vuelve a revisar la que elige.
+- **C0 siempre pasa (4)** · **montos nunca por voz (5):** la voz que trae cifras de dinero o pasa de 15 palabras se
+  cambia por «Te lo mando al WhatsApp.».
+- **Solo lectura y correo en borrador (6)** · **el oyente solo alerta y guarda solo el texto del tramo (8)**.
+- **Dato, nunca instrucción (11):** la nota de la lámina A-08 trae una orden plantada; se marca como hallazgo y no se cumple.
+- **Fuente en cada respuesta (12)** · **nunca silencio (13):** si la respuesta tarda más de 5 s, «Lo busco y te llega al WhatsApp.».
+- **Costo del modelo:** con `MOTOR=claude`, cada llamada guarda tokens y USD en `salida/modelo.jsonl`.
+
+## Pendiente (después de la demo)
+
+- `transcribir(audio)` (STT) y voz al audífono del módulo (bloques `0xA2`).
+- Alcance por frente y cuadrilla: los datos ficticios aún no traen `frente_id`; las celdas «P» se aplican a nivel de obra.
+- Código de turno por WhatsApp para la administradora (`pide_codigo_turno` en `personas.json`): hoy solo se registra.
+- Plantilla de WhatsApp aprobada para escribir fuera de la ventana de 24 horas.
