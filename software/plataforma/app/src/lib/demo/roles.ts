@@ -4,7 +4,7 @@
 export type RolDemo = 'AO' | 'JT' | 'PR' | 'CAP' | 'GRU';
 export type Seccion =
   | 'monitor' | 'organigrama' | 'comunicaciones' | 'dispositivos' | 'asistencia' | 'automatizaciones' | 'conectores'
-  | 'franja' | 'bitacora' | 'propuestas';
+  | 'franja' | 'bitacora' | 'propuestas' | 'obra';
 
 export const COOKIE_ROL = 'alertin_demo_rol';
 
@@ -17,12 +17,12 @@ export const ROLES: { id: RolDemo; nombre: string; nodo: string }[] = [
 ];
 
 const VE: Record<RolDemo, Seccion[]> = {
-  AO: ['monitor', 'organigrama', 'comunicaciones', 'dispositivos', 'asistencia', 'automatizaciones', 'conectores', 'franja', 'bitacora', 'propuestas'],
-  JT: ['monitor', 'organigrama', 'comunicaciones', 'dispositivos', 'asistencia', 'automatizaciones', 'conectores', 'franja', 'bitacora', 'propuestas'],
-  PR: ['monitor', 'organigrama', 'dispositivos', 'asistencia', 'automatizaciones', 'franja'],
+  AO: ['obra', 'monitor', 'organigrama', 'comunicaciones', 'dispositivos', 'asistencia', 'automatizaciones', 'conectores', 'franja', 'bitacora', 'propuestas'],
+  JT: ['obra', 'monitor', 'organigrama', 'comunicaciones', 'dispositivos', 'asistencia', 'automatizaciones', 'conectores', 'franja', 'bitacora', 'propuestas'],
+  PR: ['obra', 'monitor', 'organigrama', 'dispositivos', 'asistencia', 'automatizaciones', 'franja'],
   // Capataz y grúa: solo su canal, sin asistencia ajena ni el monitor (el uso de tarjetas es dato personal).
-  CAP: ['organigrama', 'comunicaciones', 'automatizaciones'],
-  GRU: ['organigrama', 'comunicaciones', 'automatizaciones'],
+  CAP: ['obra', 'organigrama', 'comunicaciones', 'automatizaciones'],
+  GRU: ['obra', 'organigrama', 'comunicaciones', 'automatizaciones'],
 };
 
 export const esRol = (x: unknown): x is RolDemo => typeof x === 'string' && ROLES.some((r) => r.id === x);
@@ -52,6 +52,7 @@ export function rutaInterna(x: unknown): string {
 
 export const SECCIONES: { id: Seccion; ruta: string; nombre: string; principal: boolean }[] = [
   { id: 'monitor', ruta: '/', nombre: 'Monitor', principal: true },
+  { id: 'obra', ruta: '/obra', nombre: 'Obra', principal: true },
   { id: 'organigrama', ruta: '/organigrama', nombre: 'Organigrama', principal: true },
   { id: 'comunicaciones', ruta: '/comunicaciones', nombre: 'Comunicaciones', principal: true },
   { id: 'dispositivos', ruta: '/dispositivos', nombre: 'Dispositivos', principal: true },
