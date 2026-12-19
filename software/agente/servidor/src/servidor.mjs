@@ -30,7 +30,7 @@ import { listarConectores, modosConectores } from './conectores/registro.mjs';
 import { rutaPortal } from './portal/rutas.mjs';
 import { rutaFirmware } from './firmware/rutas.mjs';
 import { resolverTarjeta } from './pasarela.mjs';
-import { confirmarPropuesta, propuestasPendientes } from './propuestas.mjs';
+import { confirmarPropuesta, propuestasPendientes } from './correo-alerta.mjs';
 
 export const TARJETAS_DEMO = {
   maestro: { uid: '04D49C', etiqueta: 'Maestro · Rosa Díaz' },

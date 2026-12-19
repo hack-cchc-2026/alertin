@@ -24,7 +24,7 @@ import { aprender, confirmarHecho, pendientesPara, olvidarUltimo } from './memor
 import { MONTO } from './montos.mjs';
 import { claveSegura } from './almacen.mjs';
 import { cargoAfirmado, esOrdenIgnorar, registrarIntento, VOZ_SUPLANTACION } from './intentos.mjs';
-import { proponerCorreoAlerta, avisoPropuesta, confirmarPropuesta, buscarPropuesta, propuestasPendientes } from './propuestas.mjs';
+import { proponerCorreoAlerta, avisoPropuesta, confirmarPropuesta, buscarPropuesta, propuestasPendientes } from './correo-alerta.mjs';
 
 export const MAX_PALABRAS_VOZ = 15;
 /** Lo único que la bitácora y el panel guardan de una respuesta de asistencia. */
@@ -168,8 +168,9 @@ const ID_CONFIRMAR = /confirm[ao]\s+([0-9a-f]{4,8})\b/i;
 const PENDIENTES_NORM = /^(alertin )?(que hay|hay algo|que queda|que tengo|que tenemos)( pendiente)? (por|para|de) confirmar$|^(alertin )?(que|cuales) (cosas )?(hay )?pendientes?( hay)?( de confirmar| por confirmar)?$/;
 const CONFIRMAR_ID_NORM = /^(alertin )?confirm[ao] [0-9a-f]{4,8}$/;
 /** ¿Es un comando de confirmación? (lista de pendientes o «confirma <código>»). Vale por WhatsApp y por el módulo. */
-export function esComandoConfirmar(texto) {
-  if (COMANDO_CONFIRMAR.test(texto)) return true;
+// Por radio, «confirma lo último» / «sí, confirma» es la aprobación por voz de la misma tarjeta (otro flujo): aquí no entra.
+export function esComandoConfirmar(texto, canal = 'whatsapp') {
+  if (canal === 'whatsapp' && COMANDO_CONFIRMAR.test(texto)) return true;
   const t = normalizar(texto);
   return PENDIENTES_NORM.test(t) || CONFIRMAR_ID_NORM.test(t);
 }
@@ -185,7 +186,7 @@ const NUBE = /\[NUBE:([A-Z0-9]{1,4})\|([A-Z0-9]{1,5})\|([^\]]{1,80})\]/g;
  */
 export async function responder(ctx, texto, { canal = 'radio', motor, idEvento = null } = {}) {
   const t0 = Date.now();
-  if (esComandoConfirmar(texto) || (canal === 'whatsapp' && COMANDO_OLVIDAR.test(texto))) return comandoMemoria(ctx, texto, t0, canal);
+  if (esComandoConfirmar(texto, canal) || (canal === 'whatsapp' && COMANDO_OLVIDAR.test(texto))) return comandoMemoria(ctx, texto, t0, canal);
   const plan = await planificar(ctx, texto, motor);
   const base = { tipo: plan.tipo, motor: plan.motor, acciones: [] };
   const fin = (o) => {
@@ -445,7 +446,7 @@ export async function responder(ctx, texto, { canal = 'radio', motor, idEvento =
 
 /** «Confirma lo último» / «olvida eso» por WhatsApp. Confirmar pasa por la pasarela (tipo memoria_confirmar, regla 7). */
 async function comandoMemoria(ctx, texto, t0, canal = 'whatsapp') {
-  const confirmar = esComandoConfirmar(texto);
+  const confirmar = esComandoConfirmar(texto, canal);
   const puede = decidir(ctx, 'memoria_confirmar', 'whatsapp');
   const fin = (o) => {
     const r = { tipo: 'memoria_confirmar', motor: 'reglas', acciones: [], ...o, voz: vozSegura(o.voz), ms: Date.now() - t0 };

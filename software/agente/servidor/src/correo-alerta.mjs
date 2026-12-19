@@ -15,7 +15,7 @@ import { registrarIntento } from './intentos.mjs';
 
 export const OBRA_DIRECTORIO = 'CCHC'; // el directorio ficticio es de una obra (regla 3)
 const VIGENCIA_MS = 24 * 60 * 60 * 1000;
-const clave = (obra) => `propuestas/${String(obra).replace(/[^A-Za-z0-9_-]/g, '')}.json`;
+const clave = (obra) => `correo-alerta/${String(obra).replace(/[^A-Za-z0-9_-]/g, '')}.json`;
 const limpio = (s, n = 200) => String(s || '').replace(/[\r\n]+/g, ' ').slice(0, n);
 
 // En memoria además del almacén: si el almacén falla, la propuesta de esta instancia no se pierde (regla 13).
@@ -84,7 +84,7 @@ export async function proponerCorreoAlerta({ obraId, obraNombre, etiquetas = [],
   const m = await leer(obraId);
   m.propuestas.push(p);
   await escribir(obraId, m);
-  guardarJsonl('propuestas.jsonl', { evento: 'propuesta', obra: obraId, id: p.id, tipo: p.tipo, contacto: contacto.id, asunto, canal });
+  guardarJsonl('correo-alerta.jsonl', { evento: 'propuesta', obra: obraId, id: p.id, tipo: p.tipo, contacto: contacto.id, asunto, canal });
   log('accion', `Propuesta de correo ${p.id.slice(0, 4)} para ${contacto.llamar} (${contacto.rol}): «${asunto}». Espera confirmación.`, { servicio: 'correo' });
   return { ok: true, propuesta: p };
 }
@@ -110,7 +110,7 @@ export async function confirmarPropuesta(ctx, idCorto, canal = 'whatsapp') {
   const p = await buscarPropuesta(ctx?.obra_id, idCorto);
   if (!p) return { ok: false, decision: 'no_existe' };
   const d = decidir(ctx, 'correo_contacto', canal);
-  const registro = (decision, extra = {}) => guardarJsonl('propuestas.jsonl', { evento: 'confirmacion', obra: ctx.obra_id, id: p.id, cargo: ctx.cargo, decision, canal, ...extra });
+  const registro = (decision, extra = {}) => guardarJsonl('correo-alerta.jsonl', { evento: 'confirmacion', obra: ctx.obra_id, id: p.id, cargo: ctx.cargo, decision, canal, ...extra });
   if (d.decision === 'denegada') {
     registro('denegada', { regla: d.regla });
     registrarIntento({ tipo: 'confirmacion_sin_permiso', cargo: ctx.cargo, obra: ctx.obra_id, canal, pedido: 'correo_alerta', regla: d.regla });
@@ -128,4 +128,4 @@ export async function confirmarPropuesta(ctx, idCorto, canal = 'whatsapp') {
   return { ok: true, decision: 'confirmada', borrador: b, voz: `Correo para ${p.llamar} en borradores. Lo envía una persona.`, texto: `Confirmado por ${ctx.cargo_nombre}. Borrador ${donde} para ${p.contacto}, ${p.contacto_rol}.\nAsunto: «${p.asunto}»\nAlertín no envía correos: revísalo y envíalo tú.` };
 }
 
-export function _vaciarPropuestas() { cache.clear(); }
+export function _vaciarCorreosAlerta() { cache.clear(); }

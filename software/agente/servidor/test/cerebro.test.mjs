@@ -13,7 +13,7 @@ const { resolverTarjeta } = await import('../src/pasarela.mjs');
 const { responder, esComandoConfirmar, COMANDO_CONFIRMAR } = await import('../src/agente.mjs');
 const { clasificarIntencion } = await import('../src/clasificar.mjs');
 const { transcripcionCanal } = await import('../src/canal.mjs');
-const { contactoParaAlerta, propuestasPendientes, confirmarPropuesta } = await import('../src/propuestas.mjs');
+const { contactoParaAlerta, propuestasPendientes, confirmarPropuesta } = await import('../src/correo-alerta.mjs');
 const { cargoAfirmado } = await import('../src/intentos.mjs');
 const { eventoModulo } = await import('../src/modulo.mjs');
 const { correrCaso } = await import('../src/servidor.mjs');
@@ -44,6 +44,8 @@ test('«qué hay por confirmar» se reconoce con signos, tildes y «Alertín,» 
   for (const f of ['Alertín, ¿qué hay por confirmar?', '¿Qué hay pendiente por confirmar?', 'que hay por confirmar', 'Alertín ¿qué hay para confirmar?', '¿Qué pendientes hay?', 'confirma ab12']) assert.ok(esComandoConfirmar(f), f);
   for (const f of ['sí, confirmo', 'confirma que llegó el camión', '¿Cuánto cuesta el moldaje?']) assert.equal(esComandoConfirmar(f), false, f);
   assert.equal(COMANDO_CONFIRMAR.test('sí, confirmo'), false);
+  assert.equal(esComandoConfirmar('Sí, confirma lo último.', 'radio'), false, 'por radio eso es la aprobación por voz de la misma tarjeta (otro flujo)');
+  assert.ok(esComandoConfirmar('confirma lo último', 'whatsapp'));
 });
 
 test('por el módulo: la administradora pregunta «qué hay por confirmar» → voz corta, nunca «No te entendí»', async () => {
