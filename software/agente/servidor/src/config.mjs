@@ -14,6 +14,16 @@ export const TIMEOUT_MODELO_MS = 4000;
 /** Medios por WhatsApp (siempre por la vía tardía, con acuse inmediato): visión/documento y transcripción. */
 export const TIMEOUT_MEDIOS_MS = 25_000;
 export const TIMEOUT_STT_MS = 20_000;
+/**
+ * Conversación libre por WhatsApp (cuando ninguna herramienta calza) y motor de herramientas sin llave de Anthropic.
+ * Van por OpenRouter con la misma llave que ya usaba el bot de WhatsApp (1 llave por bot). IDs exactos aquí y solo aquí.
+ */
+export const MODELO_LIBRE = 'anthropic/claude-haiku-5.5';
+export const MODELO_LIBRE_RESPALDO = 'anthropic/claude-sonnet-5.5';
+/** Si hay ANTHROPIC_API_KEY, la conversación libre va directo con el mismo modelo del motor (MODELO_CLAUDE). */
+export const TIMEOUT_LIBRE_MS = 20_000;
+/** ¿Corre en Vercel? Ahí el disco es solo /tmp y el estado va al almacén (Vercel Blob). */
+export const EN_NUBE = Boolean(process.env.VERCEL);
 
 const env = (k) => (process.env[k] || '').trim();
 const forzado = (s) => { const v = env('SIMULAR').toLowerCase(); return v === 'todo' || v.split(',').map((x) => x.trim()).includes(s); };
@@ -31,8 +41,10 @@ export const cfg = {
   get puerto() { return Number(env('PORT') || 8790); },
   get motor() { return env('MOTOR') === 'claude' ? 'claude' : 'reglas'; },
   get urlPublica() { return env('URL_PUBLICA').replace(/\/+$/, ''); },
-  get dirSalida() { return env('SALIDA_DIR') || path.join(AQUI, 'salida'); },
+  get dirSalida() { return env('SALIDA_DIR') || (EN_NUBE ? '/tmp/alertin-salida' : path.join(AQUI, 'salida')); },
   get tokenDemo() { return env('DEMO_TOKEN'); },
+  /** Días que se guarda la memoria (conversación y lo aprendido) y la bitácora en el almacén. Ley 21.719: minimización. */
+  get retencionDias() { return Math.min(Math.max(Number(env('RETENCION_DIAS')) || 30, 1), 365); },
   get whatsappDestino() { return env('WHATSAPP_DESTINO'); },
   get llamadaDestino() { return env('LLAMADA_DESTINO'); },
   get correoDestino() { return env('CORREO_DESTINO'); },
@@ -58,8 +70,12 @@ export const cfg = {
       drive: ['DRIVE_CARPETA_ID'],
       stt: ['ELEVENLABS_API_KEY'],
       vision: ['ANTHROPIC_API_KEY'],
+      libre: [],
+      voz_conversacional: ['TWILIO_PARENT_SID', 'TWILIO_VOZ_KEY_SID', 'TWILIO_VOZ_KEY_SECRET', 'VOZ_SECRETO', 'TWILIO_VOICE_FROM', 'ELEVENLABS_API_KEY', 'ELEVENLABS_AGENT_ID'],
     }[servicio];
     if (!req || !tiene(...req)) return 'simulado';
+    if (servicio === 'libre' && !tiene('OPENROUTER_API_KEY') && !tiene('ANTHROPIC_API_KEY')) return 'simulado';
+    if (servicio === 'voz_conversacional' && env('VOZ_SECRETO').length < 24) return 'simulado';
     if ((servicio === 'correo' || servicio === 'drive') && !credGoogle()) return 'simulado';
     if (servicio === 'bim' && !/^https:\/\/|^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/|$)/.test(this.bimBase)) return 'simulado'; // solo https (o local)
     return 'real';
@@ -70,6 +86,10 @@ export const cfg = {
       whatsapp: this.modo('whatsapp'), llamada: this.modo('llamada'), voz: this.modo('voz'), correo: this.modo('correo'),
       bim: this.modo('bim'), drive: this.modo('drive'),
       stt: this.modo('stt'), vision: this.modo('vision'),
+      libre: this.modo('libre'), modelo_libre: env('ANTHROPIC_API_KEY') ? MODELO_CLAUDE : MODELO_LIBRE,
+      voz_conversacional: this.modo('voz_conversacional'),
+      almacen: env('BLOB_READ_WRITE_TOKEN') || (EN_NUBE && env('BLOB_STORE_ID')) ? 'nube (Vercel Blob privado)' : 'local (archivos)',
+      entorno: EN_NUBE ? `vercel ${env('VERCEL_ENV') || ''} ${env('VERCEL_REGION') || ''}`.trim() : 'local',
       url_publica: this.urlPublica ? 'definida' : 'falta', planos: 'real (solo lectura, datos ficticios)',
     };
   },

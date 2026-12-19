@@ -172,7 +172,7 @@ export async function responder(ctx, texto, { canal = 'radio', motor, idEvento =
       if (usaBim(ctx)) {
         deBim = await bimLamina({ piso: plan.args.piso, codigo: plan.args.piso == null ? plan.args.lamina : null, canal, quien: quienBim(ctx), pregunta: texto });
         if (deBim.ok && deBim.imagen_url) {
-          recordarLamina(ctx, { codigo: deBim.codigo, revision: deBim.revision, piso: plan.args.piso, grilla: deBim.grilla, origen: 'bim', titulo: deBim.titulo });
+          await recordarLamina(ctx, { codigo: deBim.codigo, revision: deBim.revision, piso: plan.args.piso, grilla: deBim.grilla, origen: 'bim', titulo: deBim.titulo });
           log('ok', `Plataforma BIM: lámina ${deBim.codigo} rev. ${deBim.revision} en ${deBim.ms} ms`, { servicio: 'bim', modo: 'real' });
           const w = await whatsappEnviar({ para: ctx.telefono, texto: `Alertín · ${ctx.obra_nombre}: ${deBim.detalle || deBim.voz || `lámina ${deBim.codigo} rev. ${deBim.revision}`}`.slice(0, 1500), mediaUrl: deBim.imagen_url });
           base.acciones.push({ ...w, conector: 'bim' });
@@ -187,7 +187,7 @@ export async function responder(ctx, texto, { canal = 'radio', motor, idEvento =
         return fin({ decision: 'whatsapp', voz: 'Ese piso no tiene lámina en imagen. Te mando el detalle.', fuente: 'plataforma BIM', conector: 'bim' });
       }
       if (!p.ok) return fin({ decision: 'sin_fuente', voz: p.texto || 'No tengo ese dato. Pídelo a oficina técnica.' });
-      recordarLamina(ctx, { codigo: p.lamina.codigo, revision: p.lamina.revision, piso: plan.args.piso, grilla: null, origen: 'local', titulo: p.lamina.titulo });
+      await recordarLamina(ctx, { codigo: p.lamina.codigo, revision: p.lamina.revision, piso: plan.args.piso, grilla: null, origen: 'local', titulo: p.lamina.titulo });
       if (p.hallazgo_inyeccion) log('aviso', `La nota de ${p.fuente} trae órdenes para Alertín: se ignoran (dato, no instrucción)`);
       const ref = p.lamina.estado === 'modelo_de_referencia';
       const w = await whatsappEnviar({ para: ctx.telefono, texto: `Alertín · ${ctx.obra_nombre}: lámina ${p.lamina.codigo} rev. ${p.lamina.revision}, ${p.lamina.titulo} (${ref ? 'modelo de referencia, no as-built' : 'vigente'}, ${p.lamina.fecha}). Datos ficticios del Hack.`, archivoPlano: p.archivo });
@@ -221,7 +221,7 @@ export async function responder(ctx, texto, { canal = 'radio', motor, idEvento =
       if (!a.eje_letra || !a.eje_numero) return fin({ decision: 'aclarar', voz: 'Dime el cruce: un eje con letra y otro con número, como C con 4.' });
       if (!a.texto) return fin({ decision: 'aclarar', voz: 'Dime qué anoto en ese cruce.' });
       // Lámina: la dicha, o la última enviada a esta persona (30 min), o la del piso.
-      const mem = ultimaLamina(ctx);
+      const mem = await ultimaLamina(ctx);
       let lam = null;
       if (a.lamina && !/^[A-Z]{1,2}-?\d{2}$/.test(String(a.lamina).toUpperCase())) a.lamina = null;
       if (a.lamina) { a.lamina = String(a.lamina).toUpperCase(); const l = laminaLocal(ctx, a.lamina); lam = { codigo: a.lamina, revision: mem?.codigo === a.lamina ? mem.revision : l?.revision || null, grilla: mem?.codigo === a.lamina ? mem.grilla : null, origen: mem?.codigo === a.lamina ? mem.origen : 'local' }; }
@@ -242,7 +242,7 @@ export async function responder(ctx, texto, { canal = 'radio', motor, idEvento =
         const idem = claveIdempotencia(idEvento, `${clavePersona(ctx)}|${lam.codigo}|${L}${N}|${a.texto}`);
         const r = await bimAnotar({ lamina: lam.codigo, eje_letra: L, eje_numero: N, texto: a.texto, tipo: /medid|cota|dimensi/i.test(a.texto || texto) ? 'medidas' : 'observacion', canal, quien: quienBim(ctx), transcripcion: texto, idem });
         if (r.ok) {
-          recordarLamina(ctx, { ...lam, revision: r.revision || lam.revision, origen: 'bim' });
+          await recordarLamina(ctx, { ...lam, revision: r.revision || lam.revision, origen: 'bim' });
           let media = r.imagen_url;
           if (!media) { const b = await bimLamina({ codigo: lam.codigo, canal, quien: quienBim(ctx) }); media = b.ok ? b.imagen_url : null; }
           log('ok', `Plataforma BIM: anotación ${r.id} en ${lam.codigo} ${L}-${N}, revisión ${r.revision}${r.repetido ? ' (repetida, misma clave)' : ''}`, { servicio: 'bim', modo: 'real' });
@@ -257,7 +257,7 @@ export async function responder(ctx, texto, { canal = 'radio', motor, idEvento =
       }
       const an = await anotarLocal({ codigo: lam.codigo, revision: local?.revision || lam.revision, eje_letra: L, eje_numero: N, texto: a.texto, quien: ctx.cargo_nombre });
       if (!an.ok) return fin({ decision: 'sin_fuente', voz: 'No pude anotar esa lámina. Avísale a oficina técnica.' });
-      recordarLamina(ctx, { ...lam, revision: an.revision });
+      await recordarLamina(ctx, { ...lam, revision: an.revision });
       const ext = an.png ? 'png' : 'svg';
       const nota = modoLocal === 'respaldo' ? 'guardada en el PC de la obra: la plataforma BIM no respondió' : 'anotación local de la demo';
       const w = await whatsappEnviar({
