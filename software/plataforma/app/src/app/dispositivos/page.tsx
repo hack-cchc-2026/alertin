@@ -40,7 +40,7 @@ export default function Pagina({ searchParams }: { searchParams: Promise<{ obra?
                       return (
                         <tr key={d.id}>
                           <td><strong>{d.id}</strong></td>
-                          <td>{n ? <span className="persona-celda"><Avatar nombre={n.nombre} area={n.area} tam={28} /><span>{n.nombre}<br /><span className="meta">{n.cargo}</span></span></span> : <span className="meta">Sin asignar</span>}</td>
+                          <td>{n ? <span className="persona-celda"><Avatar nombre={n.nombre} area={n.area} foto={n.foto} tam={28} /><span>{n.nombre}<br /><span className="meta">{n.cargo}</span></span></span> : <span className="meta">Sin asignar</span>}</td>
                           <td><span className={`pill pill-${d.estado}`}>{d.estado === 'en_linea' ? 'En línea' : d.estado === 'sin_senal' ? 'Sin señal' : 'Sin asignar'}</span></td>
                           <td>{d.senalHaceMin === null ? '—' : d.senalHaceMin === 0 ? 'ahora' : d.senalHaceMin >= 120 ? `hace ${Math.round(d.senalHaceMin / 60)} h` : `hace ${d.senalHaceMin} min`}</td>
                           <td className="meta">{d.bateria}</td>
