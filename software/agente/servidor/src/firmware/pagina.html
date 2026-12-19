@@ -415,6 +415,28 @@ html[data-tema="oscuro"] .bloque{background:var(--tile);box-shadow:inset 0 0 0 .
 html[data-tema="oscuro"] .field{background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.16)}
 html[data-tema="oscuro"] .toast-ic{color:#0F0E15}
 
+/* vista de monitor (?vista=monitor o MONITOR_TOKEN): incrustada en la plataforma, solo lectura.
+   Sin barra lateral: la navegación pasa a pestañas compactas en la barra superior; nada que escriba. */
+html[data-vista="monitor"] .window{grid-template-columns:minmax(0,1fr)}
+html[data-vista="monitor"] .sidebar{display:none}
+html[data-vista="monitor"] .main{padding:0 24px 24px}
+html[data-vista="monitor"] .toolbar{height:72px;margin:0 -24px 6px;padding:0 24px}
+html[data-vista="monitor"] .tb-title{display:flex;align-items:center;gap:12px}
+html[data-vista="monitor"] .tb-title h1{font-size:20px}
+html[data-vista="monitor"] .mon-dot{flex:none;width:10px;height:10px;border-radius:50%;background:#aeaeb2;box-shadow:0 0 0 3px rgba(142,142,147,.16)}
+html[data-vista="monitor"][data-conn="on"] .mon-dot{background:var(--green);box-shadow:0 0 0 3px rgba(52,199,89,.2)}
+html[data-vista="monitor"][data-conn="sim"] .mon-dot{background:var(--amber);box-shadow:0 0 0 3px rgba(255,181,61,.22)}
+html[data-vista="monitor"] .toolbar .nav{flex-direction:row;gap:2px;padding:3px;border-radius:999px;background:var(--fill)}
+html[data-vista="monitor"] .toolbar .nav-label,html[data-vista="monitor"] .toolbar .nav-aside{display:none}
+html[data-vista="monitor"] .toolbar .nav a{height:30px;padding:0 13px;border-radius:999px;gap:7px;font-size:12.5px}
+html[data-vista="monitor"] .toolbar .nav a svg{width:15px;height:15px}
+html[data-vista="monitor"] .toolbar .nav-badge{margin-left:2px;width:7px;height:7px}
+html[data-vista="monitor"] .hero{padding:24px 26px 20px}
+html[data-vista="monitor"] .version{font-size:88px;margin:12px 0 8px}
+html[data-vista="monitor"] .split{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
+html[data-vista="monitor"][data-tema="oscuro"] .toolbar .nav{background:rgba(255,255,255,.07)}
+@media (max-width:900px){html[data-vista="monitor"] .toolbar .nav a span{display:none}html[data-vista="monitor"] .toolbar .nav a{padding:0 10px}}
+
 /* adaptable */
 @media (max-width:1180px){
   .window{grid-template-columns:244px minmax(0,1fr)}
@@ -493,7 +515,7 @@ html[data-tema="oscuro"] .toast-ic{color:#0F0E15}
  <main class="main" id="main">
   <div class="main-inner">
    <header class="toolbar">
-    <div class="tb-title"><h1 id="tb-h1">Firmware</h1><p id="tb-sub">Alertín · módulo de cintura</p></div>
+    <div class="tb-title"><span class="mon-dot" id="mon-dot" aria-hidden="true" hidden></span><div><h1 id="tb-h1">Firmware</h1><p id="tb-sub">Alertín · módulo de cintura</p></div></div>
     <div class="tb-actions">
      <span class="capsule" id="cuota" title="Tope global diario de llamadas a ElevenLabs (voz a texto + texto a voz)">ElevenLabs hoy <b>—</b></span>
      <span class="capsule" title="Hora del servidor">Servidor <b id="reloj">—</b></span>
@@ -610,10 +632,27 @@ html[data-tema="oscuro"] .toast-ic{color:#0F0E15}
 <script>
 'use strict';
 // ── acceso: igual que /demo (?token= solo para abrir; después va en la cabecera) ──
-const TOKEN = (() => { const q = new URLSearchParams(location.search).get('token'); if (q) { sessionStorage.setItem('alertin-token', q); history.replaceState(null, '', location.pathname + location.hash); } return sessionStorage.getItem('alertin-token') || ''; })();
+const PARAMS = new URLSearchParams(location.search);
+const TOKEN = (() => { const q = PARAMS.get('token'); if (q) { sessionStorage.setItem('alertin-token', q); const sin = new URLSearchParams(PARAMS); sin.delete('token'); history.replaceState(null, '', location.pathname + (sin.size ? '?' + sin : '') + location.hash); } return sessionStorage.getItem('alertin-token') || ''; })();
 for (const a of document.querySelectorAll('.nav-ext')) if (TOKEN) a.href = a.getAttribute('href') + '?token=' + encodeURIComponent(TOKEN);
 const api = (u, o = {}) => fetch(u, { ...o, headers: { ...(o.headers || {}), ...(TOKEN ? { 'x-alertin-token': TOKEN } : {}) } });
 const $ = (s) => document.querySelector(s);
+// ── vista de monitor: un dispositivo, solo lectura, para incrustar en la plataforma ──
+// La marca el servidor (data-vista en <html>) con MONITOR_TOKEN o ?vista=monitor; ?modulo=RAD-2 fija el dispositivo.
+const MONITOR = document.documentElement.dataset.vista === 'monitor' || PARAMS.get('vista') === 'monitor';
+const MOD_FIJO = (() => { const m = (document.documentElement.dataset.modulo || PARAMS.get('modulo') || '').toUpperCase(); return /^[A-Z0-9][A-Z0-9-]{0,19}$/.test(m) ? m : null; })();
+if (MONITOR) {
+  document.documentElement.dataset.vista = 'monitor';
+  const tema = PARAMS.get('tema'); if (tema === 'claro' || tema === 'oscuro') localStorage.setItem('alertin-tema', tema);
+  // Fuera todo lo que escribe o no es del dispositivo: control remoto, probar, contrato, simular, frecuencia, selector, cuota.
+  // (Se esconden, no se borran, para que el resto del script no cambie; el servidor igual rechaza toda escritura con 403.)
+  for (const s of ['#control', '#probar', '#contrato', '#simular', '#frecuencia', '#mods', '#cuota']) document.querySelector(s).hidden = true;
+  for (const s of ['.nav-ext', '.nav a[href="#control"]', '.nav a[href="#probar"]', '.nav a[href="#contrato"]']) document.querySelector(s).remove();
+  document.querySelector('.tb-actions').before(document.querySelector('.nav'));   // pestañas compactas arriba
+  document.querySelectorAll('.split .col')[1].append(document.querySelector('#eventos')); // Voz | Eventos lado a lado
+  $('#mon-dot').hidden = false;
+  document.title = `Alertín · Monitor${MOD_FIJO ? ' · ' + MOD_FIJO : ''}`;
+}
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const root = document.documentElement;
 const hora = (iso) => new Date(iso).toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
@@ -655,7 +694,7 @@ function spy() {
   const fin = main.scrollHeight > main.clientHeight + 1 && getComputedStyle(main).overflowY !== 'visible' ? main.scrollTop + main.clientHeight >= main.scrollHeight - 4 : innerHeight + scrollY >= document.documentElement.scrollHeight - 4;
   if (fin && SECS[cur]?.getBoundingClientRect().top > 140) cur = SECS.length - 1;
   NAV.forEach((a, i) => (i === cur ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
-  $('#tb-h1').textContent = NAV[cur].querySelector('span').textContent;
+  if (!MONITOR) $('#tb-h1').textContent = NAV[cur].querySelector('span').textContent;
 }
 main.addEventListener('scroll', spy, { passive: true }); addEventListener('scroll', spy, { passive: true }); addEventListener('resize', () => { spy(); pintarSensores(); });
 
@@ -665,6 +704,7 @@ const sigM = () => estado?.modulos.find((m) => m.modulo === sel) || null;
 
 function elegirModulo() {
   const mods = estado.modulos;
+  if (MONITOR) { sel = MOD_FIJO || sel || (mods.find((m) => m.en_linea && m.fuente !== 'simulado') || mods.find((m) => m.en_linea) || mods[0])?.modulo || null; return; }
   if (!sel || !mods.some((m) => m.modulo === sel)) sel = (mods.find((m) => m.en_linea && m.fuente !== 'simulado') || mods.find((m) => m.en_linea) || mods.filter((m) => m.modulo !== 'PANEL').sort((x, y) => new Date(y.ultima) - new Date(x.ultima))[0] || mods[0])?.modulo || null;
   const seg = $('#mods');
   seg.hidden = mods.length < 2;
@@ -682,6 +722,12 @@ function pintarCabecera(m) {
   root.dataset.conn = conn;
   $('#conn-title').textContent = !m ? 'Sin módulos' : m.en_linea ? `${m.modulo} en línea` : `${m.modulo} sin señal`;
   $('#conn-host').textContent = !m ? 'Esperando telemetría' : m.fuente === 'simulado' ? 'Datos simulados' : m.fuente === 'wifi' ? `por wifi · ${hace(m.ultima)}` : `por el puente USB · ${hace(m.ultima)}`;
+  if (MONITOR) {
+    $('#tb-h1').textContent = `Monitor · ${m?.modulo || sel || 'sin módulo'}`;
+    $('#tb-sub').textContent = !m ? 'Aún no se conecta: aparece cuando el módulo mande su primera señal'
+      : `${m.en_linea ? 'En línea' : 'Sin señal'} · ${m.fuente === 'wifi' ? 'wifi' : m.fuente === 'simulado' ? 'simulado' : 'puente USB'}${m.wifi_rssi != null ? ` ${m.wifi_rssi} dBm` : ''} · ${hace(m.ultima)}`;
+    return;
+  }
   $('#tb-sub').textContent = m ? `${m.modulo} · ESP32 · ${m.fuente === 'wifi' ? 'wifi' : m.fuente === 'simulado' ? 'simulado' : 'puente USB'}${m.wifi_rssi != null ? ` ${m.wifi_rssi} dBm` : ''}` : 'Alertín · módulo de cintura';
   $('#simular').hidden = !estado.laboratorio?.local;
 }
@@ -855,7 +901,7 @@ function pintar() {
 let versionesVistas = null;
 async function refrescar() {
   try {
-    const r = await api('/firmware/api/estado');
+    const r = await api('/firmware/api/estado' + (MONITOR && MOD_FIJO ? '?modulo=' + encodeURIComponent(MOD_FIJO) : ''));
     if (r.status === 403) { $('#aviso').hidden = false; $('#aviso').innerHTML = `${ICON.alert}<span>Sin acceso: abre /firmware?token=…</span>`; return; }
     if (!r.ok) return;
     estado = await r.json();
@@ -955,7 +1001,7 @@ $('#b-ping').onclick = async () => {
   const v = []; for (let i = 0; i < 5; i++) { const t0 = performance.now(); await api('/firmware/api/ping'); v.push(Math.round(performance.now() - t0)); }
   v.sort((a, b) => a - b); $('#m-ping').innerHTML = `mediana <b>${ms(v[2])}</b> · mín ${ms(v[0])} · máx ${ms(v[4])}`;
 };
-api('/estado').then((r) => r.json()).then((e) => { $('#q-tarjeta').innerHTML = Object.values(e.tarjetas || {}).map((t) => `<option value="${esc(t.uid)}">${esc(t.etiqueta)}</option>`).join(''); }).catch(() => {});
+if (!MONITOR) api('/estado').then((r) => r.json()).then((e) => { $('#q-tarjeta').innerHTML = Object.values(e.tarjetas || {}).map((t) => `<option value="${esc(t.uid)}">${esc(t.etiqueta)}</option>`).join(''); }).catch(() => {});
 
 // ── control remoto: escenas de la demo (POST /demo/escena/:n) ──
 // Nombre corto e ícono por escena (el servidor manda el título largo; aquí se muestra el corto).
@@ -1018,7 +1064,7 @@ async function cCorrer(n) {
 }
 for (const m of document.querySelectorAll('.c-seg button')) m.onclick = () => { if (m.disabled) return; cModo = m.dataset.modo; document.querySelectorAll('.c-seg button').forEach((x) => x.setAttribute('aria-checked', String(x === m))); };
 $('#c-reiniciar').onclick = async () => { await api('/demo/reiniciar', { method: 'POST' }); cUlt = null; $('#c-franja').innerHTML = '<span class="vacio">Datos reiniciados. Toca una escena para empezar.</span>'; cCargar(); };
-cCargar(); setInterval(cCargar, 5000);
+if (!MONITOR) { cCargar(); setInterval(cCargar, 5000); } // el monitor no lee ni dispara escenas
 refrescar();
 </script>
 </body>
