@@ -16,13 +16,13 @@ Una fila por pieza con su color y la última vez que respondió:
 | Pieza | Cómo se mide (solo lectura: el monitor nunca llama, envía ni escribe) | Crítica |
 |---|---|---|
 | Agente local | El propio servidor que contesta | Sí |
-| Agente en la nube | `GET /salud` de alertin-agente.vercel.app | Sí |
+| Agente en la nube | `GET /estado` con `DEMO_TOKEN` (si el PC lo tiene; si no, solo `/salud`) | Sí |
 | WhatsApp (Twilio) | Modo + estado de la cuenta (lectura) + último envío de la bitácora | Sí |
 | Llamada de alerta | Modo (conversacional o fijo) + última llamada de la bitácora | Sí |
 | Plataforma de planos (BIM) | `estado` de la plataforma BIM con la credencial de la obra | Sí |
 | Plataforma web | `GET` a app.alertin.cl | No |
 | Borradores de correo | Modo (Gmail o archivo .eml) + último borrador | No |
-| Módulo de cintura | Último `hola`/`estado` del puente o telemetría por wifi (verde si ≤ 60 s) | Sí |
+| Módulo de cintura | Último `hola`/`estado` del puente o telemetría por wifi (verde si ≤ 60 s; sin señal = amarillo, la demo va por el panel) | Sí |
 
 **Verde:** real y respondiendo. **Amarillo:** funciona con plan B (simulado o respaldo) o sin señal reciente.
 **Rojo:** falló la última vez o no responde. El color global es el peor de las piezas críticas.
