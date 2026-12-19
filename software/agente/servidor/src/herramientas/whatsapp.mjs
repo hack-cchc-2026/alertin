@@ -12,28 +12,35 @@ import { log, guardarJsonl } from '../bitacora.mjs';
 export const respuestaEntrante = new AsyncLocalStorage();
 export const urlPlano = (archivo) => (archivo && cfg.urlPublica ? `${cfg.urlPublica}/planos/${encodeURIComponent(archivo)}` : null);
 
-export async function whatsappEnviar({ para, texto, archivoPlano = null }) {
+/**
+ * archivoPlano: lámina local servida en /planos (por URL_PUBLICA).
+ * mediaUrl: imagen externa ya pública (p. ej. la URL firmada de la plataforma BIM, que vence en 15 min): va TAL CUAL.
+ * imagenPanel: ruta local para mostrar en el panel (no sale del PC).
+ */
+export async function whatsappEnviar({ para, texto, archivoPlano = null, mediaUrl = null, imagenPanel = null }) {
   const enCurso = respuestaEntrante.getStore();
+  const imagen = imagenPanel || mediaUrl || (archivoPlano ? `/planos/${archivoPlano}` : null);
   if (enCurso) {
-    const r = { herramienta: 'whatsapp.enviar', modo: 'respuesta', para: enCurso.para, texto, media: urlPlano(archivoPlano), archivoPlano };
+    const r = { herramienta: 'whatsapp.enviar', modo: 'respuesta', para: enCurso.para, texto, media: mediaUrl || urlPlano(archivoPlano), archivoPlano };
+    if (imagen) log('accion', `WhatsApp (respuesta) con imagen`, { servicio: 'whatsapp', modo: 'respuesta', imagen });
     enCurso.salientes.push(r);
     guardarJsonl('whatsapp.jsonl', r);
     return { ok: true, ...r };
   }
   const destino = cfg.whatsappDestino || para;
-  const media = archivoPlano && cfg.urlPublica ? `${cfg.urlPublica}/planos/${encodeURIComponent(archivoPlano)}` : null;
+  const media = mediaUrl || (archivoPlano && cfg.urlPublica ? `${cfg.urlPublica}/planos/${encodeURIComponent(archivoPlano)}` : null);
   const real = cfg.modo('whatsapp') === 'real' && destino && !esTelefonoFicticio(destino);
   const registro = { herramienta: 'whatsapp.enviar', modo: real ? 'real' : 'simulado', para: destino, texto, media, archivoPlano };
   if (!real) {
     guardarJsonl('whatsapp.jsonl', registro);
-    log('accion', `WhatsApp (simulado) a ${destino}: «${texto}»${archivoPlano ? ` + ${archivoPlano}` : ''}`, { servicio: 'whatsapp', modo: 'simulado', imagen: archivoPlano ? `/planos/${archivoPlano}` : null });
+    log('accion', `WhatsApp (simulado) a ${destino}: «${texto}»${archivoPlano ? ` + ${archivoPlano}` : ''}`, { servicio: 'whatsapp', modo: 'simulado', imagen });
     return { ok: true, ...registro };
   }
   if (archivoPlano && !media) log('aviso', 'Falta URL_PUBLICA: el WhatsApp sale sin la imagen del plano');
   try {
     const r = await enviarWhatsApp({ to: destino, body: texto, mediaUrl: media || undefined });
     guardarJsonl('whatsapp.jsonl', { ...registro, sid: r.sid, estado: r.status });
-    log('ok', `WhatsApp enviado (${r.status}) con ${archivoPlano || 'texto'}`, { servicio: 'whatsapp', modo: 'real' });
+    log('ok', `WhatsApp enviado (${r.status}) con ${archivoPlano || (mediaUrl ? 'imagen' : 'texto')}`, { servicio: 'whatsapp', modo: 'real', imagen });
     return { ok: true, ...registro, sid: r.sid };
   } catch (e) {
     log('error', `WhatsApp falló: ${e.message}${e.body?.code ? ` (código Twilio ${e.body.code})` : ''}`, { servicio: 'whatsapp' });

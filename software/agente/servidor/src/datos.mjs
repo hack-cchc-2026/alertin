@@ -17,6 +17,7 @@ export function datos() {
     politica: leer(import.meta.dirname, '..', 'politica', 'permisos-v1.json'),
     contactos: leer(DIR_DATOS, 'contactos-proveedores.json'),
     canales: leer(DIR_DATOS, 'canales-obra.json'),
+    directorio: leer(DIR_DATOS, 'directorio-obra.json'),
   });
   return cache;
 }
