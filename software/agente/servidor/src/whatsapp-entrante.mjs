@@ -8,7 +8,7 @@
 import { firmaValida, enviarWhatsApp } from '../../whatsapp/twilio.mjs';
 import { cfg } from './config.mjs';
 import { log, guardarJsonl } from './bitacora.mjs';
-import { resolverTelefono } from './pasarela.mjs';
+import { resolverConPortal } from './portal/vincular.mjs';
 import { responder } from './agente.mjs';
 import { respuestaEntrante } from './herramientas/whatsapp.mjs';
 import { mediosDe, respuestaRapida, acuseMedios, atenderMedios } from './medios/index.mjs';
@@ -68,7 +68,7 @@ const SOLO_EMOJI = /^[\p{Extended_Pictographic}\p{Emoji_Component}\s\u200d\ufe0f
 /** Lógica sin HTTP (para pruebas): parámetros de Twilio → { ctx?, mensajes[], decision }. */
 export async function atenderEntrante(params, opciones = {}) {
   const { From, Body, MessageSid } = params;
-  const quien = resolverTelefono(From);
+  const quien = opciones.quien || await resolverConPortal(From); // vínculo del portal (cuenta y cargo) o WHATSAPP_ACREDITADOS
   const texto = String(Body || '').slice(0, 1000).trim();
   if (!quien.ok) {
     log('aviso', `WhatsApp de ${enmascarar(From)} no acreditado (${quien.motivo})`, { servicio: 'whatsapp' });
@@ -174,14 +174,15 @@ export async function rutaEntrante(req, res) {
     return responderXml(res, twiml([]));
   }
   escribiendo(params.MessageSid);
+  const quien = await resolverConPortal(params.From); // una sola vez por mensaje (tope de 800 ms en el almacén)
   // Medios (audio, foto, documento): siempre por la vía tardía, con acuse inmediato (regla 13). Si el número no está
   // acreditado, no se baja nada: se contesta al tiro.
-  if (mediosDe(params).length && !respuestaRapida(params) && resolverTelefono(params.From).ok) {
+  if (mediosDe(params).length && !respuestaRapida(params) && quien.ok) {
     responderXml(res, twiml([{ texto: acuseMedios(params) }]));
-    seguir(despacharTardio(params.From, atenderEntrante(params)));
+    seguir(despacharTardio(params.From, atenderEntrante(params, { quien })));
     return;
   }
-  const trabajo = atenderEntrante(params).catch((e) => {
+  const trabajo = atenderEntrante(params, { quien }).catch((e) => {
     log('error', `WhatsApp entrante falló: ${e.message}`, { servicio: 'whatsapp' });
     return { decision: 'error', mensajes: [{ texto: MENSAJE_ERROR }], error: e.message };
   });

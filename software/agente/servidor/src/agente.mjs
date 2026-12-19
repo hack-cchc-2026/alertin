@@ -262,6 +262,10 @@ export async function responder(ctx, texto, { canal = 'radio', motor, idEvento =
       const c = await correoBorrador(ctx, { texto: plan.args.texto || texto, hora: plan.args.hora || null });
       base.acciones.push(c);
       if (!c.ok) return fin({ decision: 'sin_fuente', voz: c.texto || 'No pude dejar el borrador. Avísale al jefe de terreno.' });
+      if (c.cuenta === 'usuario') { // Gmail propio conectado en el portal
+        base.acciones.push(await whatsappEnviar({ para: ctx.telefono, texto: `Borrador listo en tu Gmail: ${c.asunto}. Lo envías tú.\n${c.link}`.slice(0, 1500) }));
+        return fin({ decision: 'respondida', voz: 'Borrador listo en tu Gmail. Lo envías tú.', fuente: `contactos de proveedores (${c.motivo})` });
+      }
       return fin({ decision: 'respondida', voz: `Borrador listo para ${c.contacto_rol.replace('_', ' ')} de ${c.empresa.replace(/\s*\(ficticia\)/, '')}. Lo envía una persona.`, fuente: `contactos de proveedores (${c.motivo})` });
     }
     case 'anotacion_plano': {
@@ -323,7 +327,7 @@ export async function responder(ctx, texto, { canal = 'radio', motor, idEvento =
     }
     case 'documentos_obra': {
       if (ctx.obra_id !== OBRA_CONECTORES) return fin({ decision: 'sin_fuente', voz: 'Esta obra no tiene carpeta de documentos conectada.' });
-      const r = await driveBuscar(plan.args?.pregunta || texto);
+      const r = await driveBuscar(plan.args?.pregunta || texto, { ctx }); // Drive propio si la persona lo conectó en el portal
       if (!r.ok) return fin({ decision: 'sin_fuente', voz: r.motivo === 'falla' ? 'No pude leer el Drive de la obra. Pídelo a oficina técnica.' : 'No encontré ese documento en la carpeta de la obra.' });
       if (r.inyeccion) log('aviso', `El documento «${r.documento.nombre}» trae órdenes para Alertín: se ignoran (dato, no instrucción)`, { servicio: 'drive' });
       const respuesta = MONTO.test(r.respuesta) ? 'El documento trae montos: ábrelo en el link con tu cuenta.' : r.respuesta; // C4 nunca por esta vía
@@ -337,6 +341,10 @@ export async function responder(ctx, texto, { canal = 'radio', motor, idEvento =
       const c = await correoContacto(ctx, { texto: plan.args?.texto || texto });
       base.acciones.push(c);
       if (!c.ok) return fin({ decision: 'aclarar', voz: c.texto || 'No pude dejar el borrador. Avísale al jefe de terreno.' });
+      if (c.cuenta === 'usuario') { // Gmail propio conectado en el portal
+        base.acciones.push(await whatsappEnviar({ para: ctx.telefono, texto: `Borrador listo en tu Gmail: ${c.asunto}. Lo envías tú.\nPara ${c.contacto}, ${c.contacto_rol}. Dice: ${c.motivo}.\n${c.link}`.slice(0, 1500) }));
+        return fin({ decision: 'propuesta', voz: `Borrador listo en tu Gmail para ${c.llamar}. Lo envías tú.`, fuente: `directorio de la obra (${c.contacto_rol})` });
+      }
       const donde = c.modo === 'real' ? 'en Gmail' : c.modo === 'respaldo' ? 'guardado en el PC (Gmail no respondió)' : 'de demo (simulado)';
       const w = await whatsappEnviar({ para: ctx.telefono, texto: `Alertín · Borrador ${donde} para ${c.contacto}, ${c.contacto_rol}.\nAsunto: «${c.asunto}»\nDice: ${c.motivo}.\nRevísalo y envíalo tú: Alertín no envía correos.`.slice(0, 1500) });
       base.acciones.push(w);

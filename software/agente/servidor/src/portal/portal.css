@@ -1,0 +1,67 @@
+@font-face{font-family:Montserrat;src:url(/portal/fuentes/Montserrat-Regular.ttf) format("truetype");font-weight:400 600;font-display:swap}
+@font-face{font-family:Montserrat;src:url(/portal/fuentes/Montserrat-Bold.ttf) format("truetype");font-weight:700;font-display:swap}
+:root{--ink:#141210;--mut:#5f5a53;--line:#ebe6de;--soft:#f7f4ef;--nar:#F26B1D;--cas:#FFC72C;--ok:#1f7a3a;--mal:#b3261e;--r:18px}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--ink);font:18px/1.55 Montserrat,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+main{max-width:1120px;margin:0 auto;padding:12px 24px 64px}
+h1{font-size:clamp(30px,4vw,44px);line-height:1.15;margin:28px 0 8px;letter-spacing:-.02em}
+h2{font-size:24px;margin:44px 0 12px}
+h3{font-size:19px;margin:0}
+.lead{font-size:20px;max-width:720px;margin:0 0 8px}
+.mut{color:var(--mut);margin:2px 0}
+.fino{font-size:15px;color:var(--mut);max-width:560px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.top{display:flex;align-items:center;justify-content:space-between;padding:18px 24px;border-bottom:1px solid var(--line)}
+.marca{display:flex;align-items:center;gap:12px;font-weight:700;font-size:22px;color:var(--ink);text-decoration:none}
+.marca small{font-weight:400;color:var(--mut);font-size:16px}
+.casco{width:36px;height:36px;border-radius:50% 50% 8px 8px;background:var(--cas);box-shadow:inset 0 -6px 0 var(--nar)}
+.quien{display:flex;gap:16px;align-items:center;font-size:15px;color:var(--mut)}
+.centro{text-align:center;padding:72px 0 24px}
+.centro .lead,.centro .fino{margin-left:auto;margin-right:auto}
+.btn{display:inline-flex;align-items:center;gap:10px;border:0;border-radius:999px;background:var(--nar);color:#fff;font:600 17px Montserrat,sans-serif;padding:12px 22px;cursor:pointer;text-decoration:none}
+.btn:hover{filter:brightness(.95)}
+.btn.grande{font-size:20px;padding:16px 30px;margin:24px 0 12px}
+.btn.chico{font-size:16px;padding:10px 18px}
+.btn.sec{background:#fff;color:var(--ink);border:1.5px solid var(--ink)}
+.btn.peligro{background:#fff;color:var(--mal);border:1.5px solid var(--mal)}
+.btn[disabled]{opacity:.5;cursor:default}
+.g{display:inline-flex;width:28px;height:28px;border-radius:50%;background:#fff;color:var(--nar);align-items:center;justify-content:center;font-weight:700}
+.link{background:none;border:0;font:inherit;color:var(--ink);text-decoration:underline;cursor:pointer;padding:0}
+.aviso{margin:20px 0 0;padding:14px 18px;border-radius:12px;background:#fff4e5;border:1.5px solid var(--cas);font-weight:500}
+.aviso.ok{background:#eaf6ee;border-color:var(--ok)}
+.aviso.mal{background:#fdecea;border-color:var(--mal)}
+.tarjetas{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:18px}
+.tarjeta{position:relative;border:1.5px solid var(--line);border-radius:var(--r);padding:20px;display:flex;flex-direction:column;gap:12px;background:#fff}
+.tarjeta.on{border-color:var(--ink)}
+.cab{display:grid;grid-template-columns:52px 1fr;gap:14px;align-items:start}
+.cab h3{padding-right:120px}
+.cab .estado{position:absolute;top:20px;right:20px}
+.ico{width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:700;color:#fff}
+.ico-gmail{background:#d93025}.ico-drive{background:#1a73e8}.ico-wa{background:#25a244}.ico-voz{background:var(--nar)}.ico-bim{background:var(--ink)}
+.estado{font-size:14px;font-weight:600;padding:4px 12px;border-radius:999px;background:var(--soft);color:var(--mut);white-space:nowrap}
+.estado.on{background:#eaf6ee;color:var(--ok)}
+.estado.mal{background:#fdecea;color:var(--mal)}
+.det{margin:0;font-size:16px}
+.det:empty{display:none}
+.acciones{display:flex;flex-wrap:wrap;gap:10px}
+.fila{display:flex;gap:10px}
+.fila input{flex:1;min-width:0;border:1.5px solid var(--line);border-radius:12px;padding:10px 14px;font:500 17px Montserrat,sans-serif}
+.fila input:focus{outline:2px solid var(--nar);border-color:transparent}
+.archivos{margin:0;padding-left:20px;font-size:15px}
+.otros{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.otro{border:1.5px solid var(--line);border-radius:var(--r);padding:16px;display:flex;gap:14px;align-items:center}
+.otro img,.otro .mono{width:56px;height:56px;border-radius:14px;border:1px solid var(--line);object-fit:contain;padding:6px;flex:none;background:#fff}
+.otro .mono{display:flex;align-items:center;justify-content:center;font-weight:700;font-size:22px}
+.otro h3{font-size:16px}
+.otro p{margin:2px 0 8px;font-size:14px;color:var(--mut)}
+.otro .btn{font-size:14px;padding:7px 14px}
+.tabla-envoltura{overflow-x:auto}
+.tabla{width:100%;border-collapse:collapse;font-size:15px}
+.tabla th,.tabla td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.tabla select{font:500 14px Montserrat,sans-serif;padding:6px;border-radius:8px;border:1.5px solid var(--line);max-width:240px}
+.lista{padding-left:20px;font-size:15px}
+.pie{margin-top:56px;border-top:1px solid var(--line);padding-top:8px}
+.fin{text-align:center;color:var(--mut);font-size:14px;padding:24px}
+:focus-visible{outline:2px solid var(--nar);outline-offset:3px}
+@media (max-width:560px){.fila{flex-direction:column}.cab{grid-template-columns:44px 1fr}.ico{width:44px;height:44px}#quien-correo{display:none}.marca small{display:none}}
+[hidden]{display:none!important}

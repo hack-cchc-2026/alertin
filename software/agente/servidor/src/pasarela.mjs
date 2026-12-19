@@ -49,10 +49,11 @@ export function acreditadosEnv(v = process.env.WHATSAPP_ACREDITADOS) {
  * Busca primero en WHATSAPP_ACREDITADOS y después en los teléfonos ficticios del repo.
  * La obra es OBRA_DEMO si está definida; si no, la primera membresía activa de la persona.
  */
-export function resolverTelefono(from, d = datos()) {
+export function resolverTelefono(from, d = datos(), { pid: pidPortal = null } = {}) {
   const dig = soloDigitos(from);
   if (dig.length < 8) return { ok: false, motivo: 'telefono_invalido', texto: NO_REGISTRADO };
-  const pid = acreditadosEnv().get(dig) || d.personas.personas.find((x) => soloDigitos(x.telefono) === dig)?.id;
+  // pidPortal: cargo que un admin fijó en el portal para este número vinculado (portal/vincular.mjs). Lo fija el servidor.
+  const pid = (/^P\d{2}$/.test(String(pidPortal || '')) ? pidPortal : null) || acreditadosEnv().get(dig) || d.personas.personas.find((x) => soloDigitos(x.telefono) === dig)?.id;
   const p = pid && d.personas.personas.find((x) => x.id === pid);
   if (!p) return { ok: false, motivo: 'telefono_no_acreditado', texto: NO_REGISTRADO };
   const demo = obraDemo();

@@ -9,6 +9,7 @@ import { cfg, MODELO_CLAUDE, PRECIO_MTOK } from '../config.mjs';
 import { DIR_DATOS } from '../datos.mjs';
 import { normalizar } from '../clasificar.mjs';
 import { tokenGoogle } from './google.mjs';
+import { credDriveDeUsuario } from '../portal/google.mjs';
 import { log, guardarJsonl } from '../bitacora.mjs';
 
 export const DIR_DRIVE_DEMO = path.join(DIR_DATOS, 'drive-demo');
@@ -68,10 +69,10 @@ async function api(token, url, comoTexto = false) {
   return comoTexto ? (await r.text()).slice(0, MAX_TEXTO) : r.json();
 }
 
-async function buscarReal(terms) {
-  const carpeta = cfg.driveCarpeta;
+async function buscarReal(terms, cred = null) {
+  const carpeta = cred?.carpeta || cfg.driveCarpeta;
   if (!/^[A-Za-z0-9_-]{10,128}$/.test(carpeta)) throw new Error('DRIVE_CARPETA_ID con formato inválido');
-  const token = await tokenGoogle();
+  const token = cred?.token || await tokenGoogle();
   const cond = terms.map((t) => `name contains '${escQ(t)}' or fullText contains '${escQ(t)}'`).join(' or ');
   const q = `'${carpeta}' in parents and trashed = false and mimeType != 'application/vnd.google-apps.folder'${cond ? ` and (${cond})` : ''}`;
   const u = new URL('https://www.googleapis.com/drive/v3/files');
@@ -121,12 +122,18 @@ async function resumirConModelo(pregunta, doc, { texto = null, pdf = null }) {
  * drive.buscar: pregunta → { ok, modo, documento:{nombre, fecha, link}, respuesta, inyeccion } o { ok:false, motivo }.
  * Si el Drive real falla, cae a los documentos ficticios SOLO si el conector está simulado (nunca mezcla en real).
  */
-export async function driveBuscar(pregunta) {
+export async function driveBuscar(pregunta, { ctx = null } = {}) {
   const terms = terminos(pregunta);
   if (!terms.length) return { ok: false, motivo: 'sin_terminos' };
   // A igual puntaje gana el más nuevo («la última reunión»).
   const ordenar = (docs) => docs.sort((a, b) => (b.n - a.n) || String(b.fecha).localeCompare(String(a.fecha)));
-  if (cfg.modo('drive') !== 'real') {
+  // Drive propio: la persona vinculó su WhatsApp y conectó Drive con una carpeta en el portal (solo esa carpeta).
+  let cred = null;
+  if (ctx?.usuario_portal) {
+    try { cred = await credDriveDeUsuario(ctx.usuario_portal); }
+    catch (e) { log('aviso', `Drive de la persona no respondió (${e.message}): sigue con el Drive de la obra`, { servicio: 'drive' }); }
+  }
+  if (!cred && cfg.modo('drive') !== 'real') {
     const docs = ordenar(buscarDemo(terms));
     if (!docs.length) return { ok: false, modo: 'simulado', motivo: 'sin_documento', terminos: terms };
     const d = docs[0];
@@ -136,8 +143,8 @@ export async function driveBuscar(pregunta) {
     return { ok: true, modo: 'simulado', documento: { nombre: d.nombre, fecha: d.fecha, link: d.link }, respuesta: resumen || ex.texto, inyeccion: ex.inyeccion, terminos: terms };
   }
   try {
-    const { token, docs } = await buscarReal(terms);
-    if (!docs.length) return { ok: false, modo: 'real', motivo: 'sin_documento', terminos: terms };
+    const { token, docs } = await buscarReal(terms, cred);
+    if (!docs.length) return { ok: false, modo: 'real', cuenta: cred ? 'usuario' : 'obra', motivo: 'sin_documento', terminos: terms };
     for (const d of docs) d.n = puntaje(d, terms);
     ordenar(docs);
     const d = docs[0];
@@ -149,8 +156,8 @@ export async function driveBuscar(pregunta) {
     } else if (leido.pdf) {
       respuesta = await resumirConModelo(pregunta, d, { pdf: leido.pdf });
     }
-    log('ok', `Drive: «${d.nombre}» (${d.fecha})`, { servicio: 'drive', modo: 'real' });
-    return { ok: true, modo: 'real', pdf: Boolean(leido.pdf), documento: { nombre: d.nombre, fecha: d.fecha, link: d.link }, respuesta: respuesta || 'No pude leer el texto de este archivo: ábrelo en el link.', inyeccion, terminos: terms };
+    log('ok', cred ? 'Drive de la persona: documento encontrado (el nombre no va a la bitácora)' : `Drive: «${d.nombre}» (${d.fecha})`, { servicio: 'drive', modo: 'real' });
+    return { ok: true, modo: 'real', cuenta: cred ? 'usuario' : 'obra', pdf: Boolean(leido.pdf), documento: { nombre: d.nombre, fecha: d.fecha, link: d.link }, respuesta: respuesta || 'No pude leer el texto de este archivo: ábrelo en el link.', inyeccion, terminos: terms };
   } catch (e) {
     log('error', `Drive falló: ${e.message}`, { servicio: 'drive' });
     return { ok: false, modo: 'real', motivo: 'falla', error: e.message };
