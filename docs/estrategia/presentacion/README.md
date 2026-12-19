@@ -21,3 +21,24 @@ son ficticios (obra Las Acacias, lámina E-08, proveedor de hormigón ficticio).
 - `lab-*.webp`, `hack-*.webp`: fotos propias del equipo (de `docs/avance/fotos/`).
 - `grua-cielo.webp` (Tícia Vesztergombi):
   Unsplash License, créditos en [`software/landing/img/CREDITOS.md`](../../../software/landing/img/CREDITOS.md).
+
+## Versión 3 (19-dic): 3D y fotos reales
+
+- **Módulo en 3D**: `img/modulo.glb` es `hardware/modulo-cintura/modulo.glb` recomprimido con meshopt (three.js lo
+  descomprime sin pedir archivos afuera). Se arma al entrar a «Alertín», se abre en la escena nueva «Por dentro» con
+  etiquetas y vuelve en el cierre. Si el navegador no tiene WebGL, se ven los renders (`modulo-heroe.webp`,
+  `modulo-explotado.webp`).
+- **Títulos** entran letra por letra; las fotos de fondo tienen movimiento lento y siguen al mouse.
+
+### Créditos de fotos (Licencia Unsplash, uso libre)
+
+| Archivo | Autor |
+|---|---|
+| `obra-gruas-atardecer.webp` | Feng Sun (unsplash.com/photos/5AmT_FPF5Jo) |
+| `gruas-violeta.webp` | Artem Labunsky (unsplash.com/photos/c9p30E94OUU) |
+| `radio-chaleco.webp` | Egor Myznik (unsplash.com/photos/FU-xytmckg0) |
+| `hormigonado-carretilla.webp` | Mugabi Owen (unsplash.com/photos/7X4Udm-RXwU) |
+| `camion-hormigon.webp` | Troy Allen (unsplash.com/photos/w74AbGA1Sag) |
+| `enfierradura.webp` | Toni Reed (unsplash.com/photos/dSjrv4w1g1Q) |
+| `cuadrilla-revision.webp` | Wasif Ali (unsplash.com/photos/fBtNXtM4o3k) |
+| `estructura-obra.webp` | Abhishek Kirloskar (unsplash.com/photos/hmrxzjBaonA) |

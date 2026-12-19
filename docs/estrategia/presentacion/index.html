@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Alertín · pitch Hack 2026</title>
-<meta name="claude:search" content="Presentación animada del pitch de Alertín, el módulo que le da cerebro a la radio de la obra. Escenas a pantalla completa que se recorren con scroll o flechas, en vidrio oscuro con naranjo y amarillo de casco, con maquetas animadas de WhatsApp, borrador de correo, llamada telefónica y acceso denegado por tarjeta. Incluye notas de orador y cronómetro, como un keynote web.">
+<meta name="claude:search" content="Presentación animada del pitch de Alertín, el módulo que le da cerebro a la radio de la obra. Escenas a pantalla completa que se recorren con scroll o flechas, en vidrio oscuro con naranjo y amarillo de casco, con maquetas animadas de WhatsApp, borrador de correo, llamada telefónica y acceso denegado por tarjeta, fotos reales de obra y el módulo en 3D que se arma y se abre en sus piezas. Incluye notas de orador y cronómetro, como un keynote web.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -34,6 +34,40 @@ img{display:block;max-width:100%}
 .dot{width:9px;height:9px;border-radius:50%;background:var(--or);flex:none}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(24px,5vw,80px);align-items:center;width:100%;max-width:1400px;margin:0 auto}
 .wrap{width:100%;max-width:1400px;margin:0 auto}
+/* 3D y fotos reales (v3) */
+#tres{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;opacity:0;transition:opacity .8s}
+.tres-ok #tres{opacity:1}
+.tres-ok .heroe img,.tres-ok #explFb{visibility:hidden}
+#etq{position:fixed;inset:0;z-index:3;pointer-events:none;opacity:0;transition:opacity .5s}
+#etq.v{opacity:1}
+#etq div{position:absolute;left:0;top:0;display:flex;align-items:center;gap:10px;font:700 clamp(13px,1.05vw,16px) Montserrat;color:var(--ink);white-space:nowrap;will-change:transform}
+#etq div::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--hat);box-shadow:0 0 0 5px rgba(255,198,41,.22);flex:none}
+#etq div span{padding:6px 12px;border-radius:999px;background:rgba(18,13,9,.72);border:1px solid var(--edge);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur)}
+#etq div.izq{flex-direction:row-reverse}
+.full{overflow:hidden;transform:translate3d(calc(var(--px,0)*-14px),calc(var(--py,0)*-10px),0) scale(1.05);transition:transform .8s var(--ease)}
+.on .full img{animation:kb 20s ease-out both}
+@keyframes kb{from{transform:scale(1.16) translate(1.6%,1.2%)}to{transform:scale(1.02) translate(0,0)}}
+.full.tenue::after{background:linear-gradient(180deg,rgba(18,13,9,.92),rgba(18,13,9,.83) 50%,rgba(18,13,9,.94))}
+.full.abajo::after{background:linear-gradient(90deg,rgba(18,13,9,.95) 0%,rgba(18,13,9,.62) 48%,rgba(18,13,9,.12) 100%),linear-gradient(0deg,rgba(18,13,9,.9),transparent 40%)}
+.tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:30px;height:min(50svh,520px)}
+.tri figure{margin:0;position:relative;border-radius:24px;overflow:hidden;border:1px solid var(--edge);clip-path:inset(100% 0 0 0 round 24px);transition:clip-path 1.2s var(--ease);transition-delay:calc(var(--d,0)*160ms)}
+.on .tri figure{clip-path:inset(0 0 0 0 round 24px)}
+.tri img{width:100%;height:100%;object-fit:cover;transform:scale(1.3);transition:transform 3s var(--ease);transition-delay:calc(var(--d,0)*160ms)}
+.on .tri img{transform:scale(1.03)}
+.tri figure::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(18,13,9,.85),transparent 55%)}
+.tri figcaption{position:absolute;left:16px;bottom:16px;z-index:1}
+.w{display:inline-block;white-space:nowrap}
+.ch{display:inline-block;opacity:0;transform:translateY(.55em) rotate(4deg);filter:blur(8px);transition:opacity .6s var(--ease),transform .9s var(--ease),filter .6s;transition-delay:calc(var(--i)*24ms + 120ms)}
+.on .ch{opacity:1;transform:none;filter:none}
+.sale .wrap,.sale .two{transform:scale(.96);opacity:.4;transition:transform .6s var(--ease),opacity .6s}
+#cursor{position:fixed;left:0;top:0;width:520px;height:520px;margin:-260px 0 0 -260px;border-radius:50%;background:radial-gradient(circle,rgba(242,107,29,.13),transparent 62%);z-index:1;pointer-events:none;transform:translate3d(var(--mx,-999px),var(--my,-999px),0);transition:transform .25s ease-out}
+#por-dentro .wrap{align-self:start;padding-top:2svh}
+#explFb{width:min(70%,900px);margin:2svh auto 0}
+#cierre .wrap{align-self:start;padding-top:6svh}
+#cierre .equipo{position:absolute;left:0;right:0;bottom:7svh;justify-content:center}
+@media(max-width:900px){.tri{grid-template-columns:minmax(0,1fr);height:auto}.tri figure{height:22svh}#etq div{font-size:11px}}
+@media(prefers-reduced-motion:reduce){.ch{opacity:1;transform:none;filter:none}.tri figure{clip-path:none}#cursor{display:none}}
+
 /* entrada */
 .a{opacity:0;transform:translateY(34px);transition:opacity .9s var(--ease),transform .9s var(--ease);transition-delay:calc(var(--d,0)*120ms)}
 .on .a{opacity:1;transform:none}
@@ -267,10 +301,13 @@ img{display:block;max-width:100%}
 <div class="grano"></div>
 <div id="barra"></div>
 
+<canvas id="tres" aria-hidden="true"></canvas>
+<div id="cursor" aria-hidden="true"></div>
 <main id="deck">
 
 <!-- 1 · GANCHO -->
 <section class="s" id="inicio" data-t="0" data-n="Gancho">
+ <div class="full abajo"><img src="img/obra-gruas-atardecer.webp" alt="Grúas torre de una obra al atardecer"></div>
  <div class="wrap">
   <span class="chip a"><span class="dot"></span>Canal 2 · obra en altura · 07:42</span>
   <div class="ondas a" style="--d:1" id="vu1"></div>
@@ -303,13 +340,12 @@ img{display:block;max-width:100%}
 
 <!-- 3 · COSTO -->
 <section class="s" id="costo" data-t="40" data-n="El costo">
- <div class="full"><img class="zoom" src="img/grua-cielo.webp" alt="Grúa torre contra el cielo"></div>
  <div class="wrap">
   <h2 class="a">Un aviso que no llega<br><span class="hat">detiene la obra</span>.</h2>
-  <div class="costos">
-   <span class="chip a" style="--d:2"><span class="dot"></span>Grúa detenida</span>
-   <span class="chip a" style="--d:3"><span class="dot"></span>Mixer esperando</span>
-   <span class="chip a" style="--d:4"><span class="dot"></span>Cuadrilla parada</span>
+  <div class="tri">
+   <figure style="--d:1"><img src="img/grua-cielo.webp" alt="Grúa torre contra el cielo"><figcaption class="chip"><span class="dot"></span>Grúa detenida</figcaption></figure>
+   <figure style="--d:2"><img src="img/camion-hormigon.webp" alt="Camión de hormigón descargando en obra"><figcaption class="chip"><span class="dot"></span>Mixer esperando</figcaption></figure>
+   <figure style="--d:3"><img src="img/cuadrilla-revision.webp" alt="Cuadrilla con casco y chaleco revisando en terreno"><figcaption class="chip"><span class="dot"></span>Cuadrilla parada</figcaption></figure>
   </div>
  </div>
  <aside class="nota"><b>[0:40 · lento, mirando al jurado]</b> Cuando el viento para la grúa, el balde no sube. El camión de hormigón espera. La cuadrilla espera. Y la persona que tenía que decidir se entera tarde, o no se entera. <b>Ese aviso existía: se dijo por radio.</b></aside>
@@ -328,8 +364,19 @@ img{display:block;max-width:100%}
  <aside class="nota"><b>[0:55 · energía arriba]</b> Por eso hicimos Alertín. <b>Le pusimos cerebro a la radio de la obra.</b> Es un módulo que va en la cintura, al lado de la radio que la obra ya usa. No cambiamos las radios: les damos alguien que escucha, entiende y actúa.</aside>
 </section>
 
+<!-- 4b · POR DENTRO (3D) -->
+<section class="s" id="por-dentro" data-t="63" data-n="Por dentro">
+ <div class="wrap">
+  <h2 class="a">Por <span class="or">dentro</span>.</h2>
+  <p class="sub a" style="--d:1">Cinco piezas impresas en 3D. Electrónica de catálogo.</p>
+  <img id="explFb" class="a" style="--d:2" src="img/modulo-explotado.webp" alt="Módulo Alertín con sus piezas separadas: tapa, lector de tarjeta, micrófono, ESP32, batería, botones y clip">
+ </div>
+ <aside class="nota"><b>[1:03 · Martín, 8 segundos]</b> «Lo diseñamos nosotros: lector de tarjeta, micrófono, el ESP32, batería para el turno, dos botones que se distinguen con guante y un clip para el cinturón.» (El módulo se arma solo al volver a la escena siguiente.)</aside>
+</section>
+
 <!-- 5 · CÓMO -->
 <section class="s" id="como" data-t="70" data-n="Cómo funciona">
+ <div class="full tenue"><img src="img/radio-chaleco.webp" alt="Radio portátil enganchada al chaleco"></div>
  <div class="wrap">
   <h2 class="a">Escucha. Entiende. <span class="or">Actúa.</span></h2>
   <div class="flujo">
@@ -351,6 +398,7 @@ img{display:block;max-width:100%}
 
 <!-- 6 · DEMO -->
 <section class="s" id="demo" data-t="85" data-n="Demo en vivo">
+ <div class="full tenue"><img src="img/estructura-obra.webp" alt="Edificio en obra gruesa con trabajadores en los pisos"></div>
  <div class="wrap">
   <span class="rec a"><i></i>EN VIVO</span>
   <h2 class="a" style="--d:1;margin-top:18px">Cuatro pruebas.<br>Cero maqueta.</h2>
@@ -387,6 +435,7 @@ img{display:block;max-width:100%}
 
 <!-- 8 · CORREO -->
 <section class="s demo" id="correo" data-t="120" data-n="2 · Correo">
+ <div class="full tenue"><img src="img/hormigonado-carretilla.webp" alt="Cuadrilla hormigonando una losa"></div>
  <div class="two">
   <div>
    <span class="chip a"><span class="dot" style="background:#EA4335"></span>Prueba 2</span>
@@ -443,6 +492,7 @@ img{display:block;max-width:100%}
 
 <!-- 11 · ROLES -->
 <section class="s" id="roles" data-t="220" data-n="Permisos">
+ <div class="full tenue"><img src="img/enfierradura.webp" alt="Trabajador sobre la enfierradura de una losa"></div>
  <div class="two">
   <div>
    <h2 class="a">La regla decide.<br><span class="or">No la IA.</span></h2>
@@ -495,6 +545,7 @@ img{display:block;max-width:100%}
 
 <!-- 14 · PILOTO -->
 <section class="s" id="piloto" data-t="280" data-n="Piloto">
+ <div class="full abajo"><img src="img/gruas-violeta.webp" alt="Grúas torre contra el cielo del atardecer"></div>
  <div class="wrap">
   <h2 class="a">30 días.<br><span class="hat">Las mismas radios.</span></h2>
   <div class="sem">
@@ -522,6 +573,7 @@ img{display:block;max-width:100%}
 <div id="nav"><button id="prev" aria-label="Escena anterior">↑</button><button id="next" aria-label="Escena siguiente">↓</button></div>
 <div id="ayuda">↑↓ escenas · N notas · T cronómetro · R repetir · B negro</div>
 <div id="notas" class="glass"><div class="txt" id="nTxt"></div><div class="reloj"><span id="nT">0:00</span><small id="nObj">objetivo 0:00</small><small id="nSig"></small></div></div>
+<div id="etq" aria-hidden="true"></div>
 <div id="negro"></div>
 
 <script>
@@ -627,6 +679,7 @@ const activar=i=>{
  $('barra').style.width=(i/(S.length-1)*100)+'%';
  history.replaceState(null,'','#'+S[i].id);
  notas();jugar(S[i]);ciclo(S[i].id==='se-pierde');
+ window.dispatchEvent(new CustomEvent('escena',{detail:S[i].id}));
 };
 const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting&&e.intersectionRatio>.55)activar(S.indexOf(e.target))})},{root:deck,threshold:[.55,.8]});
 S.forEach(s=>io.observe(s));
@@ -646,6 +699,16 @@ addEventListener('keydown',e=>{
  else if(k==='f'||k==='F'){try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}catch(_){}}
 });
 
+// títulos que entran letra por letra
+document.querySelectorAll('.s h1,.s h2').forEach(el=>{
+ el.setAttribute('aria-label',el.textContent.replace(/\s+/g,' ').trim());let i=0;
+ const walk=n=>[...n.childNodes].forEach(c=>{
+  if(c.nodeType===3){const fr=document.createDocumentFragment();c.textContent.split(/(\s+)/).forEach(w=>{if(!w)return;if(/^\s+$/.test(w)){fr.append(w);return}const ws=document.createElement('span');ws.className='w';ws.setAttribute('aria-hidden','true');[...w].forEach(ch=>{const s=document.createElement('span');s.className='ch';s.style.setProperty('--i',i++);s.textContent=ch;ws.append(s)});fr.append(ws)});c.replaceWith(fr)}
+  else if(c.nodeType===1&&c.tagName!=='BR')walk(c)});
+ walk(el)});
+// paralaje de fotos y luz que sigue al cursor
+addEventListener('pointermove',e=>{const r=document.documentElement.style;r.setProperty('--px',(e.clientX/innerWidth-.5).toFixed(3));r.setProperty('--py',(e.clientY/innerHeight-.5).toFixed(3));r.setProperty('--mx',e.clientX+'px');r.setProperty('--my',e.clientY+'px')},{passive:true});
+
 // módulo que sigue al mouse
 const h=$('heroe');
 h.addEventListener('pointermove',e=>{const r=h.getBoundingClientRect();h.style.setProperty('--ry',((e.clientX-r.left)/r.width-.5)*22+'deg');h.style.setProperty('--rx',-((e.clientY-r.top)/r.height-.5)*14+'deg')});
@@ -655,7 +718,7 @@ h.addEventListener('pointerleave',()=>{h.style.setProperty('--ry','0deg');h.styl
 const cv=$('fondo'),cx=cv.getContext('2d');
 let W,H,DPR=Math.min(2,devicePixelRatio||1);
 const size=()=>{W=cv.width=innerWidth*DPR;H=cv.height=innerHeight*DPR};size();addEventListener('resize',size);
-const focos=[[.12,.82],[.8,.5],[.2,.6],[.72,.5],[.5,.9],[.5,.5],[.78,.55],[.75,.5],[.78,.6],[.5,.8],[.75,.5],[.5,.85],[.8,.6],[.5,.9],[.5,.5]];
+const focos=[[.12,.82],[.8,.5],[.2,.6],[.72,.5],[.6,.55],[.5,.9],[.5,.5],[.78,.55],[.75,.5],[.78,.6],[.5,.8],[.75,.5],[.5,.85],[.8,.6],[.5,.9],[.5,.5]];
 let fx=.12,fy=.82;
 const draw=t=>{
  const [tx,ty]=focos[cur]||[.5,.5];fx+=(tx-fx)*.03;fy+=(ty-fy)*.03;
@@ -673,6 +736,68 @@ requestAnimationFrame(draw);
 const ini=S.findIndex(s=>'#'+s.id===location.hash);
 if(ini>0){S[ini].scrollIntoView();}
 addEventListener('hashchange',()=>{const i=S.findIndex(s=>'#'+s.id===location.hash);if(i>=0&&i!==cur)ir(i)});
+}
+</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+// Módulo Alertín en 3D: el modelo real del repo (hardware/modulo-cintura/modulo.glb, comprimido con meshopt).
+// Se arma al entrar a «Alertín», se abre en «Por dentro» y vuelve en el cierre.
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+{
+const cv=document.getElementById('tres'),etq=document.getElementById('etq');
+const quiet=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let r;try{r=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true,powerPreference:'high-performance'})}catch(_){r=null}
+if(r){
+r.setPixelRatio(Math.min(2,devicePixelRatio||1));r.outputColorSpace=THREE.SRGBColorSpace;r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=1.05;
+const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(30,1,.001,10);cam.position.set(0,0,.42);
+sc.environment=new THREE.PMREMGenerator(r).fromScene(new RoomEnvironment(),.04).texture;
+const key=new THREE.DirectionalLight(0xffe2c2,2.2);key.position.set(.4,.5,.6);sc.add(key);
+const rim=new THREE.DirectionalLight(0xF26B1D,5);rim.position.set(-.6,.2,-.5);sc.add(rim);
+const fill=new THREE.DirectionalLight(0xFFC629,.8);fill.position.set(.5,-.4,.3);sc.add(fill);
+const piv=new THREE.Group(),rot=new THREE.Group();piv.add(rot);sc.add(piv);
+// posición de cada pieza en la vista explotada (mm, de modulo-explotado.glb)
+const EX={boton_consulta:[-17,161.15,-31.5],boton_reporte:[17,161.15,-31.5],clip:[0,49.94,-114.7],cuerpo:[0,55,-61.27],ESP32:[12.95,72.5,-28.75],Etiqueta_QR:[0,24.2,90.99],INMP441:[0,59,58.57],Jack_3_5mm:[63.32,92.5,-58],LiPo_2000mAh:[0,25.05,-42.77],MT3608:[0,22.5,-1.59],PCM5102:[-18.3,110.45,-28],Placa_botones_LED:[0,133.15,-28.5],RC522:[0,30,32.45],tapa:[0,55,86],Tornilleria:[0,55,-86.04],TP4056:[-69.53,91.24,-33.1]};
+const ET=[['RC522','Lector de tarjeta',1],['INMP441','Micrófono',1],['ESP32','ESP32',0],['LiPo_2000mAh','Batería 2000 mAh',0],['boton_consulta','CONSULTA',1],['boton_reporte','REPORTE',0],['Jack_3_5mm','Salida al audífono',0]];
+const piezas=[];let cables=[];
+const resize=()=>{const w=innerWidth,h=innerHeight;r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()};resize();addEventListener('resize',resize);
+// estado por escena: x,y en fracción de pantalla, escala, apertura, giro
+const EST={alertin:{v:1,x:.25,y:-.02,s:.86,ex:0,ry:-.5,rx:.12,spin:.18},'por-dentro':{v:1,x:.16,y:-.1,s:.6,ex:1,ry:-1.05,rx:.2,spin:0},cierre:{v:1,x:0,y:-.23,s:.48,ex:0,ry:-.6,rx:.1,spin:.25}};
+const OFF={v:0,x:.6,y:0,s:.6,ex:1,ry:-1.6,rx:0,spin:0};
+let obj={...OFF},cur=OFF,id='';
+const nodosEt=[];
+addEventListener('escena',e=>{const prev=id;id=e.detail;cur=EST[id]||OFF;
+ if(id==='alertin'&&prev!=='por-dentro'){obj.ex=1.4;obj.ry=-2.6;obj.s=.5;obj.v=Math.max(obj.v,.01)}
+ etq.classList.toggle('v',id==='por-dentro')});
+let mx=0,my=0;addEventListener('pointermove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5},{passive:true});
+const L=new GLTFLoader();L.setMeshoptDecoder(MeshoptDecoder);
+L.load('img/modulo.glb',g=>{
+ const m=g.scene;const box=new THREE.Box3().setFromObject(m),c=box.getCenter(new THREE.Vector3()),sz=box.getSize(new THREE.Vector3());
+ const k=.16/Math.max(sz.x,sz.y,sz.z);m.scale.multiplyScalar(k);m.position.copy(c).multiplyScalar(-k);rot.add(m);
+ m.traverse(o=>{if(EX[o.name])piezas.push({o,a:o.position.clone(),b:new THREE.Vector3(...EX[o.name])});if(/^Cables/.test(o.name))cables.push(o)});
+ etq.innerHTML=ET.map(([n,t,izq])=>`<div class="${izq?'izq':''}"><span>${t}</span></div>`).join('');
+ [...etq.children].forEach((el,i)=>nodosEt.push([m.getObjectByName(ET[i][0]),el,ET[i][2]]));
+ document.body.classList.add('tres-ok');
+ const v=new THREE.Vector3(),q=new THREE.Vector3();let t0=performance.now();
+ const loop=t=>{const dt=Math.min(.05,(t-t0)/1000);t0=t;const f=quiet?1:1-Math.pow(.02,dt);
+  for(const p of ['v','x','y','s','ex','rx'])obj[p]+=(cur[p]-obj[p])*f;
+  obj.ry+=(cur.ry+(cur.spin?Math.sin(t/2600)*.35:0)-obj.ry)*f;
+  if(obj.v>.003){
+   const e=Math.max(0,obj.ex),ee=e<1?e*e*(3-2*e):e;
+   piezas.forEach(p=>p.o.position.lerpVectors(p.a,p.b,ee));cables.forEach(o=>o.visible=ee<.15);
+   rot.rotation.set(obj.rx+my*.25,obj.ry+mx*.5,0);
+   const hh=Math.tan(THREE.MathUtils.degToRad(cam.fov/2))*cam.position.z;
+   piv.position.set(obj.x*2*hh*cam.aspect,obj.y*2*hh,0);piv.scale.setScalar(obj.s*Math.min(1,cam.aspect/1.2+.25));
+   cv.style.opacity=Math.min(1,obj.v*1.2);r.render(sc,cam);
+   if(id==='por-dentro')nodosEt.forEach(([n,el,izq])=>{if(!n)return;n.getWorldPosition(v);v.project(cam);const x=(v.x+1)/2*innerWidth,y=(1-v.y)/2*innerHeight;el.style.transform=`translate(${izq?x-el.offsetWidth+5:x-5}px,${y-el.offsetHeight/2}px)`});
+  }else cv.style.opacity=0;
+  requestAnimationFrame(loop)};
+ requestAnimationFrame(loop);
+ const ini=location.hash.slice(1);if(EST[ini]){id=ini;cur=EST[ini];etq.classList.toggle('v',id==='por-dentro')}
+},undefined,()=>{});
+}
 }
 </script>
 </body>
