@@ -44,7 +44,7 @@ de correo.
 
 Datos **ficticios** de la obra demo, servidos por la plataforma de Alertín. Para la demo se deja
 `ALERTIN_ASISTENCIA_RESPALDO=demo`: si la plataforma no responde, el respaldo local dice lo mismo (con un 401 no: el panel
-marca «error: credencial (401)» y hay que corregir `ALERTIN_ASISTENCIA_TOKEN` antes de subir). Se hace por WhatsApp con el teléfono de la administradora o del jefe de terreno. Guion de 3 frases:
+marca «error: credencial (401)» y hay que corregir `ALERTIN_ASISTENCIA_TOKEN` antes de subir). Se hace por WhatsApp con el teléfono del administrador (Rodrigo) o del jefe de terreno. Guion de 3 frases:
 
 1. Administradora, por WhatsApp: **«¿A qué hora llegó Pedro Soto?»** → «Sí, Pedro Soto (capataz de moldaje) marcó
    entrada hoy a las 07:42 en el control de acceso. (datos de ejemplo de la obra demo)».

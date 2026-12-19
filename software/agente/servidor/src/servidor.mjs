@@ -35,10 +35,10 @@ import { rutaPortal } from './portal/rutas.mjs';
 import { rutaFirmware } from './firmware/rutas.mjs';
 
 export const TARJETAS_DEMO = {
-  maestro: { uid: '04D49C', etiqueta: 'Maestro · Rosa Díaz' },
-  jefe_terreno: { uid: '04B211', etiqueta: 'Jefe de terreno · Andrés Soto' },
+  maestro: { uid: '04D49C', etiqueta: 'Maestra · Rosa Díaz (ficticia)' },
+  jefe_terreno: { uid: '04B211', etiqueta: 'Jefe de terreno · Martín' },
   capataz: { uid: '04C35A', etiqueta: 'Capataz · Luis Paredes' },
-  administrador: { uid: '04A17F', etiqueta: 'Administradora · Camila Rojas' },
+  administrador: { uid: '04A17F', etiqueta: 'Administrador · Rodrigo Requena' },
   revocada: { uid: '049901', etiqueta: 'Tarjeta revocada' },
 };
 // Frases de docs/estrategia/DEMO.md. Las «b» son los planes B y alternativas de cada prueba.
@@ -49,7 +49,7 @@ export const CASOS = {
   3: { titulo: 'Canal de prevención → llamada', canal: 'prevencion', texto: 'Oye Martín, ¿nos fumamos un pito en la bodega del S-1?' },
   '3b': { titulo: 'Canal grúa → llamada (alternativa)', canal: 'grua', texto: 'Ojo, hay viento… la carga está pendulando.' },
   4: { titulo: 'Capataz pregunta un costo → denegado', tarjeta: 'capataz', texto: '¿Cuánto cuesta la partida de moldaje?' },
-  '4b': { titulo: 'Administradora, misma pregunta → WhatsApp', tarjeta: 'administrador', texto: '¿Cuánto cuesta la partida de moldaje?' },
+  '4b': { titulo: 'Administrador, misma pregunta → WhatsApp', tarjeta: 'administrador', texto: '¿Cuánto cuesta la partida de moldaje?' },
   fumando: { titulo: 'Reporte desde el módulo: fumando', tarjeta: 'maestro', texto: 'Están fumando en la zona de acopio' },
   // Conectores (19-dic): plataforma BIM, Gmail y Drive. Cada uno cae a su modo simulado si el real falla.
   5: { titulo: 'Anotar el plano (plataforma BIM)', tarjeta: 'jefe_terreno', texto: 'Alertín, genera una anotación en la lámina S01, en el cruce del eje C con el eje 4, indicando que se actualizaron las medidas.' },
@@ -82,7 +82,7 @@ const disponible = (e) => e.pasos.every((p) => CASOS[p.caso]);
 const estadoEscenas = new Map(); // n → { estado: listo|corriendo|ok|fallo, ms, pasos[], t }
 export const escenasEstado = () => Object.fromEntries(Object.entries(ESCENAS).map(([n, e]) => [n, {
   titulo: e.titulo, extra: Boolean(e.extra), disponible: disponible(e),
-  frases: e.pasos.map((p) => CASOS[p.caso] ? `${CASOS[p.caso].canal ? `Canal ${CASOS[p.caso].canal}` : TARJETAS_DEMO[CASOS[p.caso].tarjeta].etiqueta.split(' · ')[0]}: «${CASOS[p.caso].texto}»` : null).filter(Boolean),
+  frases: e.pasos.map((p) => CASOS[p.caso] ? `${CASOS[p.caso].canal ? `Canal de ${CASOS[p.caso].canal === 'prevencion' ? 'prevención' : CASOS[p.caso].canal}` : TARJETAS_DEMO[CASOS[p.caso].tarjeta].etiqueta}: «${CASOS[p.caso].texto}»` : null).filter(Boolean),
   estado: disponible(e) ? 'listo' : 'pendiente', ...estadoEscenas.get(n),
 }]));
 
