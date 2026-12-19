@@ -1,5 +1,6 @@
-// Portal de Alertín · Google por usuario. OpenID para entrar; permisos incrementales para Gmail (gmail.compose: solo
-// borradores) y Drive (drive.readonly). El refresh token se guarda CIFRADO en el almacén por usuario y se descifra solo
+// Portal de Alertín · Google por usuario. OpenID para entrar; permisos incrementales para Gmail y Drive.
+// OJO: gmail.compose es el permiso más acotado que da Google para borradores, pero PERMITIRÍA enviar; el código solo llama
+// a drafts.create. drive.readonly permitiría leer todo el Drive; el código solo lee la carpeta elegida. El refresh token se guarda CIFRADO en el almacén por usuario y se descifra solo
 // en el momento de usarlo. Nunca se loguea ni sale al navegador.
 import { clientePortal, redirectUri, cifrar, descifrar, desafioPkce } from './sesion.mjs';
 import { leerGoogle, guardarGoogle, borrarGoogle } from './almacen-portal.mjs';

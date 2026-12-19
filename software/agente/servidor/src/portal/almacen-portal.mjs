@@ -28,8 +28,17 @@ export const borrarVinculo = (clave) => almacen.borrar(`portal/telefonos/${t(cla
 export const leerCodigo = (x) => leerSeguro(`portal/codigos/${u(x)}.json`);
 export const guardarCodigo = (x, c) => almacen.escribir(`portal/codigos/${u(x)}.json`, c, { ttlDias: 1 });
 export const borrarCodigo = (x) => almacen.borrar(`portal/codigos/${u(x)}.json`);
-export const leerLimite = (clave) => leerSeguro(`portal/limites/${t(clave)}.json`, { envios: [] });
-export const guardarLimite = (clave, l) => almacen.escribir(`portal/limites/${t(clave)}.json`, l, { ttlDias: 1 });
+/**
+ * Cupos atómicos sin transacciones: cada uso reclama una clave nueva con soloSiNoExiste (el almacén garantiza que solo
+ * una escritura gana). Así N peticiones en paralelo no pueden pasarse del tope (intentos de código, envíos por hora).
+ */
+export async function reclamarCupo(base, tope) {
+  if (!/^[a-z0-9][a-z0-9_-]{0,150}$/.test(base)) throw new Error('cupo inválido');
+  for (let n = 1; n <= tope; n++) {
+    if (await almacen.escribir(`portal/cupos/${base}-${n}.json`, { t: Date.now() }, { ttlDias: 1, soloSiNoExiste: true })) return n;
+  }
+  return 0;
+}
 const sol = (x, c) => `portal/solicitudes/${u(x)}-${String(c).replace(/[^a-z0-9-]/g, '').slice(0, 40)}.json`;
 export const guardarSolicitud = (x, conector, s) => almacen.escribir(sol(x, conector), s);
 export const leerSolicitud = (x, conector) => leerSeguro(sol(x, conector));
@@ -54,4 +63,5 @@ export async function borrarTodo(x) {
   const sols = (await almacen.listar('portal/solicitudes/').catch(() => [])).filter((b) => b.clave.startsWith(`portal/solicitudes/${x}-`));
   for (const b of [...propias, ...sols]) await almacen.borrar(b.clave);
   await almacen.borrar(`portal/codigos/${x}.json`);
+  for (const b of (await almacen.listar('portal/cupos/').catch(() => [])).filter((b) => b.clave.includes(x))) await almacen.borrar(b.clave);
 }

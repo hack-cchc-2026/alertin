@@ -96,7 +96,9 @@ export async function rutaPortal(req, res, url) {
   if (m === 'GET' && /^\/portal\/fuentes\/Montserrat-(Regular|Bold)\.ttf$/.test(p)) return estatico(res, path.join(FUENTES, p.slice(16)), 'font/ttf', 'public, max-age=86400');
 
   const listo = S.portalListo();
-  const s = listo ? S.sesionDe(req) : null;
+  let s = listo ? S.sesionDe(req) : null;
+  // Una cookie de una cuenta ya borrada no sirve (la sesión es sin estado; el perfil es la marca de cuenta viva).
+  if (s && p.startsWith('/portal/api/') && !(await A.leerPerfil(s.usuario))) s = null;
 
   // ── Google ──
   if (m === 'GET' && p === '/portal/google/entrar') {
@@ -104,14 +106,14 @@ export async function rutaPortal(req, res, url) {
     const para = url.searchParams.get('para') || 'login';
     if (!['login', 'gmail', 'drive'].includes(para)) return redirigir(res, '/portal');
     if (para !== 'login' && !s) return redirigir(res, '/portal?aviso=entra_primero');
-    const o = { st: S.aleatorio(), v: S.aleatorio(48), no: S.aleatorio(), para, u: s?.usuario || null, exp: Math.floor(Date.now() / 1000) + S.DURACION_OAUTH_S };
+    const o = { typ: 'oauth', st: S.aleatorio(), v: S.aleatorio(48), no: S.aleatorio(), para, u: s?.usuario || null, exp: Math.floor(Date.now() / 1000) + S.DURACION_OAUTH_S };
     const destino = G.urlAutorizacion({ proposito: para, state: o.st, verificador: o.v, nonce: o.no, email: s?.email });
     return redirigir(res, destino, [S.cookie(S.COOKIE_OAUTH, S.firmar(o), { maxAge: S.DURACION_OAUTH_S, ruta: '/portal/google' })]);
   }
   if (m === 'GET' && p === '/portal/google/callback') {
     const limpiar = S.borrarCookie(S.COOKIE_OAUTH, '/portal/google');
     if (!listo) return redirigir(res, '/portal?aviso=no_configurado', [limpiar]);
-    const o = S.verificar(S.leerCookies(req)[S.COOKIE_OAUTH]);
+    const o = S.verificar(S.leerCookies(req)[S.COOKIE_OAUTH], 'oauth');
     const state = url.searchParams.get('state'), code = url.searchParams.get('code');
     if (!o || !state || state !== o.st) { log('aviso', 'Portal: callback de Google con state inválido o vencido', { servicio: 'portal' }); return redirigir(res, '/portal?aviso=state', [limpiar]); }
     if (url.searchParams.get('error') || !code) return redirigir(res, '/portal?aviso=cancelado', [limpiar]);

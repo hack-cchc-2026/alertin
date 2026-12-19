@@ -156,7 +156,7 @@ export async function driveBuscar(pregunta, { ctx = null } = {}) {
     } else if (leido.pdf) {
       respuesta = await resumirConModelo(pregunta, d, { pdf: leido.pdf });
     }
-    log('ok', `Drive${cred ? ' (de la persona)' : ''}: «${d.nombre}» (${d.fecha})`, { servicio: 'drive', modo: 'real' });
+    log('ok', cred ? 'Drive de la persona: documento encontrado (el nombre no va a la bitácora)' : `Drive: «${d.nombre}» (${d.fecha})`, { servicio: 'drive', modo: 'real' });
     return { ok: true, modo: 'real', cuenta: cred ? 'usuario' : 'obra', pdf: Boolean(leido.pdf), documento: { nombre: d.nombre, fecha: d.fecha, link: d.link }, respuesta: respuesta || 'No pude leer el texto de este archivo: ábrelo en el link.', inyeccion, terminos: terms };
   } catch (e) {
     log('error', `Drive falló: ${e.message}`, { servicio: 'drive' });

@@ -10,7 +10,7 @@ desde su WhatsApp vinculado:
 
 - «Prepara un correo a Fabián…» deja el **borrador en su propio Gmail** (nunca se envía) y Alertín responde
   «Borrador listo en tu Gmail: <asunto>. Lo envías tú.» con el enlace a Borradores.
-- «¿Qué dice el acta…?» busca en **su** carpeta de Drive (solo lectura, solo esa carpeta).
+- «¿Qué dice el acta…?» busca en **su** carpeta de Drive (solo lectura; el código solo mira esa carpeta).
 - Un número nuevo queda acreditado en la obra sin tocar variables: un administrador le asigna el cargo en el portal.
 
 La pasarela sigue decidiendo los permisos por cargo (regla 1): el portal solo dice **quién** habla y **con qué cuenta**.
@@ -24,8 +24,8 @@ La pasarela sigue decidiendo los permisos por cargo (regla 1): el portal solo di
 2. **Mis conexiones**
    | Tarjeta | Qué hace | Permiso de Google |
    |---|---|---|
-   | Gmail | Conectar, Probar (borrador de prueba en su Gmail), Desconectar | `gmail.compose` (solo borradores) |
-   | Drive | Conectar, elegir carpeta (link o ID, validado con `files.get`), Probar (5 archivos), Desconectar | `drive.readonly` |
+   | Gmail | Conectar, Probar (borrador de prueba en su Gmail), Desconectar | `gmail.compose` (Google no tiene uno más acotado: permitiría enviar; el código solo crea borradores) |
+   | Drive | Conectar, elegir carpeta (link o ID, validado con `files.get`), Probar (5 archivos), Desconectar | `drive.readonly` (permitiría leer todo el Drive; el código solo lee la carpeta elegida) |
    | WhatsApp | Vincular su número con un código de 6 dígitos enviado por WhatsApp | — |
    | Llamadas | Estado y número de Alertín (informativo) | — |
    | Plataforma de planos | Estado del conector de la obra (informativo; la credencial nunca se muestra) | — |
@@ -60,6 +60,10 @@ revocar un solo scope. La pantalla lo avisa.
    `WHATSAPP_ACREDITADOS`; si no, **ninguno** (denegación por defecto) y Alertín responde «falta que un administrador
    te asigne el cargo».
 
+Si el admin elige «Sin cargo», queda guardado explícito y el número queda denegado aunque esté en
+`WHATSAPP_ACREDITADOS`. Si sacan el correo de la persona de la lista de acceso (o borra su cuenta), su vínculo deja de
+valer en el mismo momento: el WhatsApp vuelve a lo que diga `WHATSAPP_ACREDITADOS` y no se usan sus cuentas de Google.
+
 El webhook de WhatsApp (`whatsapp-entrante.mjs`) llama a `resolverConPortal(From)`: mira primero el vínculo del portal y
 después `WHATSAPP_ACREDITADOS`. El contexto lleva `usuario_portal`; `correo.borrador` / `correo.contacto` y
 `drive.buscar` usan la cuenta de esa persona si la conectó, y si no caen al Gmail/Drive global de la obra y después al
@@ -83,6 +87,9 @@ Nunca un teléfono ni un correo en una clave, ni el teléfono completo en ningú
 
 - Sesión: cookie firmada HMAC-SHA256 (`PORTAL_SECRETO`), `HttpOnly; Secure; SameSite=Lax`, 12 h. En cada petición se
   vuelve a mirar la lista de acceso (sacar a alguien de `PORTAL_PERMITIDOS` lo saca al tiro).
+- Cupos atómicos (sin transacciones): los intentos del código y los envíos por hora reclaman cada uno una clave nueva
+  con «solo si no existe», así N peticiones en paralelo no se pasan del tope. Además, 5 códigos por hora por cuenta.
+- El vínculo del teléfono se busca con un tope de 800 ms: si el almacén está lento, el mensaje se atiende sin portal.
 - CSRF: todo POST exige la cabecera `x-csrf` (HMAC del id de sesión) y, si el navegador manda `Origin`, que sea el nuestro.
 - Cabeceras: CSP sin `unsafe-inline` (`script-src 'self'`), `X-Frame-Options: DENY`, `no-store`, HSTS.
 - Fail-closed: sin `PORTAL_SECRETO`, `PORTAL_CIFRADO`, cliente de Google, `PORTAL_PERMITIDOS` o `URL_PUBLICA`, el portal
@@ -97,7 +104,7 @@ Nunca un teléfono ni un correo en una clave, ni el teléfono completo en ningú
 | `PORTAL_SECRETO` | ≥ 32 caracteres aleatorios (`openssl rand -base64 48`) |
 | `PORTAL_CIFRADO` | 32 bytes en base64 (`openssl rand -base64 32`). Cambiarla invalida los tokens guardados (hay que reconectar) |
 | `PORTAL_PERMITIDOS` | correos o `@dominio` que pueden entrar |
-| `PORTAL_ADMINS` | correos o `@dominio` administradores |
+| `PORTAL_ADMINS` | administradores. Acepta `@dominio`, pero entonces **todo el dominio** puede asignar cargos (incluso uno que ve montos): para la demo conviene correos exactos |
 | `URL_PUBLICA` | base pública exacta (la misma del webhook) |
 
 En Google Cloud: pantalla de consentimiento en modo prueba con los usuarios de prueba, y en «Clientes» el redirect

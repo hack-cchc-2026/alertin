@@ -62,12 +62,13 @@ export function firmar(obj) {
   const cuerpo = b64(JSON.stringify(obj));
   return `${cuerpo}.${hmac(cuerpo)}`;
 }
-export function verificar(valor) {
+export function verificar(valor, typ = null) {
   if (env('PORTAL_SECRETO').length < 32 || typeof valor !== 'string') return null;
   const [cuerpo, firma, extra] = valor.split('.');
   if (!cuerpo || !firma || extra !== undefined || !igual(firma, hmac(cuerpo))) return null;
   try {
     const o = JSON.parse(Buffer.from(cuerpo, 'base64url').toString('utf8'));
+    if (typ && o?.typ !== typ) return null; // la cookie de OAuth no sirve como sesión ni al revés
     return o && typeof o.exp === 'number' && o.exp > Date.now() / 1000 ? o : null;
   } catch { return null; }
 }
@@ -76,7 +77,7 @@ export function leerCookies(req) {
   const out = {};
   for (const par of String(req.headers.cookie || '').split(';')) {
     const i = par.indexOf('=');
-    if (i > 0) out[par.slice(0, i).trim()] = decodeURIComponent(par.slice(i + 1).trim());
+    if (i > 0) { try { out[par.slice(0, i).trim()] = decodeURIComponent(par.slice(i + 1).trim()); } catch { /* cookie mal codificada: se ignora */ } }
   }
   return out;
 }
@@ -88,11 +89,11 @@ export const borrarCookie = (nombre, ruta = '/portal') => `${nombre}=; Path=${ru
 /** Sesión nueva tras el login con Google. */
 export function crearSesion({ email, nombre }) {
   const ahora = Math.floor(Date.now() / 1000);
-  return firmar({ e: String(email).toLowerCase(), n: String(nombre || '').slice(0, 80), sid: crypto.randomBytes(16).toString('base64url'), iat: ahora, exp: ahora + DURACION_SESION_S });
+  return firmar({ typ: 'sesion', e: String(email).toLowerCase(), n: String(nombre || '').slice(0, 80), sid: crypto.randomBytes(16).toString('base64url'), iat: ahora, exp: ahora + DURACION_SESION_S });
 }
 /** Sesión de la petición (o null). Revisa además que el correo siga en la lista de acceso. */
 export function sesionDe(req) {
-  const s = verificar(leerCookies(req)[COOKIE_SESION]);
+  const s = verificar(leerCookies(req)[COOKIE_SESION], 'sesion');
   if (!s || !s.e || !s.sid || !permitido(s.e)) return null;
   return { email: s.e, nombre: s.n, sid: s.sid, usuario: idUsuario(s.e), admin: esAdmin(s.e), csrf: hmac(`csrf:${s.sid}`) };
 }

@@ -282,7 +282,7 @@ test('borrar mi cuenta: revoca en Google y no queda nada del usuario', async () 
   assert.equal(r.status, 200);
   const rev = llamadas.find((l) => l.url.endsWith('/revoke'));
   assert.equal(rev.cuerpo.token, 'rt-ana', 'se revoca el token real');
-  const quedan = (await almacen.listar('portal/')).map((b) => b.clave).filter((k) => !k.startsWith('portal/limites/'));
+  const quedan = (await almacen.listar('portal/')).map((b) => b.clave).filter((k) => !k.startsWith('portal/cupos/tel-')); // cupo por número (HMAC, 1 día): no es de la cuenta
   assert.deepEqual(quedan, []);
 });
 
@@ -298,4 +298,55 @@ test('portal sin configurar: dice qué falta (nombres, nunca valores) y no deja 
   const p = await pedir('/portal');
   assert.equal(p.status, 200);
   assert.match(p.headers.get('content-security-policy'), /script-src 'self'/);
+});
+
+test('auditoría S2: si sacan el correo de la lista de acceso, el vínculo deja de valer por WhatsApp', async () => {
+  const enviados = [];
+  _usarEnviar(async (m) => { enviados.push(m); });
+  const s = await entrar('nuevo@obra.example');
+  await post('/portal/api/whatsapp/codigo', s, { telefono: '+56977771111' });
+  await post('/portal/api/whatsapp/verificar', s, { codigo: enviados[0].body.match(/\b(\d{6})\b/)[1] });
+  const adm = await entrar('admin@obra.example');
+  await post('/portal/api/admin/cargo', adm, { usuario: S.idUsuario('nuevo@obra.example'), persona_id: 'P01' });
+  assert.equal((await resolverConPortal('whatsapp:+56977771111')).ctx.cargo, 'administrador_obra');
+  const antes = process.env.PORTAL_PERMITIDOS;
+  process.env.PORTAL_PERMITIDOS = 'otra@obra.example';
+  try {
+    const r = await resolverConPortal('whatsapp:+56977771111');
+    assert.equal(r.ok, false, 'sin acceso al portal ya no tiene el cargo que le dio el admin');
+    assert.equal(r.motivo, 'telefono_no_acreditado');
+    assert.equal((await pedir('/portal/api/yo', { cookie: s.cookie }).then((x) => x.json())).sesion, null);
+  } finally { process.env.PORTAL_PERMITIDOS = antes; }
+  // «Sin cargo» explícito: denegado aunque el número esté en WHATSAPP_ACREDITADOS
+  _usarEnviar(async (m) => { enviados.push(m); });
+  const j = await entrar('jefe@obra.example');
+  await post('/portal/api/whatsapp/codigo', j, { telefono: '+56911110003' });
+  await post('/portal/api/whatsapp/verificar', j, { codigo: enviados.at(-1).body.match(/\b(\d{6})\b/)[1] });
+  await post('/portal/api/admin/cargo', adm, { usuario: S.idUsuario('jefe@obra.example'), persona_id: null });
+  assert.equal((await resolverConPortal('whatsapp:+56911110003')).motivo, 'vinculado_sin_cargo');
+});
+
+test('auditoría S3: intentos de código en paralelo no pasan de 5 y el teléfono no queda en claro', async () => {
+  const enviados = [];
+  _usarEnviar(async (m) => { enviados.push(m); });
+  const s = await entrar('ana@obra.example');
+  await post('/portal/api/whatsapp/codigo', s, { telefono: '+56933334444' });
+  const todo = JSON.stringify(await Promise.all((await almacen.listar('portal/')).map((b) => almacen.leer(b.clave))));
+  assert.ok(!todo.includes('933334444'), 'el teléfono no queda en claro en el almacén');
+  const r = await Promise.all(Array.from({ length: 12 }, () => post('/portal/api/whatsapp/verificar', s, { codigo: '000000' }).then((x) => x.json())));
+  assert.ok(r.filter((x) => x.error === 'Código incorrecto.').length <= 5);
+});
+
+test('auditoría S3: si el almacén se cuelga, el WhatsApp entrante se atiende igual (tope de 800 ms)', async () => {
+  const V = await import('../src/portal/vincular.mjs');
+  V._usarLectorVinculo(() => new Promise(() => {})); // el almacén nunca responde
+  try {
+    const t0 = Date.now();
+    const r = await resolverConPortal('whatsapp:+56911110003');
+    assert.ok(Date.now() - t0 < 1500);
+    assert.equal(r.ok, true, 'sigue con WHATSAPP_ACREDITADOS');
+    assert.equal(r.ctx.usuario_portal, undefined);
+    V._usarLectorVinculo(() => Promise.reject(new Error('blob caído')));
+    assert.equal((await resolverConPortal('whatsapp:+56911110003')).ok, true);
+  } finally { V._usarLectorVinculo(null); }
 });
