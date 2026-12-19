@@ -9,6 +9,7 @@
 // Panel (loopback o DEMO_TOKEN, igual que /demo):
 //   GET  /firmware · GET /firmware/api/estado · POST /firmware/api/frecuencia · POST /firmware/api/tts · GET /firmware/api/ping
 //   GET  /firmware/api/audio/<id>.wav (audios de laboratorio, ver lab.mjs) · GET /firmware/api/modulos (resumen por dispositivo)
+//   GET  /firmware/api/conversaciones?modulo=&desde= (chat de la obra para el Monitor; también con MONITOR_TOKEN)
 // Monitor de solo lectura (MONITOR_TOKEN, para incrustar en la plataforma): SOLO los GET de LECTURA_MONITOR; todo lo demás 403.
 //   GET /firmware?vista=monitor&modulo=RAD-2 → vista compacta sin nada que escriba, incrustable en app.alertin.cl.
 import fs from 'node:fs';
@@ -23,6 +24,7 @@ import { leerLab, labActivo, LAB_MS } from './lab.mjs';
 import { EN_NUBE } from '../config.mjs';
 import { consultaPorVoz, tomarAudioUnUso, hablar, tono, pcmAWav, MAX_BYTES_AUDIO, ID_AUDIO } from './audio.mjs';
 import { cfg } from '../config.mjs';
+import { conversaciones } from '../conversaciones.mjs';
 import { rutaEsquema, ANCESTROS_MONITOR } from './esquema/rutas.mjs';
 export { ANCESTROS_MONITOR };
 
@@ -45,7 +47,7 @@ const ABRIR_MONITOR = new Set(['/firmware', '/firmware/', '/firmware/esquema']);
 const esMonitor = (req, url) => monitorOk(req.headers['x-alertin-token']) || (req.method === 'GET' && ABRIR_MONITOR.has(url.pathname) && monitorOk(url.searchParams.get('token')));
 /** Lo único que abre el token del monitor: lectura. Sin frecuencia, tts, simular, /modulo/*, /demo/* ni el panel. */
 export const LECTURA_MONITOR = (metodo, p) => metodo === 'GET' && (
-  ['/firmware', '/firmware/', '/firmware/api/estado', '/firmware/api/ping', '/firmware/api/modulos', '/firmware/esquema'].includes(p)
+  ['/firmware', '/firmware/', '/firmware/api/estado', '/firmware/api/ping', '/firmware/api/modulos', '/firmware/api/conversaciones', '/firmware/esquema'].includes(p)
   || p.startsWith('/firmware/esquema/') || /^\/firmware\/api\/audio\/[0-9a-f]{24}\.wav$/.test(p));
 // Quién puede incrustar la vista de monitor (ANCESTROS_MONITOR, en esquema/rutas.mjs). La vista normal sigue con 'none'.
 const CSP_FIRMWARE = "default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' blob: data:; font-src 'self'; connect-src 'self'";
@@ -133,6 +135,11 @@ export async function rutaFirmware(req, res, url, { esLocal, leerJson }) {
       return true;
     }
     if (metodo === 'GET' && p === '/firmware/api/modulos') return json(res, 200, { modulos: await resumenModulos() }), true;
+    if (metodo === 'GET' && p === '/firmware/api/conversaciones') {
+      // Chat de la obra para el Monitor: sin teléfonos, correos, UIDs ni audio (ver conversaciones.mjs).
+      const mensajes = await conversaciones({ modulo: url.searchParams.get('modulo'), desde: url.searchParams.get('desde') });
+      return json(res, 200, { mensajes, ahora: Date.now() }), true;
+    }
     if (metodo === 'GET' && p === '/firmware/api/estado' && monitor) {
       // El monitor ve lo del dispositivo; sin cuota de la cuenta, lista de módulos permitidos ni URL base.
       const r = await resumen(), mod = String(url.searchParams.get('modulo') || '').toUpperCase();

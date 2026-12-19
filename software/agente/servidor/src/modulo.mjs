@@ -6,6 +6,7 @@ import { log } from './bitacora.mjs';
 import { leerSeguro, escribirSeguro, almacen } from './almacen.mjs';
 import { registrarMuestra, registrarError } from './firmware/telemetria.mjs';
 import { ID_MODULO } from './firmware/modulos.mjs';
+import { registrarTurno } from './conversaciones.mjs';
 
 const TURNO_MS = 30 * 60 * 1000; // 30 min sin uso (personas.json, turnos_ejemplo)
 const turnos = new Map();         // modulo → { ctx, abierto, ultimo }
@@ -95,6 +96,7 @@ export async function eventoModulo(ev = {}) {
       log('info', `🎙️ ${t.ctx.cargo_nombre} (${ev.boton || 'consulta'}): «${texto}»`, { modulo });
       // Regla 13: nunca silencio. Si tarda más de 5 s, se avisa y la respuesta sigue por WhatsApp.
       const r = await conPlazo(responder(t.ctx, texto, { canal: 'radio' }), 5000, { voz: 'Lo busco y te llega al WhatsApp.', decision: 'en_curso' });
+      registrarTurno({ canal: 'radio', modulo, quien: { nombre: t.ctx.nombre, cargo: t.ctx.cargo_nombre }, pregunta: texto, respuesta: r.voz, acciones: r.acciones });
       return { mensajes: [{ tipo: 'acuse' }], voz: r.voz, resultado: r };
     }
     default:
