@@ -28,3 +28,6 @@ __pycache__/
 *.blend1
 *.mov
 *.MOV
+
+# Teléfonos reales de la demo (WhatsApp)
+*.local.json
