@@ -41,12 +41,12 @@ test('prueba 2: «el camión de las once» → borrador a despacho con hora 11:0
   assert.match(JSON.stringify(a), /despacho/i);
 });
 
-test('prueba 3: canal de prevención «¿nos fumamos un pito en la bodega del S-1?» → llamada a la administradora, sin nombres', async () => {
+test('prueba 3: canal de prevención «¿nos fumamos un pito en la bodega del S-1?» → llamada al administrador (Rodrigo Requena, como en el organigrama), sin nombres de quien habla', async () => {
   const r = await transcripcionCanal({ canal: 'prevencion', texto: 'Oye Martín, ¿nos fumamos un pito en la bodega del S-1?', forzar: true });
   assert.equal(r.grave, true); assert.ok(r.motivos.includes('marihuana') && r.motivos.includes('fumando'), r.motivos.join());
   assert.equal(r.lugar, 'la bodega del subterráneo 1');
   assert.match(JSON.stringify(r.llamada.alerta), /fumar marihuana, en la bodega del subterráneo 1/);
-  assert.match(JSON.stringify(r.llamada), /Camila Rojas/);
+  assert.match(JSON.stringify(r.llamada), /Rodrigo Requena \(Administrador de obra\)/);
   assert.match(JSON.stringify(r.llamada), /Sede CChC/);
   assert.doesNotMatch(JSON.stringify(r.llamada.mensaje || ''), /Martín/, 'por el canal no se sabe quién habla');
 });

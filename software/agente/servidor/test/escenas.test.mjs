@@ -60,7 +60,7 @@ test('por WhatsApp «confirma lo último» sigue siendo el comando de lo aprendi
   assert.equal((await ultimaPendiente('CCHC')).estado, 'pendiente');
 });
 
-test('parte diario: el maestro no lo recibe; la administradora recibe cifras por voz y el detalle por WhatsApp, sin nombres', async () => {
+test('parte diario: el maestro no lo recibe; el administrador recibe cifras por voz y el detalle por WhatsApp, sin nombres', async () => {
   const no = await responder(ctx(MAESTRO), 'Alertín, mándame el parte diario.');
   assert.equal(no.decision, 'denegada');
   const r = await responder(ctx(ADMIN), 'Alertín, mándame el parte diario.');
@@ -68,8 +68,8 @@ test('parte diario: el maestro no lo recibe; la administradora recibe cifras por
   assert.ok(palabras(r.voz) <= 15, r.voz);
   assert.ok(r.cifras.consultas >= 2, JSON.stringify(r.cifras));
   assert.ok(r.cifras.aprobadas >= 1 && r.cifras.aprobaciones_negadas >= 2, JSON.stringify(r.cifras));
-  assert.deepEqual(r.cifras.asistencia, { presentes: 5, total: 6, fuente: 'asistencia de ejemplo de la obra demo' });
-  for (const nombre of ['Pedro Soto', 'Rosa Díaz', 'Andrés Soto', 'Camila Rojas', '07:42']) assert.ok(!r.parte.includes(nombre), nombre);
+  assert.deepEqual(r.cifras.asistencia, { presentes: 9, total: 10, fuente: 'asistencia de ejemplo de la obra demo' });
+  for (const nombre of ['Pedro Soto', 'Rosa Díaz', 'Martín', 'Rodrigo', '07:42']) assert.ok(!r.parte.includes(nombre), nombre);
 });
 
 test('las escenas disponibles corren en orden y quedan ok con milisegundos; la 4 (traducción) queda pendiente; reiniciar deja «listo»', async () => {
@@ -77,7 +77,7 @@ test('las escenas disponibles corren en orden y quedan ok con milisegundos; la 4
   const e0 = escenasEstado();
   assert.equal(e0[4].estado, 'pendiente', 'la traducción la arma otra terminal');
   assert.equal(e0.asistencia.extra, true);
-  assert.match(e0[1].frases[0], /Jefe de terreno: «Alertín, genera una anotación/);
+  assert.match(e0[1].frases[0], /Jefe de terreno · Martín: «Alertín, genera una anotación/);
   assert.equal((await correrEscena(4)).status, 409);
   for (const n of Object.keys(ESCENAS).filter((k) => e0[k].disponible)) {
     const r = await correrEscena(n);

@@ -26,6 +26,8 @@ export const MAX_CANDIDATOS = 4;
 
 let fetchImpl = (...a) => globalThis.fetch(...a);
 /** Solo para pruebas: reemplaza fetch (sin red). */
+/** Solo pruebas: reemplaza el respaldo local (null = volver a leer el archivo). */
+export function _usarRespaldo(d) { respaldo = d; }
 export function _usarFetch(f) { fetchImpl = f || ((...a) => globalThis.fetch(...a)); }
 
 const recorta = (s, n) => (s == null ? null : String(s).replace(/[\u0000-\u001f<>]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n) || null);

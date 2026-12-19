@@ -28,7 +28,7 @@ export function resolverTarjeta(uid, d = datos()) {
   return {
     ok: true,
     ctx: Object.freeze({
-      uid: u, persona_id: p.id, nombre: p.nombre, telefono: p.telefono, correo: p.correo,
+      uid: u, persona_id: p.id, nombre: m.nombre_en_obra || p.nombre, telefono: p.telefono, correo: p.correo,
       membresia_id: m.id, cargo: m.rol, cargo_nombre: cargo.nombre,
       obra_id: obra.id, obra_nombre: obra.nombre, version_politica: d.politica.version,
       pide_codigo_turno: Boolean(t.pide_codigo_turno),
@@ -74,7 +74,7 @@ export function resolverTelefono(from, d = datos(), { pid: pidPortal = null } = 
   return {
     ok: true,
     ctx: Object.freeze({
-      uid: null, persona_id: p.id, nombre: p.nombre, telefono: `+${dig}`, correo: p.correo,
+      uid: null, persona_id: p.id, nombre: m.nombre_en_obra || p.nombre, telefono: `+${dig}`, correo: p.correo,
       membresia_id: m.id, cargo: m.rol, cargo_nombre: cargo.nombre,
       obra_id: obra.id, obra_nombre: obra.nombre, version_politica: d.politica.version,
       pide_codigo_turno: false, entra_por: 'whatsapp',
@@ -125,5 +125,5 @@ export function administradorDeObra(obraId, d = datos()) {
   const m = d.personas.membresias.find((x) => x.obra_id === obraId && x.rol === 'administrador_obra' && x.estado === 'activa');
   if (!m) return null;
   const p = d.personas.personas.find((x) => x.id === m.persona_id);
-  return p ? { ...p, cargo: 'administrador_obra', cargo_nombre: 'Administrador de obra' } : null;
+  return p ? { ...p, nombre: m.nombre_en_obra || p.nombre, cargo: 'administrador_obra', cargo_nombre: 'Administrador de obra' } : null;
 }
