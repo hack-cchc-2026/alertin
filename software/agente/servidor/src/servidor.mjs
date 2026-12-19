@@ -31,6 +31,7 @@ import { rutaPortal } from './portal/rutas.mjs';
 import { rutaFirmware } from './firmware/rutas.mjs';
 import { resolverTarjeta } from './pasarela.mjs';
 import { confirmarPropuesta, propuestasPendientes } from './correo-alerta.mjs';
+import { estadoMonitor } from './monitor.mjs';
 
 export const TARJETAS_DEMO = {
   maestro: { uid: '04D49C', etiqueta: 'Maestro · Rosa Díaz' },
@@ -64,6 +65,7 @@ export const CASOS = {
 };
 
 const PANEL = path.join(import.meta.dirname, 'panel.html');
+const MONITOR = path.join(import.meta.dirname, 'monitor.html');
 const LOOPBACK = new Set(['127.0.0.1', '::1', '::ffff:127.0.0.1']);
 const PROXY = ['x-forwarded-for', 'cf-connecting-ip', 'x-real-ip', 'forwarded', 'ngrok-trace-id'];
 /** Token del panel: comparación en tiempo constante. En la nube se exige de al menos 24 caracteres. */
@@ -78,7 +80,7 @@ export function tokenOk(dado) {
  * (cabecera x-alertin-token, o ?token= solo para abrir el panel y el SSE, que no pueden mandar cabeceras).
  * En Vercel nunca hay loopback: siempre hace falta el token (fail-closed si no hay DEMO_TOKEN).
  */
-const ABRIR_CON_QUERY = new Set(['/', '/demo', '/demo/eventos', '/firmware', '/firmware/', '/firmware/esquema']);
+const ABRIR_CON_QUERY = new Set(['/', '/demo', '/demo/eventos', '/monitor', '/firmware', '/firmware/', '/firmware/esquema']);
 export function esLocal(req) {
   if (!EN_NUBE && LOOPBACK.has(req.socket?.remoteAddress) && !PROXY.some((h) => req.headers[h])) return true;
   if (tokenOk(req.headers['x-alertin-token'])) return true;
@@ -162,6 +164,12 @@ export async function manejar(req, res) {
         res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
         return res.end(fs.readFileSync(PANEL));
       }
+      // Semáforo de la demo (solo sondas de lectura): página y JSON.
+      if (req.method === 'GET' && p === '/monitor') {
+        res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
+        return res.end(fs.readFileSync(MONITOR));
+      }
+      if (req.method === 'GET' && p === '/monitor.json') return json(res, 200, await estadoMonitor({ probar: url.searchParams.get('probar') !== '0' }));
       if (req.method === 'GET' && p === '/estado') return json(res, 200, { servicios: cfg.estado(), conectores: modosConectores(), ...estadoModulos(), casos: CASOS, tarjetas: TARJETAS_DEMO });
       if (req.method === 'GET' && p === '/conectores') return json(res, 200, await listarConectores({ probar: url.searchParams.get('probar') === '1' }));
       if (req.method === 'GET' && p === '/demo/eventos') {
