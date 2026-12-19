@@ -1,0 +1,17 @@
+{
+  "_nota": "Preguntas con su fuente correcta, para medir el buscador (`ctx.py evaluar`). Meta: la fuente entre los 3 primeros en al menos 11 de 12.",
+  "preguntas": [
+    {"pregunta": "¿En qué GPIO está el botón del módulo?", "esperado": ["firmware/CONTEXTO.md", "firmware/plano-conexiones.csv"]},
+    {"pregunta": "¿Qué pines usa el bus SPI compartido por la SD y el lector RC522?", "esperado": ["firmware/CONTEXTO.md", "firmware/plano-conexiones.csv"]},
+    {"pregunta": "¿A qué velocidad va el USB serie entre el ESP32 y el PC?", "esperado": ["firmware/CONTEXTO.md", "firmware/PROTOCOLO.md"]},
+    {"pregunta": "¿Qué responde el servidor cuando llega el evento tarjeta?", "esperado": ["software/agente/servidor/src/modulo.mjs", "software/agente/README.md", "firmware/CONTEXTO.md"]},
+    {"pregunta": "¿Cuánto dura el turno de una persona sin usar el módulo?", "esperado": ["software/agente/servidor/src/modulo.mjs", "firmware/CONTEXTO.md"]},
+    {"pregunta": "¿Puede el módulo transmitir por la radio o apretar el PTT?", "esperado": ["CLAUDE.md", "firmware/CONTEXTO.md", "AGENTS.md"]},
+    {"pregunta": "¿Quién hace la voz a texto y la voz de la respuesta?", "esperado": ["docs/contexto/DECISIONES.md", "firmware/CONTEXTO.md"]},
+    {"pregunta": "¿Qué información nunca se dice por voz ni por llamada?", "esperado": ["CLAUDE.md", "AGENTS.md", "docs/arquitectura/PERMISOS.md"]},
+    {"pregunta": "¿Cuántas consultas guarda la cola sin red de la MicroSD y por cuánto tiempo?", "esperado": ["docs/contexto/DECISIONES.md", "firmware/CONTEXTO.md"]},
+    {"pregunta": "¿Qué se dice y qué pasa en la prueba 3 de la demo por el canal de prevención?", "esperado": ["docs/estrategia/DEMO.md"]},
+    {"pregunta": "¿Cuánto debe tardar el acuse del módulo?", "esperado": ["CLAUDE.md", "firmware/CONTEXTO.md", "docs/arquitectura/ARQUITECTURA.md"]},
+    {"pregunta": "¿Qué batería alimenta el módulo y a cuántos volts?", "esperado": ["firmware/CONTEXTO.md", "firmware/plano-conexiones.csv"]}
+  ]
+}
