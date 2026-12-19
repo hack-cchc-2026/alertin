@@ -2,6 +2,7 @@
   "_rotulo": "FICTICIO · personas, teléfonos y correos inventados para el Hack CChC 2026. Los teléfonos +56 9 5555 01xx/02xx son de prueba: no marcar. Mismos nombres que el prototipo (landing/app/index.html) salvo Andrés Soto (FLUJOS-WHATSAPP-Y-RADIO.md).",
   "empresa": {"id": "EMP-1", "nombre": "Constructora Andes (ficticia)"},
   "obras": [
+    {"id": "CCHC", "nombre": "Obra Sede CChC (demo)", "detalle": "Apoquindo 6750 · 22 pisos + 9 subterráneos · modelo de referencia, datos de obra ficticios", "estado": "activa", "pausada": false},
     {"id": "A", "nombre": "Edificio Las Acacias", "detalle": "Ñuñoa · 14 pisos · obra gruesa (ficticio)", "estado": "activa", "pausada": false},
     {"id": "B", "nombre": "Bodegas Quilicura", "detalle": "Quilicura · naves industriales (ficticio)", "estado": "activa", "pausada": false},
     {"id": "C", "nombre": "Condominio El Roble", "detalle": "La Florida · entregado en 2025 (ficticio)", "estado": "pasada", "pausada": false}
@@ -34,7 +35,17 @@
     {"id": "M-C01", "persona_id": "P01", "obra_id": "C", "rol": "administrador_obra", "estado": "activa", "entra_por": "google"},
     {"id": "M-B01", "persona_id": "P12", "obra_id": "B", "rol": "administrador_obra", "estado": "activa", "entra_por": "google"},
     {"id": "M-B02", "persona_id": "P11", "obra_id": "B", "rol": "capataz", "estado": "activa", "entra_por": "telefono"},
-    {"id": "M-B03", "persona_id": "P04", "obra_id": "B", "rol": "bodeguero", "estado": "activa", "entra_por": "telefono", "_nota": "Luis Paredes es capataz en A y bodeguero en B: el rol es por obra"}
+    {"id": "M-B03", "persona_id": "P04", "obra_id": "B", "rol": "bodeguero", "estado": "activa", "entra_por": "telefono", "_nota": "Luis Paredes es capataz en A y bodeguero en B: el rol es por obra"},
+    {"id": "M-H01", "persona_id": "P01", "obra_id": "CCHC", "rol": "administrador_obra", "estado": "activa", "entra_por": "google"},
+    {"id": "M-H02", "persona_id": "P02", "obra_id": "CCHC", "rol": "oficina_tecnica", "estado": "activa", "entra_por": "google"},
+    {"id": "M-H03", "persona_id": "P03", "obra_id": "CCHC", "rol": "jefe_terreno", "estado": "activa", "entra_por": "telefono"},
+    {"id": "M-H04", "persona_id": "P04", "obra_id": "CCHC", "rol": "capataz", "estado": "activa", "entra_por": "telefono", "partida": "3.2 Enfierradura"},
+    {"id": "M-H05", "persona_id": "P05", "obra_id": "CCHC", "rol": "maestro", "estado": "activa", "entra_por": "telefono", "partida": "3.2 Enfierradura"},
+    {"id": "M-H06", "persona_id": "P06", "obra_id": "CCHC", "rol": "subcontratista", "estado": "invitada", "entra_por": "telefono", "partida": "3.1 Moldaje"},
+    {"id": "M-H07", "persona_id": "P07", "obra_id": "CCHC", "rol": "bodeguero", "estado": "activa", "entra_por": "telefono"},
+    {"id": "M-H08", "persona_id": "P08", "obra_id": "CCHC", "rol": "prevencionista", "estado": "activa", "entra_por": "google"},
+    {"id": "M-H09", "persona_id": "P09", "obra_id": "CCHC", "rol": "practicante", "estado": "activa", "entra_por": "telefono"},
+    {"id": "M-H10", "persona_id": "P10", "obra_id": "CCHC", "rol": "capataz", "estado": "revocada", "entra_por": "telefono", "revocada_en": "2026-12-10T18:00:00-03:00", "revocada_por": "M-A01"}
   ],
   "invitaciones": [
     {"id": "INV-A04", "membresia_id": "M-A04", "canal": "sms", "token_hash": "sha256:ficticio-a04", "vence_en": "2026-12-19T23:59:00-03:00", "usada_en": "2026-12-09T08:12:00-03:00"},

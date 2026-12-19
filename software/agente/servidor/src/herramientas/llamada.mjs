@@ -37,13 +37,41 @@ export function twiml(texto, audioId) {
   return `<?xml version="1.0" encoding="UTF-8"?><Response>${voz}<Pause length="1"/>${voz}</Response>`;
 }
 
-export async function llamadaHacer({ para, nombre, mensaje }) {
+/**
+ * Llamada conversacional (agente de voz ElevenLabs sobre el número Twilio), la de la prueba 3. La implementa
+ * software/telefono/llamar.mjs → llamarConversacional({ destino, alerta, canal, hora }). Se usa solo con
+ * LLAMADA_MODO=conversacional y sus variables; si no existe o falla, se cae a la llamada con mensaje fijo.
+ */
+const LLAMAR_CONVERSACIONAL = path.resolve(import.meta.dirname, '..', '..', '..', '..', 'telefono', 'llamar.mjs');
+async function intentarConversacional({ destino, alerta, canal, hora }) {
+  const vars = ['ELEVENLABS_API_KEY', 'ELEVENLABS_AGENT_ID', 'ELEVENLABS_PHONE_NUMBER_ID'];
+  if ((process.env.LLAMADA_MODO || '').trim() !== 'conversacional' || !vars.every((k) => (process.env[k] || '').trim())) return null;
+  if (!fs.existsSync(LLAMAR_CONVERSACIONAL)) { log('aviso', 'LLAMADA_MODO=conversacional pero falta software/telefono/llamar.mjs', { servicio: 'llamada' }); return null; }
+  try {
+    const { llamarConversacional } = await import(LLAMAR_CONVERSACIONAL);
+    return await llamarConversacional({ destino, alerta, canal, hora });
+  } catch (e) {
+    log('aviso', `Llamada conversacional falló (${e.message}): va la llamada con mensaje fijo`, { servicio: 'llamada' });
+    return null;
+  }
+}
+
+export async function llamadaHacer({ para, nombre, mensaje, alerta = null, canal = null, hora = null }) {
   const t0 = Date.now();
   const destino = cfg.llamadaDestino || para;
+  if (cfg.modo('llamada') === 'real' && destino && !esTelefonoFicticio(destino)) {
+    const conv = await intentarConversacional({ destino, alerta: alerta || mensaje, canal, hora });
+    if (conv) {
+      const registro = { herramienta: 'llamada.hacer', modo: 'real', voz: 'conversacional', para: destino, nombre, mensaje, alerta, canal };
+      guardarJsonl('llamadas.jsonl', { ...registro, respuesta: conv });
+      log('ok', `Llamada conversacional a ${nombre} en ${Date.now() - t0} ms`, { servicio: 'llamada', modo: 'real' });
+      return { ok: true, ...registro, ms: Date.now() - t0 };
+    }
+  }
   const audio = await generarVoz(mensaje);
   const cuerpo = twiml(mensaje, audio?.id);
   const real = cfg.modo('llamada') === 'real' && destino && !esTelefonoFicticio(destino);
-  const registro = { herramienta: 'llamada.hacer', modo: real ? 'real' : 'simulado', para: destino, nombre, mensaje, voz: audio ? 'elevenlabs' : 'twilio-say', audio: audio ? `/audio/${audio.id}.mp3` : null };
+  const registro = { herramienta: 'llamada.hacer', modo: real ? 'real' : 'simulado', para: destino, nombre, mensaje, alerta, canal, voz: audio ? 'elevenlabs' : 'twilio-say', audio: audio ? `/audio/${audio.id}.mp3` : null };
   if (!real) {
     guardarJsonl('llamadas.jsonl', { ...registro, twiml: cuerpo });
     log('accion', `Llamada (simulada) a ${nombre} ${destino}: «${mensaje}»`, { servicio: 'llamada', modo: 'simulado', audio: registro.audio, ms: Date.now() - t0 });

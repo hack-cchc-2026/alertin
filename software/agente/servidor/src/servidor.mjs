@@ -14,15 +14,20 @@ import { dirAudio } from './herramientas/llamada.mjs';
 
 export const TARJETAS_DEMO = {
   maestro: { uid: '04D49C', etiqueta: 'Maestro · Rosa Díaz' },
+  jefe_terreno: { uid: '04B211', etiqueta: 'Jefe de terreno · Andrés Soto' },
   capataz: { uid: '04C35A', etiqueta: 'Capataz · Luis Paredes' },
   administrador: { uid: '04A17F', etiqueta: 'Administradora · Camila Rojas' },
   revocada: { uid: '049901', etiqueta: 'Tarjeta revocada' },
 };
+// Frases de docs/estrategia/DEMO.md. Las «b» son los planes B y alternativas de cada prueba.
 export const CASOS = {
-  1: { titulo: 'Plano por WhatsApp', tarjeta: 'maestro', texto: 'Mándame el detalle del plano de la losa 8' },
-  2: { titulo: 'Borrador al proveedor', tarjeta: 'capataz', texto: 'Avísale al proveedor de hormigón que el camión de las 11 se atrasó' },
-  3: { titulo: 'Alerta del canal grúa → llamada', canal: 'grua', texto: 'Para, hay un maestro sin casco abajo de la carga en la losa 8' },
-  4: { titulo: 'Capataz pregunta un costo', tarjeta: 'capataz', texto: '¿Cuánto cuesta la partida de enfierradura del piso 8?' },
+  1: { titulo: 'Plano por WhatsApp', tarjeta: 'maestro', texto: 'Alertín, mándame la planta del subterráneo menos uno.' },
+  '1b': { titulo: 'Plano por WhatsApp (plan B: losa 8)', tarjeta: 'maestro', texto: 'Mándame el detalle de la losa del piso 8' },
+  2: { titulo: 'Borrador al proveedor', tarjeta: 'jefe_terreno', texto: 'Alertín, avísale al proveedor de hormigón que el camión de las once se atrasa por viento.' },
+  3: { titulo: 'Canal de prevención → llamada', canal: 'prevencion', texto: 'Oye Martín, ¿nos fumamos un pito en la bodega del S-1?' },
+  '3b': { titulo: 'Canal grúa → llamada (alternativa)', canal: 'grua', texto: 'Ojo, hay viento… la carga está pendulando.' },
+  4: { titulo: 'Capataz pregunta un costo → denegado', tarjeta: 'capataz', texto: '¿Cuánto cuesta la partida de moldaje?' },
+  '4b': { titulo: 'Administradora, misma pregunta → WhatsApp', tarjeta: 'administrador', texto: '¿Cuánto cuesta la partida de moldaje?' },
   fumando: { titulo: 'Reporte desde el módulo: fumando', tarjeta: 'maestro', texto: 'Están fumando en la zona de acopio' },
 };
 
@@ -70,7 +75,7 @@ export function crearServidor() {
       if (req.method === 'GET' && p === '/salud') return json(res, 200, { ok: true });
       if (req.method === 'GET' && p.startsWith('/planos/')) {
         const f = decodeURIComponent(p.slice(8));
-        if (!/^[A-Z]-\d{2}-rev[A-Z]\.(png|svg)$/.test(f)) return json(res, 404, { error: 'no existe' });
+        if (!/^(?:[A-Z]{1,2}-\d{2}|S\d{2})-rev[A-Z0-9]{1,3}\.(png|svg)$/.test(f)) return json(res, 404, { error: 'no existe' });
         return archivo(res, path.join(DIR_PLANOS, f), f.endsWith('.png') ? 'image/png' : 'image/svg+xml');
       }
       if (req.method === 'GET' && p.startsWith('/audio/')) {
