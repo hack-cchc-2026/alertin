@@ -43,6 +43,15 @@ alter table public.eventos_modulo
   add column ocurrido_en timestamptz not null default now();
 update public.eventos_modulo set ocurrido_en = creado_en;
 
+-- Los `estado` (latido cada 5 s) ya no son hechos: dejan de caber en el libro. Si quedara alguno de la versión anterior, se
+-- borra aquí, una sola vez y antes de cerrar la bitácora (no guardaban nada que la pizarra no vuelva a tener en 5 s).
+delete from public.eventos_modulo where tipo = 'estado';
+-- Un UID completo de la versión anterior se enmascara en el lugar, para que la restricción de abajo no lo rechace.
+update public.eventos_modulo
+   set uid = case when uid ~* '^[0-9a-f]{6,20}$' then '****' || upper(right(uid, 2)) else '****??' end
+ where uid is not null and uid !~ '^\*{4}';
+update public.eventos_modulo set payload = payload - 'uid' - 'audio' where payload ?| array['uid','audio'];
+
 alter table public.eventos_modulo add constraint eventos_modulo_evento_id_key unique (evento_id);
 
 alter table public.eventos_modulo drop constraint eventos_modulo_tipo_check;
