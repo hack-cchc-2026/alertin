@@ -1,12 +1,12 @@
 // WhatsApp multimodal: lo que llega con NumMedia > 0 (audio, foto, PDF, documento) o una ubicación.
-// Orden fijo por cada medio: descarga a cuarentena → filtro de seguridad (+ ClamAV si hay) → bitácora (sin contenido)
+// Orden fijo por cada medio: descarga a cuarentena (se borra al terminar) → filtro de seguridad (+ ClamAV si hay) → bitácora (sin contenido)
 // → interpretación → si corresponde, la MISMA pasarela que el texto (responder), con canal 'whatsapp'.
 // Lo que llega a la pasarela: la transcripción del audio (lo dijo la persona) o frases fijas de riesgos de la foto.
 import { log, guardarJsonl } from '../bitacora.mjs';
 import { responder } from '../agente.mjs';
 import { clasificarIntencion } from '../clasificar.mjs';
 import { respuestaEntrante } from '../herramientas/whatsapp.mjs';
-import { descargarMedio } from './descarga.mjs';
+import { descargarMedio, borrarDeCuarentena } from './descarga.mjs';
 import { analizarMedio, LIMITES, MAX_DESCARGA, medidasImagen } from './seguridad.mjs';
 import { escanear } from './antivirus.mjs';
 import { transcribirAudio, describirImagen, textoAlertaFoto, resumirDocumento } from './interpretar.mjs';
@@ -72,18 +72,20 @@ export async function atenderMedios(ctx, params, opciones = {}) {
   let respuesta = null;
   if (mediosDe(params).length > MAX_MEDIOS) mensajes.push({ texto: `Reviso los primeros ${MAX_MEDIOS} archivos; manda el resto en otro mensaje.` });
 
-  for (const m of medios) {
+  let enCuarentena = null;
+  const procesar = async (m) => {
     const fam = familiaDeclarada(m.tipo);
     const tope = fam === 'audio' ? LIMITES.audio : fam === 'imagen' ? LIMITES.imagen : MAX_DESCARGA;
     let d;
     try {
       d = await descargarMedio(m.url, { maxBytes: tope, fetchImpl: opciones.fetchImpl });
+      enCuarentena = d.archivo;
     } catch (e) {
       guardarJsonl('medios.jsonl', { i: m.i, declarado: m.tipo, descargado: false, motivo: e.motivo || e.message, cargo: ctx.cargo, obra: ctx.obra_id });
       log('aviso', `Medio ${m.i} (${m.tipo}) no se bajó: ${e.motivo || e.message}`, { servicio: 'medios' });
       mensajes.push({ texto: e.demasiado ? 'El archivo es muy pesado para revisarlo por aquí (tope 16 MB audio, 10 MB foto o documento).' : 'No pude bajar el archivo. Vuelve a mandarlo en un rato.' });
       decision = 'medio_no_descargado';
-      continue;
+      return;
     }
     const v = analizarMedio(d.buffer, { contentType: m.tipo || d.contentType });
     if (v.ok && d.archivo) {
@@ -95,7 +97,7 @@ export async function atenderMedios(ctx, params, opciones = {}) {
     guardarJsonl('medios.jsonl', bit);
     registro.push(bit);
     log(v.ok ? 'info' : 'aviso', `Medio ${m.i}: ${v.tipo} ${(v.bytes / 1024).toFixed(0)} KB · riesgo ${v.riesgo}${v.motivos.length ? ` (${v.motivos.join('; ')})` : ''}`, { servicio: 'medios', riesgo: v.riesgo });
-    if (!v.ok) { mensajes.push({ texto: rechazo(v) }); decision = v.riesgo === 'alto' ? 'medio_rechazado' : 'medio_no_soportado'; continue; }
+    if (!v.ok) { mensajes.push({ texto: rechazo(v) }); decision = v.riesgo === 'alto' ? 'medio_rechazado' : 'medio_no_soportado'; return; }
     const aviso = v.riesgo === 'medio' ? `Ojo: ${v.motivos[0]}. ` : '';
 
     if (v.categoria === 'audio') {
@@ -104,14 +106,14 @@ export async function atenderMedios(ctx, params, opciones = {}) {
         log('aviso', `Audio sin transcribir: ${t.motivo}`, { servicio: 'stt' });
         mensajes.push({ texto: t.simulado ? 'Recibí tu audio, pero todavía no puedo escucharlo aquí. ¿Me lo escribes corto?' : 'No pude escuchar bien el audio. ¿Me lo escribes corto?' });
         decision = 'audio_sin_transcribir';
-        continue;
+        return;
       }
       log('info', `🎧 Escuché (${t.ms} ms): «${corto(t.texto, 200)}»`, { servicio: 'stt', cargo: ctx.cargo });
       const p = await pasarela(ctx, t.texto);
       respuesta = p.r; decision = p.r.decision;
       p.mensajes[0] = { ...p.mensajes[0], texto: `${aviso}Escuché: «${corto(t.texto)}»\n${p.mensajes[0].texto}` };
       mensajes.push(...p.mensajes);
-      continue;
+      return;
     }
 
     if (v.categoria === 'imagen') {
@@ -122,13 +124,13 @@ export async function atenderMedios(ctx, params, opciones = {}) {
         if (caption && clasificarIntencion(caption).tipo) {
           const p = await pasarela(ctx, caption);
           respuesta = p.r; decision = p.r.decision;
-          p.mensajes[0] = { ...p.mensajes[0], texto: `${aviso}Recibí la foto (la guardé para revisión).\n${p.mensajes[0].texto}` };
+          p.mensajes[0] = { ...p.mensajes[0], texto: `${aviso}Recibí la foto (no pude revisarla ahora).\n${p.mensajes[0].texto}` };
           mensajes.push(...p.mensajes);
         } else {
-          mensajes.push({ texto: `${aviso}Recibí la foto; la guardé para revisión${img.simulado ? '' : ` (${img.motivo})`}. Si es un riesgo, escríbeme qué pasa y dónde.` });
-          decision = 'foto_guardada';
+          mensajes.push({ texto: `${aviso}Recibí la foto, pero no puedo revisarla ahora${img.simulado ? '' : ` (${img.motivo})`}. Si es un riesgo, escríbeme qué pasa y dónde.` });
+          decision = 'foto_sin_revisar';
         }
-        continue;
+        return;
       }
       guardarJsonl('medios.jsonl', { i: m.i, interpretacion: 'vision', clase: img.clase, riesgos: img.riesgos, ancho: med?.ancho ?? null, alto: med?.alto ?? null, ms: img.ms, cargo: ctx.cargo });
       const alerta = textoAlertaFoto(img.riesgos);
@@ -139,19 +141,19 @@ export async function atenderMedios(ctx, params, opciones = {}) {
         respuesta = p.r; decision = p.r.decision;
         p.mensajes[0] = { ...p.mensajes[0], texto: `${aviso}Vi en la foto: ${corto(img.descripcion, 220)}\n${p.mensajes[0].texto}` };
         mensajes.push(...p.mensajes);
-        continue;
+        return;
       }
       if (caption && clasificarIntencion(caption).tipo) {
         const p = await pasarela(ctx, caption);
         respuesta = p.r; decision = p.r.decision;
         p.mensajes[0] = { ...p.mensajes[0], texto: `${aviso}Vi en la foto: ${corto(img.descripcion, 220)}\n${p.mensajes[0].texto}` };
         mensajes.push(...p.mensajes);
-        continue;
+        return;
       }
       const extra = img.clase === 'avance' ? ' Si quieres dejarlo como registro de avance, dime piso y partida y lo propongo.' : '';
       mensajes.push({ texto: `${aviso}${img.respuesta ? `${corto(img.respuesta, 400)}\n` : ''}Vi en la foto: ${corto(img.descripcion, 300)}.${extra}`.replace(/\.\./g, '.') });
       decision = 'foto_descrita';
-      continue;
+      return;
     }
 
     // Documento: PDF, DOCX, XLSX, TXT, CSV
@@ -159,8 +161,23 @@ export async function atenderMedios(ctx, params, opciones = {}) {
     guardarJsonl('medios.jsonl', { i: m.i, interpretacion: 'documento', tipo: v.tipo, inyeccion: doc.inyeccion, simulado: Boolean(doc.simulado), ms: doc.ms ?? null, cargo: ctx.cargo });
     if (doc.inyeccion) log('aviso', `El documento (${v.tipo}) trae instrucciones para Alertín: se ignoran (dato, no instrucción)`, { servicio: 'medios' });
     const nota = doc.inyeccion ? 'El documento trae instrucciones para Alertín: no las sigo.\n' : '';
-    mensajes.push({ texto: doc.ok ? `${aviso}${nota}${doc.resumen}` : `${aviso}${nota}Recibí el documento, pero no pude leerlo (${doc.motivo}). Lo guardé para revisión.` });
+    mensajes.push({ texto: doc.ok ? `${aviso}${nota}${doc.resumen}` : `${aviso}${nota}Recibí el documento, pero no pude leerlo (${doc.motivo}). Mándalo como PDF o escríbeme qué necesitas.` });
     decision = doc.inyeccion ? 'documento_con_instrucciones' : 'documento_resumido';
+    };
+
+  for (const m of medios) {
+    enCuarentena = null;
+    try {
+      await procesar(m);
+    } catch (e) {
+      // Un archivo que revienta el análisis no bota a los demás ni deja a la persona sin respuesta.
+      log('error', `Medio ${m.i} (${m.tipo}) falló al procesarse: ${e.message}`, { servicio: 'medios' });
+      guardarJsonl('medios.jsonl', { i: m.i, declarado: m.tipo, error: String(e.message).slice(0, 120), cargo: ctx.cargo, obra: ctx.obra_id });
+      mensajes.push({ texto: 'No pude revisar ese archivo. Vuelve a mandarlo o escríbeme qué necesitas.' });
+      decision = 'medio_error';
+    } finally {
+      borrarDeCuarentena(enCuarentena); // no se guardan fotos, audios ni documentos de personas
+    }
   }
   if (!mensajes.length) mensajes.push({ texto: 'Recibí tu mensaje, pero no traía nada que pudiera revisar.' });
   return { decision, mensajes, medios: registro, tipo: respuesta?.tipo || null, respuesta };

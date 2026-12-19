@@ -143,6 +143,42 @@ test('DOCX válido pasa; con macros, APK, rutas raras, cifrado o zip bomb: recha
   }
 });
 
+test('revisión de la auditoría: sin congelar el servidor, sin políglotas, sin GPS tras EOI, sin reventar con entidades', () => {
+  // Regex con retroceso: un PDF o DOCX de pocos bytes congelaba el event loop (7 s con 273 B).
+  const lento = Buffer.from(`%PDF-1.4\n1 0 obj << /Type /Page >> endobj\n2 0 obj << /Length 1 >>\nstream\nBT ${'(\\a'.repeat(40000)} ET\nendstream\n%%EOF\n`, 'latin1');
+  let t0 = performance.now(); S.textoPdf(lento); assert.ok(performance.now() - t0 < 500, 'textoPdf lineal');
+  const dx = docx(`${'<w:t '.repeat(40000)}`);
+  t0 = performance.now(); S.textoOffice(dx, 'docx'); assert.ok(performance.now() - t0 < 500, 'textoOffice acotado');
+  // Entidad inválida: no lanza.
+  assert.match(S.textoOffice(docx('hola &#99999999;'), 'docx'), /hola \ufffd/);
+  // Políglota zip con «%PDF-» adentro: manda el zip.
+  const poli = zip([['AndroidManifest.xml', '%PDF-1.4'], ['classes.dex', 'x']]);
+  assert.equal(S.analizarMedio(poli, { contentType: 'application/pdf' }).ok, false);
+  // «%PDF-» que no está al inicio: no es PDF.
+  assert.notEqual(S.detectarTipo(Buffer.from('basura que no es pdf %PDF-1.4 ...')).tipo, 'pdf');
+  // JPEG con otra imagen (y su EXIF/GPS) pegada después del EOI: se corta en el EOI.
+  const pegada = Buffer.concat([jpeg(), Buffer.from([0xff, 0xd8, 0xff, 0xe1, 0, 16]), Buffer.from('Exif\0\0GPSLAT12'), Buffer.from([0xff, 0xd9])]);
+  assert.ok(!S.limpiarJpeg(pegada).includes(Buffer.from('GPSLAT')));
+  // ObjStm con filtros que no se pueden inflar: riesgo alto (podría esconder JavaScript).
+  const objstm = pdf('x', { comprimir: false, extra: '' }).toString('latin1').replace('<< /Length', '<< /Type /ObjStm /Filter [/ASCIIHexDecode /FlateDecode] /Length');
+  assert.equal(S.analizarMedio(Buffer.from(objstm, 'latin1')).riesgo, 'alto');
+  // DOCX con plantilla remota (TargetMode External): rechazo.
+  const remoto = docx('ok', [['word/_rels/settings.xml.rels', '<Relationship Type="http://x/attachedTemplate" Target="http://x/t.dotm" TargetMode="External"/>']]);
+  assert.equal(S.analizarMedio(remoto).ok, false);
+});
+
+test('PDF con imágenes rasterizadas grandes (planos): sin falsos positivos por bytes al azar', () => {
+  for (let k = 0; k < 10; k++) {
+    const raster = zlib.deflateSync(Buffer.from(Array.from({ length: 3 * 1024 * 1024 }, () => (Math.random() * 256) | 0)));
+    const b = Buffer.concat([
+      Buffer.from('%PDF-1.4\n1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj\n2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj\n3 0 obj << /Type /Page /Parent 2 0 R >> endobj\n4 0 obj << /Type /XObject /Subtype /Image /Width 1024 /Height 1024 /Filter /FlateDecode /Length ' + raster.length + ' >>\nstream\n', 'latin1'),
+      raster, Buffer.from('\nendstream\nendobj\n%%EOF\n', 'latin1'),
+    ]);
+    const v = S.analizarMedio(b, { contentType: 'application/pdf' });
+    assert.equal(v.riesgo, 'bajo', v.motivos.join());
+  }
+});
+
 test('tipo declarado que no calza con el real: riesgo medio, se procesa por el real', () => {
   const v = S.analizarMedio(png(), { contentType: 'audio/ogg' });
   assert.equal(v.ok, true); assert.equal(v.categoria, 'imagen'); assert.equal(v.riesgo, 'medio');
@@ -202,6 +238,12 @@ test('descarga: redirección a un host no permitido, http, otra cuenta o URL ini
   await assert.rejects(descargarMedio('https://api.twilio.com/2010-04-01/Accounts/ACotra/Messages/MM1/Media/ME1', { fetchImpl: fetchTwilio(ogg()) }), /cuenta/);
   await assert.rejects(descargarMedio('https://169.254.169.254/latest/meta-data', { fetchImpl: fetchTwilio(ogg()) }), /host no permitido/);
   assert.equal(hostPermitido('media.twiliocdn.com'), true);
+  // Cuentas sin autenticación de media: solo el bucket de Twilio y solo la carpeta de nuestra cuenta.
+  const d = await descargarMedio(URL_MEDIO, { guardar: false, fetchImpl: fetchTwilio(ogg(), { destino: 'https://s3-external-1.amazonaws.com/media.twiliocdn.com/ACprueba0000/abc' }) });
+  assert.equal(d.bytes, ogg().length);
+  await assert.rejects(descargarMedio(URL_MEDIO, { fetchImpl: fetchTwilio(ogg(), { destino: 'https://s3-external-1.amazonaws.com/otro-bucket/ACprueba0000/abc' }) }), /host no permitido/);
+  await assert.rejects(descargarMedio(URL_MEDIO, { fetchImpl: fetchTwilio(ogg(), { destino: 'https://s3-external-1.amazonaws.com/media.twiliocdn.com/ACotra/abc' }) }), /host no permitido/);
+  await assert.rejects(descargarMedio(URL_MEDIO, { fetchImpl: fetchTwilio(ogg(), { destino: 'https://s3-external-1.amazonaws.com/media.twiliocdn.com/ACprueba0000/../../otro/x' }) }), /host no permitido/);
   assert.equal(hostPermitido('twiliocdn.com'), false);
   assert.equal(hostPermitido('eviltwiliocdn.com'), false);
 });
@@ -305,7 +347,7 @@ test('foto cuyo texto trae órdenes: lo que el modelo invente fuera de la lista 
 
 test('foto sin API key: respuesta honesta y, si escribieron algo útil, eso pasa por la pasarela', async () => {
   const a = await atenderEntrante(params('image/jpeg'), { fetchImpl: fetchTwilio(jpeg(), { tipo: 'image/jpeg' }) });
-  assert.equal(a.decision, 'foto_guardada'); assert.match(a.mensajes[0].texto, /guardé para revisión/);
+  assert.equal(a.decision, 'foto_sin_revisar'); assert.match(a.mensajes[0].texto, /no puedo revisarla ahora/);
   const b = await atenderEntrante(params('image/jpeg', { Body: 'hay un maestro sin arnés en el piso 5' }), { fetchImpl: fetchTwilio(jpeg(), { tipo: 'image/jpeg' }) });
   assert.equal(b.respuesta.tipo, 'seguridad');
 });
@@ -368,6 +410,7 @@ test('webhook con audio: acuse inmediato en TwiML y la respuesta sale después (
     if (u.startsWith('https://api.elevenlabs.io/')) return sttFalso('mándame la planta del subterráneo menos uno')(u, init);
     return fetchTwilio(ogg())(u, init);
   };
+  fs.rmSync(path.join(SALIDA, 'medios', 'cuarentena'), { recursive: true, force: true }); // lo que dejaron las pruebas de descarga directa
   try {
     const srv = crearServidor().listen(0); await new Promise((ok) => srv.once('listening', ok));
     const p = params('audio/ogg', { From: 'whatsapp:+56955556666' });
@@ -380,6 +423,11 @@ test('webhook con audio: acuse inmediato en TwiML y la respuesta sale después (
     await Promise.all([...tardios]);
     srv.close();
     const wa = fs.readFileSync(path.join(SALIDA, 'whatsapp.jsonl'), 'utf8');
-    assert.match(wa, /"modo":"tardio_simulado".*Escuché: «mándame la planta del subterráneo menos uno».*S01-revR03\.png/);
+    assert.match(wa, /"modo":"tardio_simulado".*"caracteres":\d+.*S01-revR03\.png/);
+    assert.doesNotMatch(wa.split('\n').filter((l) => l.includes('tardio_simulado')).join(), /Escuché/, 'la transcripción no se escribe a disco');
+    const { historial } = await import('../src/bitacora.mjs');
+    assert.ok(historial().some((e) => /WhatsApp tardío \(simulado\).*Escuché: «mándame la planta/.test(e.texto)), 'el panel sí la ve (en memoria)');
+    const cuarentena = path.join(SALIDA, 'medios', 'cuarentena');
+    assert.deepEqual(fs.existsSync(cuarentena) ? fs.readdirSync(cuarentena) : [], [], 'la cuarentena queda vacía al terminar');
   } finally { globalThis.fetch = original; }
 });

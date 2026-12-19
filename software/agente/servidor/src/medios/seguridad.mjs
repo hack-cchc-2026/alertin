@@ -53,11 +53,10 @@ export function detectarTipo(b) {
   if (empieza(b, [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])) return { tipo: 'png', mime: 'image/png', categoria: 'imagen' };
   if (ascii(b, 0, 4) === 'RIFF' && ascii(b, 8, 12) === 'WEBP') return { tipo: 'webp', mime: 'image/webp', categoria: 'imagen' };
   if (ascii(b, 0, 3) === 'GIF') return { tipo: 'desconocido', motivo: 'GIF no está en la lista permitida' };
-  // PDF: la cabecera puede venir hasta en el primer KB
-  const cab = ascii(b, 0, Math.min(1024, b.length));
-  if (cab.includes('%PDF-')) return { tipo: 'pdf', mime: 'application/pdf', categoria: 'pdf' };
-  // ZIP (DOCX, XLSX… y también APK, JAR): el contenido lo decide analizarZip
+  // ZIP (DOCX, XLSX… y también APK, JAR): el contenido lo decide analizarZip. Va antes que PDF (políglotas).
   if (empieza(b, [0x50, 0x4b, 0x03, 0x04]) || empieza(b, [0x50, 0x4b, 0x05, 0x06])) return { tipo: 'zip', mime: 'application/zip', categoria: 'zip' };
+  // PDF: «%PDF-» al inicio (solo se toleran un BOM y espacios antes)
+  if (/^(\xEF\xBB\xBF)?[\t\n\r ]{0,16}%PDF-/.test(ascii(b, 0, Math.min(40, b.length)))) return { tipo: 'pdf', mime: 'application/pdf', categoria: 'pdf' };
   if (empieza(b, [0x1f, 0x8b])) return { tipo: 'desconocido', motivo: 'archivo comprimido gzip' };
   if (empieza(b, [0x52, 0x61, 0x72, 0x21])) return { tipo: 'desconocido', motivo: 'archivo comprimido RAR' };
   if (empieza(b, [0x37, 0x7a, 0xbc, 0xaf])) return { tipo: 'desconocido', motivo: 'archivo comprimido 7z' };
@@ -90,68 +89,134 @@ const SENALES_PDF = [
   { re: /\/AA\b/, riesgo: 'medio', motivo: 'PDF con acciones automáticas (/AA)' },
 ];
 
-/** Streams FlateDecode del PDF, inflados con tope total (anti bomba). → { streams: Buffer[], truncado } */
+/** ¿Parece texto (operadores PDF, objetos)? Los streams binarios (fuentes, perfiles ICC) no se revisan por firmas: dan falsos positivos. */
+const pareceTextoPdf = (b) => {
+  const m = b.subarray(0, 4096);
+  if (!m.length) return false;
+  let ok = 0;
+  for (const x of m) if ((x >= 0x20 && x < 0x7f) || x === 0x0a || x === 0x0d || x === 0x09) ok++;
+  return ok / m.length > 0.85;
+};
+const MAX_STREAM = 8 * 1024 * 1024;
+const RAZON_BOMBA = 100; // un stream que pasa el tope de 8 MB inflándose más de 100 veces (texto e imágenes normales: menos de 20)
+const FILTROS_IMAGEN = /\/(DCTDecode|JPXDecode|CCITTFaxDecode|JBIG2Decode|DCT|CCF)\b/;
+
+/** Diccionario del stream: desde el último «obj» antes de «stream» (no el último «<<», que puede ser uno anidado). */
+function diccionarioDe(s, inicioStream) {
+  const desde = Math.max(0, inicioStream - 4096);
+  const trozo = s.slice(desde, inicioStream);
+  const k = trozo.lastIndexOf(' obj');
+  return k >= 0 ? trozo.slice(k) : trozo;
+}
+
+/**
+ * Recorre los streams del PDF. Infla solo los FlateDecode que no son imágenes, con tope por stream y total.
+ * → { streams: Buffer[] (inflados que parecen texto), estructura: string (el PDF sin los cuerpos de los streams),
+ *     motivos: [{riesgo, motivo}] }
+ */
 export function streamsPdf(b, maxTotal = MAX_DESCOMPRIMIDO) {
   const s = b.toString('latin1');
   const streams = [];
-  let total = 0, truncado = false, i = 0;
+  const motivos = [];
+  const estructura = [];
+  let total = 0, cursor = 0, n = 0, sinRevisar = 0;
   const re = /stream\r?\n/g;
   let m;
-  while ((m = re.exec(s)) && streams.length < 5000) {
+  while ((m = re.exec(s))) {
+    if (++n > 20_000) { motivos.push({ riesgo: 'alto', motivo: 'PDF con demasiados streams' }); break; }
     const ini = m.index + m[0].length;
     const fin = s.indexOf('endstream', ini);
     if (fin < 0) break;
-    const dicc = s.slice(Math.max(0, m.index - 400), m.index);
+    estructura.push(s.slice(cursor, ini));
+    cursor = fin;
     re.lastIndex = fin + 9;
-    if (!/\/FlateDecode/.test(dicc.slice(dicc.lastIndexOf('<<')))) continue;
-    const resto = maxTotal - total;
-    if (resto <= 0) { truncado = true; break; }
-    try {
-      const raw = b.subarray(ini, fin);
-      const out = zlib.inflateSync(raw, { maxOutputLength: Math.min(resto, 8 * 1024 * 1024), finishFlush: zlib.constants.Z_SYNC_FLUSH });
-      total += out.length; streams.push(out);
-    } catch (e) {
-      if (/maxOutputLength|buffer/i.test(e.message)) { truncado = true; break; }
-      // stream corrupto: se ignora (el PDF igual puede ser legible)
+    const dicc = diccionarioDe(s, m.index);
+    const esObjStm = /\/Type\s*\/ObjStm\b/.test(dicc);
+    if (/\/Subtype\s*\/Image\b/.test(dicc) || FILTROS_IMAGEN.test(dicc)) continue;
+    const filtro = (dicc.match(/\/Filter\s*(\[[^\]]{0,200}\]|\/[A-Za-z0-9]+)/) || [])[1] || '';
+    const soloFlate = /^(\/FlateDecode|\[\s*\/FlateDecode\s*\]|\/Fl|\[\s*\/Fl\s*\])$/.test(filtro.trim());
+    const raw = b.subarray(ini, fin);
+    if (!filtro) { if (pareceTextoPdf(raw)) streams.push(raw); continue; }
+    if (!soloFlate) {
+      if (esObjStm) motivos.push({ riesgo: 'alto', motivo: 'PDF con objetos escondidos tras filtros que no se pueden revisar' });
+      continue;
     }
-    i++;
+    const resto = maxTotal - total;
+    if (resto <= 0) { motivos.push({ riesgo: 'medio', motivo: 'PDF muy grande: no se revisó completo' }); break; }
+    try {
+      const out = zlib.inflateSync(raw, { maxOutputLength: Math.min(resto, MAX_STREAM), finishFlush: zlib.constants.Z_SYNC_FLUSH });
+      total += out.length;
+      if (pareceTextoPdf(out)) streams.push(out);
+    } catch (e) {
+      if (/maxOutputLength|buffer|larger than/i.test(e.message)) {
+        const tope = Math.min(resto, MAX_STREAM);
+        if (tope / Math.max(1, raw.length) > RAZON_BOMBA) motivos.push({ riesgo: 'alto', motivo: 'PDF con streams que se descomprimen demasiado (posible bomba)' });
+        else if (esObjStm) motivos.push({ riesgo: 'alto', motivo: 'PDF con objetos escondidos en un stream demasiado grande' });
+        else sinRevisar++;
+      } else if (esObjStm) motivos.push({ riesgo: 'alto', motivo: 'PDF con objetos escondidos en un stream que no se pudo leer' });
+      // otro stream corrupto: se ignora (el PDF igual puede ser legible)
+    }
   }
-  return { streams, truncado };
+  estructura.push(s.slice(cursor));
+  if (sinRevisar) motivos.push({ riesgo: 'medio', motivo: `PDF con ${sinRevisar} stream(s) muy grande(s) sin revisar` });
+  return { streams, estructura: estructura.join(''), motivos };
 }
 
 export function analizarPdf(b) {
   const motivos = [];
   let riesgo = 'bajo';
   const subir = (r) => { if (r === 'alto' || (r === 'medio' && riesgo === 'bajo')) riesgo = r; };
-  const texto = desofuscar(b.toString('latin1'));
-  const { streams, truncado } = streamsPdf(b);
-  const dentro = desofuscar(streams.map((x) => x.toString('latin1')).join('\n'));
+  const st = streamsPdf(b);
+  // Firmas solo en la estructura (sin los bytes comprimidos) y en los streams inflados que son texto.
+  const texto = desofuscar(st.estructura);
+  const dentro = desofuscar(st.streams.map((x) => x.toString('latin1')).join('\n'));
   for (const sx of SENALES_PDF) {
     if (sx.re.test(texto) || sx.re.test(dentro)) { motivos.push(sx.motivo); subir(sx.riesgo); }
   }
-  if (truncado) { motivos.push('PDF con streams que se descomprimen demasiado (posible bomba)'); subir('alto'); }
+  for (const x of st.motivos) if (!motivos.includes(x.motivo)) { motivos.push(x.motivo); subir(x.riesgo); }
   if (!/%%EOF\s*$/.test(texto.slice(-2048))) { motivos.push('PDF sin cierre %%EOF (posible archivo truncado o corrupto)'); subir('medio'); }
   if (!/\/Type\s*\/Page\b/.test(texto) && !/\/Type\s*\/Page\b/.test(dentro)) { motivos.push('PDF sin páginas reconocibles'); subir('medio'); }
-  return { riesgo, motivos, streams };
+  return { riesgo, motivos, streams: st.streams };
 }
 
-/** Texto aproximado de un PDF simple (operadores Tj/TJ). Sirve para el modo sin modelo; no reemplaza a Claude. */
+/**
+ * Texto aproximado de un PDF simple: cadenas (…) dentro de bloques BT…ET. Lector lineal (sin regex con retroceso:
+ * un PDF de pocos bytes no puede congelar el servidor). Sirve para el modo sin modelo; no reemplaza a Claude.
+ */
 export function textoPdf(b, streams = streamsPdf(b).streams, max = 4000) {
-  const partes = [];
-  const lit = (s) => s.replace(/\\([nrtbf()\\]|\d{1,3})/g, (_, c) => ({ n: '\n', r: '', t: ' ', b: '', f: '', '(': '(', ')': ')', '\\': '\\' }[c] ?? String.fromCharCode(parseInt(c, 8))));
+  const ESC = { n: '\n', r: '', t: ' ', b: '', f: '', '(': '(', ')': ')', '\\': '\\' };
+  const lineas = [];
+  let largo = 0;
   for (const st of streams) {
-    const s = st.toString('latin1');
-    if (!/\bBT\b/.test(s)) continue;
-    for (const bloque of s.split(/\bET\b/)) {
-      const linea = [];
-      for (const m of bloque.matchAll(/\((?:\\.|[^\\)])*\)\s*Tj|\[(?:[^\]]*)\]\s*TJ|\((?:\\.|[^\\)])*\)\s*['"]/g)) {
-        for (const l of m[0].matchAll(/\(((?:\\.|[^\\)])*)\)/g)) linea.push(lit(l[1]));
+    const s = st.subarray(0, 512 * 1024).toString('latin1');
+    let enBT = false, linea = '';
+    for (let i = 0; i < s.length && largo < max; i++) {
+      const c = s[i];
+      if (c === '(' && enBT) {
+        let prof = 1, cad = '', j = i + 1;
+        for (; j < s.length && prof > 0 && cad.length < 2000; j++) {
+          const d = s[j];
+          if (d === '\\') {
+            const e = s[j + 1] || '';
+            if (/[0-7]/.test(e)) { const oct = /^[0-7]{1,3}/.exec(s.slice(j + 1, j + 4))[0]; cad += String.fromCharCode(parseInt(oct, 8) & 0xff); j += oct.length; }
+            else { cad += ESC[e] ?? e; j++; }
+          } else if (d === '(') { prof++; cad += d; }
+          else if (d === ')') { prof--; if (prof) cad += d; }
+          else cad += d;
+        }
+        linea += cad; i = j - 1;
+        continue;
       }
-      if (linea.length) partes.push(linea.join(''));
-      if (partes.join('\n').length > max) break;
+      if ((c === 'B' || c === 'E') && s[i + 1] === 'T' && /[\s\]>)]|^$/.test(s[i - 1] || '') && /[\s[(<]|^$/.test(s[i + 2] || '')) {
+        if (c === 'B') enBT = true;
+        else { enBT = false; if (linea.trim()) { lineas.push(linea); largo += linea.length + 1; } linea = ''; }
+        i++;
+      }
     }
+    if (linea.trim()) { lineas.push(linea); largo += linea.length + 1; }
+    if (largo >= max) break;
   }
-  return partes.join('\n').replace(/[^\S\n]+/g, ' ').trim().slice(0, max);
+  return lineas.join('\n').replace(/[^\S\n]+/g, ' ').trim().slice(0, max);
 }
 
 // ───────── ZIP (DOCX/XLSX) ─────────
@@ -193,6 +258,8 @@ export function leerEntradaZip(b, e, max = 8 * 1024 * 1024) {
   try { return zlib.inflateRawSync(raw, { maxOutputLength: max }); } catch { return null; }
 }
 
+const nombreSeguro = (n) => String(n).replace(/[^\p{L}\p{N}._\/ -]/gu, '?').slice(0, 60);
+
 export function analizarZip(b) {
   const z = leerZip(b);
   if (!z.ok) return { tipo: 'zip', riesgo: 'alto', motivos: [z.motivo] };
@@ -206,11 +273,16 @@ export function analizarZip(b) {
   if (nombres.some((n) => /\.(exe|dll|scr|bat|cmd|ps1|vbs|js|jar|apk|msi|sh|com|lnk|hta)$/i.test(n))) alto('zip con ejecutables o scripts adentro');
   if (nombres.some((n) => n.startsWith('/') || n.includes('\\') || /(^|\/)\.\.(\/|$)/.test(n) || /^[a-z]:/i.test(n) || /[\x00-\x1f]/.test(n))) alto('zip con rutas raras (absolutas o con ..)');
   if (z.entradas.some((e) => e.flags & 0x1)) alto('documento protegido con contraseña');
+  const ct = (() => { const e = z.entradas.find((x) => x.nombre === '[Content_Types].xml'); return e ? leerEntradaZip(b, e, 256 * 1024)?.toString('utf8') || '' : ''; })();
+  if (/macroEnabled|vbaProject/i.test(ct)) alto('documento con macros habilitadas');
+  const rels = z.entradas.filter((e) => /\.rels$/i.test(e.nombre)).slice(0, 50).map((e) => leerEntradaZip(b, e, 256 * 1024)?.toString('utf8') || '').join('\n');
+  if (/TargetMode\s*=\s*["']External["']/i.test(rels) && /(attachedTemplate|oleObject|frame|subDocument)/i.test(rels)) alto('documento que carga plantillas u objetos desde internet');
+  else if (/TargetMode\s*=\s*["']External["']/i.test(rels)) { motivos.push('documento con enlaces externos'); if (riesgo === 'bajo') riesgo = 'medio'; }
   if (nombres.some((n) => /(^|\/)(oleObject\d*\.bin|activeX)/i.test(n))) { motivos.push('documento con objetos incrustados (OLE/ActiveX)'); if (riesgo === 'bajo') riesgo = 'medio'; }
   let total = 0;
   for (const e of z.entradas) {
     total += e.descomp;
-    if (e.comp > 0 && e.descomp / e.comp > MAX_RAZON_ZIP && e.descomp > 1024 * 1024) { alto(`posible zip bomb (${e.nombre} se infla ${Math.round(e.descomp / e.comp)} veces)`); break; }
+    if (e.comp > 0 && e.descomp / e.comp > MAX_RAZON_ZIP && e.descomp > 1024 * 1024) { alto(`posible zip bomb (${nombreSeguro(e.nombre)} se infla ${Math.round(e.descomp / e.comp)} veces)`); break; }
   }
   if (total > MAX_DESCOMPRIMIDO) alto('zip que descomprimido pesa demasiado (posible bomba)');
   let tipo = 'zip';
@@ -220,18 +292,20 @@ export function analizarZip(b) {
   return { tipo, riesgo, motivos, entradas: z.entradas };
 }
 
-const desXml = (s) => s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(Number(d))).replace(/&amp;/g, '&');
+const punto = (n) => (Number.isInteger(n) && n > 0 && n <= 0x10ffff ? String.fromCodePoint(n) : '\ufffd');
+const desXml = (s) => s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&#(\d{1,8});/g, (_, d) => punto(Number(d))).replace(/&#x([0-9a-fA-F]{1,6});/g, (_, h) => punto(parseInt(h, 16))).replace(/&amp;/g, '&');
 
 /** Texto de un DOCX (w:t por párrafo) o XLSX (sharedStrings + inline). Sin dependencias. */
 export function textoOffice(b, tipo, entradas = leerZip(b).entradas || [], max = 8000) {
-  const leer = (n) => { const e = entradas.find((x) => x.nombre === n); return e ? leerEntradaZip(b, e)?.toString('utf8') || '' : ''; };
+  // XML acotado a 2 MB y regex con cuantificadores acotados: lineales, sin retroceso explosivo.
+  const leer = (n) => { const e = entradas.find((x) => x.nombre === n); return e ? leerEntradaZip(b, e, 2 * 1024 * 1024)?.toString('utf8') || '' : ''; };
   if (tipo === 'docx') {
     const xml = leer('word/document.xml');
-    return xml.split(/<\/w:p>/).map((p) => desXml([...p.matchAll(/<w:t(?:\s[^>]*)?>([^<]*)<\/w:t>/g)].map((m) => m[1]).join(''))).filter(Boolean).join('\n').slice(0, max);
+    return xml.split(/<\/w:p>/).map((p) => desXml([...p.matchAll(/<w:t(?:\s[^<>]{0,300})?>([^<]{0,5000})<\/w:t>/g)].map((m) => m[1]).join(''))).filter(Boolean).join('\n').slice(0, max);
   }
   if (tipo === 'xlsx') {
     const ss = leer('xl/sharedStrings.xml');
-    return [...ss.matchAll(/<t(?:\s[^>]*)?>([^<]*)<\/t>/g)].map((m) => desXml(m[1])).filter(Boolean).join(' · ').slice(0, max);
+    return [...ss.matchAll(/<t(?:\s[^<>]{0,300})?>([^<]{0,5000})<\/t>/g)].map((m) => desXml(m[1])).filter(Boolean).join(' · ').slice(0, max);
   }
   return '';
 }
@@ -304,7 +378,18 @@ export function limpiarJpeg(b) {
     if (b[p] !== 0xff) return null;
     const m = b[p + 1];
     if (m === 0xd9) { partes.push(b.subarray(p, p + 2)); return Buffer.concat(partes); }
-    if (m === 0xda) { partes.push(b.subarray(p)); return Buffer.concat(partes); } // SOS: el resto son datos
+    if (m === 0xda) {
+      // SOS: datos de entropía hasta el primer EOI real (FF seguido de algo que no es 00, RSTn ni relleno FF).
+      // Lo que viene después del EOI (otra imagen MPF con su propio EXIF/GPS) se descarta.
+      for (let q = p + 2; q + 1 < b.length; q++) {
+        if (b[q] !== 0xff) continue;
+        const x = b[q + 1];
+        if (x === 0x00 || x === 0xff || (x >= 0xd0 && x <= 0xd7)) continue;
+        if (x === 0xd9) { partes.push(b.subarray(p, q + 2)); return Buffer.concat(partes); }
+        if (x === 0xda || (x >= 0xc0 && x <= 0xfe)) continue; // JPEG progresivo: más segmentos dentro del scan
+      }
+      partes.push(b.subarray(p)); return Buffer.concat(partes);
+    }
     if (m === 0x01 || (m >= 0xd0 && m <= 0xd7)) { partes.push(b.subarray(p, p + 2)); p += 2; continue; }
     const len = b.readUInt16BE(p + 2);
     if (len < 2 || p + 2 + len > b.length) return null;

@@ -84,7 +84,8 @@ export async function atenderEntrante(params, opciones = {}) {
 /** Mensaje que sale después del webhook (por la API de Twilio). Simulado si WhatsApp no está en modo real. */
 export async function enviarTardio(to, m) {
   if (cfg.modo('whatsapp') !== 'real') {
-    guardarJsonl('whatsapp.jsonl', { herramienta: 'whatsapp.enviar', modo: 'tardio_simulado', para: enmascarar(to), texto: m.texto, media: m.media || null });
+    // A disco va solo el largo: el texto puede traer la transcripción o el resumen de un documento de la persona.
+    guardarJsonl('whatsapp.jsonl', { herramienta: 'whatsapp.enviar', modo: 'tardio_simulado', para: enmascarar(to), caracteres: String(m.texto || '').length, media: m.media || null });
     log('accion', `WhatsApp tardío (simulado) a ${enmascarar(to)}: «${m.texto}»`, { servicio: 'whatsapp', modo: 'simulado' });
     return { ok: true, simulado: true };
   }
@@ -92,18 +93,27 @@ export async function enviarTardio(to, m) {
   catch (e) { log('error', `WhatsApp tardío falló: ${e.message}`, { servicio: 'whatsapp' }); return { ok: false }; }
 }
 
+/** Plazo total de la vía tardía (descarga + revisión + modelo): pasado esto se avisa y no se espera más. */
+export const PLAZO_TARDIO_MS = 60_000;
+
 async function despacharTardio(to, trabajo) {
-  const fin = await trabajo.catch((e) => {
+  const plazo = new Promise((ok) => setTimeout(() => ok({ mensajes: [{ texto: 'Me está costando revisar esto. Escríbeme corto qué necesitas y te respondo al tiro.' }], plazo: true }), PLAZO_TARDIO_MS).unref());
+  const fin = await Promise.race([trabajo, plazo]).catch((e) => {
     log('error', `WhatsApp entrante falló: ${e.message}`, { servicio: 'whatsapp' });
     return { mensajes: [{ texto: 'No alcancé a responder. Vuelve a escribirme.' }], error: e.message };
   });
+  if (fin.plazo) log('aviso', `La respuesta tardía pasó de ${PLAZO_TARDIO_MS / 1000} s: se avisó a la persona`, { servicio: 'whatsapp' });
   for (const m of fin.mensajes) await enviarTardio(to, m);
   return fin;
 }
 
 /** Trabajos tardíos en curso (para pruebas y para no perderlos de vista). */
 export const tardios = new Set();
-const seguir = (p) => { tardios.add(p); p.finally(() => tardios.delete(p)); return p; };
+const seguir = (p) => {
+  const q = p.catch((e) => log('error', `Respuesta tardía falló: ${e.message}`, { servicio: 'whatsapp' }));
+  tardios.add(q); q.finally(() => tardios.delete(q));
+  return q;
+};
 
 export async function rutaEntrante(req, res) {
   const params = await leerFormulario(req);
