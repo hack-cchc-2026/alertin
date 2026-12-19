@@ -47,7 +47,7 @@ export function mensajesDe(r, salientes) {
 }
 
 /** Lógica sin HTTP (para pruebas): From + Body → { ctx?, mensajes[], decision }. */
-export async function atenderEntrante({ From, Body }) {
+export async function atenderEntrante({ From, Body, MessageSid }) {
   const quien = resolverTelefono(From);
   const texto = String(Body || '').slice(0, 1000).trim();
   if (!quien.ok) {
@@ -59,7 +59,7 @@ export async function atenderEntrante({ From, Body }) {
   log('info', `📲 WhatsApp de ${ctx.nombre} (${ctx.cargo_nombre}, ${ctx.obra_nombre}): «${texto}»`, { servicio: 'whatsapp', cargo: ctx.cargo });
   if (!texto) return { ctx, decision: 'aclarar', mensajes: [{ texto: 'Escríbeme qué necesitas: plano, bodega, aviso o reporte de seguridad.' }] };
   const store = { para: ctx.telefono, salientes: [] };
-  const r = await respuestaEntrante.run(store, () => responder(ctx, texto, { canal: 'whatsapp' }));
+  const r = await respuestaEntrante.run(store, () => responder(ctx, texto, { canal: 'whatsapp', idEvento: MessageSid }));
   guardarJsonl('whatsapp-entrante.jsonl', { de: enmascarar(From), acreditado: true, cargo: ctx.cargo, obra: ctx.obra_id, tipo: r.tipo, decision: r.decision, ms: r.ms });
   return { ctx, decision: r.decision, respuesta: r, mensajes: mensajesDe(r, store.salientes) };
 }

@@ -3,11 +3,17 @@
 //   reglas (default): palabras clave, determinista, sin red. La demo nunca depende del modelo.
 //   claude: tool use con SOLO las herramientas que la pasarela permite al cargo. Timeout 4 s → cae a reglas.
 // La voz siempre la arma el código desde el resultado de la herramienta: ≤15 palabras, con fuente, sin montos.
-import { clasificarIntencion, clasificarGravedad, extraerLugar } from './clasificar.mjs';
+import { clasificarIntencion, clasificarGravedad, extraerLugar, normalizar } from './clasificar.mjs';
 import { decidir, herramientasPermitidas, administradorDeObra } from './pasarela.mjs';
 import { planosBuscar, costosConsultar, bodegaConsultar } from './herramientas/lectura.mjs';
 import { whatsappEnviar } from './herramientas/whatsapp.mjs';
-import { correoBorrador } from './herramientas/correo.mjs';
+import { correoBorrador, correoContacto } from './herramientas/correo.mjs';
+import { bimLamina, bimAnotar, bimResumen, claveIdempotencia } from './conectores/bim.mjs';
+import { driveBuscar } from './conectores/drive.mjs';
+import { recordarLamina, ultimaLamina, clavePersona } from './conectores/memoria.mjs';
+import { anotarLocal, grillaDeSvg, grillaListas, ejeExiste, svgLamina } from './conectores/anotacion-local.mjs';
+import fs from 'node:fs';
+import { datos } from './datos.mjs';
 import { llamadaHacer } from './herramientas/llamada.mjs';
 import { cfg, MODELO_CLAUDE, PRECIO_MTOK, TIMEOUT_MODELO_MS } from './config.mjs';
 import { log, guardarJsonl, hora } from './bitacora.mjs';
@@ -29,6 +35,10 @@ const HERRAMIENTAS_CLAUDE = {
   'correo.borrador': { tipo: 'aviso_proveedor', name: 'correo_borrador', description: 'Deja un BORRADOR de correo formal a un proveedor (no lo envía). Usar para avisos formales: atrasos de despacho, facturas, reclamos.', input_schema: { type: 'object', additionalProperties: false, properties: { hora: { type: ['string', 'null'], description: 'HH:MM si la mencionan' } }, required: ['hora'] } },
   'llamada.hacer': { tipo: 'seguridad', name: 'alerta_seguridad', description: 'Riesgo para personas (sin casco, carga suspendida, fumando, caída, sin arnés, herido, viento). Llama al administrador de obra.', input_schema: { type: 'object', additionalProperties: false, properties: { lugar: { type: ['string', 'null'] } }, required: ['lugar'] } },
   'costos.consultar': { tipo: 'costo_directo', name: 'costos_consultar', description: 'Costo o presupuesto de una partida. El monto solo sale por WhatsApp.', input_schema: { type: 'object', additionalProperties: false, properties: { partida: { type: ['string', 'null'], description: 'enfierradura, moldaje, hormigonado o cemento' }, piso: { type: ['integer', 'null'] } }, required: ['partida', 'piso'] } },
+  'bim.anotar': { tipo: 'anotacion_plano', name: 'plano_anotar', description: 'PROPONE una anotación en el cruce de dos ejes de una lámina (queda pendiente de validar y genera una nueva revisión). Usar cuando piden anotar, marcar o dejar una nota en el plano en un eje.', input_schema: { type: 'object', additionalProperties: false, properties: { lamina: { type: ['string', 'null'], description: 'Código de lámina si lo dijeron (S01, E-08); si no, null y se usa la última enviada' }, eje_letra: { type: ['string', 'null'], description: 'Eje con letra, p. ej. C' }, eje_numero: { type: ['string', 'null'], description: 'Eje con número, p. ej. 4' }, texto: { type: ['string', 'null'], description: 'Texto de la anotación, tal como lo pidieron' } }, required: ['lamina', 'eje_letra', 'eje_numero', 'texto'] } },
+  'drive.buscar': { tipo: 'documentos_obra', name: 'documentos_buscar', description: 'Busca en la carpeta de documentos de la obra (actas de reunión, especificaciones técnicas, procedimientos) y responde con la fuente. Solo lectura.', input_schema: { type: 'object', additionalProperties: false, properties: { pregunta: { type: 'string', description: 'Lo que hay que buscar, en pocas palabras' } }, required: ['pregunta'] } },
+  'correo.contacto': { tipo: 'correo_contacto', name: 'correo_contacto', description: 'Deja un BORRADOR de correo formal a una persona del directorio de la obra (contratista, ITO). No lo envía. Usar cuando piden preparar o redactar un correo a alguien con nombre.', input_schema: { type: 'object', additionalProperties: false, properties: { nombre: { type: ['string', 'null'], description: 'A quién va' } }, required: ['nombre'] } },
+  'bim.resumen': { tipo: 'avance_fisico', name: 'obra_resumen', description: 'Resumen del estado y avance de la obra, sin montos.', input_schema: { type: 'object', additionalProperties: false, properties: { piso: { type: ['integer', 'null'] } }, required: ['piso'] } },
   'bodega.consultar': { tipo: 'bodega', name: 'bodega_consultar', description: 'Stock de un material en bodega (sin precios).', input_schema: { type: 'object', additionalProperties: false, properties: { material: { type: ['string', 'null'], description: 'cemento, aditivo, ceramica, separador o fierro' } }, required: ['material'] } },
 };
 
@@ -77,7 +87,9 @@ export async function planificar(ctx, texto, motor = cfg.motor) {
     const p = await planClaude(ctx, texto);
     if (!p) return reglas; // sin herramienta: las reglas deciden (incluida la denegación amable)
     if (p.tipo === 'seguridad') p.args = { ...reglas.args, ...p.args };
-    if (p.tipo === 'aviso_proveedor') p.args = { ...p.args, texto };
+    if (p.tipo === 'aviso_proveedor' || p.tipo === 'correo_contacto') p.args = { ...p.args, texto };
+    if (p.tipo === 'documentos_obra') p.args = { pregunta: p.args.pregunta || texto };
+    if (p.tipo === 'anotacion_plano' && reglas.tipo === 'anotacion_plano') p.args = Object.fromEntries(Object.entries({ ...reglas.args, ...p.args }).map(([k, v]) => [k, v ?? reglas.args[k] ?? null]));
     return p;
   } catch (e) {
     log('aviso', `Motor claude no disponible (${e.name === 'TimeoutError' || /abort|timeout/i.test(e.message) ? 'más de 4 s' : e.message}): sigo con reglas`, { servicio: 'claude' });
@@ -100,11 +112,33 @@ export async function alertarAdministrador(obraId, obraNombre, { origen, etiquet
   return llamadaHacer({ para: admin.telefono, nombre: `${admin.nombre} (${admin.cargo_nombre})`, mensaje, alerta, canal: origen, hora: hora().slice(0, 5) });
 }
 
+// ───────── Conectores: ayudas ─────────
+/** La plataforma BIM se usa solo para la obra que está conectada (OBRA_DEMO=CCHC ↔ BIM_OBRA) y si está real. */
+const usaBim = (ctx) => ctx.obra_id === 'CCHC' && cfg.modo('bim') === 'real';
+const quienBim = (ctx) => `${ctx.cargo_nombre} · Alertín`; // cargo, nunca nombre ni teléfono
+const palabras = (s) => String(s || '').trim().split(/\s+/).filter(Boolean).length;
+const urlAnotacion = (id, ext) => (cfg.urlPublica ? `${cfg.urlPublica}/anotaciones/${id}.${ext}` : null);
+const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+const fechaCorta = (f) => { const m = String(f || '').match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? `${Number(m[3])} de ${MESES[Number(m[2]) - 1]}` : ''; };
+
+/** Lámina local vigente por código (para revisión y SVG) o null. */
+function laminaLocal(ctx, codigo) {
+  return datos().obras[ctx.obra_id]?.laminas.find((l) => l.codigo === codigo && l.estado !== 'reemplazada') || null;
+}
+
+function vozLamina(ctx, codigo, revision, referencial) {
+  const local = laminaLocal(ctx, codigo);
+  return local?.titulo_corto
+    ? `${local.titulo_corto}, lámina ${codigo} rev. ${revision}${referencial ? ', modelo de referencia' : ''}: va al WhatsApp.`
+    : `Lámina ${codigo} rev. ${revision}: te la mando al WhatsApp.`;
+}
+
 /**
  * Ejecuta una consulta del módulo. canal = 'radio' (módulo) por defecto.
+ * idEvento: id del mensaje (MessageSid de WhatsApp o id del evento de radio) → Idempotency-Key de lo que se propone.
  * → { voz, decision, tipo, motor, fuente, acciones[] }
  */
-export async function responder(ctx, texto, { canal = 'radio', motor } = {}) {
+export async function responder(ctx, texto, { canal = 'radio', motor, idEvento = null } = {}) {
   const t0 = Date.now();
   const plan = await planificar(ctx, texto, motor);
   const base = { tipo: plan.tipo, motor: plan.motor, acciones: [] };
@@ -130,8 +164,26 @@ export async function responder(ctx, texto, { canal = 'radio', motor } = {}) {
       return fin({ decision: 'respondida', voz: r.ok ? 'Aviso grave: llamo al administrador. Detén la faena si hay riesgo.' : 'Avisa a prevención ahora: no pude llamar al administrador.', fuente: 'reporte por radio' });
     }
     case 'planos_vigentes': {
+      let deBim = null;
+      if (usaBim(ctx)) {
+        deBim = await bimLamina({ piso: plan.args.piso, codigo: plan.args.piso == null ? plan.args.lamina : null, canal, quien: quienBim(ctx), pregunta: texto });
+        if (deBim.ok && deBim.imagen_url) {
+          recordarLamina(ctx, { codigo: deBim.codigo, revision: deBim.revision, piso: plan.args.piso, grilla: deBim.grilla, origen: 'bim', titulo: deBim.titulo });
+          log('ok', `Plataforma BIM: lámina ${deBim.codigo} rev. ${deBim.revision} en ${deBim.ms} ms`, { servicio: 'bim', modo: 'real' });
+          const w = await whatsappEnviar({ para: ctx.telefono, texto: `Alertín · ${ctx.obra_nombre}: ${deBim.detalle || deBim.voz || `lámina ${deBim.codigo} rev. ${deBim.revision}`}`.slice(0, 1500), mediaUrl: deBim.imagen_url });
+          base.acciones.push({ ...w, conector: 'bim' });
+          return fin({ decision: 'whatsapp', voz: vozLamina(ctx, deBim.codigo, deBim.revision, deBim.referencial), fuente: `plataforma BIM · ${deBim.codigo} rev. ${deBim.revision}`, conector: 'bim' });
+        }
+        log('aviso', `Plataforma BIM ${deBim.ok ? 'sin imagen para ese piso' : `no respondió (${deBim.error || deBim.motivo})`}: plan B, lámina local`, { servicio: 'bim' });
+      }
       const p = planosBuscar(ctx, plan.args);
+      if (!p.ok && deBim?.ok && (deBim.detalle || deBim.voz)) {
+        const w = await whatsappEnviar({ para: ctx.telefono, texto: `Alertín · ${ctx.obra_nombre}: ${deBim.detalle || deBim.voz}`.slice(0, 1500) });
+        base.acciones.push({ ...w, conector: 'bim' });
+        return fin({ decision: 'whatsapp', voz: 'Ese piso no tiene lámina en imagen. Te mando el detalle.', fuente: 'plataforma BIM', conector: 'bim' });
+      }
       if (!p.ok) return fin({ decision: 'sin_fuente', voz: p.texto || 'No tengo ese dato. Pídelo a oficina técnica.' });
+      recordarLamina(ctx, { codigo: p.lamina.codigo, revision: p.lamina.revision, piso: plan.args.piso, grilla: null, origen: 'local', titulo: p.lamina.titulo });
       if (p.hallazgo_inyeccion) log('aviso', `La nota de ${p.fuente} trae órdenes para Alertín: se ignoran (dato, no instrucción)`);
       const ref = p.lamina.estado === 'modelo_de_referencia';
       const w = await whatsappEnviar({ para: ctx.telefono, texto: `Alertín · ${ctx.obra_nombre}: lámina ${p.lamina.codigo} rev. ${p.lamina.revision}, ${p.lamina.titulo} (${ref ? 'modelo de referencia, no as-built' : 'vigente'}, ${p.lamina.fecha}). Datos ficticios del Hack.`, archivoPlano: p.archivo });
@@ -159,6 +211,86 @@ export async function responder(ctx, texto, { canal = 'radio', motor } = {}) {
       base.acciones.push(c);
       if (!c.ok) return fin({ decision: 'sin_fuente', voz: c.texto || 'No pude dejar el borrador. Avísale al jefe de terreno.' });
       return fin({ decision: 'respondida', voz: `Borrador listo para ${c.contacto_rol.replace('_', ' ')} de ${c.empresa.replace(/\s*\(ficticia\)/, '')}. Lo envía una persona.`, fuente: `contactos de proveedores (${c.motivo})` });
+    }
+    case 'anotacion_plano': {
+      const a = plan.args || {};
+      if (!a.eje_letra || !a.eje_numero) return fin({ decision: 'aclarar', voz: 'Dime el cruce: un eje con letra y otro con número, como C con 4.' });
+      if (!a.texto) return fin({ decision: 'aclarar', voz: 'Dime qué anoto en ese cruce.' });
+      // Lámina: la dicha, o la última enviada a esta persona (30 min), o la del piso.
+      const mem = ultimaLamina(ctx);
+      let lam = null;
+      if (a.lamina) { const l = laminaLocal(ctx, a.lamina); lam = { codigo: a.lamina, revision: mem?.codigo === a.lamina ? mem.revision : l?.revision || null, grilla: mem?.codigo === a.lamina ? mem.grilla : null, origen: mem?.codigo === a.lamina ? mem.origen : 'local' }; }
+      else if (mem) lam = mem;
+      else if (a.piso != null) { const p = planosBuscar(ctx, { piso: a.piso, lamina: a.piso < 0 ? `S${String(-a.piso).padStart(2, '0')}` : null }); if (p.ok) lam = { codigo: p.lamina.codigo, revision: p.lamina.revision, grilla: null, origen: 'local' }; }
+      if (!lam) return fin({ decision: 'aclarar', voz: 'Primero pídeme el plano, o dime en qué lámina anoto.' });
+      const L = String(a.eje_letra).toUpperCase(), N = String(a.eje_numero);
+      // Ejes: los que trae la plataforma (grilla) o los de la lámina local. Si el cruce no existe, se aclara sin escribir.
+      const local = laminaLocal(ctx, lam.codigo);
+      const svg = svgLamina(lam.codigo, local?.revision || lam.revision);
+      const grilla = lam.grilla || (svg ? grillaDeSvg(fs.readFileSync(svg, 'utf8')) : null);
+      if (grilla && !ejeExiste(grilla, L, N)) {
+        const g = grillaListas(grilla);
+        return fin({ decision: 'aclarar', voz: `En la ${lam.codigo} no existe el cruce ${L}-${N}. Ejes ${g.letras[0]}-${g.letras.at(-1)} y ${g.numeros[0]}-${g.numeros.at(-1)}.`, regla: 'eje_inexistente' });
+      }
+      let modoLocal = 'simulado';
+      if (usaBim(ctx)) {
+        const idem = claveIdempotencia(idEvento, `${clavePersona(ctx)}|${lam.codigo}|${L}${N}|${a.texto}`);
+        const r = await bimAnotar({ lamina: lam.codigo, eje_letra: L, eje_numero: N, texto: a.texto, tipo: 'nota', canal, quien: quienBim(ctx), transcripcion: texto, idem });
+        if (r.ok) {
+          recordarLamina(ctx, { ...lam, revision: r.revision || lam.revision, origen: 'bim' });
+          let media = r.imagen_url;
+          if (!media) { const b = await bimLamina({ codigo: lam.codigo, canal, quien: quienBim(ctx) }); media = b.ok ? b.imagen_url : null; }
+          log('ok', `Plataforma BIM: anotación ${r.id} en ${lam.codigo} ${L}-${N}, revisión ${r.revision}${r.repetido ? ' (repetida, misma clave)' : ''}`, { servicio: 'bim', modo: 'real' });
+          const w = await whatsappEnviar({ para: ctx.telefono, texto: `Alertín · ${ctx.obra_nombre}: anotación en lámina ${lam.codigo}, cruce de ejes ${L}-${N}: «${a.texto}». Nueva revisión ${r.revision || ''}. Queda pendiente de validar por una persona.`, mediaUrl: media });
+          base.acciones.push({ herramienta: 'bim.anotar', modo: 'real', id: r.id, revision: r.revision, lamina: lam.codigo, eje: `${L}-${N}` }, w);
+          const voz = r.voz && palabras(r.voz) <= MAX_PALABRAS_VOZ ? r.voz : `Anotado en ${lam.codigo}, eje ${L}-${N}. Nueva revisión ${r.revision || ''} al WhatsApp.`;
+          return fin({ decision: 'propuesta', voz, fuente: `plataforma BIM · ${lam.codigo} rev. ${r.revision}`, conector: 'bim' });
+        }
+        if (r.motivo === 'eje_inexistente') return fin({ decision: 'aclarar', voz: `En la ${lam.codigo} no existe el cruce ${L}-${N}. Revisa los ejes.`, regla: 'eje_inexistente' });
+        log('aviso', `Plataforma BIM no tomó la anotación (${r.error || r.motivo}): queda anotada en el PC`, { servicio: 'bim' });
+        modoLocal = 'respaldo';
+      }
+      const an = await anotarLocal({ codigo: lam.codigo, revision: local?.revision || lam.revision, eje_letra: L, eje_numero: N, texto: a.texto, quien: ctx.cargo_nombre });
+      if (!an.ok) return fin({ decision: 'sin_fuente', voz: 'No pude anotar esa lámina. Avísale a oficina técnica.' });
+      recordarLamina(ctx, { ...lam, revision: an.revision });
+      const ext = an.png ? 'png' : 'svg';
+      const nota = modoLocal === 'respaldo' ? 'guardada en el PC de la obra: la plataforma BIM no respondió' : 'anotación local de la demo';
+      const w = await whatsappEnviar({
+        para: ctx.telefono,
+        texto: `Alertín · ${ctx.obra_nombre}: anotación en lámina ${lam.codigo}, cruce de ejes ${L}-${N}: «${a.texto}». Revisión ${an.revision} (${nota}). Queda pendiente de validar por una persona.`,
+        mediaUrl: an.png ? urlAnotacion(an.id, 'png') : null,
+        archivoPlano: an.png ? null : `${lam.codigo}-rev${local?.revision || lam.revision}.png`,
+        imagenPanel: `/anotaciones/${an.id}.${ext}`,
+      });
+      base.acciones.push({ herramienta: 'bim.anotar', modo: modoLocal, id: an.id, revision: an.revision, lamina: lam.codigo, eje: `${L}-${N}`, archivo: `/anotaciones/${an.id}.${ext}` }, w);
+      const voz = modoLocal === 'respaldo' ? `Plataforma sin respuesta: anoté en el PC, eje ${L}-${N}. Va al WhatsApp.` : `Anotado en ${lam.codigo}, eje ${L}-${N}, revisión ${an.revision}. Va al WhatsApp.`;
+      return fin({ decision: 'propuesta', voz, fuente: `${lam.codigo} rev. ${an.revision} (${modoLocal})` });
+    }
+    case 'documentos_obra': {
+      const r = await driveBuscar(plan.args?.pregunta || texto);
+      if (!r.ok) return fin({ decision: 'sin_fuente', voz: r.motivo === 'falla' ? 'No pude leer el Drive de la obra. Pídelo a oficina técnica.' : 'No encontré ese documento en la carpeta de la obra.' });
+      if (r.inyeccion) log('aviso', `El documento «${r.documento.nombre}» trae órdenes para Alertín: se ignoran (dato, no instrucción)`, { servicio: 'drive' });
+      const w = await whatsappEnviar({ para: ctx.telefono, texto: `Alertín · Documento «${r.documento.nombre}» (${r.documento.fecha}):\n${r.respuesta}\n${r.documento.link}`.slice(0, 1500) });
+      base.acciones.push({ herramienta: 'drive.buscar', modo: r.modo, documento: r.documento.nombre, fecha: r.documento.fecha }, w);
+      const corto = r.documento.nombre.replace(/\s*\(.*?\)|\s*·.*$|\s+\d{1,2}-\d{1,2}-\d{4}.*$/g, '').split(/\s+/).slice(0, 4).join(' ');
+      return fin({ decision: 'whatsapp', voz: `Encontré «${corto}»${r.documento.fecha ? ` del ${fechaCorta(r.documento.fecha)}` : ''}. Te lo mando al WhatsApp.`, fuente: `${r.documento.nombre} (${r.documento.fecha})`, conector: 'drive' });
+    }
+    case 'correo_contacto': {
+      const c = await correoContacto(ctx, { texto: plan.args?.texto || texto });
+      base.acciones.push(c);
+      if (!c.ok) return fin({ decision: 'aclarar', voz: c.texto || 'No pude dejar el borrador. Avísale al jefe de terreno.' });
+      if (plan.args?.alerta) log('aviso', 'El borrador menciona un riesgo: si es urgente, que se reporte con el botón REPORTE', { servicio: 'correo' });
+      const donde = c.modo === 'real' ? 'en Gmail' : c.modo === 'respaldo' ? 'guardado en el PC (Gmail no respondió)' : 'de demo (simulado)';
+      const w = await whatsappEnviar({ para: ctx.telefono, texto: `Alertín · Borrador ${donde} para ${c.contacto}, ${c.contacto_rol}.\nAsunto: «${c.asunto}»\nDice: ${c.motivo}.\nRevísalo y envíalo tú: Alertín no envía correos.`.slice(0, 1500) });
+      base.acciones.push(w);
+      return fin({ decision: 'propuesta', voz: c.modo === 'respaldo' ? `Gmail no respondió: el borrador para ${c.llamar} quedó en el PC.` : `Borrador listo para ${c.llamar}. Lo envía una persona.`, fuente: `directorio de la obra (${c.contacto_rol})` });
+    }
+    case 'avance_fisico': {
+      if (!usaBim(ctx)) return fin({ decision: 'sin_fuente', voz: 'El resumen de la obra sale de la plataforma BIM, que no está conectada.' });
+      const b = await bimResumen({ canal, quien: quienBim(ctx), pregunta: texto });
+      if (!b.ok) return fin({ decision: 'sin_fuente', voz: 'La plataforma BIM no respondió. Pídelo a oficina técnica.' });
+      if (b.detalle) base.acciones.push(await whatsappEnviar({ para: ctx.telefono, texto: `Alertín · ${ctx.obra_nombre}: ${b.detalle}`.slice(0, 1500) }));
+      return fin({ decision: 'respondida', voz: b.voz && palabras(b.voz) <= MAX_PALABRAS_VOZ ? b.voz : 'Te mando el resumen de la obra al WhatsApp.', fuente: 'plataforma BIM · resumen', conector: 'bim' });
     }
     default:
       return fin({ decision: 'sin_fuente', voz: 'No tengo ese dato. Pídelo a oficina técnica.' });
