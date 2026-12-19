@@ -15,8 +15,7 @@ export default async function Pagina({ searchParams }: { searchParams: Promise<{
   const enLinea = DISPOSITIVOS.filter((d) => d.estado === 'en_linea');
   const ultima = Math.min(...enLinea.map((d) => d.senalHaceMin ?? Infinity));
   return (
-    <MarcoDemo searchParams={searchParams} seccion="dispositivos" nombre="Dispositivos"
-      bajada="Los módulos de cintura conectados y su monitor en tiempo real.">
+    <MarcoDemo searchParams={searchParams} seccion="dispositivos" nombre="Dispositivos">
       {async () => {
         const lectura = await leerModulos();
         return (

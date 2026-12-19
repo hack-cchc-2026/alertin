@@ -11,7 +11,7 @@ type Props = {
   searchParams: Promise<{ obra?: string }>;
   seccion: Seccion;
   nombre: string;
-  bajada: string;
+  bajada?: string;
   children: (rol: RolDemo, obra: { id: string; modo: 'ejemplo' | 'real' }) => ReactNode | Promise<ReactNode>;
 };
 
@@ -28,7 +28,7 @@ export async function MarcoDemo({ searchParams, seccion, nombre, bajada, childre
           <div className="titulo-pagina">
             <p className="rotulo-demo">Datos de ejemplo · {OBRA_DEMO.nombre} · vista de demo como {nombreRol(rol).toLowerCase()}</p>
             <h1>{nombre}</h1>
-            <p className="meta">{bajada}</p>
+            {bajada ? <p className="meta">{bajada}</p> : null}
           </div>
           {await children(rol, { id: ctx.obra.id, modo: ctx.modo })}
         </main>

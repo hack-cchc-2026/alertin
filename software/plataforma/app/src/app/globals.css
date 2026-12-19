@@ -585,3 +585,19 @@ body.g-app { font-family: var(--g-font); }
 .mon-acc .boton { font-size: 13px; padding: 6px 14px; text-decoration: none; border-width: 1px; }
 .mon-marco { width: 100%; height: 100%; min-height: 420px; border: 1px solid var(--linea); border-radius: var(--radio); background: var(--g-panel-solid, #fff); }
 .mon .mc-vacio { align-self: start; }
+
+/* Radio en 3D (Radio3D.tsx): el módulo de cintura girando, al lado de sus datos. */
+.radio3d { position: relative; display: grid; place-items: center; min-height: 320px; border-radius: var(--radio); overflow: hidden;
+  background: radial-gradient(120% 90% at 50% 60%, color-mix(in srgb, var(--naranja) 16%, transparent) 0%, transparent 62%), var(--fondo-2); border: 1px solid var(--linea); }
+.radio3d-visor { width: 100%; height: 100%; min-height: inherit; --poster-color: transparent; background: transparent; }
+.radio3d-halo { position: absolute; width: 46%; aspect-ratio: 1; border-radius: 50%; bottom: 10%; filter: blur(40px); opacity: .55; background: var(--naranja); pointer-events: none; }
+.radio3d-en_linea .radio3d-halo { background: var(--ok); opacity: .35; }
+.radio3d-sin_senal .radio3d-halo { background: var(--no); opacity: .3; }
+.radio3d-cargando { width: 48px; height: 48px; border-radius: 50%; border: 3px solid var(--linea); border-top-color: var(--naranja); animation: radio3d-gira 1s linear infinite; }
+@keyframes radio3d-gira { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .radio3d-cargando { animation: none; } }
+.mc-cuerpo { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(300px, 1fr); gap: 16px; align-items: stretch; margin-top: 14px; }
+.mc-cuerpo .mc-grilla { grid-template-columns: 1fr; align-content: start; }
+.mc-cuerpo .mc-vacio { align-self: center; }
+.mc-radio3d { min-height: 380px; }
+@media (max-width: 860px) { .mc-cuerpo { grid-template-columns: 1fr; } .mc-radio3d { min-height: 280px; } }

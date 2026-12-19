@@ -23,11 +23,13 @@ const comunes = [
 // CSP de la app. En desarrollo Next necesita eval, así que solo se aplica en producción.
 const cspApp = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline'",
+  // 'wasm-unsafe-eval' y blob:: el decodificador Draco (wasm, servido desde /draco) y las texturas del módulo 3D.
+  "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'",
+  "worker-src 'self' blob:",
   "style-src 'self' 'unsafe-inline'",
   "font-src 'self'",
-  "img-src 'self' data:",
-  `connect-src 'self'${supabase ? ` ${supabase} ${supabaseWs}` : ''}`,
+  "img-src 'self' data: blob:",
+  `connect-src 'self' blob: data:${supabase ? ` ${supabase} ${supabaseWs}` : ''}`,
   "form-action 'self' https://accounts.google.com" + (supabase ? ` ${supabase}` : ''),
   `frame-src ${agente || "'none'"}`,
   "frame-ancestors 'none'",
