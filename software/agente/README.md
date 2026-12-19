@@ -29,6 +29,9 @@ npm start          # → http://localhost:8790/demo
 | `servidor/src/agente.mjs` | **Agente**: texto ya transcrito + contexto de la pasarela → elige herramienta → la ejecuta → arma la voz (≤ 15 palabras, con fuente, sin montos) |
 | `servidor/src/clasificar.mjs` | Reglas sin red: intención de la consulta y gravedad de un tramo de canal (sin casco, carga suspendida, fumando, caída, sin arnés, viento, herido…) |
 | `servidor/src/herramientas/` | `planos.buscar`, `costos.consultar`, `bodega.consultar` (solo lectura), `whatsapp.enviar`, `correo.borrador`, `llamada.hacer` |
+| `servidor/src/conectores/` | **Conectores**: registro con un manifiesto por conector (`registro.mjs`), interfaz común `buscar/leer/proponer` (`interfaz.mjs`), catálogo de preparados (`preparados.mjs`), plataforma BIM (`bim.mjs`), Drive (`drive.mjs`), token de Google (`google.mjs`), memoria corta (`memoria.mjs`) y anotación local (`anotacion-local.mjs`). Cómo se agrega uno: [`docs/arquitectura/CONECTORES.md`](../../docs/arquitectura/CONECTORES.md) |
+| `servidor/scripts/autorizar-google.mjs` | Obtiene el refresh token de Google (gmail.compose + drive.readonly) y lo escribe en `.env.local` sin mostrarlo |
+| `datos/directorio-obra.json` · `datos/drive-demo/` | Contactos ficticios para borradores (Fabián, contratista de terminaciones) y documentos ficticios del Drive simulado |
 | `servidor/src/canal.mjs` | **Oyente de canal**: solo canales declarados, solo alertas, guarda solo la transcripción del tramo que disparó la alerta |
 | `servidor/src/modulo.mjs` | API para el puente del firmware ([`firmware/PROTOCOLO.md`](../../firmware/PROTOCOLO.md)) |
 | `servidor/src/panel.html` | Panel de demo (una página, sin build): estado de cada servicio, registro en vivo por SSE y un botón por caso |
@@ -45,11 +48,12 @@ npm start          # → http://localhost:8790/demo
 |---|---|---|
 | `GET /demo` | Panel en el proyector | Solo el PC de la demo (o `DEMO_TOKEN`) |
 | `GET /demo/eventos` | Registro en vivo (SSE) | Ídem |
-| `GET /estado` | Real o simulado por servicio, módulos y turnos | Ídem |
+| `GET /estado` | Real o simulado por servicio y conector, módulos y turnos | Ídem |
+| `GET /conectores` (`?probar=1`) | Manifiestos de los conectores reales y preparados, con las variables que faltan (solo nombres) | Ídem |
 | `POST /modulo/evento` | Puente del firmware | Ídem |
 | `POST /canal/transcripcion` | Oyente de canal | Ídem |
 | `POST /demo/caso/<1\|2\|3\|4\|fumando>` y `POST /demo/tarjeta` | Botones del panel | Ídem |
-| `GET /planos/<lámina>.png`, `GET /audio/<id>.mp3`, `GET /salud` | Twilio descarga la imagen y el audio | **Públicas** (por el túnel) |
+| `GET /planos/<lámina>.png`, `GET /anotaciones/<id>.png`, `GET /audio/<id>.mp3`, `GET /salud` | Twilio descarga la imagen y el audio | **Públicas** (por el túnel) |
 | `POST /whatsapp/entrante`, `POST /whatsapp/estado` | Webhook de Twilio (mensaje que llega y su estado) | **Públicas solo con firma** `X-Twilio-Signature` válida (`TWILIO_AUTH_TOKEN` + `URL_PUBLICA`); sin eso, 403 |
 
 Lo que llega por el túnel (con `x-forwarded-for` u otra cabecera de proxy) solo ve las rutas públicas: nadie de
@@ -96,11 +100,26 @@ real hay que poner `WHATSAPP_DESTINO` y `LLAMADA_DESTINO`.
 | WhatsApp | Twilio manda texto + la imagen del plano por `MediaUrl` | `salida/whatsapp.jsonl` | `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_WHATSAPP_FROM`, `WHATSAPP_DESTINO`, `URL_PUBLICA` (para la imagen) |
 | Llamada | Twilio Voice llama y reproduce el mp3 de ElevenLabs (`<Play>`); si ElevenLabs falla, `<Say language="es-MX">` | `salida/llamadas.jsonl` (con el TwiML) | `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_VOICE_FROM`, `LLAMADA_DESTINO` |
 | Voz | ElevenLabs genera el mp3 y el servidor lo sirve en `/audio/<id>.mp3` | Twilio `<Say>` | `ELEVENLABS_API_KEY`, `ELEVENLABS_VOICE_ID`, `URL_PUBLICA` |
-| Correo | Gmail API crea un **borrador** (nunca envía) | Archivo `.eml` en `salida/correos/` | `GMAIL_CLIENT_ID`, `GMAIL_CLIENT_SECRET`, `GMAIL_REFRESH_TOKEN` (scope `gmail.compose`) |
+| Correo | Gmail API crea un **borrador** (nunca envía); si Gmail falla, queda el `.eml` y se avisa | Archivo `.eml` en `salida/correos/` | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REFRESH_TOKEN` (o los `GMAIL_*` de antes; scope `gmail.compose`) |
+| Plataforma BIM | Lámina con planta en imagen firmada (`MediaUrl` tal cual, vence en 15 min), anotación en un cruce de ejes (nueva revisión, pendiente de validar), resumen | Lámina local S01 rev. R03 y anotación dibujada en el PC (`salida/anotaciones/`) | `BIM_API_BASE` (https), `BIM_ALERTIN_TOKEN` (permisos leer + reportar), opcional `BIM_OBRA` (default `cchc`) |
+| Drive | Busca y lee **solo** la carpeta de la obra (`drive.readonly`), responde con nombre, fecha y link | Documentos ficticios de `datos/drive-demo/` | Las de Google (con `drive.readonly`) y `DRIVE_CARPETA_ID` |
 
 Todas las variables, con comentarios, están en [`servidor/.env.example`](servidor/.env.example). Los valores van en
 `servidor/.env.local`, que nunca se sube. El servidor también lee `whatsapp/.env` si existe. Ojo: las variables que ya
 estén exportadas en tu terminal también cuentan.
+
+### Google (Gmail en borrador + Drive en lectura)
+
+1. En Google Cloud Console (proyecto del equipo): habilitar **Gmail API** y **Google Drive API**.
+2. *Pantalla de consentimiento OAuth*: tipo **Externo**, estado **En prueba**, agregar como usuario de prueba la cuenta
+   de Google de la demo y los scopes `gmail.compose` y `drive.readonly`. En modo prueba el refresh token vence a los
+   7 días: correr el paso 4 el día antes de la demo.
+3. *Credenciales › Crear ID de cliente OAuth › App de escritorio*. Copiar el ID y el secreto a `servidor/.env.local`
+   como `GOOGLE_CLIENT_ID` y `GOOGLE_CLIENT_SECRET`.
+4. `cd servidor && node scripts/autorizar-google.mjs` → abre el navegador, se aceptan los permisos y el script escribe
+   `GOOGLE_REFRESH_TOKEN` en `.env.local` (no lo muestra).
+5. Crear en Drive una carpeta para la obra con las actas y especificaciones (sin montos) y poner su id en
+   `DRIVE_CARPETA_ID`. Reiniciar el servidor: el panel muestra «Gmail: real» y «Drive: real».
 
 ### URL pública (para la imagen del plano y la voz de la llamada)
 
@@ -166,6 +185,24 @@ Qué mirar en cada uno:
 `ELEVENLABS_PHONE_NUMBER_ID`, la llamada la hace el agente de voz de `software/telefono/llamar.mjs`
 (`llamarConversacional({ destino, alerta, canal, hora })`), que responde «¿dónde?» y «¿qué hago?». Si falta algo o
 falla, va la llamada con mensaje fijo de siempre.
+
+**Conectores (casos 5 a 7).** Con `npm start` corriendo, también son botones del panel:
+
+```bash
+# 5 · Jefe de terreno anota la S01 en el cruce C-4 → plataforma BIM (o anotación local) + nueva revisión por WhatsApp
+curl -s $B/demo/caso/5 -X POST
+# 5b · El maestro lo intenta → «Eso no lo puedo contar con tu cargo. Pregúntale a oficina técnica.»
+curl -s $B/demo/caso/5b -X POST
+# 6 · «Prepara un correo a Fabián diciéndole que tiene que detener la faena…» → borrador (nunca se envía) + resumen por WhatsApp
+curl -s $B/demo/caso/6 -X POST
+# 7 · «¿Qué dice el acta de la última reunión de coordinación sobre el S-1?» → acta del 17-dic con fuente y link
+curl -s $B/demo/caso/7 -X POST
+curl -s $B/conectores | head -c 600   # qué conector está real o simulado y qué variable falta
+```
+
+Por WhatsApp el flujo de la demo es: «mándame la planta del subterráneo menos uno» → llega la S01 → «genera una
+anotación en el cruce del eje C con el eje 4 indicando que se actualizaron las medidas» (sin repetir la lámina: se usa
+la última enviada a ese teléfono por 30 min) → llega la nueva revisión anotada.
 
 Extras: la tarjeta revocada (`049901`) responde «Tarjeta no válida»; el botón «Reporte desde el módulo» prueba «Están
 fumando en la zona de acopio» → llamada; «toca el pito» (silbato) no dispara nada.
