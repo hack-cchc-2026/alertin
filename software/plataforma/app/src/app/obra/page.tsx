@@ -72,7 +72,7 @@ export default function Pagina({ searchParams }: { searchParams: Promise<{ obra?
                     <td><strong className="mono">{l.codigo}</strong><br /><span className="meta">{l.titulo}</span></td>
                     <td>{ESP[l.especialidad] ?? l.especialidad}</td>
                     <td className="mono">{l.piso}</td>
-                    <td><span className="pill pill-en_linea">rev. {l.revision_vigente}</span> <span className="meta">{fecha(l.fecha_vigente)}</span>
+                    <td style={{ whiteSpace: 'nowrap' }}><span className="pill pill-en_linea">rev. {l.revision_vigente}</span> <span className="meta">{fecha(l.fecha_vigente)}</span>
                       {l.anotaciones?.length ? <><br /><span className="pill pill-lat-lento">{l.anotaciones.map((a) => a.revision).join(', ')} por validar</span></> : null}</td>
                     <td className="meta">{l.revisiones.map((r) => `${r.revision} ${fecha(r.fecha)}${r.estado === 'reemplazada' ? ' (reemplazada)' : ''}`).join(' → ')}</td>
                   </tr>))}</tbody>
