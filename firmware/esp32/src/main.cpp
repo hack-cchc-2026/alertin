@@ -2,6 +2,12 @@
 //   RC522 → TARJETA · botón → BOTON y captura de voz (solo apretado) · LED único · pitidos locales por el parlante.
 // El enlace con el PC es el protocolo v1 (firmware/PROTOCOLO.md) por USB a 921.600 baudios. Por ese puerto NO se imprime texto:
 // los diagnósticos van en tramas ERROR. La voz de respuesta (AUDIO del PC) llega al hito 5; hoy se descarta.
+//
+// Dos modos, con el mismo código de la máquina:
+//   esp32dev     USB + puente del PC (el de siempre; queda como respaldo).
+//   modulo_wifi  (-DENLACE_WIFI) la placa habla directo con el servidor del agente por wifi (lib/red_wifi). Las mismas tramas se
+//                vuelven eventos JSON; el serie va a 115200 y SÍ imprime texto de diagnóstico. Si pasan 60 s sin lograr hablar con el
+//                servidor, la placa se reinicia sola (lib/enlace_wifi/vigilante.h) y la placa amarilla muestra por qué.
 #include <Arduino.h>
 #include <SPI.h>
 #include <MFRC522.h>
@@ -13,9 +19,25 @@
 #include "pines.h"
 #include "protocolo.h"
 #include "maquina.h"
+#ifdef ENLACE_WIFI
+#include "wifi_local.h"       // generado por pruebas/cargar_wifi.py desde firmware/.env.local (ignorado por git)
+#include "red_wifi.h"
+#include "vigilante.h"
+#endif
 
 static const char *MODULO_ID = "RAD-2";   // dispositivo de la obra ficticia A (software/agente/datos/obras-ficticias)
 static const uint8_t V_MAYOR = 0, V_MENOR = 1, V_PARCHE = 0;
+#define VERSION_TEXTO "0.1.0"   // la misma que V_MAYOR.V_MENOR.V_PARCHE; la telemetría la manda como texto
+
+#ifdef ENLACE_WIFI
+static red::Red enlaceRed;
+static Amarilla amarilla;
+static ew::Vigilante vigilante;
+// Memoria que sobrevive a ESP.restart() (no a cortar la energía: ahí la firma no coincide y se parte de cero).
+static const uint32_t FIRMA_RTC = 0xA1E27117;
+RTC_NOINIT_ATTR static uint32_t rtcFirma;
+RTC_NOINIT_ATTR static uint32_t rtcReinicios;
+#endif
 
 static const uint32_t FS = 16000;         // PCM 16 kHz, 16 bits, mono (formato del protocolo)
 static const int BLOQUE = 480;            // 30 ms: una trama AUDIO
@@ -108,14 +130,20 @@ static void tareaAudio(void *) {
 
 // ---------- plataforma: lo que la máquina le pide a la placa ----------
 
+#ifndef ENLACE_WIFI
 static uint8_t seqTx = 0;
+#endif
 
 class PlacaPlat : public maq::Plataforma {
  public:
   void enviar(uint8_t tipo, const uint8_t *payload, size_t largo) override {
+#ifdef ENLACE_WIFI
+    enlaceRed.encolarTrama(tipo, payload, largo);
+#else
     uint8_t buf[proto::MAX_TRAMA];
     size_t n = proto::codificar(tipo, seqTx++, payload, largo, buf, sizeof buf);
     if (n) Serial.write(buf, n);
+#endif
   }
   void sonar(maq::Sonido s) override { uint8_t v = s; xQueueSend(colaSonidos, &v, 0); }
   void volumen(uint8_t pct) override { volumenPct = pct; }
@@ -127,12 +155,16 @@ class PlacaPlat : public maq::Plataforma {
 
 static PlacaPlat plat;
 static maq::Maquina maquina(plat, MODULO_ID, V_MAYOR, V_MENOR, V_PARCHE);
+#ifndef ENLACE_WIFI
 static proto::Parser parser;
+#endif
 static MFRC522 lector(PIN_RC522_SS, PIN_RC522_RST);
 static bool lectorOk = false;
 static uint32_t tNfc = 0;
 
+#ifndef ENLACE_WIFI
 static void alRecibir(const proto::Trama &t, void *) { maquina.recibir(t, millis()); }
+#endif
 
 static void iniciarLector() {
   SPI.begin(PIN_SPI_SCK, PIN_SPI_MISO, PIN_SPI_MOSI, PIN_RC522_SS);
@@ -148,10 +180,24 @@ void setup() {
   digitalWrite(PIN_SD_CS, HIGH);
   pinMode(PIN_LED, OUTPUT);
   pinMode(PIN_BOTON, INPUT_PULLUP);
+#ifdef ENLACE_WIFI
+  Serial.begin(115200);                  // aquí el serie NO es el enlace: solo diagnóstico para el monitor
+  delay(200);
+  Serial.println("\nAlertin · modulo por wifi v" VERSION_TEXTO);
+  amarilla.iniciar();
+  if (rtcFirma != FIRMA_RTC) { rtcFirma = FIRMA_RTC; rtcReinicios = 0; }     // arranque en frío o basura: parte de cero
+  if (rtcReinicios > 1000) rtcReinicios = 0;
+  vigilante.arranque(millis(), (int)rtcReinicios);
+  enlaceRed.foto.reiniciosSeguidos = vigilante.reiniciosSeguidos;
+  if (vigilante.reiniciosSeguidos > 0)
+    Serial.printf("[VIGILANTE] arranque tras %d reinicio(s) seguido(s) por falta de servidor\n", vigilante.reiniciosSeguidos);
+  enlaceRed.iniciar({WIFI_SSID, WIFI_CLAVE, SERVIDOR_URL, TOKEN_MODULO, SERVIDOR_CA_PEM, VERSION_TEXTO, &amarilla});
+#else
   Serial.setRxBufferSize(4096);
   Serial.setTxBufferSize(2048);
   Serial.begin(921600);
   delay(200);
+#endif
 
   iniciarLector();
   colaMic = xQueueCreate(6, sizeof(BloqueMic));
@@ -165,6 +211,7 @@ void setup() {
   maquina.iniciar(millis());
 }
 
+#ifndef ENLACE_WIFI
 static void atenderEnlace() {
   uint8_t b[256];
   int n;
@@ -173,6 +220,46 @@ static void atenderEnlace() {
     parser.alimentar(b, (size_t)n, alRecibir, nullptr);
   }
 }
+#endif
+
+#ifdef ENLACE_WIFI
+// Lo que contestó el servidor llega como tramas ya traducidas; cada respuesta suya también prueba que el enlace vive.
+static void atenderRed(uint32_t ms) {
+  static uint32_t okVisto = 0;
+  const uint32_t ok = enlaceRed.okCuenta();
+  if (ok != okVisto) {
+    okVisto = ok;
+    vigilante.bien(ms);
+    rtcReinicios = 0;
+    enlaceRed.foto.reiniciosSeguidos = 0;
+    maquina.vivo(ms);
+  }
+  ew::Salida s;
+  while (enlaceRed.sacarSalida(s)) {
+    proto::Trama t{s.tipo, 0, s.largo, s.payload};
+    maquina.recibir(t, ms);
+  }
+  enlaceRed.foto.maquina = maquina.estado();
+  enlaceRed.foto.led = maquina.patronLed();
+  enlaceRed.foto.boton = digitalRead(PIN_BOTON) == LOW;
+}
+
+// Sin servidor por demasiado tiempo: avisa a la amarilla y reinicia. Nunca a mitad de una consulta (captando, esperando o hablando):
+// espera a que la máquina vuelva a reposo. El contador queda en la memoria RTC y se ve como «R1», «R2»… en la línea WIFI.
+static void vigilarConexion(uint32_t ms) {
+  if (!vigilante.debeReiniciar(ms)) return;
+  const maq::Estado e = maquina.estado();
+  if (e == maq::CAPTANDO || e == maq::ESPERANDO || e == maq::HABLANDO) return;
+  Serial.printf("[VIGILANTE] %u s sin hablar con el servidor (plazo %u s): reinicio #%d\n", (unsigned)(vigilante.sinExitoMs(ms) / 1000),
+                (unsigned)(vigilante.plazoMs() / 1000), vigilante.reiniciosSeguidos + 1);
+  amarilla.avisar("AD|SERVIDOR|FALLA|reiniciando: sin servidor");
+  amarilla.avisar("AD|WIFI|AVISO|reinicio R" + String(vigilante.reiniciosSeguidos + 1));
+  rtcReinicios = vigilante.reiniciosSeguidos + 1;
+  Serial.flush();
+  delay(300);
+  ESP.restart();
+}
+#endif
 
 static void atenderTarjeta(uint32_t ms) {
   if (!lectorOk || ms - tNfc < SONDEO_NFC_MS) return;
@@ -191,7 +278,13 @@ static void atenderMic(uint32_t ms) {
 void loop() {
   feedLoopWDT();
   const uint32_t ms = millis();
+#ifdef ENLACE_WIFI
+  atenderRed(ms);
+  vigilarConexion(ms);
+  amarilla.paso(ms);
+#else
   atenderEnlace();
+#endif
   maquina.boton(digitalRead(PIN_BOTON) == LOW, ms);   // activo en bajo
   atenderTarjeta(ms);
   atenderMic(ms);

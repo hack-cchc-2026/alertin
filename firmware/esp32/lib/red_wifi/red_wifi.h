@@ -1,0 +1,72 @@
+// Capa de red del módulo por wifi: una tarea de FreeRTOS que habla con el servidor del agente (docs/arquitectura/FIRMWARE-SERVIDOR.md)
+// para que el loop del módulo nunca se quede esperando a la red.
+//   loop → red:  encolarTrama()        las tramas de la máquina (HOLA, TARJETA, BOTON, ERROR) se vuelven eventos; ESTADO y AUDIO no
+//   red → loop:  sacarSalida()         lo que el servidor contestó (ROL, LED), ya como trama para la máquina
+//   telemetría:  cada intervalo_s (el servidor lo pide: 1, 2 o 5 s; antes de eso, 5 s)
+//   vigilante:   okCuenta() sube con cada respuesta del servidor (cualquier código menor a 500); el loop la usa para no reiniciar
+//
+// Reglas que cumple: https solo con certificado raíz cargado (nunca setInsecure); http solo contra la red local; el token viaja en la
+// cabecera Authorization y nunca en la URL; el módulo lo fija el token (el cuerpo no lleva `modulo`); un evento perdido se descarta
+// (la cola en la SD llega en otro hito) en vez de repetirse tarde: una tarjeta vieja no debe abrir un turno.
+#pragma once
+#include <Arduino.h>
+#include "amarilla.h"
+#include "enlace_wifi.h"
+
+namespace red {
+
+struct Config {
+  const char* ssid;
+  const char* clave;
+  const char* url;       // base, sin barra final: http://10.0.0.5:8790 o https://...
+  const char* token;     // Bearer de ESTE módulo
+  const char* ca;        // certificado raíz en PEM, o "" si la URL es http
+  const char* version;   // "MAYOR.MENOR.PARCHE"
+  Amarilla* pantalla;    // opcional
+};
+
+// Lo que el loop le cuenta a la red para la telemetría (se lee sin candado: son enteros pequeños).
+struct Foto {
+  volatile uint8_t maquina = 0, led = 0;
+  volatile bool boton = false;
+  volatile uint32_t reiniciosSeguidos = 0;
+};
+
+class Red {
+ public:
+  bool iniciar(const Config& c);
+  bool encolarTrama(uint8_t tipo, const uint8_t* payload, size_t largo);
+  bool sacarSalida(ew::Salida& s);
+  Foto foto;
+
+  uint32_t okCuenta() const { return okCuenta_; }
+  bool wifiArriba() const;
+
+ private:
+  static void tareaEstatica(void* p) { static_cast<Red*>(p)->tarea(); }
+  void tarea();
+  bool asegurarWifi();
+  bool asegurarHora();
+  int enviar(const char* ruta, const char* cuerpo, String& respuesta, uint32_t& ms);
+  void enviarEvento(const char* json);
+  void enviarTelemetria();
+  void notarRespuesta(int codigo);
+  void servidor(const char* estado, const String& detalle) { if (c_.pantalla) c_.pantalla->fijar("SERVIDOR", estado, detalle); }
+
+  struct Evento { uint32_t ms; char json[ew::MAX_JSON]; };
+
+  Config c_{};
+  bool https_ = false, permitida_ = false;
+  QueueHandle_t colaEventos_ = nullptr, colaSalidas_ = nullptr;
+  volatile uint32_t okCuenta_ = 0;
+  // El loop escribe el HOLA una vez y después enciende `holaValido_`; la tarea lo manda tras cada (re)conexión.
+  char holaJson_[ew::MAX_JSON] = {0};
+  volatile bool holaValido_ = false;
+  // Solo la tarea los toca:
+  volatile bool holaEnviado_ = false;
+  bool hayRtt_ = false, horaLista_ = false, estabaConectado_ = false;
+  uint32_t tIntentoWifi_ = 0, tTelemetria_ = 0, tHola_ = 0, tHora_ = 0, intervaloMs_ = 5000;
+  uint32_t seq_ = 0, rtt_ = 0, reconexiones_ = 0, erroresHttp_ = 0, conexionMs_ = 0, descartados_ = 0;
+};
+
+}  // namespace red

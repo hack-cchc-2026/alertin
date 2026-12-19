@@ -1,0 +1,234 @@
+#include "red_wifi.h"
+#include <HTTPClient.h>
+#include <WiFi.h>
+#include <WiFiClientSecure.h>
+#include <time.h>
+
+namespace red {
+
+static const uint32_t REINTENTO_WIFI_MS = 15000, MUESTRA_MOTIVO_MS = 8000, VIDA_EVENTO_MS = 10000, REINTENTO_HOLA_MS = 3000;
+static const size_t MAX_RESPUESTA = 2048;
+
+static WiFiClient clienteHttp;
+static WiFiClientSecure clienteHttps;
+static HTTPClient http;
+static volatile uint8_t motivoDesconexion = 0;
+
+static String textoMotivo(uint8_t r) {
+  switch (r) {
+    case 201: return "no ve la red (2,4 GHz?)";
+    case 202: case 15: case 204: case 2: return "clave mala?";
+    case 203: case 205: return "la red la rechaza";
+    case 0: return "sin respuesta";
+    default: return "motivo " + String(r);
+  }
+}
+
+bool Red::wifiArriba() const { return WiFi.status() == WL_CONNECTED; }
+
+bool Red::iniciar(const Config& c) {
+  c_ = c;
+  const bool hayCa = c.ca && c.ca[0];
+  https_ = c.url && !strncmp(c.url, "https://", 8);
+  permitida_ = ew::urlPermitida(c.url, hayCa);
+  colaEventos_ = xQueueCreate(6, sizeof(Evento));
+  colaSalidas_ = xQueueCreate(6, sizeof(ew::Salida));
+  if (!colaEventos_ || !colaSalidas_) return false;
+  WiFi.onEvent([](arduino_event_id_t, arduino_event_info_t info) { motivoDesconexion = info.wifi_sta_disconnected.reason; },
+               ARDUINO_EVENT_WIFI_STA_DISCONNECTED);
+  WiFi.persistent(false);                // la clave no se guarda en la flash del wifi
+  WiFi.setAutoReconnect(true);
+  return xTaskCreatePinnedToCore(tareaEstatica, "red", 16384, this, 2, nullptr, 1) == pdPASS;
+}
+
+bool Red::encolarTrama(uint8_t tipo, const uint8_t* payload, size_t largo) {
+  Evento e;
+  size_t n = ew::eventoDeTrama(tipo, payload, largo, e.json, sizeof e.json);
+  if (!n) return true;                   // ESTADO, AUDIO y compañía no son eventos: no hay nada que mandar
+  if (tipo == proto::HOLA) {
+    holaValido_ = false;
+    memcpy(holaJson_, e.json, n + 1);
+    holaValido_ = true;
+    holaEnviado_ = false;                // lo manda la tarea en cuanto haya servidor
+    return true;
+  }
+  e.ms = millis();
+  if (xQueueSend(colaEventos_, &e, 0) == pdTRUE) return true;
+  Evento viejo;
+  xQueueReceive(colaEventos_, &viejo, 0);   // cola llena: se descarta el más viejo, el nuevo es el que importa
+  descartados_++;
+  return xQueueSend(colaEventos_, &e, 0) == pdTRUE;
+}
+
+bool Red::sacarSalida(ew::Salida& s) { return xQueueReceive(colaSalidas_, &s, 0) == pdTRUE; }
+
+// ── wifi ─────────────────────────────────────────────────────────────────────────────────────────
+
+bool Red::asegurarWifi() {
+  const uint32_t ahora = millis();
+  if (WiFi.status() == WL_CONNECTED) {
+    if (!estabaConectado_) {
+      estabaConectado_ = true;
+      conexionMs_ = ahora - tIntentoWifi_;
+      holaEnviado_ = false;              // el servidor se entera de cada reconexión
+      Serial.printf("[RED] wifi ok %s, %d dBm (%u ms)\n", WiFi.localIP().toString().c_str(), WiFi.RSSI(), (unsigned)conexionMs_);
+    }
+    return true;
+  }
+  if (estabaConectado_) { estabaConectado_ = false; reconexiones_++; tIntentoWifi_ = ahora; Serial.println("[RED] se cayó el wifi"); }
+  const uint32_t desde = ahora - tIntentoWifi_;
+  if (tIntentoWifi_ == 0 || desde > REINTENTO_WIFI_MS) {
+    Serial.printf("[RED] conectando a «%s»\n", c_.ssid);
+    motivoDesconexion = 0;
+    WiFi.disconnect(true);
+    delay(100);
+    WiFi.mode(WIFI_STA);
+    WiFi.begin(c_.ssid, c_.clave);
+    tIntentoWifi_ = ahora ? ahora : 1;
+  } else if (c_.pantalla) {
+    if (desde > MUESTRA_MOTIVO_MS) c_.pantalla->fijar("WIFI", "FALLA", textoMotivo(motivoDesconexion));
+    else c_.pantalla->fijar("WIFI", "PEND", String("conectando a ") + c_.ssid);
+  }
+  return false;
+}
+
+// https necesita la hora para validar el certificado (fechas de validez).
+bool Red::asegurarHora() {
+  if (!https_ || horaLista_) return true;
+  if (!tHora_) { tHora_ = millis() ? millis() : 1; configTime(0, 0, "pool.ntp.org", "time.google.com"); }
+  if (time(nullptr) > 1700000000) { horaLista_ = true; return true; }
+  if (millis() - tHora_ > 15000) { tHora_ = 0; }       // reintenta la consulta
+  servidor("PEND", "esperando la hora (NTP)");
+  return false;
+}
+
+// ── HTTP ─────────────────────────────────────────────────────────────────────────────────────────
+
+// Devuelve el código HTTP (negativo = no se pudo hablar con el servidor).
+int Red::enviar(const char* ruta, const char* cuerpo, String& respuesta, uint32_t& ms) {
+  const String url = String(c_.url) + ruta;
+  bool ok;
+  if (https_) { clienteHttps.setCACert(c_.ca); ok = http.begin(clienteHttps, url); }
+  else ok = http.begin(clienteHttp, url);
+  if (!ok) return -100;
+  http.setReuse(true);                   // mantiene la conexión (y el TLS) entre peticiones
+  http.setConnectTimeout(5000);
+  http.setTimeout(8000);
+  http.addHeader("Authorization", String("Bearer ") + c_.token);
+  http.addHeader("Content-Type", "application/json");
+  const uint32_t t0 = millis();
+  const int codigo = http.POST((uint8_t*)cuerpo, strlen(cuerpo));
+  ms = millis() - t0;
+  respuesta = "";
+  if (codigo > 0 && http.getSize() <= (int)MAX_RESPUESTA) {
+    respuesta = http.getString();
+    if (respuesta.length() > MAX_RESPUESTA) respuesta = "";
+  }
+  http.end();
+  return codigo;
+}
+
+// Para el vigilante: cualquier respuesta del servidor menor a 500 prueba que el enlace funciona (un 401 no se arregla reiniciando).
+void Red::notarRespuesta(int codigo) {
+  if (codigo >= 200 && codigo < 500) okCuenta_ = okCuenta_ + 1;
+  if (codigo >= 500 || codigo <= 0) erroresHttp_++;
+  if (codigo >= 200 && codigo < 300) {
+    servidor("OK", String("rtt ") + rtt_ + " ms  v" + c_.version);
+  } else if (codigo == 401 || codigo == 403) {
+    servidor("FALLA", "token rechazado (" + String(codigo) + ")");
+  } else if (codigo == 429) {
+    servidor("AVISO", "demasiado seguido (429)");
+  } else if (codigo >= 400 && codigo < 500) {
+    servidor("AVISO", "el servidor dijo " + String(codigo));
+  } else if (codigo >= 500) {
+    servidor("FALLA", "servidor con error " + String(codigo));
+  } else {
+    servidor("FALLA", "sin respuesta (" + String(codigo) + ")");
+  }
+}
+
+void Red::enviarEvento(const char* json) {
+  String r;
+  uint32_t ms = 0;
+  const int codigo = enviar("/modulo/evento", json, r, ms);
+  if (codigo >= 200 && codigo < 300) rtt_ = ms;
+  notarRespuesta(codigo);
+  if (codigo != 200) { Serial.printf("[RED] evento -> %d\n", codigo); return; }
+  ew::Salida s[ew::MAX_SALIDAS];
+  const int n = ew::tramasDeRespuesta(r.c_str(), r.length(), s, ew::MAX_SALIDAS);
+  for (int i = 0; i < n; i++) xQueueSend(colaSalidas_, &s[i], 0);
+}
+
+void Red::enviarTelemetria() {
+  ew::Telemetria t;
+  t.version = c_.version;
+  t.uptimeS = millis() / 1000;
+  t.heap = ESP.getFreeHeap();
+  t.rssi = WiFi.status() == WL_CONNECTED ? WiFi.RSSI() : 0;
+  t.maquina = foto.maquina;
+  t.led = foto.led;
+  t.boton = foto.boton;
+  t.seq = ++seq_;
+  t.hayRtt = hayRtt_;
+  t.rttMs = rtt_;
+  t.wifiConexionMs = conexionMs_;
+  t.reconexionesWifi = reconexiones_;
+  t.erroresHttp = erroresHttp_;
+  t.reiniciosSeguidos = foto.reiniciosSeguidos;
+  char cuerpo[ew::MAX_JSON];
+  if (!ew::telemetriaJson(t, cuerpo, sizeof cuerpo)) return;
+  String r;
+  uint32_t ms = 0;
+  const int codigo = enviar("/modulo/telemetria", cuerpo, r, ms);
+  if (codigo >= 200 && codigo < 300) { rtt_ = ms; hayRtt_ = true; }
+  notarRespuesta(codigo);
+  if (codigo == 200) {
+    const uint32_t s = ew::intervaloDeRespuesta(r.c_str(), r.length());
+    if (s) intervaloMs_ = s * 1000;
+  } else {
+    Serial.printf("[RED] telemetria -> %d\n", codigo);
+  }
+  if (c_.pantalla && WiFi.status() == WL_CONNECTED) {
+    String sufijo = foto.reiniciosSeguidos ? " R" + String(foto.reiniciosSeguidos) : "";
+    c_.pantalla->fijar("WIFI", "OK", WiFi.localIP().toString() + " " + String(WiFi.RSSI()) + " dBm" + sufijo);
+  }
+}
+
+// ── tarea ────────────────────────────────────────────────────────────────────────────────────────
+
+void Red::tarea() {
+  for (;;) {
+    if (!c_.ssid || !c_.ssid[0]) {
+      if (c_.pantalla) c_.pantalla->fijar("WIFI", "FALLA", "sin wifi en .env.local");
+      vTaskDelay(pdMS_TO_TICKS(2000));
+      continue;
+    }
+    if (!permitida_) {
+      servidor("FALLA", https_ ? "https sin certificado: SERVIDOR_CA" : "SERVIDOR_URL no valida o no local");
+      vTaskDelay(pdMS_TO_TICKS(2000));
+      continue;
+    }
+    if (!c_.token || strlen(c_.token) < 24) {
+      servidor("FALLA", "falta TOKEN_MODULO (24+ caracteres)");
+      vTaskDelay(pdMS_TO_TICKS(2000));
+      continue;
+    }
+    if (!asegurarWifi() || !asegurarHora()) { vTaskDelay(pdMS_TO_TICKS(200)); continue; }
+
+    if (holaValido_ && !holaEnviado_ && millis() - tHola_ >= REINTENTO_HOLA_MS) {
+      tHola_ = millis();
+      const uint32_t antes = okCuenta_;
+      enviarEvento(holaJson_);
+      holaEnviado_ = okCuenta_ != antes;     // si el servidor contestó (aunque sea con error de cliente), no se insiste
+    }
+    Evento e;
+    while (xQueueReceive(colaEventos_, &e, 0) == pdTRUE) {
+      if (millis() - e.ms > VIDA_EVENTO_MS) { descartados_++; continue; }   // una tarjeta de hace 10 s no abre un turno
+      enviarEvento(e.json);
+    }
+    if (millis() - tTelemetria_ >= intervaloMs_) { tTelemetria_ = millis(); enviarTelemetria(); }
+    vTaskDelay(pdMS_TO_TICKS(20));
+  }
+}
+
+}  // namespace red
