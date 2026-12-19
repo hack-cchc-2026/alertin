@@ -21,7 +21,7 @@
 .au-barras__ej span.is-hoy { color: var(--brand-ink) }
 
 .au-ranking { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px }
-.au-ranking li { display: grid; grid-template-columns: 26px minmax(0, 120px) minmax(0, 1fr) 22px; align-items: center; gap: 10px }
+.au-ranking li { display: grid; grid-template-columns: 26px minmax(0, 150px) minmax(0, 1fr) 22px; align-items: center; gap: 10px }
 .au-ranking li.is-off { opacity: .45 }
 .au-ranking__n { font: 600 12.5px/1.2 var(--g-font); overflow: hidden; white-space: nowrap; text-overflow: ellipsis }
 .au-ranking__b { height: 8px; border-radius: 99px; background: var(--g-line); overflow: hidden }
@@ -44,7 +44,7 @@
 .au-card__top { display: flex; align-items: center; justify-content: space-between; gap: 12px }
 .au-flujo { display: flex; align-items: center; gap: 8px }
 .au-flecha { width: 34px; height: 12px; color: var(--g-ink-2) }
-.au-card__t { font: 700 17px/1.2 var(--g-font); letter-spacing: -.01em }
+.au-card__t { text-transform: none; font: 700 17px/1.2 var(--g-font); letter-spacing: -.01em }
 .au-card__l { margin-top: 4px; font-size: 13px; color: var(--g-ink-2); overflow: hidden; white-space: nowrap; text-overflow: ellipsis }
 .au-card__graf { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px; align-items: end; padding-top: 12px; border-top: 1px solid var(--g-line) }
 .au-card__num { display: grid; justify-items: end; gap: 1px }
@@ -76,3 +76,17 @@
   .au-grid { grid-template-columns: 1fr }
   .au-sw__t { display: none }
 }
+
+/* Tarjeta para crear una automatización: ocupa el hueco de la grilla con una acción, no con vacío. */
+.au-nueva { display: grid; place-items: center; align-content: center; gap: 12px; min-height: 220px; padding: 18px; width: 100%; cursor: pointer;
+  border: 1.5px dashed var(--g-line-2); border-radius: var(--g-r-lg); background: transparent; color: var(--g-ink-2);
+  font: 700 15px/1.2 var(--g-font); transition: border-color var(--g-dur-1) var(--g-ease), color var(--g-dur-1) var(--g-ease) }
+.au-nueva:hover:not(:disabled) { border-color: var(--brand-ink); color: var(--g-ink) }
+.au-nueva:disabled { cursor: not-allowed; opacity: .6 }
+.au-nueva > span { width: 56px; height: 56px; display: grid; place-items: center; border-radius: 30%; background: var(--brand); color: var(--brand-on) }
+.au-nueva svg { width: 26px; height: 26px }
+.au-globo { position: fixed; left: 50%; bottom: 24px; z-index: 80; transform: translate(-50%, 20px); opacity: 0; pointer-events: none;
+  padding: 11px 18px; border-radius: var(--g-r-pill); background: var(--g-pop); border: 1px solid var(--g-line-2); box-shadow: var(--g-shadow);
+  font: 600 13.5px/1.2 var(--g-font); color: var(--g-ink); transition: opacity var(--g-dur-2) var(--g-ease), transform var(--g-dur-2) var(--g-ease) }
+.au-globo[data-on] { opacity: 1; transform: translate(-50%, 0) }
+@media (max-width: 640px) { .au-nueva { min-height: 110px; grid-auto-flow: column } .au-nueva > span { width: 44px; height: 44px } }

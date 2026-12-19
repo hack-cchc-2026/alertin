@@ -8,7 +8,7 @@ export const metadata = { title: 'Automatizaciones · Alertín' };
 
 export default function Pagina({ searchParams }: { searchParams: Promise<{ obra?: string }> }) {
   return (
-    <MarcoDemo searchParams={searchParams} seccion="automatizaciones" nombre="Automatizaciones" bajada="">
+    <MarcoDemo searchParams={searchParams} seccion="automatizaciones" nombre="Automatizaciones">
       {(rol) => <ListaAutomatizaciones items={AUTOMATIZACIONES.filter((a) => a.roles.includes(rol))} puedeCambiar={rol === 'AO'} />}
     </MarcoDemo>
   );

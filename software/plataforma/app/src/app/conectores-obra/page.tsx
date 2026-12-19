@@ -8,7 +8,7 @@ export const metadata = { title: 'Conectores · Alertín' };
 // Una sola página: arriba lo que la obra usa, abajo el catálogo completo de la consola. Modo ejemplo.
 export default function Pagina({ searchParams }: { searchParams: Promise<{ obra?: string }> }) {
   return (
-    <MarcoDemo searchParams={searchParams} seccion="conectores" nombre="Conectores" bajada="">
+    <MarcoDemo searchParams={searchParams} seccion="conectores" nombre="Conectores">
       {(rol) => <ConsolaConectores puedeCambiar={rol === 'AO'} />}
     </MarcoDemo>
   );

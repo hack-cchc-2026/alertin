@@ -66,6 +66,8 @@ export function ListaAutomatizaciones({ items, puedeCambiar }: { items: Automati
   const total = items.reduce((s, a) => s + a.veces, 0);
   const porHora = HORAS.map((_, h) => items.reduce((s, a) => s + (GRAFICAS[a.id]?.hoy[h] ?? 0), 0));
   const maxVeces = Math.max(1, ...items.map((a) => a.veces));
+  const [globo, setGlobo] = useState<string | null>(null);
+  const avisar = (t: string) => { setGlobo(t); setTimeout(() => setGlobo(null), 2600); };
   const nActivas = items.filter((a) => activas[a.id]).length;
 
   return (
@@ -109,7 +111,7 @@ export function ListaAutomatizaciones({ items, puedeCambiar }: { items: Automati
                 <button type="button" role="switch" aria-checked={on} aria-label={`${g?.titulo ?? a.nombre}: ${on ? 'activa' : 'apagada'}`}
                   className="au-sw" disabled={!puedeCambiar}
                   title={puedeCambiar ? 'Modo ejemplo: no se guarda' : 'Solo la administración la cambia'}
-                  onClick={() => setActivas((x) => ({ ...x, [a.id]: !x[a.id] }))}>
+                  onClick={() => { setActivas((x) => ({ ...x, [a.id]: !x[a.id] })); avisar(`${g?.titulo ?? a.nombre}: ${on ? 'apagada' : 'activa'} (ejemplo)`); }}>
                   <span className="au-sw__pista"><span className="au-sw__bola" /></span>
                   <span className="au-sw__t">{on ? 'Activa' : 'Apagada'}</span>
                 </button>
@@ -128,7 +130,16 @@ export function ListaAutomatizaciones({ items, puedeCambiar }: { items: Automati
             </li>
           );
         })}
+        <li>
+          <button type="button" className="au-nueva" disabled={!puedeCambiar}
+            title={puedeCambiar ? undefined : 'Solo la administración crea automatizaciones'}
+            onClick={() => avisar('Modo ejemplo: aquí se arma una automatización nueva')}>
+            <span><svg viewBox="0 0 24 24" aria-hidden><path d="M12 5v14M5 12h14" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" /></svg></span>
+            Nueva automatización
+          </button>
+        </li>
       </ul>
+      <div className="au-globo" role="status" aria-live="polite" data-on={globo ? '' : undefined}>{globo}</div>
     </div>
   );
 }

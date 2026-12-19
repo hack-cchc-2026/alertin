@@ -181,10 +181,10 @@ export function ConsolaConectores({ puedeCambiar }: { puedeCambiar: boolean }) {
             <div className="cx-hoja__cuerpo">
               {uso ? (
                 <>
-                  <div className="cx-perm__cab">
+                  <div className="cx-perm__cab" style={{ gridTemplateColumns: `minmax(0, 1fr) repeat(${uso.caps.length}, var(--cx-col))` }}>
                     <span>Quién y qué</span>
-                    {CAPACIDADES.map((k) => (
-                      <span key={k.id} className={`cx-perm__ic${uso.caps.includes(k.id) ? '' : ' is-na'}`} title={k.nombre}>
+                    {CAPACIDADES.filter((k) => uso.caps.includes(k.id)).map((k) => (
+                      <span key={k.id} className="cx-perm__ic" title={k.nombre}>
                         <IconoCap cap={k.id} /><small>{k.nombre}</small>
                       </span>
                     ))}
@@ -194,13 +194,12 @@ export function ConsolaConectores({ puedeCambiar }: { puedeCambiar: boolean }) {
                       const n = nodo(u.nodo);
                       if (!n) return null;
                       return (
-                        <li key={u.nodo}>
+                        <li key={u.nodo} style={{ gridTemplateColumns: `minmax(0, 1fr) repeat(${uso.caps.length}, var(--cx-col))` }}>
                           <span className="cx-perm__p">
                             <Avatar nombre={n.nombre} area={n.area} foto={n.foto} tam={34} />
                             <span><b>{n.cargo}</b><small>{n.nombre}</small></span>
                           </span>
-                          {CAPACIDADES.map((k) => {
-                            if (!uso.caps.includes(k.id)) return <span key={k.id} className="cx-sw is-na" aria-hidden />;
+                          {CAPACIDADES.filter((k) => uso.caps.includes(k.id)).map((k) => {
                             const fijo = uso.bloqueo[k.id];
                             const on = !fijo && u.caps.includes(k.id);
                             return (
