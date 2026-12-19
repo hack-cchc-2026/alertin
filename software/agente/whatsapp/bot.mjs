@@ -90,7 +90,7 @@ async function llamarModelo(mensajes, modelo) {
   const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
     method: 'POST',
     headers: { Authorization: `Bearer ${process.env.OPENROUTER_API_KEY}`, 'Content-Type': 'application/json', 'X-Title': 'Alertin WhatsApp' },
-    body: JSON.stringify({ model: modelo, messages: mensajes, max_tokens: 350, temperature: 0.3, usage: { include: true } }),
+    body: JSON.stringify({ model: modelo, messages: mensajes, max_tokens: 600, temperature: 0.3, usage: { include: true } }),
     signal: AbortSignal.timeout(25000),
   });
   const j = await res.json();
@@ -148,6 +148,7 @@ http.createServer(async (req, res) => {
         log('❌', e.message);
         r = { texto: 'Se me cortó la señal un momento. ¿Me lo repites?', plano: false };
       }
+      log('💬', JSON.stringify(r.texto.slice(0, 300)));
       await enviarWhatsApp({ to: p.From, body: r.texto });
       if (r.plano) await enviarWhatsApp({ to: p.From, body: 'Lámina S01 · Subterráneo -1 · rev. R03', mediaUrl: PLANO_S01 });
       log('📤', `${Date.now() - t0} ms`, r.quien || '', r.uso ? `tokens ${r.uso.prompt_tokens}/${r.uso.completion_tokens} USD ${r.uso.cost ?? '?'}` : '');
