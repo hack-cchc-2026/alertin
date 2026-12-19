@@ -1,0 +1,119 @@
+// Voz por teléfono (traída del bot de WhatsApp del PC, 19-dic): el número de voz vive en la cuenta PRINCIPAL de Twilio y
+// la conversación la lleva el agente de voz de ElevenLabs (register-call devuelve el TwiML <Connect><Stream>).
+//   POST /voz/entrante?k=VOZ_SECRETO          → alguien llama al número de la obra
+//   POST /voz/saliente?k=VOZ_SECRETO&id=<id>   → Twilio pide qué decir en la llamada de alerta que hicimos
+//   llamarConAlerta()                          → la llamada de alerta (API key restringida de la cuenta principal)
+// Twilio firma estos webhooks con el auth token de la cuenta principal, que no tenemos (solo una API key restringida):
+// por eso la URL lleva VOZ_SECRETO (≥ 24 caracteres, comparación en tiempo constante). Los datos de la alerta NO van en
+// la URL: quedan en el almacén con un id aleatorio, se usan una vez y vencen en 10 minutos.
+import crypto from 'node:crypto';
+import { cfg } from './config.mjs';
+import { log, guardarJsonl } from './bitacora.mjs';
+import { almacen, claveSegura } from './almacen.mjs';
+import { resolverTelefono } from './pasarela.mjs';
+
+export const TOPES_VOZ = { diaNumero: 5, diaTotal: 60 };
+const VIGENCIA_ALERTA_MS = 10 * 60 * 1000;
+const env = (k) => (process.env[k] || '').trim();
+const normalizar = (t) => String(t || '').replace(/^whatsapp:/, '').replace(/[^\d+]/g, '');
+const enmascarar = (t) => normalizar(t).replace(/\d(?=\d{4})/g, '•');
+
+export const vozLista = () => cfg.modo('voz_conversacional') === 'real';
+
+export function secretoOk(url) {
+  const s = env('VOZ_SECRETO'), dado = String(url.searchParams.get('k') || '');
+  if (s.length < 24 || dado.length !== s.length) return false;
+  return crypto.timingSafeEqual(Buffer.from(dado), Buffer.from(s));
+}
+
+/** Tope de llamadas por número y por día (en el almacén: vale para todas las instancias). */
+export async function vozDentroDelTope(tel, ahora = Date.now()) {
+  const dia = new Date(ahora).toISOString().slice(0, 10);
+  const kNum = `voz/topes/${dia}/${claveSegura(tel)}.json`, kTot = `voz/topes/${dia}/total.json`;
+  try {
+    const [n, t] = await Promise.all([almacen.leer(kNum), almacen.leer(kTot)]);
+    if ((n?.n || 0) >= TOPES_VOZ.diaNumero || (t?.n || 0) >= TOPES_VOZ.diaTotal) return false;
+    await Promise.all([almacen.escribir(kNum, { n: (n?.n || 0) + 1 }, { ttlDias: 2 }), almacen.escribir(kTot, { n: (t?.n || 0) + 1 }, { ttlDias: 2 })]);
+    return true;
+  } catch { return true; } // si el almacén no responde, no se le corta la llamada a nadie (regla 13)
+}
+
+export async function twimlElevenLabs({ desde, hacia, direccion, variables, primerMensaje }, fetchImpl = fetch) {
+  const res = await fetchImpl('https://api.elevenlabs.io/v1/convai/twilio/register-call', {
+    method: 'POST',
+    headers: { 'xi-api-key': env('ELEVENLABS_API_KEY'), 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      agent_id: env('ELEVENLABS_AGENT_ID'), from_number: desde, to_number: hacia, direction: direccion,
+      conversation_initiation_client_data: { dynamic_variables: variables, ...(primerMensaje ? { conversation_config_override: { agent: { first_message: primerMensaje } } } : {}) },
+    }),
+    signal: AbortSignal.timeout(8000),
+  });
+  const xml = await res.text();
+  if (!res.ok || !xml.includes('<Connect>')) throw new Error(`ElevenLabs register-call ${res.status}`);
+  return xml;
+}
+
+export const twimlDecir = (t) => `<?xml version="1.0" encoding="UTF-8"?><Response><Say language="es-MX">${String(t).replace(/[<>&]/g, '')}</Say><Hangup/></Response>`;
+
+/** Llamada de alerta (C0). Sin montos ni datos personales en el texto (regla 5): eso lo arma quien llama. */
+export async function llamarConAlerta({ destino, alerta, canal = '', hora = '' }, fetchImpl = fetch) {
+  if (!vozLista()) throw new Error('faltan variables de voz');
+  if (!cfg.urlPublica) throw new Error('falta URL_PUBLICA');
+  const to = normalizar(destino);
+  if (!/^\+\d{8,15}$/.test(to)) throw new Error('destino inválido');
+  const id = crypto.randomUUID();
+  await almacen.escribir(`voz/alertas/${id}.json`, { alerta: String(alerta).slice(0, 300), canal: String(canal || '').slice(0, 80), hora: String(hora || '').slice(0, 20), destino: to, vence: Date.now() + VIGENCIA_ALERTA_MS }, { ttlDias: 1 });
+  const form = new URLSearchParams({ To: to, From: env('TWILIO_VOICE_FROM'), Url: `${cfg.urlPublica}/voz/saliente?k=${encodeURIComponent(env('VOZ_SECRETO'))}&id=${id}`, Method: 'POST', Timeout: '30', TimeLimit: '300' });
+  const res = await fetchImpl(`https://api.twilio.com/2010-04-01/Accounts/${env('TWILIO_PARENT_SID')}/Calls.json`, {
+    method: 'POST', body: form, signal: AbortSignal.timeout(8000),
+    headers: { Authorization: 'Basic ' + Buffer.from(`${env('TWILIO_VOZ_KEY_SID')}:${env('TWILIO_VOZ_KEY_SECRET')}`).toString('base64'), 'Content-Type': 'application/x-www-form-urlencoded' },
+  });
+  const j = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(`Twilio ${res.status}: ${j.message || 'sin detalle'}`);
+  guardarJsonl('llamadas.jsonl', { herramienta: 'voz.alerta', modo: 'real', para: enmascarar(to), call_sid: j.sid, estado: j.status, canal });
+  return { call_sid: j.sid, estado: j.status };
+}
+
+const leerForm = (req) => new Promise((ok, mal) => {
+  let d = '';
+  req.on('data', (c) => { d += c; if (d.length > 16 * 1024) { mal(Object.assign(new Error('cuerpo muy grande'), { status: 413 })); req.destroy(); } });
+  req.on('end', () => ok(Object.fromEntries(new URLSearchParams(d))));
+  req.on('error', mal);
+});
+const xml = (res, cuerpo) => { res.writeHead(200, { 'Content-Type': 'text/xml; charset=utf-8', 'Cache-Control': 'no-store' }); res.end(cuerpo); };
+
+export async function rutaVozEntrante(req, res, url) {
+  if (!secretoOk(url)) { res.writeHead(403); return res.end(); }
+  const p = await leerForm(req);
+  const desde = normalizar(p.From);
+  if (!vozLista()) return xml(res, twimlDecir('Hola, habla Alertín. Ahora no puedo conversar por teléfono. Escríbeme por WhatsApp a este mismo número.'));
+  if (!(await vozDentroDelTope(desde))) return xml(res, twimlDecir('Hola, habla Alertín. Por hoy no puedo tomar más llamadas de este número. Escríbeme por WhatsApp.'));
+  const quien = resolverTelefono(desde);
+  log('info', `📞 Llamada entrante de ${enmascarar(desde)} (${quien.ok ? quien.ctx.cargo_nombre : 'visitante'})`, { servicio: 'voz' });
+  guardarJsonl('llamadas.jsonl', { herramienta: 'voz.entrante', de: enmascarar(desde), acreditado: quien.ok, cargo: quien.ok ? quien.ctx.cargo : null });
+  try {
+    return xml(res, await twimlElevenLabs({ desde, hacia: env('TWILIO_VOICE_FROM'), direccion: 'inbound', variables: { tipo_llamada: 'entrante', alerta: 'ninguna', canal: 'ninguno', hora_alerta: 'sin hora' } }));
+  } catch (e) {
+    log('error', `Voz entrante: ${e.message}`, { servicio: 'voz' });
+    return xml(res, twimlDecir('Hola, habla Alertín. Ahora no puedo conversar. Escríbeme por WhatsApp a este mismo número.'));
+  }
+}
+
+export async function rutaVozSaliente(req, res, url) {
+  if (!secretoOk(url)) { res.writeHead(403); return res.end(); }
+  await leerForm(req).catch(() => ({}));
+  const id = String(url.searchParams.get('id') || '');
+  let a = null;
+  if (/^[0-9a-f-]{36}$/.test(id)) {
+    a = await almacen.leer(`voz/alertas/${id}.json`).catch(() => null);
+    await almacen.borrar(`voz/alertas/${id}.json`).catch(() => {}); // se usa una vez
+  }
+  if (!a || a.vence < Date.now()) return xml(res, twimlDecir('Hola, habla Alertín. Esta alerta ya no está vigente.'));
+  const primer = `Hola, habla Alertín. Alerta${a.canal ? ` en ${a.canal}` : ''}: ${a.alerta}. ¿Quieres que te diga dónde es y qué hago?`;
+  try {
+    return xml(res, await twimlElevenLabs({ desde: env('TWILIO_VOICE_FROM'), hacia: a.destino, direccion: 'outbound', primerMensaje: primer, variables: { tipo_llamada: 'saliente_alerta', alerta: a.alerta, canal: a.canal || 'ninguno', hora_alerta: a.hora || 'ahora' } }));
+  } catch (e) {
+    log('error', `Voz saliente: ${e.message}`, { servicio: 'voz' });
+    return xml(res, twimlDecir(`${primer.replace('¿Quieres que te diga dónde es y qué hago?', '')} Te mando el detalle por WhatsApp.`));
+  }
+}

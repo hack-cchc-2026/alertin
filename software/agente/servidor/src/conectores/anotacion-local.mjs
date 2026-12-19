@@ -9,11 +9,46 @@ import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { DIR_PLANOS } from '../datos.mjs';
 import { cfg } from '../config.mjs';
+import { almacen, tipoAlmacen } from '../almacen.mjs';
 
 const exec = promisify(execFile);
 const xml = (s) => String(s).replace(/[<>&'"]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', "'": '&apos;', '"': '&quot;' }[c]));
 export const dirAnotaciones = () => path.join(cfg.dirSalida, 'anotaciones');
-const revisiones = new Map(); // lámina → contador de anotaciones locales (R03-A1, R03-A2…)
+const revisiones = new Map(); // lámina → contador de anotaciones locales (R03-A1, R03-A2…); en la nube, en el almacén
+const FUENTES = path.resolve(import.meta.dirname, '..', '..', 'fuentes');
+const enNube = () => tipoAlmacen() === 'nube';
+
+/** Contador de revisiones locales por lámina (en la nube lo comparten todas las instancias). */
+async function siguienteRevision(codigo) {
+  let n = (revisiones.get(codigo) || 0) + 1;
+  if (enNube()) {
+    const k = `anotaciones/contador/${codigo.toLowerCase()}.json`;
+    const v = await almacen.leer(k).catch(() => null);
+    n = Math.max(n, (v?.n || 0) + 1);
+    await almacen.escribir(k, { n }).catch(() => {});
+  }
+  revisiones.set(codigo, n);
+  return n;
+}
+
+/** Imagen de una anotación (png|svg) por id: del disco de esta instancia o, en la nube, del almacén. */
+export async function leerAnotacion(id, ext) {
+  const f = path.join(dirAnotaciones(), `${id}.${ext}`);
+  if (fs.existsSync(f)) return fs.readFileSync(f);
+  if (enNube()) return almacen.leerBinario(`anotaciones/${id}.${ext}`).catch(() => null);
+  return null;
+}
+
+/** SVG → PNG en proceso con resvg y la tipografía libre del repo (fuentes/, OFL). Sirve en Vercel, sin binarios. */
+async function aPngResvg(svgFile, pngFile) {
+  try {
+    const { Resvg } = await import('@resvg/resvg-js');
+    const fontFiles = ['Montserrat-Regular.ttf', 'Montserrat-Bold.ttf'].map((f) => path.join(FUENTES, f)).filter((f) => fs.existsSync(f));
+    const r = new Resvg(fs.readFileSync(svgFile, 'utf8'), { fitTo: { mode: 'width', value: 2400 }, background: '#ffffff', font: { fontFiles, loadSystemFonts: false, defaultFontFamily: 'Montserrat' } });
+    fs.writeFileSync(pngFile, r.render().asPng());
+    return fs.statSync(pngFile).size > 1000;
+  } catch { return false; }
+}
 
 /** SVG de la lámina vigente (por código y revisión) o null. */
 export function svgLamina(codigo, revision) {
@@ -81,7 +116,7 @@ async function aPng(svgFile, pngFile) {
   for (const [bin, args] of intentos) {
     try { await exec(bin, args, { timeout: 10_000 }); if (fs.existsSync(pngFile) && fs.statSync(pngFile).size > 1000) return true; } catch { /* sigue */ }
   }
-  return false;
+  return aPngResvg(svgFile, pngFile);
 }
 
 /**
@@ -98,7 +133,7 @@ export async function anotarLocal({ codigo, revision, eje_letra, eje_numero, tex
   const x = g.ejeLetras === 'x' ? g.letras[L] : g.numeros[N];
   const y = g.ejeLetras === 'x' ? g.numeros[N] : g.letras[L];
   const k = g.ancho / 841; // escala respecto de un A1 en mm
-  const n = (revisiones.get(codigo) || 0) + 1; revisiones.set(codigo, n);
+  const n = await siguienteRevision(codigo);
   const rev = `${revision}-A${n}`;
   const id = crypto.randomBytes(8).toString('hex');
   const lineas = partirTexto(texto);
@@ -121,5 +156,9 @@ export async function anotarLocal({ codigo, revision, eje_letra, eje_numero, tex
   fs.writeFileSync(svgOut, salida);
   const pngOut = path.join(dirAnotaciones(), `${id}.png`);
   const png = convertir ? await aPng(svgOut, pngOut) : false;
+  if (enNube()) { // Twilio puede pedir la imagen a otra instancia de la función: queda también en el almacén (2 días)
+    await almacen.escribirBinario(`anotaciones/${id}.svg`, Buffer.from(salida), { tipo: 'image/svg+xml', ttlDias: 2 }).catch(() => {});
+    if (png) await almacen.escribirBinario(`anotaciones/${id}.png`, fs.readFileSync(pngOut), { tipo: 'image/png', ttlDias: 2 }).catch(() => {});
+  }
   return { ok: true, id, revision: rev, svg: svgOut, png: png ? pngOut : null, coords: { x, y } };
 }
