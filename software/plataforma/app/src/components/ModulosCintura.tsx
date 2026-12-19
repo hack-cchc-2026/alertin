@@ -1,10 +1,10 @@
 import Link from 'next/link';
+import { Radio3D } from './Radio3D';
 import { ultimaSenalTexto, wifiTexto } from '@/lib/modulos-cintura';
 import { nombreMaquina } from '@/lib/modulo';
 import type { LecturaModulos } from '@/lib/agente-servidor';
 
 // Los módulos de cintura REALES que reportan al servidor del agente. Hoy uno (RAD-2); la grilla está pensada para N.
-const PASOS = ['Tarjeta', 'Botón', 'Voz', 'Alertín', 'WhatsApp · llamada'];
 
 export function ModulosCintura({ lectura, conObra }: { lectura: LecturaModulos; conObra: (ruta: string) => string }) {
   const { modulos, ahora } = lectura;
@@ -16,14 +16,13 @@ export function ModulosCintura({ lectura, conObra }: { lectura: LecturaModulos; 
           <h2>Módulos de cintura</h2>
           <p className="mc-resumen">
             {modulos.length === 0 ? 'Ninguno conectado' : `${enLinea} de ${modulos.length} en línea`}
-            <span className="mc-vivo">en vivo · reporta cada 1 s</span>
+            <span className="mc-vivo">en vivo</span>
           </p>
         </div>
-        <ol className="mc-flujo" aria-label="Cómo funciona">
-          {PASOS.map((p) => <li key={p}>{p}</li>)}
-        </ol>
       </header>
 
+      <div className="mc-cuerpo">
+      <Radio3D className="mc-radio3d" estado={modulos.length === 0 ? 'esperando' : enLinea ? 'en_linea' : 'sin_senal'} />
       {modulos.length === 0 ? (
         <div className="mc-vacio">
           <span className="mc-punto mc-punto-off" aria-hidden />
@@ -64,6 +63,7 @@ export function ModulosCintura({ lectura, conObra }: { lectura: LecturaModulos; 
           })}
         </div>
       )}
+      </div>
     </section>
   );
 }
