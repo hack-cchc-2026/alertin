@@ -1,0 +1,39 @@
+{
+  "_rotulo": "Extracto ejecutable de docs/arquitectura/PERMISOS.md v1 (16-dic) para los tipos que usa la demo. FICTICIO: obras de datos/obras-ficticias.",
+  "version": "v1-2026-12-19-demo",
+  "fuente": "docs/arquitectura/PERMISOS.md §2 (filas 2, 13, 16, 19) + propuesta aviso_proveedor",
+  "defecto": "denegar",
+  "clases": {
+    "C0": {"siempre_pasa": true, "voz": true},
+    "C1": {"voz": true},
+    "C2": {"voz": true},
+    "C3": {"voz": true},
+    "C4": {"voz": false, "canal_permitido": ["whatsapp", "app"]},
+    "C5": {"voz": false, "canal_permitido": ["whatsapp", "app"], "solo_necesidad": true}
+  },
+  "tipos": {
+    "seguridad":       {"clase": "C0", "herramientas": ["llamada.hacer", "whatsapp.enviar"], "fila": 16},
+    "planos_vigentes": {"clase": "C2", "herramientas": ["planos.buscar", "whatsapp.enviar"], "fila": 13},
+    "costo_directo":   {"clase": "C4", "herramientas": ["costos.consultar", "whatsapp.enviar"], "fila": 2},
+    "bodega":          {"clase": "C1", "herramientas": ["bodega.consultar"], "campos_prohibidos": ["precio", "costo"], "fila": 19},
+    "aviso_proveedor": {"clase": "C1", "herramientas": ["correo.borrador"], "_nota": "Propuesta del equipo (19-dic): no está en la matriz de Martín. El correo queda en BORRADOR (regla 6)."}
+  },
+  "cargos": {
+    "administrador_obra": {"nombre": "Administrador de obra", "permisos": {"costo_directo": "V", "planos_vigentes": "V", "bodega": "V", "aviso_proveedor": "E"}},
+    "oficina_tecnica":    {"nombre": "Oficina técnica",       "permisos": {"costo_directo": "E", "planos_vigentes": "E", "bodega": "V", "aviso_proveedor": "E"}},
+    "jefe_terreno":       {"nombre": "Jefe de terreno",       "permisos": {"planos_vigentes": "V", "bodega": "V", "aviso_proveedor": "E"}},
+    "prevencionista":     {"nombre": "Prevencionista",        "permisos": {"planos_vigentes": "V"}},
+    "bodeguero":          {"nombre": "Bodeguero",             "permisos": {"bodega": "E", "aviso_proveedor": "P"}},
+    "capataz":            {"nombre": "Capataz",               "permisos": {"planos_vigentes": "P", "bodega": "P", "aviso_proveedor": "P"}},
+    "maestro":            {"nombre": "Maestro",               "permisos": {"planos_vigentes": "P"}},
+    "practicante":        {"nombre": "Practicante",           "permisos": {"planos_vigentes": "P", "bodega": "P"}},
+    "subcontratista":     {"nombre": "Subcontratista",        "permisos": {}}
+  },
+  "quien_ve": {
+    "costo_directo": "oficina técnica",
+    "planos_vigentes": "el jefe de terreno",
+    "bodega": "el bodeguero",
+    "aviso_proveedor": "el jefe de terreno"
+  },
+  "_alcance": "Las celdas P (parcial por frente) se aplican a nivel de obra en la demo: los datos ficticios aún no traen frente_id. Pendiente para después del hack."
+}

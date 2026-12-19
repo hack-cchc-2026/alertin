@@ -1,0 +1,40 @@
+{
+  "_rotulo": "FICTICIO · proveedores, personas, correos y teléfonos inventados para el Hack CChC 2026. Dominios .example (reservados, nunca reales). Teléfonos +56 9 5555 03xx: no marcar.",
+  "obra_id": "A",
+  "empresas": [
+    {
+      "id": "PRV-HOR",
+      "nombre": "Hormigonera Ejemplo (ficticia)",
+      "rubro": "hormigon",
+      "palabras": ["hormigon", "hormigón", "camion", "camión", "mixer", "premezclado", "betonera", "bomba"],
+      "contactos": [
+        {"rol": "comercial", "nombre": "Carla Ibarra (ficticia)", "correo": "ventas@hormigonera-ejemplo.example", "telefono": "+56955550301", "temas": ["cotizacion", "precio", "pedido nuevo", "volumen"]},
+        {"rol": "despacho", "nombre": "Mario Gálvez (ficticio)", "correo": "despacho@hormigonera-ejemplo.example", "telefono": "+56955550302", "temas": ["atras", "camion", "despacho", "horario", "entrega", "llegada", "programacion", "demora", "tarde"]},
+        {"rol": "finanzas", "nombre": "Sofía Rivas (ficticia)", "correo": "finanzas@hormigonera-ejemplo.example", "telefono": "+56955550303", "temas": ["factura", "pago", "cobro", "nota de credito"]},
+        {"rol": "representante_legal", "nombre": "Ernesto Vidal (ficticio)", "correo": "legal@hormigonera-ejemplo.example", "telefono": "+56955550304", "temas": ["contrato", "reclamo formal", "multa", "termino", "incumplimiento"]}
+      ]
+    },
+    {
+      "id": "PRV-ACE",
+      "nombre": "Aceros Ejemplo (ficticia)",
+      "rubro": "fierro",
+      "palabras": ["fierro", "acero", "barras", "malla", "enfierradura"],
+      "contactos": [
+        {"rol": "comercial", "nombre": "Javier Toro (ficticio)", "correo": "ventas@aceros-ejemplo.example", "telefono": "+56955550311", "temas": ["cotizacion", "precio", "pedido nuevo"]},
+        {"rol": "despacho", "nombre": "Paula Núñez (ficticia)", "correo": "despacho@aceros-ejemplo.example", "telefono": "+56955550312", "temas": ["atras", "camion", "despacho", "entrega", "llegada", "demora"]},
+        {"rol": "finanzas", "nombre": "Raúl Bravo (ficticio)", "correo": "finanzas@aceros-ejemplo.example", "telefono": "+56955550313", "temas": ["factura", "pago", "cobro"]}
+      ]
+    },
+    {
+      "id": "PRV-MOL",
+      "nombre": "Moldajes Ejemplo (ficticia)",
+      "rubro": "moldaje",
+      "palabras": ["moldaje", "moldajes", "alzaprima", "alzaprimas", "puntales", "andamio"],
+      "contactos": [
+        {"rol": "comercial", "nombre": "Inés Carrasco (ficticia)", "correo": "arriendos@moldajes-ejemplo.example", "telefono": "+56955550321", "temas": ["cotizacion", "arriendo", "precio"]},
+        {"rol": "despacho", "nombre": "Felipe Araya (ficticio)", "correo": "logistica@moldajes-ejemplo.example", "telefono": "+56955550322", "temas": ["atras", "camion", "despacho", "retiro", "entrega", "demora"]},
+        {"rol": "representante_legal", "nombre": "Gloria Pinto (ficticia)", "correo": "legal@moldajes-ejemplo.example", "telefono": "+56955550323", "temas": ["contrato", "reclamo formal", "multa", "danos"]}
+      ]
+    }
+  ]
+}
