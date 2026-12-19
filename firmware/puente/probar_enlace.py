@@ -134,6 +134,16 @@ def main() -> int:
     except ImportError:
         print("Falta pyserial: sudo apt install python3-serial"); return 2
     ser = serial.Serial(a.puerto, a.baudios, timeout=0)
+    # La placa manda HOLA solo al arrancar: se reinicia por EN (RTS) con GPIO0 en alto (DTR),
+    # para que el HOLA llegue después de abrir el puerto. En un pty simulado no hace nada.
+    try:
+        ser.dtr = False
+        ser.rts = True
+        time.sleep(0.1)
+        ser.rts = False
+        ser.reset_input_buffer()
+    except (OSError, serial.SerialException):
+        pass
     try:
         res = correr(ser, a.segundos, a.factor)
     finally:
