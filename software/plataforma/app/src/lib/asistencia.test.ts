@@ -65,6 +65,8 @@ test('búsqueda ambigua devuelve candidatos sin horas ni presencia', () => {
   const r = responderAsistencia(q('obra=CCHC&persona=capataz'), ok, TOKEN);
   assert.equal(r.status, 200);
   assert.equal(r.body.ambigua, true);
+  assert.equal(r.body.ficticio, true);
+  assert.equal(r.body.obra, "CCHC"); // el agente descarta toda respuesta 200 sin la misma obra (PR #28)
   const c = r.body.candidatos as Record<string, unknown>[];
   assert.equal(c.length, 3);
   for (const x of c) {
