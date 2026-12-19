@@ -34,6 +34,7 @@ Regla de fondo: **la pasarela decide qué ve cada número antes del modelo** y e
 | 11 | Inundación de mensajes (DoS de costo) | Topes por número y globales (tabla de arriba) |
 | 12 | Inundación de llamadas | Topes de llamadas por número y totales |
 | 13 | Usar el bot para llamar a terceros | La llamada saliente solo se dispara desde este PC (`/alerta` exige origen local y rechaza tráfico que pasa por el túnel) |
+| 13c | Que el modelo escriba en el software de obra | Las nubes de revisión se dibujan sobre una COPIA de la lámina (`marcar_plano.py`), con franja «propuesta · borrador · no escrita en la plataforma»; el servidor valida nivel y pilar contra el IFC y limpia la nota (60 caracteres, sin símbolos); se ejecuta con `execFile` sin shell |
 | 13b | Descargar los planos del modelo sin permiso | Las láminas BIM no están en el repo público: el bot las sirve en `/plano/<id>.png` con un id aleatorio de 36 caracteres que crea solo al mandarlas a un número acreditado y que vence a los 15 min |
 | 14 | Leer la alerta de otro desde la URL | La URL de voz lleva solo un id aleatorio de un uso, que vence a los 10 min; el texto de la alerta no viaja en la URL |
 | 15 | Cuerpos gigantes o lentos (slowloris) | Cuerpo máx. 16 KB, `requestTimeout` 15 s, `headersTimeout` 10 s, máx. 60 cabeceras |
