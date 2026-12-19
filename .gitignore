@@ -28,3 +28,8 @@ __pycache__/
 *.blend1
 *.mov
 *.MOV
+
+# Teléfonos reales de la demo (WhatsApp)
+*.local.json
+software/agente/whatsapp/planos-bim/
+software/agente/whatsapp/registro/

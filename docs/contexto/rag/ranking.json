@@ -29,9 +29,28 @@
     "software/agente/servidor/src/modulo.mjs",
     "software/agente/servidor/src/servidor.mjs",
     "software/agente/servidor/src/pasarela.mjs",
-    "software/agente/servidor/src/config.mjs"
+    "software/agente/servidor/src/config.mjs",
+    "software/agente/whatsapp/bot.mjs"
   ],
   "documentos": [
+    {
+      "ruta": "software/agente/whatsapp/ESTADO.md",
+      "estado": "vigente",
+      "autoridad": 0.9,
+      "motivo": "Estado del bot de WhatsApp y voz (19-dic): qué hace, cómo se levanta, pendientes"
+    },
+    {
+      "ruta": "software/agente/whatsapp/SEGURIDAD.md",
+      "estado": "vigente",
+      "autoridad": 0.9,
+      "motivo": "Amenazas y defensas del bot de WhatsApp y voz, con topes"
+    },
+    {
+      "ruta": "software/agente/whatsapp/bot.mjs",
+      "estado": "codigo",
+      "autoridad": 0.8,
+      "motivo": "Bot de WhatsApp y voz en marcha (número real)"
+    },
     {
       "ruta": "firmware/plano-conexiones.csv",
       "estado": "vigente",

@@ -1,39 +1,212 @@
 {
   "_rotulo": "Extracto ejecutable de docs/arquitectura/PERMISOS.md v1 (16-dic) para los tipos que usa la demo. FICTICIO: obras de datos/obras-ficticias.",
-  "version": "v1-2026-12-19-demo",
-  "fuente": "docs/arquitectura/PERMISOS.md §2 (filas 2, 13, 16, 19) + propuesta aviso_proveedor",
+  "version": "v1-2026-12-19-conectores",
+  "fuente": "docs/arquitectura/PERMISOS.md §2 (filas 2, 12, 13, 14, 16, 19) + propuestas del equipo (aviso_proveedor, correo_contacto, documentos_obra, anotacion_plano)",
   "defecto": "denegar",
   "clases": {
-    "C0": {"siempre_pasa": true, "voz": true},
-    "C1": {"voz": true},
-    "C2": {"voz": true},
-    "C3": {"voz": true},
-    "C4": {"voz": false, "canal_permitido": ["whatsapp", "app"]},
-    "C5": {"voz": false, "canal_permitido": ["whatsapp", "app"], "solo_necesidad": true}
+    "C0": {
+      "siempre_pasa": true,
+      "voz": true
+    },
+    "C1": {
+      "voz": true
+    },
+    "C2": {
+      "voz": true
+    },
+    "C3": {
+      "voz": true
+    },
+    "C4": {
+      "voz": false,
+      "canal_permitido": [
+        "whatsapp",
+        "app"
+      ]
+    },
+    "C5": {
+      "voz": false,
+      "canal_permitido": [
+        "whatsapp",
+        "app"
+      ],
+      "solo_necesidad": true
+    }
   },
   "tipos": {
-    "seguridad":       {"clase": "C0", "herramientas": ["llamada.hacer", "whatsapp.enviar"], "fila": 16},
-    "planos_vigentes": {"clase": "C2", "herramientas": ["planos.buscar", "whatsapp.enviar"], "fila": 13},
-    "costo_directo":   {"clase": "C4", "herramientas": ["costos.consultar", "whatsapp.enviar"], "fila": 2},
-    "bodega":          {"clase": "C1", "herramientas": ["bodega.consultar"], "campos_prohibidos": ["precio", "costo"], "fila": 19},
-    "aviso_proveedor": {"clase": "C1", "herramientas": ["correo.borrador"], "_nota": "Propuesta del equipo (19-dic): no está en la matriz de Martín. El correo queda en BORRADOR (regla 6)."}
+    "seguridad": {
+      "clase": "C0",
+      "herramientas": [
+        "llamada.hacer",
+        "whatsapp.enviar"
+      ],
+      "fila": 16
+    },
+    "planos_vigentes": {
+      "clase": "C2",
+      "herramientas": [
+        "planos.buscar",
+        "bim.lamina",
+        "whatsapp.enviar"
+      ],
+      "fila": 13,
+      "_nota": "bim.lamina (plataforma BIM) es la misma fila 13: mismo dato, otra fuente. Si la plataforma no responde, planos.buscar (lámina local)."
+    },
+    "costo_directo": {
+      "clase": "C4",
+      "herramientas": [
+        "costos.consultar",
+        "whatsapp.enviar"
+      ],
+      "fila": 2
+    },
+    "bodega": {
+      "clase": "C1",
+      "herramientas": [
+        "bodega.consultar"
+      ],
+      "campos_prohibidos": [
+        "precio",
+        "costo"
+      ],
+      "fila": 19
+    },
+    "aviso_proveedor": {
+      "clase": "C1",
+      "herramientas": [
+        "correo.borrador"
+      ],
+      "_nota": "Propuesta del equipo (19-dic): no está en la matriz de Martín. El correo queda en BORRADOR (regla 6)."
+    },
+    "avance_fisico": {
+      "clase": "C3",
+      "herramientas": [
+        "bim.resumen"
+      ],
+      "fila": 12
+    },
+    "anotacion_plano": {
+      "clase": "C2",
+      "herramientas": [
+        "bim.anotar",
+        "whatsapp.enviar"
+      ],
+      "fila": 14,
+      "propuesta": true,
+      "_nota": "Anotar un plano es PROPONER (fila 14 rdi_cambios): la anotación entra pendiente de validar en la plataforma BIM y la valida oficina técnica o administración. Maestro, prevencionista, bodeguero, practicante y subcontratista: no (piden al capataz o al jefe de terreno)."
+    },
+    "documentos_obra": {
+      "clase": "C2",
+      "herramientas": [
+        "drive.buscar",
+        "whatsapp.enviar"
+      ],
+      "_nota": "Propuesta del equipo (19-dic): actas, especificaciones y procedimientos de la carpeta de Drive de la obra, solo lectura. Montos (C4) nunca en esa carpeta."
+    },
+    "correo_contacto": {
+      "clase": "C1",
+      "herramientas": [
+        "correo.contacto",
+        "whatsapp.enviar"
+      ],
+      "propuesta": true,
+      "_nota": "Propuesta del equipo (19-dic): borrador formal a un contacto del directorio de la obra. Queda en BORRADOR (regla 6); lo envía una persona."
+    }
   },
   "cargos": {
-    "administrador_obra": {"nombre": "Administrador de obra", "permisos": {"costo_directo": "V", "planos_vigentes": "V", "bodega": "V", "aviso_proveedor": "E"}},
-    "oficina_tecnica":    {"nombre": "Oficina técnica",       "permisos": {"costo_directo": "E", "planos_vigentes": "E", "bodega": "V", "aviso_proveedor": "E"}},
-    "jefe_terreno":       {"nombre": "Jefe de terreno",       "permisos": {"planos_vigentes": "V", "bodega": "V", "aviso_proveedor": "E"}},
-    "prevencionista":     {"nombre": "Prevencionista",        "permisos": {"planos_vigentes": "V"}},
-    "bodeguero":          {"nombre": "Bodeguero",             "permisos": {"bodega": "E", "aviso_proveedor": "P"}},
-    "capataz":            {"nombre": "Capataz",               "permisos": {"planos_vigentes": "P", "bodega": "P", "aviso_proveedor": "P"}},
-    "maestro":            {"nombre": "Maestro",               "permisos": {"planos_vigentes": "P"}},
-    "practicante":        {"nombre": "Practicante",           "permisos": {"planos_vigentes": "P", "bodega": "P"}},
-    "subcontratista":     {"nombre": "Subcontratista",        "permisos": {}}
+    "administrador_obra": {
+      "nombre": "Administrador de obra",
+      "permisos": {
+        "costo_directo": "V",
+        "planos_vigentes": "V",
+        "bodega": "V",
+        "aviso_proveedor": "E",
+        "avance_fisico": "V",
+        "anotacion_plano": "E",
+        "documentos_obra": "V",
+        "correo_contacto": "E"
+      }
+    },
+    "oficina_tecnica": {
+      "nombre": "Oficina técnica",
+      "permisos": {
+        "costo_directo": "E",
+        "planos_vigentes": "E",
+        "bodega": "V",
+        "aviso_proveedor": "E",
+        "avance_fisico": "E",
+        "anotacion_plano": "E",
+        "documentos_obra": "E",
+        "correo_contacto": "E"
+      }
+    },
+    "jefe_terreno": {
+      "nombre": "Jefe de terreno",
+      "permisos": {
+        "planos_vigentes": "V",
+        "bodega": "V",
+        "aviso_proveedor": "E",
+        "avance_fisico": "E",
+        "anotacion_plano": "E",
+        "documentos_obra": "V",
+        "correo_contacto": "E"
+      }
+    },
+    "prevencionista": {
+      "nombre": "Prevencionista",
+      "permisos": {
+        "planos_vigentes": "V",
+        "avance_fisico": "V",
+        "documentos_obra": "V",
+        "correo_contacto": "E"
+      }
+    },
+    "bodeguero": {
+      "nombre": "Bodeguero",
+      "permisos": {
+        "bodega": "E",
+        "aviso_proveedor": "P"
+      }
+    },
+    "capataz": {
+      "nombre": "Capataz",
+      "permisos": {
+        "planos_vigentes": "P",
+        "bodega": "P",
+        "aviso_proveedor": "P",
+        "avance_fisico": "P",
+        "anotacion_plano": "P",
+        "documentos_obra": "P"
+      }
+    },
+    "maestro": {
+      "nombre": "Maestro",
+      "permisos": {
+        "planos_vigentes": "P"
+      }
+    },
+    "practicante": {
+      "nombre": "Practicante",
+      "permisos": {
+        "planos_vigentes": "P",
+        "bodega": "P",
+        "documentos_obra": "P"
+      }
+    },
+    "subcontratista": {
+      "nombre": "Subcontratista",
+      "permisos": {}
+    }
   },
   "quien_ve": {
     "costo_directo": "oficina técnica",
     "planos_vigentes": "el jefe de terreno",
     "bodega": "el bodeguero",
-    "aviso_proveedor": "el jefe de terreno"
+    "aviso_proveedor": "el jefe de terreno",
+    "avance_fisico": "el jefe de terreno",
+    "anotacion_plano": "oficina técnica",
+    "documentos_obra": "el jefe de terreno",
+    "correo_contacto": "el jefe de terreno"
   },
   "_alcance": "Las celdas P (parcial por frente) se aplican a nivel de obra en la demo: los datos ficticios aún no traen frente_id. Pendiente para después del hack."
 }

@@ -31,6 +31,50 @@ export function resolverTarjeta(uid, d = datos()) {
   };
 }
 
+const NO_REGISTRADO = 'Este número no está registrado en la obra. Pídele al administrador de obra que te acredite.';
+const soloDigitos = (t) => String(t || '').replace(/^whatsapp:/i, '').replace(/[^0-9]/g, '');
+
+/** Teléfonos reales de la demo: WHATSAPP_ACREDITADOS=+569…=P01,+569…=P04 (solo en .env.local, nunca en el repo). */
+export function acreditadosEnv(v = process.env.WHATSAPP_ACREDITADOS) {
+  const m = new Map();
+  for (const par of String(v || '').split(',')) {
+    const [tel, pid] = par.split('=').map((x) => (x || '').trim());
+    if (soloDigitos(tel) && /^P\d{2}$/.test(pid)) m.set(soloDigitos(tel), pid);
+  }
+  return m;
+}
+
+/**
+ * WhatsApp entrante (From) → contexto inmutable, igual que una tarjeta (regla 3: lo fija el servidor).
+ * Busca primero en WHATSAPP_ACREDITADOS y después en los teléfonos ficticios del repo.
+ * La obra es OBRA_DEMO si está definida; si no, la primera membresía activa de la persona.
+ */
+export function resolverTelefono(from, d = datos()) {
+  const dig = soloDigitos(from);
+  if (dig.length < 8) return { ok: false, motivo: 'telefono_invalido', texto: NO_REGISTRADO };
+  const pid = acreditadosEnv().get(dig) || d.personas.personas.find((x) => soloDigitos(x.telefono) === dig)?.id;
+  const p = pid && d.personas.personas.find((x) => x.id === pid);
+  if (!p) return { ok: false, motivo: 'telefono_no_acreditado', texto: NO_REGISTRADO };
+  const demo = obraDemo();
+  const activas = d.personas.membresias.filter((x) => x.persona_id === p.id && x.estado === 'activa');
+  const m = (demo && activas.find((x) => x.obra_id === demo)) || activas.find((x) => x.obra_id === 'A') || activas[0];
+  if (!m) return { ok: false, motivo: 'membresia_no_activa', texto: NO_REGISTRADO };
+  const obra = d.personas.obras.find((o) => o.id === m.obra_id);
+  if (!obra || obra.estado !== 'activa') return { ok: false, motivo: 'obra_no_activa', texto: 'Esta obra no está activa en Alertín.' };
+  if (obra.pausada) return { ok: false, motivo: 'obra_pausada', texto: 'Alertín está en pausa en esta obra.' };
+  const cargo = d.politica.cargos[m.rol];
+  if (!cargo) return { ok: false, motivo: 'cargo_sin_politica', texto: NO_REGISTRADO };
+  return {
+    ok: true,
+    ctx: Object.freeze({
+      uid: null, persona_id: p.id, nombre: p.nombre, telefono: `+${dig}`, correo: p.correo,
+      membresia_id: m.id, cargo: m.rol, cargo_nombre: cargo.nombre,
+      obra_id: obra.id, obra_nombre: obra.nombre, version_politica: d.politica.version,
+      pide_codigo_turno: false, entra_por: 'whatsapp',
+    }),
+  };
+}
+
 /** Herramientas que se le pueden ofrecer al modelo para este cargo (nada más). */
 export function herramientasPermitidas(ctx, d = datos()) {
   const pol = d.politica, set = new Set(pol.tipos.seguridad.herramientas); // C0 siempre
@@ -56,7 +100,7 @@ export function decidir(ctx, tipo, canal = 'radio', d = datos()) {
   if (clase.siempre_pasa) return { decision: 'permitida', clase: def.clase, regla: 'C0_siempre_pasa' };
   const nivel = pol.cargos[ctx.cargo]?.permisos?.[tipo];
   if (!nivel || nivel === '—') {
-    return { decision: 'denegada', clase: def.clase, regla: 'denegacion_por_defecto', texto: `Eso no lo puedo contar con tu cargo. Pregúntale a ${pol.quien_ve[tipo] || 'tu jefe de terreno'}.` };
+    return { decision: 'denegada', clase: def.clase, regla: 'denegacion_por_defecto', texto: `Eso no lo puedo contar con tu cargo. Pregúntale a ${pol.quien_ve[tipo] || 'tu jefe de terreno'}.`.replace(' a el ', ' al ') };
   }
   if (clase.voz === false && canal === 'radio') return { decision: 'solo_whatsapp', clase: def.clase, regla: `${def.clase}_sin_voz`, texto: 'Te lo mando al WhatsApp.' };
   return { decision: 'permitida', clase: def.clase, regla: `celda_${nivel}` };
