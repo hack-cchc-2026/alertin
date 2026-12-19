@@ -69,7 +69,7 @@ export function tokenOk(dado) {
  * (cabecera x-alertin-token, o ?token= solo para abrir el panel y el SSE, que no pueden mandar cabeceras).
  * En Vercel nunca hay loopback: siempre hace falta el token (fail-closed si no hay DEMO_TOKEN).
  */
-const ABRIR_CON_QUERY = new Set(['/', '/demo', '/demo/eventos', '/firmware', '/firmware/']);
+const ABRIR_CON_QUERY = new Set(['/', '/demo', '/demo/eventos', '/firmware', '/firmware/', '/firmware/esquema']);
 export function esLocal(req) {
   if (!EN_NUBE && LOOPBACK.has(req.socket?.remoteAddress) && !PROXY.some((h) => req.headers[h])) return true;
   if (tokenOk(req.headers['x-alertin-token'])) return true;

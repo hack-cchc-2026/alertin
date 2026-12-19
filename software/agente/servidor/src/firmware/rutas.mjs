@@ -17,6 +17,7 @@ import { estadoCuota } from '../cuota-elevenlabs.mjs';
 import { registrarMuestra, resumen, registrarVersion, estadoVersion, listarVersiones, UMBRAL_SIN_SENAL_MS } from './telemetria.mjs';
 import { consultaPorVoz, tomarAudioUnUso, hablar, tono, pcmAWav, MAX_BYTES_AUDIO, ID_AUDIO } from './audio.mjs';
 import { cfg } from '../config.mjs';
+import { rutaEsquema } from './esquema/rutas.mjs';
 
 const PAGINA = path.join(import.meta.dirname, 'pagina.html');
 const FUENTES = path.join(import.meta.dirname, '..', '..', 'fuentes');
@@ -102,6 +103,7 @@ export async function rutaFirmware(req, res, url, { esLocal, leerJson }) {
       if (v.cuota) return json(res, 429, { error: v.motivo }), true;
       return json(res, 502, { error: v.motivo }), true;
     }
+    if (p === '/firmware/esquema' || p.startsWith('/firmware/esquema/')) { if (rutaEsquema(req, res, p)) return true; } // Esquema del módulo: esquema/rutas.mjs
     return json(res, 404, { error: 'ruta desconocida' }), true;
   }
   return false;
