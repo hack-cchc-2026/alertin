@@ -2,17 +2,40 @@
 
 export type Obra = { id: string; nombre: string; detalle: string | null; estado: 'activa' | 'pasada'; pausada: boolean };
 
+// Un hecho del módulo (el «libro»). El `estado` periódico NO es un evento: vive en EstadoModulo.
+// `uid` llega enmascarado (****7F): la base nunca guarda el UID completo.
 export type EventoModulo = {
   id: string;
   obra_id: string;
   dispositivo_id: string | null;
-  tipo: 'hola' | 'tarjeta' | 'boton' | 'estado' | 'error' | 'audio_fin';
+  tipo: 'hola' | 'tarjeta' | 'boton' | 'error' | 'audio_fin';
   payload: Record<string, unknown>;
   uid: string | null;
   membresia_id: string | null;
   cargo: string | null;
   permitido: boolean | null;
+  ocurrido_en: string;
   creado_en: string;
+};
+
+export type Maquina = 'arranque' | 'reposo' | 'con tarjeta' | 'captando' | 'esperando respuesta' | 'hablando' | 'error' | 'desconocida';
+
+// Cómo está un módulo AHORA (la «pizarra»): una fila por módulo y obra. Espejo de estado_modulo (0003_modulo.sql).
+// Los nulos significan «sin medir»: la placa no mide batería, y latencia y capturas las suma el puente cuando puede.
+export type EstadoModulo = {
+  obra_id: string;
+  dispositivo_id: string;
+  maquina: Maquina | null;
+  version: string | null;
+  heap: number | null;
+  uptime_s: number | null;
+  wifi_rssi: number | null;
+  bateria_mv: number | null;
+  latencia_tarjeta_ms: number | null;
+  capturas: number | null;
+  fallas: Record<string, { detalle: string; en: string }>;
+  visto_en: string;
+  ocurrido_en: string;
 };
 
 export type Consulta = {

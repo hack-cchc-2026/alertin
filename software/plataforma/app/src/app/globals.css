@@ -147,3 +147,32 @@ p { margin: 0; }
   .propuesta { flex-direction: column; align-items: flex-start; }
   .franja-ejemplo { font-size: 12px; }
 }
+
+/* ── Módulos (pizarra) y franja ── */
+.modulos { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+.modulo { border: 1px solid var(--linea); border-radius: var(--radio); padding: 16px 18px; background: var(--fondo-2); }
+.modulo-sin-senal { border-color: var(--no); background: var(--naranja-suave); }
+.modulo-cabeza { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.modulo-maquina { font-size: 26px; font-weight: 800; margin: 8px 0 4px; }
+.pill { display: inline-block; font-size: 13px; font-weight: 700; padding: 3px 11px; border-radius: 999px; background: var(--fondo-2); border: 1px solid var(--linea); }
+.pill-en_linea, .pill-lat-ok { background: #e6f5ec; color: var(--ok); border-color: transparent; }
+.pill-sin_senal, .pill-lat-muy_lento { background: var(--no); color: #fff; border-color: transparent; }
+.pill-lat-lento { background: var(--casco); color: var(--tinta); border-color: transparent; }
+.datos { display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; margin: 10px 0; font-size: 14px; }
+.datos dt { color: var(--tinta-2); }
+.datos dd { margin: 0; font-weight: 600; }
+.lat-ok { color: var(--ok); }
+.lat-lento { color: #8a6500; }
+.lat-muy_lento { color: var(--no); }
+.lat-sin_medir { color: var(--tinta-2); font-weight: 500; }
+.fallas { margin: 8px 0; padding-left: 18px; font-size: 14px; color: var(--no); }
+.tecnico summary { cursor: pointer; font-size: 13px; color: var(--tinta-2); }
+.vista-franja { min-height: 80vh; display: flex; flex-direction: column; justify-content: center; gap: 28px; padding: 32px; max-width: 1100px; margin: 0 auto; }
+.vista-franja.destello { animation: destello 1.2s ease-out; }
+.franja-titulo { font-size: clamp(48px, 9vw, 112px); font-weight: 900; line-height: 1.02; margin: 0; }
+.franja-sub { font-size: clamp(22px, 3.5vw, 40px); font-weight: 600; color: var(--tinta-2); display: flex; align-items: center; gap: 14px; margin: 8px 0 0; }
+.franja-maquina { font-size: clamp(28px, 5vw, 56px); font-weight: 800; margin: 0; }
+.franja-sin-senal { color: var(--no); }
+.franja-datos { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin: 12px 0 0; }
+.franja-datos .pill { font-size: 16px; }
+.franja-pie { display: flex; align-items: center; gap: 18px; font-size: 14px; }

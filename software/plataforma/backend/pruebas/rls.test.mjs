@@ -27,12 +27,16 @@ await db.exec(`
   grant usage on schema auth to anon, authenticated, service_role;
   grant execute on function auth.uid() to anon, authenticated, service_role;
   grant usage on schema public to anon, authenticated, service_role;
+  -- Supabase da estos permisos a toda tabla y función nueva de public (y las migraciones los quitan). Se simulan ANTES de migrar:
+  -- así una migración que olvide un revoke se nota aquí y no en producción.
+  alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
+  alter default privileges in schema public grant all on functions to anon, authenticated, service_role;
 `);
 
 await db.exec(leer('supabase', 'migrations', '0001_esquema.sql'));
 await db.exec(leer('supabase', 'migrations', '0002_rls.sql'));
+await db.exec(leer('supabase', 'migrations', '0003_modulo.sql'));
 await db.exec(leer('supabase', 'seed.sql'));
-await db.exec(`grant select, insert, update, delete on all tables in schema public to service_role;`);
 
 // Usuarios de Google simulados. Los correos son los ficticios de personas.json: el disparador los enlaza.
 const U = {
@@ -94,7 +98,7 @@ for (const t of ['obras', 'consultas', 'eventos_modulo', 'propuestas', 'cargos',
 console.log('Aislamiento por obra');
 {
   const obras = (await filas(U.camila, 'select id from public.obras order by id')).map(r => r.id);
-  prueba('AO de A ve A y C (su obra pasada), nunca B', JSON.stringify(obras) === '["A","C"]', JSON.stringify(obras));
+  prueba('AO de A ve A, C (su obra pasada) y CCHC (la demo), nunca B', JSON.stringify(obras) === '["A","C","CCHC"]', JSON.stringify(obras));
   const cB = await filas(U.camila, `select * from public.consultas where obra_id = 'B'`);
   prueba('AO de A no ve consultas de B', cB.length === 0);
   const eB = await filas(U.patricio, `select obra_id from public.eventos_modulo`);
@@ -174,6 +178,134 @@ console.log('Membresía revocada');
   prueba('capataz revocado ve 0 obras', o.length === 0);
   const a = await filas(hugo, 'select * from public.alertas_canal');
   prueba('revocado no recibe ni C0 (ya no es membresía activa)', a.length === 0);
+}
+
+// ── Módulo de cintura (0003): la puerta única, la pizarra y el libro ──
+// Los eventos tienen la forma que produce firmware/puente/traduccion.py (protocolo v1).
+async function servidor(sql, params = []) {
+  await db.exec('reset role;');
+  await db.exec('set role service_role;');
+  try { return await db.query(sql, params); } finally { await db.exec('reset role;'); }
+}
+async function servidorFalla(sql, params) {
+  try { await servidor(sql, params); return false; } catch { return true; }
+}
+const REG = `select public.registrar_evento_modulo($1, $2::jsonb, $3, $4, $5::uuid, $6::timestamptz) as r`;
+const reg = async (obra, ev, mem = null, perm = null, id = null, cuando = null) =>
+  (await servidor(REG, [obra, JSON.stringify(ev), mem, perm, id, cuando])).rows[0].r;
+const pizarra = async (obra, disp) =>
+  (await db.query(`select * from public.estado_modulo where obra_id = $1 and dispositivo_id = $2`, [obra, disp])).rows[0];
+const nEventos = async () => Number((await db.query(`select count(*) n from public.eventos_modulo`)).rows[0].n);
+const hace = (s) => new Date(Date.now() - s * 1000).toISOString();
+
+console.log('Módulo: una puerta, una pizarra por módulo, un libro que solo se agrega');
+{
+  // RAD-2 existe en las dos obras (la placa es la misma; la llave es (obra, id))
+  const r2 = (await db.query(`select obra_id from public.dispositivos where id = 'RAD-2' order by obra_id`)).rows.map(r => r.obra_id);
+  prueba('RAD-2 existe en A y en CCHC', JSON.stringify(r2) === '["A","CCHC"]', JSON.stringify(r2));
+
+  // Secuencia real del ciclo en la obra de la demo
+  let r = await reg('CCHC', { tipo: 'hola', modulo: 'RAD-2', version: '0.1.0', bateria_mv: null });
+  prueba('hola: guardado', r.guardado === true && r.dispositivo === true, JSON.stringify(r));
+  let p = await pizarra('CCHC', 'RAD-2');
+  prueba('hola abre la pizarra en «arranque» con su versión y sin batería', p.maquina === 'arranque' && p.version === '0.1.0' && p.bateria_mv === null, JSON.stringify(p));
+
+  const antesDelEstado = await nEventos();
+  await reg('CCHC', { tipo: 'estado', modulo: 'RAD-2', maquina: 'reposo', heap: 181000, uptime_s: 12, wifi_rssi: -61, latencia_tarjeta_ms: 640, capturas: 1 });
+  p = await pizarra('CCHC', 'RAD-2');
+  prueba('estado actualiza la pizarra', p.maquina === 'reposo' && Number(p.heap) === 181000 && p.wifi_rssi === -61 && p.latencia_tarjeta_ms === 640 && p.capturas === 1, JSON.stringify(p));
+  prueba('estado NO deja fila en la bitácora', (await nEventos()) === antesDelEstado);
+
+  r = await reg('CCHC', { tipo: 'tarjeta', modulo: 'RAD-2', uid: '04A17F' }, 'M-H01', true);
+  const t = (await db.query(`select * from public.eventos_modulo where obra_id = 'CCHC' and tipo = 'tarjeta'`)).rows[0];
+  prueba('tarjeta: el UID queda enmascarado ****7F', t.uid === '****7F', t.uid);
+  prueba('tarjeta: el UID completo no aparece en ningún lugar de la fila', !JSON.stringify(t).includes('04A17F'), JSON.stringify(t));
+  prueba('tarjeta: el cargo sale de la membresía en la base (AO), no del evento', t.cargo === 'AO' && t.permitido === true, JSON.stringify(t));
+  prueba('tarjeta: sin evento_id también se guarda', r.guardado === true);
+  prueba('la tarjeta refresca visto_en sin tocar la máquina', (await pizarra('CCHC', 'RAD-2')).maquina === 'reposo');
+
+  // Idempotencia
+  const id1 = 'aaaaaaaa-0000-4000-8000-000000000001';
+  const b = await nEventos();
+  const r1 = await reg('CCHC', { tipo: 'boton', modulo: 'RAD-2', boton: 'consulta', estado: 'apretado' }, 'M-H01', null, id1);
+  const r2b = await reg('CCHC', { tipo: 'boton', modulo: 'RAD-2', boton: 'consulta', estado: 'apretado' }, 'M-H01', null, id1);
+  prueba('evento repetido (mismo evento_id) se ignora y se avisa', r1.guardado === true && r2b.repetido === true && r2b.guardado === false, JSON.stringify([r1, r2b]));
+  prueba('el repetido no suma filas', (await nEventos()) === b + 1);
+
+  // Estado atrasado
+  await reg('CCHC', { tipo: 'estado', modulo: 'RAD-2', maquina: 'captando', capturas: 5 });
+  await reg('CCHC', { tipo: 'estado', modulo: 'RAD-2', maquina: 'reposo', capturas: 1 }, null, null, null, hace(600));
+  p = await pizarra('CCHC', 'RAD-2');
+  prueba('un estado más viejo no pisa a uno más nuevo', p.maquina === 'captando' && p.capturas === 5, JSON.stringify(p));
+
+  // 1.000 estados = 1 fila
+  const antesEstado = await nEventos();
+  await servidor(`select count(public.registrar_evento_modulo('CCHC', jsonb_build_object('tipo','estado','modulo','RAD-2','maquina','reposo','heap', 170000 + g, 'uptime_s', g), null, null, null, null)) from generate_series(1, 1000) g`);
+  const filasPizarra = (await db.query(`select count(*) n from public.estado_modulo where obra_id = 'CCHC' and dispositivo_id = 'RAD-2'`)).rows[0].n;
+  prueba('1.000 estados dejan 1 fila en la pizarra y 0 en la bitácora', Number(filasPizarra) === 1 && (await nEventos()) === antesEstado);
+  prueba('y la pizarra tiene el último', Number((await pizarra('CCHC', 'RAD-2')).uptime_s) === 1000);
+
+  // Fallas por pieza
+  await reg('CCHC', { tipo: 'error', modulo: 'RAD-2', pieza: 'nfc', codigo: 3, detalle: 'RC522 no responde' }, null, null, null, hace(30));
+  await reg('CCHC', { tipo: 'error', modulo: 'RAD-2', pieza: 'wifi', detalle: 'sin red' }, null, null, null, hace(20));
+  p = await pizarra('CCHC', 'RAD-2');
+  prueba('error guarda la última falla de cada pieza', p.fallas.nfc?.detalle === 'RC522 no responde' && p.fallas.wifi?.detalle === 'sin red', JSON.stringify(p.fallas));
+  await reg('CCHC', { tipo: 'error', modulo: 'RAD-2', pieza: 'nfc', detalle: 'viejo' }, null, null, null, hace(300));
+  prueba('un error más viejo no reemplaza a la última falla', (await pizarra('CCHC', 'RAD-2')).fallas.nfc.detalle === 'RC522 no responde');
+  await reg('CCHC', { tipo: 'error', modulo: 'RAD-2', pieza: 'brujula', detalle: 'x' });
+  prueba('una pieza que no existe cae en «otra»', 'otra' in (await pizarra('CCHC', 'RAD-2')).fallas);
+  await reg('CCHC', { tipo: 'hola', modulo: 'RAD-2', version: '0.1.1' });
+  p = await pizarra('CCHC', 'RAD-2');
+  prueba('un hola nuevo (reinicio) limpia las fallas y toma la versión', JSON.stringify(p.fallas) === '{}' && p.version === '0.1.1', JSON.stringify(p));
+  prueba('pero el error sí quedó en la bitácora como hecho', (await db.query(`select 1 from public.eventos_modulo where obra_id = 'CCHC' and tipo = 'error'`)).rows.length >= 3);
+
+  // Lo que nunca entra
+  await reg('CCHC', { tipo: 'audio_fin', modulo: 'RAD-2', motivo: 'soltó', duracion_ms: 2400, audio: 'QUJDREVGRw==', pcm: [1, 2, 3], uid: '04A17F' }, 'M-H01', null);
+  const af = (await db.query(`select payload::text p from public.eventos_modulo where obra_id = 'CCHC' and tipo = 'audio_fin'`)).rows[0].p;
+  prueba('audio_fin: motivo y duración sí, audio y UID no', af.includes('"duracion_ms"') && !af.includes('QUJD') && !af.includes('pcm') && !af.includes('04A17F'), af);
+  await reg('CCHC', { tipo: 'error', modulo: 'RAD-2', pieza: 'sd', detalle: 'a\u0007b' + 'x'.repeat(300) });
+  const largo = (await pizarra('CCHC', 'RAD-2')).fallas.sd.detalle;
+  prueba('el texto externo se limpia de caracteres de control y se acota a 120', largo.length === 120 && !/[\u0000-\u001f]/.test(largo), String(largo.length));
+  await reg('CCHC', { tipo: 'tarjeta', modulo: 'RAD-2', uid: 'no-es-un-uid' }, null, false);
+  prueba('algo que no es un UID se enmascara como ****??', (await db.query(`select 1 from public.eventos_modulo where uid = '****??'`)).rows.length === 1);
+
+  // Módulo desconocido, tipos raros, obra cruzada
+  const n0 = await nEventos();
+  r = await reg('CCHC', { tipo: 'tarjeta', modulo: 'PANEL', uid: '04C35A' }, 'M-H02', true);
+  prueba('módulo no registrado (PANEL): guarda el hecho sin dispositivo, sin fallar', r.guardado === true && r.dispositivo === false && (await nEventos()) === n0 + 1, JSON.stringify(r));
+  prueba('y no inventa una pizarra', (await db.query(`select 1 from public.estado_modulo where dispositivo_id = 'PANEL'`)).rows.length === 0);
+  r = await reg('CCHC', { tipo: 'consulta', modulo: 'RAD-2' });
+  prueba('una consulta no se guarda aquí (va en public.consultas)', r.guardado === false && (await nEventos()) === n0 + 1);
+  prueba('tipo desconocido se rechaza', await servidorFalla(REG, ['CCHC', JSON.stringify({ tipo: 'estado_raro', modulo: 'RAD-2' }), null, null, null, null]));
+  prueba('evento que no es objeto se rechaza', await servidorFalla(REG, ['CCHC', '[1,2]', null, null, null, null]));
+  prueba('obra inexistente se rechaza', await servidorFalla(REG, ['Z', JSON.stringify({ tipo: 'hola', modulo: 'RAD-2' }), null, null, null, null]));
+  prueba('membresía de otra obra se rechaza (B con la obra A)', await servidorFalla(REG, ['A', JSON.stringify({ tipo: 'tarjeta', modulo: 'RAD-2' }), 'M-B02', true, null, null]));
+  prueba('la hora de un evento no puede venir del futuro lejano', (await reg('CCHC', { tipo: 'estado', modulo: 'RAD-4', maquina: 'reposo' }, null, null, null, '2999-01-01T00:00:00Z')).guardado === true
+    && new Date((await pizarra('CCHC', 'RAD-4') ?? { ocurrido_en: 0 }).ocurrido_en).getFullYear() < 2100);
+}
+
+console.log('Módulo: quién ve y quién escribe');
+{
+  const verA = await filas(U.camila, `select obra_id, dispositivo_id from public.estado_modulo order by 1, 2`);
+  const obrasCamila = [...new Set(verA.map(x => x.obra_id))].join(',');
+  prueba('AO ve la pizarra de A y de CCHC', obrasCamila === 'A,CCHC', obrasCamila);
+  prueba('AO de B ve solo B', JSON.stringify([...new Set((await filas(U.patricio, `select obra_id from public.estado_modulo`)).map(x => x.obra_id))]) === '["B"]');
+  prueba('capataz (sin uso de módulos) no ve la pizarra', (await filas(U.luis, `select * from public.estado_modulo`)).length === 0);
+  prueba('persona sin invitación no ve nada', (await filas(U.extrano, `select * from public.estado_modulo`)).length === 0);
+  prueba('anónimo no lee la pizarra', await falla(null, `select * from public.estado_modulo`));
+  prueba('persona no escribe la pizarra', await falla(U.camila, `update public.estado_modulo set maquina = 'reposo'`));
+  prueba('persona no llama la puerta única', await falla(U.camila, REG, ['A', '{"tipo":"hola","modulo":"RAD-2"}', null, null, null, null]));
+  prueba('anónimo no llama la puerta única', await falla(null, REG, ['A', '{"tipo":"hola","modulo":"RAD-2"}', null, null, null, null]));
+
+  prueba('ni la llave de servidor inserta a mano en la bitácora del módulo',
+    await servidorFalla(`insert into public.eventos_modulo (obra_id, tipo) values ('A','hola')`));
+  prueba('ni la llave de servidor edita la bitácora del módulo', await servidorFalla(`update public.eventos_modulo set permitido = true`));
+  prueba('ni la llave de servidor borra la bitácora del módulo', await servidorFalla(`delete from public.eventos_modulo`));
+  prueba('ni la llave de servidor escribe la pizarra a mano', await servidorFalla(`update public.estado_modulo set maquina = 'reposo'`));
+  prueba('la base rechaza un UID completo aunque alguien se salte la función',
+    await (async () => { try { await db.exec(`insert into public.eventos_modulo (obra_id, tipo, uid) values ('A','tarjeta','04A17F')`); return false; } catch { return true; } })());
+  prueba('la base rechaza el tipo estado en la bitácora',
+    await (async () => { try { await db.exec(`insert into public.eventos_modulo (obra_id, tipo) values ('A','estado')`); return false; } catch { return true; } })());
 }
 
 console.log('Guarda de completitud');

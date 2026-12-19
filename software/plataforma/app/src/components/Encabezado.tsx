@@ -2,7 +2,7 @@ import Link from 'next/link';
 import type { Obra } from '@/lib/tipos';
 
 type Props = {
-  activo: 'monitor' | 'bitacora' | 'propuestas';
+  activo: 'monitor' | 'franja' | 'bitacora' | 'propuestas';  // /franja no usa este encabezado: es la vista limpia para proyectar
   modo: 'ejemplo' | 'real';
   obra: Obra;
   obras: Obra[];
@@ -11,6 +11,7 @@ type Props = {
 
 const SECCIONES = [
   { id: 'monitor', ruta: '/', nombre: 'Monitor' },
+  { id: 'franja', ruta: '/franja', nombre: 'Franja' },
   { id: 'bitacora', ruta: '/bitacora', nombre: 'Bitácora' },
   { id: 'propuestas', ruta: '/propuestas', nombre: 'Propuestas' },
 ] as const;
