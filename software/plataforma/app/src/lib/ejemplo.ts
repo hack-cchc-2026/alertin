@@ -4,9 +4,9 @@ import type { Accion, AlertaCanal, Consulta, EstadoModulo, EventoModulo, Obra, P
 
 const hace = (min: number) => new Date(Date.now() - min * 60_000).toISOString();
 
+// Demo del Hack: Alertín atiende SOLO la obra Sede CChC (demo), para que nada se mezcle (19-dic).
 export const obrasEjemplo: Obra[] = [
   { id: 'CCHC', nombre: 'Obra Sede CChC (demo)', detalle: 'Apoquindo 6750 · 22 pisos + 9 subterráneos · datos de obra ficticios', estado: 'activa', pausada: false },
-  { id: 'A', nombre: 'Edificio Las Acacias', detalle: 'Ñuñoa · 14 pisos · obra gruesa (ficticio)', estado: 'activa', pausada: false },
 ];
 
 export const personasEjemplo: Persona[] = [
