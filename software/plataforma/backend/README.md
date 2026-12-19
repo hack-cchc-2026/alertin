@@ -10,9 +10,10 @@ Todo lo que hay aquí es **ficticio** (obras A «Edificio Las Acacias» y B «Bo
 |---|---|
 | `supabase/migrations/0001_esquema.sql` | Tablas: catálogos (cargos N1-N5, clases C0-C5, matriz), obras, personas, membresías, tarjetas, turnos y la bitácora en vivo |
 | `supabase/migrations/0002_rls.sql` | Permisos por sesión (RLS) con denegación por defecto, RPC `decidir_propuesta`, enlace Google → persona, Realtime |
+| `supabase/migrations/0003_modulo.sql` | El módulo de cintura: `estado_modulo` (la pizarra, una fila por módulo), `eventos_modulo` solo con hechos y UID enmascarado, la puerta única `registrar_evento_modulo()` y `dispositivos` con llave `(obra_id, id)` |
 | `supabase/seed.sql` | Semilla **generada**. No se edita a mano |
 | `scripts/generar_seed.py` | Arma `seed.sql` desde [`docs/arquitectura/PERMISOS.md`](../../../docs/arquitectura/PERMISOS.md) §2 y [`software/agente/datos/obras-ficticias/`](../../agente/datos/obras-ficticias/) |
-| `pruebas/rls.test.mjs` | 43 pruebas de aislamiento y permisos en Postgres en memoria (PGlite). Nunca contra una base real |
+| `pruebas/rls.test.mjs` | 88 pruebas de aislamiento y permisos en Postgres en memoria (PGlite). Nunca contra una base real |
 
 ## Cómo se protege
 
@@ -156,7 +157,7 @@ erDiagram
 ```bash
 cd software/plataforma/backend
 npm install
-npm test          # 43 ok, 0 mal
+npm test          # 88 ok, 0 mal
 ```
 
 Si cambias `PERMISOS.md` o los JSON ficticios: `npm run seed` y vuelve a correr `npm test`.
@@ -167,7 +168,7 @@ Si cambias `PERMISOS.md` o los JSON ficticios: `npm run seed` y vuelve a correr 
 cd software/plataforma/backend
 supabase init            # solo la primera vez; responde «no» a los ajustes de VS Code
 supabase start           # levanta Postgres, Auth y Realtime locales
-supabase db reset        # aplica 0001, 0002 y seed.sql
+supabase db reset        # aplica 0001, 0002, 0003 y seed.sql
 ```
 
 `supabase start` imprime la URL y la llave publicable locales: van en `software/plataforma/app/.env.local`.
@@ -176,7 +177,7 @@ supabase db reset        # aplica 0001, 0002 y seed.sql
 
 1. **Proyecto nuevo** en la organización **del equipo Alertín** (no en la de ninguna empresa), región São Paulo.
 2. **Migraciones**, en orden, con la CLI (`supabase link --project-ref <ref>` y `supabase db push`) o pegando en el
-   SQL Editor: `0001_esquema.sql`, `0002_rls.sql`, después `seed.sql`.
+   SQL Editor: `0001_esquema.sql`, `0002_rls.sql`, `0003_modulo.sql`, después `seed.sql`.
 3. **Verificar** en el SQL Editor:
    ```sql
    select relname from pg_class c join pg_namespace n on n.oid = c.relnamespace
@@ -189,8 +190,8 @@ supabase db reset        # aplica 0001, 0002 y seed.sql
    (callback `https://<ref>.supabase.co/auth/v1/callback`).
 5. **URL de vuelta**: Authentication → URL Configuration → Site URL = la URL de Vercel; Redirect URLs =
    `http://localhost:3000/auth/callback` y `https://<tu-app>.vercel.app/auth/callback`.
-6. **Realtime**: `0002_rls.sql` agrega las 5 tablas a la publicación `supabase_realtime`. Revisar en Database →
-   Publications que estén.
+6. **Realtime**: `0002_rls.sql` agrega 5 tablas a la publicación `supabase_realtime` y `0003_modulo.sql` suma
+   `estado_modulo`. Revisar en Database → Publications que estén las 6.
 7. **Entrar a la demo**: para que tu cuenta de Google vea la obra A como administrador de obra, **antes** de entrar por
    primera vez cambia el correo ficticio de la persona P01 por el tuyo (en la base, no en el repo):
    ```sql
@@ -217,9 +218,44 @@ Con la llave de servidor, una fila por cosa que pasa. La obra y la membresía la
 
 | Pasa esto | Se inserta en |
 |---|---|
-| Llega una línea del ESP32 (`firmware/PROTOCOLO.md`) | `eventos_modulo` con el JSON en `payload`; si es `tarjeta`, también `uid`, `membresia_id`, `cargo` y `permitido` (lo mismo que se le devolvió al módulo en `rol`) |
+| Llega una línea del ESP32 (`firmware/PROTOCOLO.md`) | **Una sola llamada**: `registrar_evento_modulo` (ver abajo). No se inserta a mano en `eventos_modulo` ni en `estado_modulo`: la llave de servidor no tiene ese permiso |
 | Se abre un turno | `turnos` |
 | La pasarela decide una consulta | `consultas` con `tipo_dato`, `clase`, `herramienta`, `permitido`, `decision`, `fuente`, `version_politica`, `modelo`, tokens y `costo_usd` |
 | El oyente de canal detecta algo | `alertas_canal` con **solo el tramo transcrito** |
 | Alertín manda WhatsApp, llama o deja un borrador | `acciones` (en `destino` va el cargo, nunca el número) |
 | Alguien aprieta REPORTE | `propuestas` con `aprueba_cargo` según PERMISOS.md §2.1 |
+
+### Eventos del módulo: `registrar_evento_modulo`
+
+El módulo manda `estado` cada 5 s y el resto (`hola`, `tarjeta`, `boton`, `error`, `audio_fin`) cuando pasan. La función los
+reparte: el `estado` y el `hola` actualizan la **pizarra** (`estado_modulo`, una fila por módulo y obra, sin historia); lo
+que pasó queda en el **libro** (`eventos_modulo`, solo se agrega). Todo en una transacción.
+
+```js
+// servidor del agente (modulo.mjs), con la llave de servidor. No bloquear la respuesta al módulo: sin await en el camino caliente.
+await supabase.rpc('registrar_evento_modulo', {
+  p_obra: 'CCHC',                          // la fija el servidor (OBRA_DEMO o la tarjeta), nunca el evento
+  p_evento: { tipo: 'tarjeta', modulo: 'RAD-2', uid: '04A17F' },   // tal como sale de firmware/puente/traduccion.py
+  p_membresia: 'M-H01',                    // la que resolvió la pasarela; el cargo se lee de la base
+  p_permitido: true,                       // lo mismo que se le devolvió al módulo en `rol`
+  p_evento_id: crypto.randomUUID(),        // opcional: si el puente reintenta con el mismo, se ignora
+  p_ocurrido_en: new Date().toISOString(), // opcional: cuándo pasó (por defecto, ahora)
+});
+// → { guardado, repetido, dispositivo }
+```
+
+Reglas de la función (todas con prueba en `pruebas/rls.test.mjs`):
+
+- **El UID completo no se guarda.** Llega entero (el servidor lo necesita para buscar la tarjeta) y se escribe como `****7F`.
+  La base además rechaza cualquier UID que no tenga ese formato.
+- **Solo campos conocidos.** Del evento se copian `version`, `bateria_mv`, `boton`, `estado`, `pieza`, `detalle`, `motivo` y
+  `duracion_ms`, con largo acotado y sin caracteres de control. Un campo `audio` o cualquier otro se descarta.
+- **Un `estado` viejo no pisa a uno nuevo** (se compara `ocurrido_en`). `latencia_tarjeta_ms` y `capturas` viajan en el
+  `estado`; si el puente no los manda, la pizarra los deja vacíos y la web dice «sin medir».
+- **`hola` es un reinicio**: limpia las fallas de la pizarra. Un `error` guarda la última falla de cada pieza.
+- **Un módulo que no está en `dispositivos`** (por ejemplo `PANEL`, el panel de demo) guarda el hecho sin dispositivo y
+  no inventa una pizarra.
+- **«Conectado» no se guarda**: se calcula con `visto_en` (la web marca «sin señal» pasados 15 s).
+- Las consultas (`tipo: 'consulta'`) no van aquí: siguen en `consultas`.
+- Fuera del flujo de la demo, para después del hack: retención de 30 días del libro (una función aparte, no un `DELETE`
+  suelto), Broadcast en vez de `postgres_changes` y `fillfactor` en la pizarra.
