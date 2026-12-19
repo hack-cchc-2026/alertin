@@ -1,5 +1,6 @@
 // llamada.hacer: Twilio Voice llama al administrador de obra. Voz con ElevenLabs (mp3 servido en /audio/<id>.mp3 y
 // reproducido con <Play>); si ElevenLabs falla o no hay URL_PUBLICA, TwiML <Say language="es-MX">. SIMULADO por defecto.
+import { gastarCuota } from '../cuota-elevenlabs.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
@@ -21,6 +22,7 @@ const xml = (s) => String(s).replace(/[<>&'"]/g, (c) => ({ '<': '&lt;', '>': '&g
 /** Genera mp3 con ElevenLabs. Devuelve { id, archivo } o null si no está configurado o falla (timeout 4 s). */
 export async function generarVoz(texto) {
   if (cfg.modo('voz') !== 'real') return null;
+  if (!(await gastarCuota('tts')).ok) return null; // tope diario: la llamada usa la voz de Twilio
   try {
     const r = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(cfg.elevenVoz)}?output_format=mp3_44100_128`, {
       method: 'POST',

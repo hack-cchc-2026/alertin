@@ -1,0 +1,344 @@
+// Módulo directo por wifi e interfaz de firmware: token por módulo, telemetría con historial acotado y desconexiones,
+// versiones, consulta por voz (Scribe → pasarela → texto a voz PCM 16 kHz → WAV), audio de un solo uso y respaldo.
+// Sin red ni créditos: fetch de ElevenLabs falso.
+import { test, before, after, beforeEach } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+
+const TOK_A = 'tok-modulo-rad2-0123456789abcdef', TOK_B = 'tok-modulo-rad4-0123456789abcdef';
+delete process.env.ANTHROPIC_API_KEY;
+Object.assign(process.env, {
+  SIMULAR: 'whatsapp,llamada,correo,claude', MOTOR: 'reglas', NODE_ENV: 'test', OBRA_DEMO: 'CCHC',
+  SALIDA_DIR: fs.mkdtempSync(path.join(os.tmpdir(), 'alertin-fw-')),
+  ELEVENLABS_API_KEY: 'llave-falsa', ELEVENLABS_VOICE_ID: 'voz-falsa',
+  MODULOS_TOKENS: `RAD-2=${TOK_A}, RAD-4=${TOK_B}, MAL=corto`,
+  MODULOS_TARJETAS: 'RAD-2=04D49C|04B211|049901', ELEVENLABS_TOPE_DIA: '1000', DEMO_TOKEN: 'token-del-panel-de-pruebas-0123456789',
+});
+const { crearServidor } = await import('../src/servidor.mjs');
+const A = await import('../src/firmware/audio.mjs');
+const T = await import('../src/firmware/telemetria.mjs');
+const M = await import('../src/firmware/modulos.mjs');
+const { _olvidarTarjetasVistas } = await import('../src/firmware/rutas.mjs');
+
+// ElevenLabs falso: registra las llamadas; el comportamiento se elige por prueba.
+let llamadas = [], sttTexto = 'mándame el plano de la losa 8', ttsFalla = false;
+A._usarFetch(async (url, op) => {
+  llamadas.push(String(url));
+  if (String(url).includes('speech-to-text')) return new Response(JSON.stringify({ text: sttTexto, language_code: 'spa' }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+  if (String(url).includes('text-to-speech')) {
+    if (ttsFalla && !JSON.parse(op.body).text.startsWith('Lo busco')) return new Response('caído', { status: 503 });
+    assert.match(String(url), /output_format=pcm_16000/);
+    return new Response(A.tono(300), { status: 200 });
+  }
+  return new Response('no', { status: 404 });
+});
+
+let srv, base;
+before(async () => { srv = crearServidor(); await new Promise((ok) => srv.listen(0, '127.0.0.1', ok)); base = `http://127.0.0.1:${srv.address().port}`; });
+after(() => srv.close());
+beforeEach(() => { llamadas = []; sttTexto = 'mándame el plano de la losa 8'; ttsFalla = false; M._olvidarFrecuencias(); _olvidarTarjetasVistas(); });
+
+const TUNEL = { 'x-forwarded-for': '203.0.113.9' }; // como si viniera de afuera (no loopback)
+const bearer = (t) => ({ Authorization: `Bearer ${t}`, ...TUNEL });
+const tel = (cuerpo, h = bearer(TOK_A)) => fetch(base + '/modulo/telemetria', { method: 'POST', headers: { 'Content-Type': 'application/json', ...h }, body: JSON.stringify(cuerpo) });
+const wav = (seg) => A.pcmAWav(A.tono(seg * 1000, 523));
+// Las pruebas no esperan 1,5 s entre consultas: se olvida el límite antes de cada una (el límite se prueba aparte).
+const audio = (buf, h = bearer(TOK_A), extra = {}) => { M._olvidarFrecuencias(); return fetch(base + '/modulo/audio', { method: 'POST', headers: { 'Content-Type': 'audio/wav', ...h, ...extra }, body: buf }); };
+const tarjeta = (uid, tok = TOK_A) => fetch(base + '/modulo/evento', { method: 'POST', headers: { 'Content-Type': 'application/json', ...bearer(tok) }, body: JSON.stringify({ tipo: 'tarjeta', uid, modulo: 'OTRO' }) }).then((r) => r.json());
+
+test('tokens: lista de módulos permitidos, ≥ 24 caracteres, solo en cabecera', async () => {
+  assert.deepEqual(M.modulosPermitidos().sort(), ['RAD-2', 'RAD-4']);
+  assert.equal((await tel({ wifi_rssi: -60 }, TUNEL)).status, 401, 'sin token');
+  assert.equal((await tel({ wifi_rssi: -60 }, bearer('tok-equivocado-0123456789abcdef'))).status, 401, 'token malo');
+  assert.equal((await tel({ wifi_rssi: -60 }, bearer('corto'))).status, 401, 'token corto no vale');
+  const r = await fetch(`${base}/modulo/telemetria?token=${TOK_A}`, { method: 'POST', headers: { 'Content-Type': 'application/json', ...TUNEL }, body: '{}' });
+  assert.equal(r.status, 401, 'el token en la URL no sirve');
+  assert.equal((await fetch(base + '/firmware', { headers: bearer(TOK_A) })).status, 403, 'el token del módulo no abre el panel');
+  assert.equal((await fetch(base + '/firmware/api/estado', { headers: bearer(TOK_A) })).status, 403, 'ni lee el estado');
+});
+
+test('telemetría: guarda lo permitido, responde eco y estado de versión, frena la frecuencia y el tamaño', async () => {
+  const r = await tel({ modulo: 'RAD-4', version_firmware: '1.0.0', uptime_s: 100, heap: 180000, wifi_rssi: -61, maquina: 1, seq: 7, rtt_ms: 90, latencias: { tarjeta_cargo_ms: 420, '<x>': 3 }, contadores: { reconexiones_wifi: 0 }, extra: 'no se guarda' });
+  assert.equal(r.status, 200);
+  const j = await r.json();
+  assert.equal(j.modulo, 'RAD-2', 'el módulo es el del token, no el del cuerpo');
+  assert.equal(j.eco_seq, 7);
+  assert.equal(j.estado_version, 'al_dia', 'la versión que reporta queda registrada sola');
+  assert.equal(j.intervalo_s, 5);
+  assert.equal((await tel({ wifi_rssi: -60 })).status, 429, 'máximo 1 por segundo');
+  M._olvidarFrecuencias();
+  const grande = await tel({ relleno: 'x'.repeat(5000) });
+  assert.equal(grande.status, 413);
+  const e = await (await fetch(base + '/firmware/api/estado')).json();
+  const m = e.modulos.find((x) => x.modulo === 'RAD-2');
+  assert.equal(m.en_linea, true);
+  assert.equal(m.wifi_rssi, -61);
+  assert.equal(m.maquina, 'reposo', 'el número de la trama se traduce');
+  assert.deepEqual(m.latencias_esp, { tarjeta_cargo_ms: 420 }, 'claves raras fuera');
+  assert.equal(m.extra, undefined);
+  assert.ok(!e.modulos.some((x) => x.modulo === 'RAD-4'), 'RAD-4 no habló');
+});
+
+test('telemetría: desconexión (> 15 s), reinicio, error de pieza y cambio de versión quedan como eventos; historial acotado', async () => {
+  const t0 = Date.now();
+  await T.registrarMuestra('RAD-9', { version: '1.0.0', uptime_s: 500 }, { ahora: t0 });
+  const { desconexion_ms } = await T.registrarMuestra('RAD-9', { uptime_s: 3, version: '1.1.0', errores: [{ pieza: 4, codigo: 2, detalle: 'sin AP' }] }, { ahora: t0 + 40_000 });
+  assert.equal(desconexion_ms, 40_000);
+  for (let i = 0; i < T.MAX_MUESTRAS + 20; i++) await T.registrarMuestra('RAD-9', { uptime_s: 10 + i }, { ahora: t0 + 41_000 + i * 1000 });
+  const r = (await T.resumen(t0 + 41_000 + (T.MAX_MUESTRAS + 19) * 1000)).modulos.find((x) => x.modulo === 'RAD-9');
+  assert.equal(r.desconexiones, 1);
+  assert.equal(r.muestras.length, T.MAX_MUESTRAS);
+  const tipos = r.eventos.map((e) => e.tipo);
+  for (const t of ['desconexion', 'reinicio', 'version', 'error']) assert.ok(tipos.includes(t), t);
+  assert.match(r.eventos.find((e) => e.tipo === 'error').detalle, /^wifi #2: sin AP/);
+  const despues = (await T.resumen(t0 + 41_000 + (T.MAX_MUESTRAS + 19) * 1000 + 16_000)).modulos.find((x) => x.modulo === 'RAD-9');
+  assert.equal(despues.en_linea, false, 'más de 15 s sin señal');
+});
+
+test('el puente (ESTADO y HOLA de /modulo/evento) alimenta la misma telemetría', async () => {
+  await fetch(base + '/modulo/evento', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ modulo: 'RAD-7', tipo: 'hola', version: '0.9.0', proto: 1 }) });
+  await fetch(base + '/modulo/evento', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ modulo: 'RAD-7', tipo: 'estado', maquina: 'reposo', heap: 1, uptime_s: 5, wifi_rssi: -70 }) });
+  const m = (await (await fetch(base + '/firmware/api/estado')).json()).modulos.find((x) => x.modulo === 'RAD-7');
+  assert.equal(m.version, '0.9.0'); assert.equal(m.fuente, 'puente'); assert.equal(m.wifi_rssi, -70);
+});
+
+test('versiones: se registran solas la primera vez que un módulo las reporta; orden numérico; las simuladas no cuentan', async () => {
+  const t0 = Date.now();
+  await T.registrarMuestra('RAD-5', { version_firmware: '1.2.0' }, { ahora: t0 });
+  await T.registrarMuestra('RAD-6', { version_firmware: '1.10.0' }, { ahora: t0 });
+  await T.registrarMuestra('RAD-6', { version_firmware: '1.10.0' }, { ahora: t0 + 1000 });
+  await T.registrarMuestra('SIM-1', { version_firmware: '9.9.9' }, { fuente: 'simulado', ahora: t0 });
+  const e = await (await fetch(base + '/firmware/api/estado')).json();
+  assert.equal(e.ultima_version, '1.10.0', 'orden numérico, no alfabético');
+  assert.equal(e.versiones.filter((v) => v.version === '1.10.0').length, 1, 'una sola vez');
+  assert.equal(e.versiones.find((v) => v.version === '1.10.0').modulo, 'RAD-6');
+  assert.ok(!e.versiones.some((v) => v.version === '9.9.9'), 'los datos simulados no registran versiones');
+  assert.equal(e.modulos.find((m) => m.modulo === 'RAD-5').estado_version, 'atrasado');
+  assert.equal(T.estadoVersion(null, '1.10.0'), 'desconocida');
+  assert.equal(T.estadoVersion('2.0.0', '1.10.0'), 'adelantado');
+  assert.equal((await fetch(base + '/firmware/version', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{"version":"3.0.0"}' })).status, 404, 'ya no hay registro manual');
+});
+
+test('monitor: micrófono, botón y LED opcionales (sin dato = null, nunca inventado); frecuencia pedida al módulo', async () => {
+  M._olvidarFrecuencias();
+  await tel({ mic_nivel: 42, boton: 'on', led: 3, led_color: 'naranjo' });
+  M._olvidarFrecuencias();
+  await tel({ wifi_rssi: -60 });
+  let m = (await (await fetch(base + '/firmware/api/estado')).json()).modulos.find((x) => x.modulo === 'RAD-2');
+  const [a, b] = m.muestras.slice(-2);
+  assert.deepEqual([a.mic, a.boton, a.led], [42, 1, 'parpadeo_rapido']);
+  assert.deepEqual([b.mic, b.boton, b.led], [null, null, null], 'lo que no llega queda sin dato');
+  assert.equal(T.normalizarMuestra({ mic_nivel: 300, boton: 'quizás', led: 'arcoiris' }).mic_nivel, null);
+  const f = await fetch(base + '/firmware/api/frecuencia', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{"modulo":"RAD-2","intervalo_s":1}' });
+  assert.equal(f.status, 200);
+  assert.equal((await fetch(base + '/firmware/api/frecuencia', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{"modulo":"RAD-2","intervalo_s":0.1}' })).status, 400);
+  M._olvidarFrecuencias();
+  assert.equal((await (await tel({ wifi_rssi: -61 })).json()).intervalo_s, 1);
+  // el panel solo puede simular en local, rotulado
+  const s = await fetch(base + '/modulo/telemetria', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-alertin-modulo': 'SIM-2' }, body: '{"mic_nivel":5}' });
+  assert.equal(s.status, 200);
+  m = (await (await fetch(base + '/firmware/api/estado')).json()).modulos.find((x) => x.modulo === 'SIM-2');
+  assert.equal(m.fuente, 'simulado');
+});
+
+test('audio: sin turno de tarjeta no se transcribe (no se gastan créditos)', async () => {
+  const r = await audio(wav(1), bearer(TOK_B));
+  assert.equal(r.status, 403);
+  const j = await r.json();
+  assert.equal(j.error, 'sin_turno');
+  assert.equal(j.texto_respuesta, 'Pasa tu tarjeta primero.');
+  assert.ok(!llamadas.some((u) => u.includes('speech-to-text')), 'no llamó a Scribe');
+});
+
+test('audio: token malo 401; más de 15 s 413; formato equivocado 415; vacío 400', async () => {
+  assert.equal((await audio(wav(1), bearer('tok-equivocado-0123456789abcdef'))).status, 401);
+  await tarjeta('04D49C');
+  assert.equal((await audio(wav(15.5))).status, 413);
+  const estereo = A.pcmAWav(A.tono(500)); estereo.writeUInt16LE(2, 22);
+  assert.equal((await audio(estereo)).status, 415);
+  assert.equal((await audio(Buffer.from('hola'), bearer(TOK_A), { 'Content-Type': 'text/plain' })).status, 415);
+  assert.equal((await audio(A.pcmAWav(A.tono(100)))).status, 400);
+  const enorme = Buffer.alloc(A.MAX_BYTES_AUDIO + 10);
+  assert.equal((await audio(enorme)).status, 413);
+});
+
+test('audio: Scribe → pasarela con el cargo de la tarjeta → WAV PCM 16 kHz de un solo uso; el audio de entrada no se guarda', async () => {
+  const t = await tarjeta('04D49C');
+  assert.equal(t.mensajes[0].cargo, 'Maestro');
+  const r = await audio(wav(2));
+  assert.equal(r.status, 200);
+  const j = await r.json();
+  assert.equal(j.texto_oido, 'mándame el plano de la losa 8');
+  assert.ok(j.texto_respuesta && j.texto_respuesta.split(/\s+/).length <= 30);
+  for (const k of ['ms_stt', 'ms_agente', 'ms_tts', 'ms_total']) assert.equal(typeof j[k], 'number', k);
+  assert.equal(j.formato, 'wav_pcm_s16le_16000_mono');
+  assert.match(j.audio_url, /\/modulo\/audio\/[0-9a-f]{32}\.wav$/);
+  const ruta = new URL(j.audio_url).pathname;
+  assert.equal((await fetch(base + ruta, { headers: bearer(TOK_B) })).status, 404, 'otro módulo no lo baja');
+  const a = await fetch(base + ruta, { headers: bearer(TOK_A) });
+  assert.equal(a.status, 200); assert.equal(a.headers.get('content-type'), 'audio/wav');
+  const b = Buffer.from(await a.arrayBuffer());
+  assert.equal(b.toString('ascii', 0, 4), 'RIFF'); assert.equal(b.readUInt32LE(24), 16000); assert.equal(b.readUInt16LE(22), 1);
+  assert.equal((await fetch(base + ruta, { headers: bearer(TOK_A) })).status, 404, 'un solo uso');
+  // Nada del audio de entrada en disco: solo texto y tiempos.
+  const todo = [];
+  const recorrer = (d) => { for (const f of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, f.name); if (f.isDirectory()) recorrer(p); else todo.push(p); } };
+  recorrer(process.env.SALIDA_DIR);
+  const entrada = A.tono(2000, 523).subarray(2000, 2064);
+  for (const f of todo) assert.ok(!fs.readFileSync(f).includes(entrada), `el audio de entrada quedó en ${f}`);
+  const lat = (await T.resumen()).modulos.find((x) => x.modulo === 'RAD-2').latencias;
+  assert.ok(lat.length >= 1 && lat.at(-1).total >= 0);
+});
+
+test('audio: con Accept: audio/wav vuelve el WAV directo y el texto en cabeceras', async () => {
+  await tarjeta('04B211');
+  const r = await audio(wav(1), bearer(TOK_A), { Accept: 'audio/wav' });
+  assert.equal(r.status, 200);
+  assert.equal(r.headers.get('content-type'), 'audio/wav');
+  assert.equal(decodeURIComponent(r.headers.get('x-alertin-texto-oido')), 'mándame el plano de la losa 8');
+  assert.ok(Number(r.headers.get('x-alertin-ms-total')) >= 0);
+});
+
+test('audio: si el texto a voz falla, «Lo busco y te llega al WhatsApp.» (nunca silencio)', async () => {
+  ttsFalla = true;
+  await tarjeta('04D49C');
+  const j = await (await audio(wav(1))).json();
+  assert.equal(j.respaldo, true);
+  assert.equal(j.texto_respuesta, A.FRASE_RESPALDO);
+  assert.ok(j.audio_url, 'la frase de respaldo tiene audio (cacheado)');
+  llamadas = [];
+  await tarjeta('04D49C');
+  await audio(wav(1));
+  assert.equal(llamadas.filter((u) => u.includes('text-to-speech')).length, 1, 'la segunda vez la frase sale del caché');
+});
+
+test('audio: Scribe no reconoce voz → pide repetir, sin pasar por el agente', async () => {
+  sttTexto = '';
+  await tarjeta('04D49C');
+  const j = await (await audio(wav(1))).json();
+  assert.equal(j.decision, 'no_escuche');
+  assert.equal(j.texto_respuesta, 'No te escuché bien. Repite corto.');
+});
+
+test('tarjeta revocada cierra el turno: el audio queda sin turno', async () => {
+  await tarjeta('04D49C');
+  await tarjeta('049901');
+  assert.equal((await audio(wav(1))).status, 403);
+});
+
+test('panel: página /firmware, TTS de prueba y ping; desde afuera sin token 403', async () => {
+  const h = await fetch(base + '/firmware');
+  assert.equal(h.status, 200);
+  const html = await h.text();
+  assert.match(html, /Firmware del módulo de cintura/);
+  assert.equal((await fetch(base + '/firmware', { headers: TUNEL })).status, 403);
+  const t = await fetch(base + '/firmware/api/tts', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{"texto":"prueba de voz"}' });
+  assert.equal(t.status, 200); assert.equal(t.headers.get('content-type'), 'audio/wav');
+  assert.equal((await fetch(base + '/firmware/api/ping')).status, 200);
+  assert.equal((await fetch(base + '/firmware/fuentes/Montserrat-Regular.ttf', { headers: TUNEL })).status, 200);
+});
+
+test('wav: leerAudio acepta PCM crudo a 16 kHz y rechaza otra tasa', () => {
+  assert.equal(A.leerAudio(A.tono(500), 'audio/L16;rate=16000').ok, true);
+  assert.equal(A.leerAudio(A.tono(500), 'audio/L16;rate=8000').status, 415);
+  const w = A.pcmAWav(A.tono(500)); w.writeUInt32LE(44100, 24);
+  assert.equal(A.leerAudio(w, 'audio/wav').status, 415);
+});
+
+test('audio: máximo una consulta cada 1,5 s por módulo (429 con Retry-After)', async () => {
+  await tarjeta('04D49C');
+  M._olvidarFrecuencias();
+  const h = { 'Content-Type': 'audio/wav', ...bearer(TOK_A) };
+  assert.equal((await fetch(base + '/modulo/audio', { method: 'POST', headers: h, body: wav(1) })).status, 200);
+  const r = await fetch(base + '/modulo/audio', { method: 'POST', headers: h, body: wav(1) });
+  assert.equal(r.status, 429); assert.ok(Number(r.headers.get('retry-after')) >= 1);
+});
+
+test('S3-3: un módulo solo acepta las tarjetas asignadas a él; sin lista, ninguna (y frena probar UIDs al azar)', async () => {
+  const t = await tarjeta('04A17F'); // administradora, NO asignada a RAD-2
+  assert.equal(t.mensajes[0].permitido, false);
+  assert.equal((await audio(wav(1))).status, 403, 'sin turno: la tarjeta ajena no abrió nada');
+  const r4 = await tarjeta('04D49C', TOK_B); // RAD-4 no tiene lista
+  assert.equal(r4.mensajes[0].permitido, false);
+  await tarjeta('04B211', TOK_B); await tarjeta('04C35A', TOK_B);
+  const r = await fetch(base + '/modulo/evento', { method: 'POST', headers: { 'Content-Type': 'application/json', ...bearer(TOK_B) }, body: JSON.stringify({ tipo: 'tarjeta', uid: '04A17F' }) });
+  assert.equal(r.status, 429, 'una 4.ª tarjeta distinta en el minuto');
+  assert.equal(M.tarjetaAsignada('RAD-2', '04d49c'), true);
+  assert.deepEqual([...M.tarjetasDe('RAD-9')], []);
+});
+
+test('S3-1: /modulo/evento con token tiene tope de consultas por minuto', async () => {
+  await tarjeta('04D49C');
+  const c = () => fetch(base + '/modulo/evento', { method: 'POST', headers: { 'Content-Type': 'application/json', ...bearer(TOK_A) }, body: JSON.stringify({ tipo: 'consulta', texto: 'hola' }) });
+  let ultimo;
+  for (let i = 0; i < 11; i++) ultimo = await c();
+  assert.equal(ultimo.status, 429);
+});
+
+test('S4: con Accept: audio/wav no queda copia de un solo uso', async () => {
+  await tarjeta('04D49C');
+  const antes = fs.existsSync(path.join(process.env.SALIDA_DIR, 'estado/firmware/audio')) ? fs.readdirSync(path.join(process.env.SALIDA_DIR, 'estado/firmware/audio')).length : 0;
+  const r = await audio(wav(1), bearer(TOK_A), { Accept: 'audio/wav' });
+  assert.equal(r.status, 200);
+  const despues = fs.existsSync(path.join(process.env.SALIDA_DIR, 'estado/firmware/audio')) ? fs.readdirSync(path.join(process.env.SALIDA_DIR, 'estado/firmware/audio')).length : 0;
+  assert.equal(despues, antes);
+});
+
+test('S4: ?token= solo abre el panel; las rutas de datos exigen la cabecera', async () => {
+  const tok = process.env.DEMO_TOKEN;
+  assert.equal((await fetch(`${base}/firmware?token=${tok}`, { headers: TUNEL })).status, 200);
+  assert.equal((await fetch(`${base}/firmware/api/estado?token=${tok}`, { headers: TUNEL })).status, 403);
+  assert.equal((await fetch(`${base}/firmware/api/estado`, { headers: { ...TUNEL, 'x-alertin-token': tok } })).status, 200);
+  assert.equal((await fetch(`${base}/firmware/version?token=${tok}`, { method: 'POST', headers: { ...TUNEL, 'Content-Type': 'application/json' }, body: '{"version":"7.7.7"}' })).status, 403);
+});
+
+test('S3-2: tope global diario de ElevenLabs (persistido): al pasarlo, respaldo sin llamar a la API y aviso en /firmware', async () => {
+  const { estadoCuota } = await import('../src/cuota-elevenlabs.mjs');
+  const hoy = await estadoCuota();
+  assert.ok(hoy.usados > 0, 'las pruebas anteriores contaron llamadas');
+  assert.ok(fs.existsSync(path.join(process.env.SALIDA_DIR, 'estado/cuota/elevenlabs')), 'persistido en el almacén');
+  process.env.ELEVENLABS_TOPE_DIA = String(hoy.usados);
+  llamadas = [];
+  await tarjeta('04D49C');
+  const j = await (await audio(wav(1))).json();
+  assert.equal(j.decision, 'no_escuche');
+  assert.equal(llamadas.length, 0, 'ninguna llamada a ElevenLabs');
+  const t = await fetch(base + '/firmware/api/tts', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{"texto":"una frase nueva sin caché"}' });
+  assert.equal(t.status, 429);
+  const e = await (await fetch(base + '/firmware/api/estado')).json();
+  assert.equal(e.cuota.agotado, true); assert.equal(e.cuota.aviso, true);
+  process.env.ELEVENLABS_TOPE_DIA = '1000';
+});
+
+test('voz: con FIRMWARE_AUDIO_LAB apagado no se retiene la entrada; encendido, entrada y respuesta se escuchan desde el panel', async () => {
+  const L = await import('../src/firmware/lab.mjs');
+  delete process.env.FIRMWARE_AUDIO_LAB;
+  await tarjeta('04D49C');
+  await audio(wav(1));
+  let c = (await (await fetch(base + '/firmware/api/estado')).json()).modulos.find((x) => x.modulo === 'RAD-2').consultas.at(-1);
+  assert.equal(c.entrada, null, 'sin modo laboratorio no se guarda la voz');
+  assert.equal(c.lab, false);
+  assert.equal(c.texto_oido, 'mándame el plano de la losa 8');
+  assert.ok(c.salida, 'la respuesta sintética sí');
+  assert.equal((await fetch(`${base}/firmware/api/audio/${c.salida}.wav`)).status, 200);
+  assert.equal((await fetch(`${base}/firmware/api/audio/${c.salida}.wav`, { headers: bearer(TOK_A) })).status, 403, 'solo el panel');
+  process.env.FIRMWARE_AUDIO_LAB = '1';
+  await tarjeta('04D49C');
+  await audio(wav(1));
+  c = (await (await fetch(base + '/firmware/api/estado')).json()).modulos.find((x) => x.modulo === 'RAD-2').consultas.at(-1);
+  assert.ok(c.entrada); assert.equal(c.lab, true);
+  const e = await fetch(`${base}/firmware/api/audio/${c.entrada}.wav`);
+  assert.equal(e.status, 200);
+  assert.equal(Buffer.from(await e.arrayBuffer()).readUInt32LE(24), 16000);
+  for (let i = 0; i < L.LAB_MAX + 3; i++) L.guardarLab(A.pcmAWav(A.tono(100)), 'entrada');
+  assert.equal(L.leerLab(c.entrada), null, 'máximo las últimas 10');
+  // nada de la entrada en disco aunque el modo laboratorio esté encendido (solo memoria)
+  const todo = [];
+  const recorrer = (d) => { for (const f of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, f.name); if (f.isDirectory()) recorrer(p); else todo.push(p); } };
+  recorrer(process.env.SALIDA_DIR);
+  const muestra = A.tono(1000, 523).subarray(2000, 2064);
+  for (const f of todo) assert.ok(!fs.readFileSync(f).includes(muestra), `la voz quedó en ${f}`);
+  delete process.env.FIRMWARE_AUDIO_LAB;
+});
