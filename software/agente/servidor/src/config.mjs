@@ -69,6 +69,9 @@ export const cfg = {
   get bimObra() { return env('BIM_OBRA') || 'cchc'; },
   get bimTimeoutMs() { return Math.min(Math.max(Number(env('BIM_TIMEOUT_MS')) || 3500, 500), 8000); },
   get driveCarpeta() { return env('DRIVE_CARPETA_ID'); },
+  /** Plataforma de Alertín (asistencia ficticia de la obra demo): base sin barra final y timeout corto (≤ 3 s). */
+  get plataformaUrl() { return env('ALERTIN_PLATAFORMA_URL').replace(/\/+$/, ''); },
+  get asistenciaTimeoutMs() { return Math.min(Math.max(Number(env('ALERTIN_ASISTENCIA_TIMEOUT_MS')) || 2500, 500), 3000); },
   /** Modelo de Speech-to-Text de ElevenLabs (Scribe). */
   get sttModelo() { return env('ELEVENLABS_STT_MODEL') || 'scribe_v2'; },
   /** real | simulado por servicio */
@@ -82,6 +85,7 @@ export const cfg = {
       bim: ['BIM_API_BASE', 'BIM_ALERTIN_TOKEN'],
       correo: [],
       drive: ['DRIVE_CARPETA_ID'],
+      asistencia: ['ALERTIN_PLATAFORMA_URL', 'ALERTIN_ASISTENCIA_TOKEN'],
       stt: ['ELEVENLABS_API_KEY'],
       vision: ['ANTHROPIC_API_KEY'],
       libre: [],
@@ -92,13 +96,14 @@ export const cfg = {
     if (servicio === 'voz_conversacional' && env('VOZ_SECRETO').length < 24) return 'simulado';
     if ((servicio === 'correo' || servicio === 'drive') && !credGoogle()) return 'simulado';
     if (servicio === 'bim' && !/^https:\/\/|^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/|$)/.test(this.bimBase)) return 'simulado'; // solo https (o local)
+    if (servicio === 'asistencia' && !/^https:\/\/|^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/|$)/.test(this.plataformaUrl)) return 'simulado'; // ídem
     return 'real';
   },
   estado() {
     return {
       motor: this.motor, modelo: MODELO_CLAUDE, claude: this.modo('claude'),
       whatsapp: this.modo('whatsapp'), llamada: this.modo('llamada'), voz: this.modo('voz'), correo: this.modo('correo'),
-      bim: this.modo('bim'), drive: this.modo('drive'),
+      bim: this.modo('bim'), drive: this.modo('drive'), asistencia: this.modo('asistencia'),
       stt: this.modo('stt'), vision: this.modo('vision'),
       libre: this.modo('libre'), modelo_libre: env('ANTHROPIC_API_KEY') ? MODELO_CLAUDE : MODELO_LIBRE,
       voz_conversacional: this.modo('voz_conversacional'),

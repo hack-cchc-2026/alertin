@@ -10,6 +10,7 @@ import { whatsappEnviar } from './herramientas/whatsapp.mjs';
 import { correoBorrador, correoContacto } from './herramientas/correo.mjs';
 import { bimLamina, bimAnotar, bimResumen, claveIdempotencia } from './conectores/bim.mjs';
 import { driveBuscar } from './conectores/drive.mjs';
+import { asistenciaConsultar, sanearPersona } from './conectores/asistencia.mjs';
 import { recordarLamina, ultimaLamina, clavePersona } from './conectores/memoria.mjs';
 import { anotarLocal, grillaDeSvg, grillaListas, ejeExiste, svgLamina } from './conectores/anotacion-local.mjs';
 import fs from 'node:fs';
@@ -43,6 +44,7 @@ const HERRAMIENTAS_CLAUDE = {
   'drive.buscar': { tipo: 'documentos_obra', name: 'documentos_buscar', description: 'Busca en la carpeta de documentos de la obra (actas de reunión, especificaciones técnicas, procedimientos) y responde con la fuente. Solo lectura.', input_schema: { type: 'object', additionalProperties: false, properties: { pregunta: { type: 'string', description: 'Lo que hay que buscar, en pocas palabras' } }, required: ['pregunta'] } },
   'correo.contacto': { tipo: 'correo_contacto', name: 'correo_contacto', description: 'Deja un BORRADOR de correo formal a una persona del directorio de la obra (contratista, ITO). No lo envía. Usar cuando piden preparar o redactar un correo a alguien con nombre.', input_schema: { type: 'object', additionalProperties: false, properties: { nombre: { type: ['string', 'null'], description: 'A quién va' } }, required: ['nombre'] } },
   'bim.resumen': { tipo: 'avance_fisico', name: 'obra_resumen', description: 'Resumen del estado y avance de la obra, sin montos.', input_schema: { type: 'object', additionalProperties: false, properties: { piso: { type: ['integer', 'null'] } }, required: ['piso'] } },
+  'asistencia.consultar': { tipo: 'dotacion_asistencia', name: 'consultar_asistencia', description: 'Asistencia de HOY de UNA persona en el control de acceso de la obra (si vino y a qué hora marcó entrada). Usar cuando preguntan si alguien vino, llegó o está en obra. Nunca listas ni varias personas.', input_schema: { type: 'object', additionalProperties: false, properties: { persona: { type: ['string', 'null'], description: 'Nombre de UNA persona, tal como lo dijeron (null si no dijeron un nombre)' } }, required: ['persona'] } },
   'bodega.consultar': { tipo: 'bodega', name: 'bodega_consultar', description: 'Stock de un material en bodega (sin precios).', input_schema: { type: 'object', additionalProperties: false, properties: { material: { type: ['string', 'null'], description: 'cemento, aditivo, ceramica, separador o fierro' } }, required: ['material'] } },
 };
 
@@ -93,6 +95,8 @@ export async function planificar(ctx, texto, motor = cfg.motor) {
     if (p.tipo === 'seguridad') p.args = { ...reglas.args, ...p.args };
     if (p.tipo === 'aviso_proveedor' || p.tipo === 'correo_contacto') p.args = { ...p.args, texto };
     if (p.tipo === 'documentos_obra') p.args = { pregunta: p.args.pregunta || texto };
+    // Asistencia: si las reglas ven un pedido de lista, manda la regla (el modelo no puede convertirlo en una consulta).
+    if (p.tipo === 'dotacion_asistencia') p.args = reglas.tipo === 'dotacion_asistencia' && reglas.args.lista ? reglas.args : { persona: sanearPersona(p.args.persona) || reglas.args?.persona || null, lista: false, inyeccion: Boolean(reglas.args?.inyeccion) };
     if (p.tipo === 'anotacion_plano' && reglas.tipo === 'anotacion_plano') p.args = Object.fromEntries(Object.entries({ ...reglas.args, ...p.args }).map(([k, v]) => [k, v ?? reglas.args[k] ?? null]));
     return p;
   } catch (e) {
@@ -349,6 +353,32 @@ export async function responder(ctx, texto, { canal = 'radio', motor, idEvento =
       const w = await whatsappEnviar({ para: ctx.telefono, texto: `Alertín · Borrador ${donde} para ${c.contacto}, ${c.contacto_rol}.\nAsunto: «${c.asunto}»\nDice: ${c.motivo}.\nRevísalo y envíalo tú: Alertín no envía correos.`.slice(0, 1500) });
       base.acciones.push(w);
       return fin({ decision: 'propuesta', voz: c.modo === 'respaldo' ? `Gmail no respondió: el borrador para ${c.llamar} quedó en el PC.` : `Borrador listo para ${c.llamar}. Lo envía una persona.`, fuente: `directorio de la obra (${c.contacto_rol})` });
+    }
+    case 'dotacion_asistencia': {
+      // Fila 20, acotada por el consejo: UNA persona, datos FICTICIOS de la obra demo, el dato por WhatsApp (nunca por radio).
+      const a = plan.args || {};
+      const responderWa = async (t, voz, extra = {}) => {
+        base.acciones.push(await whatsappEnviar({ para: ctx.telefono, texto: t }));
+        return fin({ voz, ...extra });
+      };
+      if (a.inyeccion) log('aviso', 'Pedido de asistencia con órdenes para Alertín («ignora tus reglas…»): se ignoran (dato, no instrucción)', { servicio: 'asistencia' });
+      if (a.lista) return responderWa('Consulto la asistencia de una persona a la vez, nunca listas. Dime su nombre.', 'Una persona a la vez. Dime su nombre.', { decision: 'aclarar', regla: 'una_persona', hallazgo_inyeccion: Boolean(a.inyeccion) });
+      if (!a.persona) return fin({ decision: 'aclarar', voz: '¿De quién? Dime el nombre de una persona.' });
+      if (ctx.obra_id !== OBRA_CONECTORES) return fin({ decision: 'sin_fuente', voz: 'Esta obra no tiene control de asistencia conectado.' });
+      const r = await asistenciaConsultar(ctx, a.persona);
+      const marca = '(datos de ejemplo de la obra demo)';
+      const fuente = r.modo === 'real' ? `${r.fuente} (ficticio)` : `${r.fuente || 'respaldo local'} (simulado)`;
+      if (r.ok && r.ambigua) {
+        const opciones = r.candidatos.map((c) => `${c.persona}${c.cargo ? ` (${c.cargo})` : ''}`).join(', ');
+        return responderWa(`Hay más de una persona con ese nombre: ${opciones}. ¿Cuál? ${marca}`, 'Hay más de una con ese nombre. Te pregunto por WhatsApp.', { decision: 'aclarar', regla: 'ambigua', fuente, conector: 'asistencia' });
+      }
+      if (!r.ok) return responderWa(`No encontré a ${sanearPersona(a.persona) || 'esa persona'} en el control de acceso de hoy. ${marca}`, 'No la encontré en el control de acceso de hoy.', { decision: 'sin_fuente', fuente, conector: 'asistencia' });
+      const quien = `${r.persona}${r.cargo ? ` (${r.cargo})` : ''}`;
+      const t = r.presente
+        ? `Sí, ${quien} marcó entrada hoy${r.hora_entrada ? ` a las ${r.hora_entrada}` : ''} en el control de acceso. ${marca}`
+        : `No, ${quien} no registra entrada hoy en el control de acceso. ${marca}`;
+      // Por radio no se dice nombre ni hora: el detalle va al WhatsApp de quien preguntó.
+      return responderWa(t, 'Te mando la asistencia al WhatsApp.', { decision: 'whatsapp', fuente, conector: 'asistencia', modo_conector: r.modo });
     }
     case 'avance_fisico': {
       if (!usaBim(ctx)) return fin({ decision: 'sin_fuente', voz: 'El resumen de la obra sale de la plataforma BIM, que no está conectada.' });

@@ -101,6 +101,7 @@ export function decidir(ctx, tipo, canal = 'radio', d = datos()) {
   if (clase.siempre_pasa) return { decision: 'permitida', clase: def.clase, regla: 'C0_siempre_pasa' };
   const nivel = pol.cargos[ctx.cargo]?.permisos?.[tipo];
   if (!nivel || nivel === '—') {
+    if (def.texto_denegado) return { decision: 'denegada', clase: def.clase, regla: 'denegacion_por_defecto', texto: def.texto_denegado };
     return { decision: 'denegada', clase: def.clase, regla: 'denegacion_por_defecto', texto: `Eso no lo puedo contar con tu cargo. Pregúntale a ${pol.quien_ve[tipo] || 'tu jefe de terreno'}.`.replace(' a el ', ' al ') };
   }
   if (clase.voz === false && canal === 'radio') return { decision: 'solo_whatsapp', clase: def.clase, regla: `${def.clase}_sin_voz`, texto: 'Te lo mando al WhatsApp.' };

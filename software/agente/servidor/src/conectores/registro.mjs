@@ -6,6 +6,7 @@ import { adaptadorPorConectar, cumpleInterfaz } from './interfaz.mjs';
 import { preparados } from './preparados.mjs';
 import { bimLamina, bimResumen, bimAnotar, bimEstado } from './bim.mjs';
 import { driveBuscar } from './drive.mjs';
+import { asistenciaConsultar, asistenciaEstado } from './asistencia.mjs';
 import { SCOPES_GOOGLE } from './google.mjs';
 import { correoContacto } from '../herramientas/correo.mjs';
 
@@ -45,6 +46,18 @@ const REALES = [
     tipos: ['documentos_obra'], herramientas: ['drive.buscar'],
     respaldo: 'Documentos ficticios de datos/drive-demo/',
     adaptador: { ...adaptadorPorConectar('Drive'), buscar: (ctx, { texto }) => driveBuscar(texto) },
+  },
+  {
+    id: 'asistencia', nombre: 'Asistencia (plataforma de Alertín)', categoria: 'Dotación y asistencia', servicio: 'asistencia',
+    variables: ['ALERTIN_PLATAFORMA_URL', 'ALERTIN_ASISTENCIA_TOKEN'], opcionales: ['ALERTIN_ASISTENCIA_TIMEOUT_MS'],
+    scopes: ['leer asistencia de hoy de UNA persona (credencial de la obra)'],
+    puede: ['Decir si UNA persona marcó entrada hoy y a qué hora (datos FICTICIOS de la obra demo)'],
+    propone: [],
+    nunca: ['Entregar listas, conteos por persona ni rankings', 'Mostrar RUT, teléfono ni sueldo', 'Decir nombre u hora por radio (solo por WhatsApp)', 'Ver otra obra'],
+    tipos: ['dotacion_asistencia'], herramientas: ['asistencia.consultar'],
+    respaldo: 'Asistencia ficticia de datos/asistencia-demo.json (marca simulado)',
+    adaptador: { ...adaptadorPorConectar('Asistencia'), leer: (ctx, { ref }) => asistenciaConsultar(ctx, ref) },
+    probar: asistenciaEstado,
   },
   {
     id: 'twilio-whatsapp', nombre: 'WhatsApp (Twilio)', categoria: 'Canal', servicio: 'whatsapp',

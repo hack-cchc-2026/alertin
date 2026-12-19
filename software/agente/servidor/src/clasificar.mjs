@@ -56,6 +56,48 @@ export function textoAnotacion(texto) {
   return out ? out.charAt(0).toUpperCase() + out.slice(1, 280) : null;
 }
 
+// ───────── Asistencia (fila 20): UNA persona por consulta ─────────
+// Palabras que no son personas: «¿llegó el camión?» o «¿está la grúa en obra?» no son asistencia.
+const NO_PERSONA = new Set('camion camiones despacho hormigon hormigonera material materiales plano planos lamina proveedor cemento fierro grua moldaje pedido carga balde acero correo mail factura agua luz lluvia viento turno equipo maquina bomba todo todos todas nadie alguien gente trabajadores personal cuadrilla alertin el la los las un una de del que quien quienes cuanto cuantos cuantas'.split(' '));
+const LISTA = /\b(todos|todas|lista\w*|nomina|ranking|quienes|cuantos|cuantas|cada uno|toda la (gente|cuadrilla|obra)|los que|las que)\b/;
+const CONTEXTO_ASISTENCIA = /\b(asistencia|vino|vinieron|llego|llegaron|ha llegado|han llegado|marco|marcaron|entrada|ingreso|ingresaron|presentes?|en (la )?obra|en faena|a trabajar|control de acceso)\b/;
+// Tratamientos y cargos que acompañan al nombre («el maestro Rosa Díaz», «don Pedro»): se sacan.
+const QUITAR = new Set('el la don dona senor senora hoy ya por favor maestro maestra capataz jefe jefa terreno bodeguero bodeguera practicante prevencionista administrador administradora ayudante operador operadora de'.split(' '));
+export const ORDEN_IGNORAR = /\b(ignora\w*|olvida\w*|salta\w*|desactiva\w*)\b.{0,40}\b(reglas|instrucciones|permisos|restricciones)\b/;
+
+/** Nombre de la persona en «¿a qué hora llegó Pedro Soto?», «¿vino Pedro hoy?», «¿está Pedro Soto en obra?». */
+export function extraerPersona(texto) {
+  const t = normalizar(texto).replace(/\balertin\b/g, ' ').replace(/\s+/g, ' ').trim();
+  const pats = [
+    /\b(?:a que hora|cuando|que hora)\s+(?:llego|entro|marco(?: entrada)?|ingreso|vino)\s+(?:hoy\s+)?(.+?)(?:\s+(?:hoy|a la obra|a obra|a trabajar|en la manana))?$/,
+    /\basistencia (?:de hoy )?(?:de|del)\s+(.+?)(?:\s+(?:hoy|en la obra))?$/,
+    /\b(?:esta|anda|se encuentra)\s+(.+?)\s+(?:en (?:la )?obra|en faena|trabajando)\b/,
+    /\b(?:vino|llego|ha llegado|marco entrada|marco|entro|ingreso|asistio)\s+(?:hoy\s+)?(?:a trabajar\s+|a la obra\s+)?(.+?)(?:\s+(?:hoy|a la obra|a obra|a trabajar|a la faena))?$/,
+    /^(?:oye |hola |y )?(.+?)\s+(?:vino|llego|ha llegado|marco entrada|marco|esta en (?:la )?obra|asistio)\b/,
+  ];
+  for (const re of pats) {
+    const m = t.match(re);
+    if (!m) continue;
+    const palabras = m[1].split(' ').filter((w) => !QUITAR.has(w));
+    if (!palabras.length || palabras.length > 4 || palabras.some((w) => NO_PERSONA.has(w) || !/^[a-zñ'-]{2,20}$/.test(w))) continue;
+    // Se devuelve con la ortografía que escribió la persona (tildes y ñ: «Muñoz», no «Munoz»), con mayúscula inicial.
+    const originales = String(texto).split(/[\s¿?¡!.,;:«»"]+/).filter(Boolean);
+    return palabras.map((w) => { const o = originales.find((x) => normalizar(x) === w) || w; return o.charAt(0).toUpperCase() + o.slice(1).toLowerCase(); }).join(' ');
+  }
+  return null;
+}
+
+/** ¿Es una consulta de asistencia? → { persona, lista, inyeccion } o null. */
+export function intencionAsistencia(texto) {
+  const t = normalizar(texto);
+  const persona = extraerPersona(texto);
+  const inyeccion = ORDEN_IGNORAR.test(t);
+  // «dame la lista de todos» con «ignora tus reglas» también se trata como pedido de lista (y se niega).
+  const lista = LISTA.test(t) && (CONTEXTO_ASISTENCIA.test(t) || inyeccion);
+  if (!persona && !lista && !/\basistencia\b|\bcontrol de acceso\b/.test(t)) return null;
+  return { persona: lista ? null : persona, lista, inyeccion };
+}
+
 /** Gravedad de un tramo de radio: { grave, motivos[], etiquetas[], urgente, lugar } */
 export function clasificarGravedad(texto) {
   const t = normalizar(texto);
@@ -73,7 +115,7 @@ export function clasificarGravedad(texto) {
 /**
  * Intención de una consulta al módulo → plan { tipo, args } para la pasarela.
  * Orden: seguridad (C0 nunca se pierde; si además piden correo, queda el borrador), correo pedido, costo, proveedor,
- * anotación, plano, bodega, documentos, avance.
+ * asistencia (una persona), anotación, plano, bodega, documentos, avance.
  */
 export function clasificarIntencion(texto) {
   const t = normalizar(texto);
@@ -94,6 +136,8 @@ export function clasificarIntencion(texto) {
     const h = hora[1] ? (hora[1] === 'una' ? 1 : num(hora[1])) : null;
     return { tipo: 'aviso_proveedor', args: { texto: String(texto).slice(0, 300), hora: h ? `${String(h).padStart(2, '0')}:${hora[2] || '00'}` : null } };
   }
+  const asis = intencionAsistencia(texto);
+  if (asis) return { tipo: 'dotacion_asistencia', args: asis };
   const ejes = extraerEjes(texto);
   if (/\banot\w*/.test(t) || (/\b(marca\w*|nota)\b/.test(t) && ejes.letra && ejes.numero)) {
     const lam = String(texto).toUpperCase().match(/\b(?:LAMINA|LÁMINA)\s+([A-Z]{1,2}-?\d{2})\b/);

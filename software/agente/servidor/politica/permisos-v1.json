@@ -1,7 +1,7 @@
 {
   "_rotulo": "Extracto ejecutable de docs/arquitectura/PERMISOS.md v1 (16-dic) para los tipos que usa la demo. FICTICIO: obras de datos/obras-ficticias.",
-  "version": "v1-2026-12-19-conectores",
-  "fuente": "docs/arquitectura/PERMISOS.md §2 (filas 2, 12, 13, 14, 16, 19) + propuestas del equipo (aviso_proveedor, correo_contacto, documentos_obra, anotacion_plano)",
+  "version": "v1-2026-12-20-asistencia",
+  "fuente": "docs/arquitectura/PERMISOS.md §2 (filas 2, 12, 13, 14, 16, 19) + propuestas del equipo (aviso_proveedor, correo_contacto, documentos_obra, anotacion_plano) + fila 20 (dotacion_asistencia, acotada por el consejo del 19-dic)",
   "defecto": "denegar",
   "clases": {
     "C0": {
@@ -117,6 +117,23 @@
       "herramientas": [],
       "propuesta": false,
       "_nota": "Confirmar u olvidar «lo aprendido» por Alertín (memoria de obra, 19-dic). Un hecho reportado queda como propuesta hasta que lo confirma uno de estos cargos (regla 7). No es una herramienta del modelo: es un comando de WhatsApp que pasa por la pasarela."
+    },
+    "dotacion_asistencia": {
+      "clase": "C3",
+      "herramientas": [
+        "asistencia.consultar",
+        "whatsapp.enviar"
+      ],
+      "fila": 20,
+      "una_persona": true,
+      "campos_prohibidos": [
+        "rut",
+        "telefono",
+        "correo",
+        "sueldo"
+      ],
+      "texto_denegado": "Esa consulta la puede hacer el administrador, el jefe de terreno o prevención.",
+      "_nota": "Consejo 19-dic: asistencia FICTICIA servida por la plataforma de Alertín. Una persona por consulta, nunca listas ni rankings (regla 15). Acotada a administrador de obra, jefe de terreno y prevención: la fila 20 de PERMISOS.md también da V a oficina técnica y P al capataz y al maestro, pero para la demo se deja en estos tres. El dato sale por WhatsApp; por radio, solo «te lo mando al WhatsApp» (minimización, Ley 21.719)."
     }
   },
   "cargos": {
@@ -131,7 +148,8 @@
         "anotacion_plano": "E",
         "documentos_obra": "V",
         "correo_contacto": "E",
-        "memoria_confirmar": "E"
+        "memoria_confirmar": "E",
+        "dotacion_asistencia": "V"
       }
     },
     "oficina_tecnica": {
@@ -158,7 +176,8 @@
         "anotacion_plano": "E",
         "documentos_obra": "V",
         "correo_contacto": "E",
-        "memoria_confirmar": "E"
+        "memoria_confirmar": "E",
+        "dotacion_asistencia": "V"
       }
     },
     "prevencionista": {
@@ -168,7 +187,8 @@
         "avance_fisico": "V",
         "documentos_obra": "V",
         "correo_contacto": "E",
-        "memoria_confirmar": "E"
+        "memoria_confirmar": "E",
+        "dotacion_asistencia": "V"
       }
     },
     "bodeguero": {
@@ -217,7 +237,8 @@
     "anotacion_plano": "oficina técnica",
     "documentos_obra": "el jefe de terreno",
     "correo_contacto": "el jefe de terreno",
-    "memoria_confirmar": "el jefe de terreno"
+    "memoria_confirmar": "el jefe de terreno",
+    "dotacion_asistencia": "el administrador, el jefe de terreno o prevención"
   },
   "_alcance": "Las celdas P (parcial por frente) se aplican a nivel de obra en la demo: los datos ficticios aún no traen frente_id. Pendiente para después del hack."
 }
