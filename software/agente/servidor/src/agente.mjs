@@ -240,7 +240,7 @@ export async function responder(ctx, texto, { canal = 'radio', motor, idEvento =
       let modoLocal = 'simulado';
       if (usaBim(ctx)) {
         const idem = claveIdempotencia(idEvento, `${clavePersona(ctx)}|${lam.codigo}|${L}${N}|${a.texto}`);
-        const r = await bimAnotar({ lamina: lam.codigo, eje_letra: L, eje_numero: N, texto: a.texto, tipo: 'nota', canal, quien: quienBim(ctx), transcripcion: texto, idem });
+        const r = await bimAnotar({ lamina: lam.codigo, eje_letra: L, eje_numero: N, texto: a.texto, tipo: /medid|cota|dimensi/i.test(a.texto || texto) ? 'medidas' : 'observacion', canal, quien: quienBim(ctx), transcripcion: texto, idem });
         if (r.ok) {
           recordarLamina(ctx, { ...lam, revision: r.revision || lam.revision, origen: 'bim' });
           let media = r.imagen_url;

@@ -64,7 +64,7 @@ export async function bimLamina({ piso = null, codigo = null, canal = 'whatsapp'
 }
 
 /** POST anotacion/. → { ok:true, id, revision, voz, imagen_url } · { ok:false, motivo:'eje_inexistente'|'rechazada'|'sin_respuesta'|… } */
-export async function bimAnotar({ lamina = null, piso = null, eje_letra, eje_numero, texto, tipo = 'nota', canal = 'whatsapp', quien = null, transcripcion = null, idem }) {
+export async function bimAnotar({ lamina = null, piso = null, eje_letra, eje_numero, texto, tipo = 'observacion', canal = 'whatsapp', quien = null, transcripcion = null, idem }) {
   const cuerpo = Object.fromEntries(Object.entries({
     ...(lamina ? { lamina: recorta(lamina, 20) } : { piso }),
     eje_letra: recorta(eje_letra, 4), eje_numero: recorta(eje_numero, 4), texto: recorta(texto, 280), tipo,
