@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Monitor del módulo · Alertín</title>
+<style>
+  :root { color-scheme: dark; --fondo:#12161c; --panel:#1b2129; --borde:#2b3541; --texto:#e6edf3; --suave:#9aa7b4; --ok:#3fb27f; --mal:#e5534b; --aviso:#d9a441; --azul:#4c9aff; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--fondo); color:var(--texto); font:14px/1.45 system-ui, sans-serif; }
+  header { display:flex; flex-wrap:wrap; gap:.75rem 1.5rem; align-items:center; padding:.9rem 1.2rem; border-bottom:1px solid var(--borde); }
+  h1 { font-size:1.05rem; margin:0; }
+  .chip { display:inline-flex; gap:.4rem; align-items:center; padding:.15rem .6rem; border:1px solid var(--borde); border-radius:99px; background:var(--panel); }
+  .punto { width:.6rem; height:.6rem; border-radius:50%; background:var(--suave); }
+  .ok .punto { background:var(--ok); } .mal .punto { background:var(--mal); } .aviso .punto { background:var(--aviso); }
+  main { display:grid; grid-template-columns: minmax(280px, 360px) 1fr; gap:1rem; padding:1rem 1.2rem; }
+  @media (max-width: 800px) { main { grid-template-columns: 1fr; } }
+  section { background:var(--panel); border:1px solid var(--borde); border-radius:10px; padding:.9rem 1rem; margin-bottom:1rem; }
+  h2 { font-size:.8rem; letter-spacing:.06em; text-transform:uppercase; color:var(--suave); margin:0 0 .6rem; }
+  button { background:#242d38; color:var(--texto); border:1px solid var(--borde); border-radius:7px; padding:.4rem .7rem; font:inherit; cursor:pointer; margin:0 .3rem .4rem 0; }
+  button:hover { border-color:var(--azul); } button:focus-visible, input:focus-visible { outline:2px solid var(--azul); outline-offset:1px; }
+  input[type=text] { width:100%; background:#10151a; color:var(--texto); border:1px solid var(--borde); border-radius:7px; padding:.45rem .6rem; font:inherit; margin-bottom:.4rem; }
+  dl { display:grid; grid-template-columns:auto 1fr; gap:.2rem .8rem; margin:0; } dt { color:var(--suave); } dd { margin:0; }
+  #bitacora { max-height:62vh; overflow:auto; }
+  .fila { display:grid; grid-template-columns:5.2rem 6.5rem 1fr; gap:.6rem; padding:.18rem 0; border-bottom:1px solid #222a33; }
+  .fila .t, .fila .k { color:var(--suave); } .fila.error .k, .fila.error .x { color:var(--mal); } .fila.aviso .k { color:var(--aviso); } .fila.voz .k { color:var(--azul); }
+  #msg { min-height:1.2em; color:var(--aviso); }
+  small { color:var(--suave); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Monitor del módulo</h1>
+  <span class="chip" id="c-enlace"><span class="punto"></span><span>enlace USB</span></span>
+  <span class="chip" id="c-servidor"><span class="punto"></span><span>servidor</span></span>
+  <span class="chip" id="c-maquina"><span class="punto"></span><span>máquina: —</span></span>
+</header>
+<main>
+  <div>
+    <section>
+      <h2>Módulo</h2>
+      <dl>
+        <dt>Modelo</dt><dd id="d-modulo">—</dd>
+        <dt>Firmware</dt><dd id="d-version">—</dd>
+        <dt>Memoria libre</dt><dd id="d-heap">—</dd>
+        <dt>Encendido hace</dt><dd id="d-uptime">—</dd>
+        <dt>Tarjeta → rol</dt><dd id="d-lat">—</dd>
+        <dt>Capturas</dt><dd id="d-cap">0</dd>
+        <dt>Tramas dañadas</dt><dd id="d-malas">0</dd>
+      </dl>
+      <p><small>Última respuesta hablada:</small><br><span id="d-voz">—</span></p>
+      <p><a id="wav" href="#" style="color:var(--azul)">Bajar la última captura (WAV)</a> <small>· es tu voz: no la subas al repo</small></p>
+    </section>
+    <section>
+      <h2>Disparar a mano (plan B)</h2>
+      <p><small>Tarjetas de la demo (ficticias)</small></p>
+      <div id="tarjetas"></div>
+      <p><small>Consulta por texto</small></p>
+      <input type="text" id="texto" maxlength="500" placeholder="Escribe lo que diría la persona" aria-label="Consulta por texto">
+      <button id="enviar-consulta">Enviar consulta</button>
+      <p><small>Pitido</small></p>
+      <div id="acuses"></div>
+      <p><small>LED</small></p>
+      <div id="leds"></div>
+      <p><small>Volumen del parlante</small></p>
+      <input type="range" id="vol" min="0" max="100" value="25" aria-label="Volumen"> <span id="vol-n">25 %</span>
+      <p><button id="ping">Pedir estado (PING)</button></p>
+      <div id="msg" role="status"></div>
+    </section>
+  </div>
+  <section>
+    <h2>Bitácora</h2>
+    <div id="bitacora"></div>
+  </section>
+</main>
+<script>
+const TOKEN = "__TOKEN__";
+const TARJETAS = __TARJETAS__;
+const $ = (id) => document.getElementById(id);
+let ultimo = 0;
+
+async function api(ruta, opciones = {}) {
+  const r = await fetch(ruta, { ...opciones, headers: { "X-Token": TOKEN, ...(opciones.headers || {}) } });
+  return r.json();
+}
+async function accion(cuerpo) {
+  const r = await api("/api/accion", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(cuerpo) });
+  $("msg").textContent = r.ok ? "" : (r.error || "No se pudo");
+}
+function boton(padre, texto, alHacer) {
+  const b = document.createElement("button");
+  b.textContent = texto; b.addEventListener("click", alHacer); padre.appendChild(b);
+}
+function chip(id, clase, texto) {
+  const e = $(id); e.className = "chip " + clase; e.lastElementChild.textContent = texto;
+}
+const hms = (s) => s == null ? "—" : (s >= 3600 ? Math.floor(s / 3600) + " h " : "") + (s >= 60 ? Math.floor(s / 60) % 60 + " min " : "") + (s % 60) + " s";
+
+TARJETAS.forEach((t) => boton($("tarjetas"), t.etiqueta, () => accion({ accion: "tarjeta", nombre: t.nombre })));
+["te escuché", "error", "aceptada", "rechazada"].forEach((n, i) => boton($("acuses"), n, () => accion({ accion: "acuse", sonido: i })));
+["apagado", "fijo", "lento", "rápido", "doble"].forEach((n, i) => boton($("leds"), n, () => accion({ accion: "led", patron: i })));
+$("enviar-consulta").addEventListener("click", () => { accion({ accion: "consulta", texto: $("texto").value }); });
+$("texto").addEventListener("keydown", (e) => { if (e.key === "Enter") $("enviar-consulta").click(); });
+$("ping").addEventListener("click", () => accion({ accion: "ping" }));
+$("vol").addEventListener("change", () => accion({ accion: "volumen", pct: Number($("vol").value) }));
+$("vol").addEventListener("input", () => { $("vol-n").textContent = $("vol").value + " %"; });
+$("wav").addEventListener("click", (e) => { e.preventDefault(); location.href = "/api/captura.wav?t=" + encodeURIComponent(TOKEN); });
+
+async function actualizar() {
+  try {
+    const e = await api("/api/estado");
+    chip("c-enlace", e.enlace ? "ok" : "mal", e.enlace ? "enlace USB" : "sin enlace USB");
+    chip("c-servidor", e.servidor === null ? "" : e.servidor ? "ok" : "mal", e.servidor === null ? "servidor: sin probar" : e.servidor ? "servidor" : "servidor sin respuesta");
+    const m = e.maquina;
+    chip("c-maquina", m == null ? "" : m === "error" ? "mal" : m === "reposo" ? "ok" : "aviso", "máquina: " + (m || "—"));
+    const h = e.hola;
+    $("d-modulo").textContent = h ? h.modulo : "—"; $("d-version").textContent = h ? h.version : "—";
+    $("d-heap").textContent = e.heap == null ? "—" : Math.round(e.heap / 1024) + " KB";
+    $("d-uptime").textContent = hms(e.uptime_s);
+    $("d-lat").textContent = e.latencia_tarjeta_ms == null ? "—" : e.latencia_tarjeta_ms + " ms" + (e.latencia_tarjeta_ms > 1000 ? " (pasa del segundo)" : "");
+    $("d-cap").textContent = e.capturas; $("d-malas").textContent = e.tramas_malas; $("d-voz").textContent = e.ultima_voz || "—";
+    const nuevos = await api("/api/eventos?desde=" + ultimo);
+    const caja = $("bitacora"), abajo = caja.scrollTop + caja.clientHeight >= caja.scrollHeight - 30;
+    nuevos.forEach((ev) => {
+      ultimo = Math.max(ultimo, ev.n);
+      const f = document.createElement("div"); f.className = "fila " + ev.tipo;
+      const t = document.createElement("span"); t.className = "t"; t.textContent = new Date(ev.t * 1000).toLocaleTimeString("es-CL");
+      const k = document.createElement("span"); k.className = "k"; k.textContent = ev.tipo;
+      const x = document.createElement("span"); x.className = "x"; x.textContent = ev.texto;
+      f.append(t, k, x); caja.appendChild(f);
+    });
+    while (caja.children.length > 400) caja.removeChild(caja.firstChild);
+    if (abajo) caja.scrollTop = caja.scrollHeight;
+  } catch (_) {
+    chip("c-enlace", "mal", "monitor sin conexión con el puente");
+  }
+}
+actualizar(); setInterval(actualizar, 700);
+</script>
+</body>
+</html>
