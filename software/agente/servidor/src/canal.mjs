@@ -4,6 +4,7 @@ import { datos, obraDemo } from './datos.mjs';
 import { clasificarGravedad } from './clasificar.mjs';
 import { alertarAdministrador } from './agente.mjs';
 import { log, guardarJsonl } from './bitacora.mjs';
+import { registrarTurno } from './conversaciones.mjs';
 
 const DEDUPE_MS = 60 * 1000;
 const recientes = new Map(); // canal+motivos → hora
@@ -29,6 +30,8 @@ export async function transcripcionCanal({ canal, texto, forzar = false } = {}) 
   log('aviso', `🚨 ${def.nombre}: ${g.etiquetas.join(' + ')}${g.lugar.texto ? ` · ${g.lugar.texto}` : ''}`, { canal, grave: true });
   const llamada = await alertarAdministrador(obra.id, obra.nombre, { origen: `en el ${def.nombre.split(' (')[0].toLowerCase()}`, etiquetas: g.etiquetas, lugar: g.lugar.texto });
   const ms = Date.now() - t0;
+  registrarTurno({ canal: 'canal', quien: { nombre: def.nombre.split(' (')[0], cargo: 'Canal de radio' }, pregunta: tramo,
+    respuesta: `Alerta: ${g.etiquetas.join(' + ')}${g.lugar.texto ? ` en ${g.lugar.texto}` : ''}. Llamé al administrador de obra.`, acciones: [llamada.ok ? { herramienta: 'llamada.hacer', modo: llamada.modo } : { herramienta: 'llamada.hacer', ok: false }] });
   guardarJsonl('alertas.jsonl', { origen: 'oyente_canal', canal, obra: obra.id, transcripcion: tramo, motivos: g.motivos, lugar: g.lugar.texto, llamada: llamada.ok, modo: llamada.modo, ms });
   log(ms <= 10000 ? 'ok' : 'aviso', `Alerta → llamada en ${(ms / 1000).toFixed(1)} s (meta ≤ 10 s)`, { canal });
   return { ok: true, grave: true, motivos: g.motivos, etiquetas: g.etiquetas, lugar: g.lugar.texto, llamada, ms };

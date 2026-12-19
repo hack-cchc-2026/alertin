@@ -4,6 +4,7 @@
   "version": "0.1.0",
   "scripts": {
     "conectores": "node scripts/copiar-conectores.mjs",
+    "catalogo": "node scripts/generar-catalogo.mjs",
     "predev": "node scripts/copiar-conectores.mjs",
     "dev": "next dev",
     "prebuild": "node scripts/copiar-conectores.mjs",

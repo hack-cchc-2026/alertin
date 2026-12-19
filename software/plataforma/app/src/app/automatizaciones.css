@@ -1,0 +1,92 @@
+/* Automatizaciones (/automatizaciones). Vidrio de Alertín: usa las variables de al-vidrio.css, no las redefine. */
+
+.au { display: grid; gap: 18px; min-width: 0 }
+.au-resumen, .au-card { border: 1px solid var(--g-line); border-radius: var(--g-r-lg); background: var(--g-panel); box-shadow: var(--g-hl);
+  -webkit-backdrop-filter: var(--g-blur); backdrop-filter: var(--g-blur) }
+
+/* ── Resumen de hoy: número grande · barras por hora · ranking por automatización ── */
+.au-resumen { display: grid; grid-template-columns: 170px minmax(0, 1.1fr) minmax(0, 1fr); gap: 26px; align-items: center; padding: 20px 22px }
+.au-kpi { display: grid; gap: 2px }
+.au-kpi b { font: 800 56px/1 var(--g-font-display); letter-spacing: -.03em; color: var(--brand-ink); font-variant-numeric: tabular-nums }
+.au-kpi span { font: 600 14px/1.2 var(--g-font); color: var(--g-ink) }
+.au-kpi em { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; font: 600 12.5px/1 var(--g-font); font-style: normal; color: var(--g-ink-2) }
+.au-kpi em i { width: 8px; height: 8px; border-radius: 50%; background: var(--g-pos); box-shadow: 0 0 0 3px var(--g-pos-bg) }
+
+.au-barras svg { display: block; width: 100% }
+.au-barras rect { fill: color-mix(in srgb, var(--brand) 70%, transparent) }
+.au-barras rect.is-cero { fill: var(--g-line-2) }
+.au-barras rect.is-hoy { fill: var(--brand) }
+.au-barras__ej { display: flex; margin-top: 5px }
+.au-barras__ej span { flex: 1 1 0; text-align: center; font: 600 10.5px/1 var(--g-font); color: var(--g-ink-2); font-variant-numeric: tabular-nums }
+.au-barras__ej span.is-hoy { color: var(--brand-ink) }
+
+.au-ranking { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px }
+.au-ranking li { display: grid; grid-template-columns: 26px minmax(0, 150px) minmax(0, 1fr) 22px; align-items: center; gap: 10px }
+.au-ranking li.is-off { opacity: .45 }
+.au-ranking__n { font: 600 12.5px/1.2 var(--g-font); overflow: hidden; white-space: nowrap; text-overflow: ellipsis }
+.au-ranking__b { height: 8px; border-radius: 99px; background: var(--g-line); overflow: hidden }
+.au-ranking__b i { display: block; height: 100%; min-width: 3px; border-radius: inherit; background: var(--brand) }
+.au-ranking b { font: 700 13px/1 var(--g-font); text-align: right; font-variant-numeric: tabular-nums }
+
+/* ── Ícono de disparador o destino ── */
+.au-ic { display: grid; place-items: center; flex: none; border-radius: 30%; color: var(--c);
+  background: color-mix(in srgb, var(--c) 16%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 34%, transparent) }
+.au-ic svg { width: 54%; height: 54% }
+.au-ic.is-logo { background: #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, .06), 0 1px 3px rgba(0, 0, 0, .12) }
+.au-ic.is-logo img { width: 62%; height: 62%; object-fit: contain }
+.au-ic.is-logo img[src*="dev-"] { width: 100%; height: 100% }
+
+/* ── Tarjetas ── */
+.au-grid { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)) }
+.au-card { display: grid; gap: 14px; padding: 18px; transition: opacity var(--g-dur-2) var(--g-ease), border-color var(--g-dur-1) var(--g-ease) }
+.au-card:hover { border-color: color-mix(in srgb, var(--brand-ink) 50%, var(--g-line)) }
+.au-card.is-off .au-flujo, .au-card.is-off .au-card__graf { filter: grayscale(1); opacity: .5 }
+.au-card__top { display: flex; align-items: center; justify-content: space-between; gap: 12px }
+.au-flujo { display: flex; align-items: center; gap: 8px }
+.au-flecha { width: 34px; height: 12px; color: var(--g-ink-2) }
+.au-card__t { text-transform: none; font: 700 17px/1.2 var(--g-font); letter-spacing: -.01em }
+.au-card__l { margin-top: 4px; font-size: 13px; color: var(--g-ink-2); overflow: hidden; white-space: nowrap; text-overflow: ellipsis }
+.au-card__graf { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px; align-items: end; padding-top: 12px; border-top: 1px solid var(--g-line) }
+.au-card__num { display: grid; justify-items: end; gap: 1px }
+.au-card__num b { font: 800 30px/1 var(--g-font-display); color: var(--g-ink); font-variant-numeric: tabular-nums }
+.au-card__num span { font: 600 12px/1 var(--g-font); color: var(--g-ink-2) }
+.au-card__num small { margin-top: 6px; font: 600 11.5px/1 var(--g-font); color: var(--g-ink-2); font-variant-numeric: tabular-nums }
+
+/* Interruptor grande */
+.au-sw { display: inline-flex; align-items: center; gap: 9px; padding: 0; border: 0; background: none; cursor: pointer; color: var(--g-ink) }
+.au-sw:disabled { cursor: not-allowed; opacity: .7 }
+.au-sw__pista { position: relative; width: 62px; height: 34px; border-radius: 99px; background: var(--g-line-2);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, .25); transition: background var(--g-dur-2) var(--g-ease) }
+.au-sw__bola { position: absolute; top: 3px; left: 3px; width: 28px; height: 28px; border-radius: 50%; background: #fff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, .3); transition: transform var(--g-dur-2) var(--g-ease) }
+.au-sw[aria-checked="true"] .au-sw__pista { background: var(--g-pos) }
+.au-sw[aria-checked="true"] .au-sw__bola { transform: translateX(28px) }
+.au-sw:focus-visible .au-sw__pista { outline: 2px solid var(--brand-ink); outline-offset: 3px }
+.au-sw__t { font: 700 13px/1 var(--g-font); min-width: 56px }
+
+@media (max-width: 900px) {
+  .au-resumen { grid-template-columns: 130px minmax(0, 1fr) }
+  .au-ranking { grid-column: 1 / -1 }
+}
+@media (max-width: 640px) {
+  .au-resumen { grid-template-columns: 1fr; gap: 16px; padding: 16px }
+  .au-kpi { grid-template-columns: auto 1fr; align-items: end; column-gap: 10px }
+  .au-kpi b { font-size: 46px; grid-row: span 2 }
+  .au-kpi em { margin-top: 4px }
+  .au-grid { grid-template-columns: 1fr }
+  .au-sw__t { display: none }
+}
+
+/* Tarjeta para crear una automatización: ocupa el hueco de la grilla con una acción, no con vacío. */
+.au-nueva { display: grid; place-items: center; align-content: center; gap: 12px; min-height: 220px; padding: 18px; width: 100%; cursor: pointer;
+  border: 1.5px dashed var(--g-line-2); border-radius: var(--g-r-lg); background: transparent; color: var(--g-ink-2);
+  font: 700 15px/1.2 var(--g-font); transition: border-color var(--g-dur-1) var(--g-ease), color var(--g-dur-1) var(--g-ease) }
+.au-nueva:hover:not(:disabled) { border-color: var(--brand-ink); color: var(--g-ink) }
+.au-nueva:disabled { cursor: not-allowed; opacity: .6 }
+.au-nueva > span { width: 56px; height: 56px; display: grid; place-items: center; border-radius: 30%; background: var(--brand); color: var(--brand-on) }
+.au-nueva svg { width: 26px; height: 26px }
+.au-globo { position: fixed; left: 50%; bottom: 24px; z-index: 80; transform: translate(-50%, 20px); opacity: 0; pointer-events: none;
+  padding: 11px 18px; border-radius: var(--g-r-pill); background: var(--g-pop); border: 1px solid var(--g-line-2); box-shadow: var(--g-shadow);
+  font: 600 13.5px/1.2 var(--g-font); color: var(--g-ink); transition: opacity var(--g-dur-2) var(--g-ease), transform var(--g-dur-2) var(--g-ease) }
+.au-globo[data-on] { opacity: 1; transform: translate(-50%, 0) }
+@media (max-width: 640px) { .au-nueva { min-height: 110px; grid-auto-flow: column } .au-nueva > span { width: 44px; height: 44px } }

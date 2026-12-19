@@ -205,9 +205,26 @@ Para que la plataforma (app.alertin.cl) muestre el monitor **de cada dispositivo
 |---|---|
 | Token | `MONITOR_TOKEN` en el servidor del agente: ≥ 32 caracteres (`openssl rand -hex 24`), distinto de `DEMO_TOKEN`. Vacío o corto = no hay monitor (fail-closed). Comparación en tiempo constante. |
 | Dónde va | Cabecera `x-alertin-token`. `?token=` solo para **abrir** `/firmware` y `/firmware/esquema`: la página lo guarda en `sessionStorage`, lo saca de la URL y después lo manda en la cabecera. |
-| Qué abre (solo `GET`) | `/firmware`, `/firmware/`, `/firmware/api/estado`, `/firmware/api/ping`, `/firmware/api/modulos`, `/firmware/esquema*`, `/firmware/api/audio/<id>.wav` (el ▶ del panel Voz). |
+| Qué abre (solo `GET`) | `/firmware`, `/firmware/`, `/firmware/api/estado`, `/firmware/api/ping`, `/firmware/api/modulos`, `/firmware/api/conversaciones`, `/firmware/esquema*`, `/firmware/api/audio/<id>.wav` (el ▶ del panel Voz). |
 | Qué no abre (`403`) | Todo lo demás: `POST /firmware/api/*` (frecuencia, tts), `/modulo/*` (también «Simular módulo»), `/demo/*` (control remoto y escenas), `/estado`, el panel, alertas y memoria. |
 | Estado | Con el token del monitor, `/firmware/api/estado` no trae la cuota de la cuenta, la lista de módulos permitidos ni la URL base; con `?modulo=RAD-2` trae solo ese dispositivo. |
+
+### Conversaciones (chat del Monitor)
+
+`GET /firmware/api/conversaciones?modulo=RAD-2&desde=<ISO o ms>` (token del monitor o panel) → `{ mensajes, ahora }`, los
+últimos 100 mensajes, el más viejo primero, después del último «Reiniciar datos»:
+
+```json
+{ "id": "m-…", "t": "2026-12-20T13:02:11.000Z", "modulo": "RAD-2", "canal": "radio",
+  "quien": { "nombre": "…", "cargo": "Capataz" }, "lado": "persona", "texto": "…", "accion": { "tipo": "whatsapp", "estado": "hecha" } }
+```
+
+- `canal`: `radio` (módulo), `whatsapp`, `canal` (oyente de canal), `llamada`, `correo`. `lado`: `persona` o `alertin`.
+- `accion.tipo`: `whatsapp`, `llamada`, `correo` (siempre `borrador`), `plano`. `estado`: `hecha`, `simulada`, `fallida`, `borrador`.
+- Cada turno guarda dos mensajes (`src/conversaciones.mjs`): `chat.jsonl` en el PC, la misma tanda que la bitácora en la nube
+  (con `RETENCION_DIAS`). **Nunca** teléfonos, correos, UIDs ni audio; si un texto trae algo con forma de teléfono o correo,
+  se tapa antes de guardarlo. La asistencia queda redactada igual que en `conversaciones.jsonl`.
+- `modulo` filtra por dispositivo; `desde` devuelve solo lo posterior (para refrescar cada pocos segundos).
 
 ### Vista de monitor
 
