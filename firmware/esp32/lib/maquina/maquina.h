@@ -67,6 +67,8 @@ class Maquina {
   void tarjeta(const uint8_t* uid, size_t n, uint32_t ms);   // UID crudo de 4, 7 o 10 bytes
   void audioMic(const int16_t* muestras, size_t n, uint32_t ms);
   void recibir(const proto::Trama& t, uint32_t ms);          // trama válida del PC
+  // El servidor contestó (modo wifi): cuenta como «el PC sigue vivo» sin mandar nada. Un PING haría que la máquina responda ESTADO.
+  void vivo(uint32_t ms) { tPcVisto_ = ms; modoLocal_ = false; }
 
   Estado estado() const { return estado_; }
   uint8_t patronLed() const;

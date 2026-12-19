@@ -255,6 +255,18 @@ static void prueba_modo_local() {
   VERIFICAR(!w.m.modoLocal(), "el PC vuelve: sale del modo local");
 }
 
+static void prueba_vivo_por_wifi() {
+  Mundo w; w.iniciar();
+  for (int i = 0; i < 20; i++) { w.avanzar(2000); w.m.vivo(w.t); }                       // 40 s con el servidor contestando la telemetría
+  VERIFICAR(!w.m.modoLocal(), "con el servidor vivo no entra al modo local");
+  w.avanzar(31000);
+  VERIFICAR(w.m.modoLocal(), "si deja de contestar, 30 s después sí");
+  int estados = w.f.contar(proto::ESTADO);
+  w.m.vivo(w.t);
+  VERIFICAR(!w.m.modoLocal(), "vivo() lo saca del modo local");
+  VERIFICAR(w.f.contar(proto::ESTADO) == estados, "vivo() no manda nada (un PING respondería ESTADO)");
+}
+
 static void prueba_turno() {
   Mundo w; w.consultaLista();
   w.avanzar(30UL * 60 * 1000 - 1000);
@@ -353,6 +365,7 @@ int main() {
   prueba_ping();
   prueba_estado_periodico();
   prueba_modo_local();
+  prueba_vivo_por_wifi();
   prueba_turno();
   prueba_led();
   prueba_acuse_y_volumen();
