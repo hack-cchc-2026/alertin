@@ -55,7 +55,7 @@ test('mismo dato que el respaldo del agente (asistencia-demo.json)', () => {
 test('búsqueda por cargo y sin tildes', () => {
   const r = responderAsistencia(q('obra=CCHC&persona=operador de grua'), ok, TOKEN);
   assert.equal(r.status, 200);
-  assert.equal(r.body.persona, 'Bicho');
+  assert.equal(r.body.persona, 'Vicente');
 });
 
 test('ausente: presente false y hora null', () => {
