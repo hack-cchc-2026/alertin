@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Avatar } from './Avatar';
 import { ORGANIGRAMA, SOFTWARE, type NodoObra, type Software } from '@/lib/demo/obra';
 import type { RolDemo } from '@/lib/demo/roles';
@@ -37,14 +37,35 @@ export function Organigrama({ rol, yo }: { rol: RolDemo; yo: string }) {
     return () => window.removeEventListener('keydown', k);
   }, []);
 
+  // El árbol se escala para caber en el ancho disponible (hasta 72 %); si aun así no cabe, scroll con aviso en el borde.
+  const envoltura = useRef<HTMLDivElement>(null);
+  const [escala, setEscala] = useState(1);
+  const [corte, setCorte] = useState({ izq: false, der: false });
+  useEffect(() => {
+    const el = envoltura.current;
+    if (!el) return;
+    const medir = () => {
+      const e = Math.max(0.72, Math.min(1, el.clientWidth / ANCHO));
+      setEscala(e);
+      const max = el.scrollWidth - el.clientWidth;
+      setCorte({ izq: el.scrollLeft > 2, der: max - el.scrollLeft > 2 });
+    };
+    medir();
+    const ro = new ResizeObserver(medir);
+    ro.observe(el);
+    el.addEventListener('scroll', medir, { passive: true });
+    return () => { ro.disconnect(); el.removeEventListener('scroll', medir); };
+  }, []);
+
   const hijosDe = (id: string) => ORGANIGRAMA.filter((n) => n.depende === id && !n.lateral).map((n) => n.id);
   const lineas = ['AO', 'JT', 'JO'].map((p) => arbol(p, hijosDe(p)));
   const filaMedia = (f: number) => y(f) + H / 2;
 
   return (
     <>
-      <div className="org-lienzo-envoltura">
-        <div className="org-lienzo" style={{ width: ANCHO, height: ALTO }}>
+      <div className="org-marco" data-izq={corte.izq} data-der={corte.der}>
+      <div className="org-lienzo-envoltura" ref={envoltura}>
+        <div className="org-lienzo" style={{ width: ANCHO, height: ALTO, zoom: escala }}>
           <svg className="org-lineas" width={ANCHO} height={ALTO} aria-hidden>
             {lineas.map((d, i) => <path key={i} d={d} />)}
             {/* ITO: inspección, fuera de la línea de mando */}
@@ -72,6 +93,8 @@ export function Organigrama({ rol, yo }: { rol: RolDemo; yo: string }) {
             </button>
           ))}
         </div>
+      </div>
+      {corte.der ? <span className="org-aviso" aria-hidden>Desliza para ver más →</span> : null}
       </div>
 
       {/* Celular: lista jerárquica */}

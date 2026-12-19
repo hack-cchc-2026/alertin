@@ -481,3 +481,21 @@ body.g-app { font-family: var(--g-font); }
 .onb-cabeza-der { display: flex; align-items: center; gap: 10px; }
 @media (max-width: 640px) { .onb-cabeza-der { width: 100%; justify-content: space-between; } }
 .g-app .tabla td:first-child { white-space: nowrap; }
+
+/* Organigrama: se escala para caber; si no cabe, sombra y aviso en el borde que corta */
+.org-marco { position: relative; }
+.org-marco::before, .org-marco::after { content: ""; position: absolute; top: 0; bottom: 6px; width: 34px; pointer-events: none; opacity: 0; transition: opacity .15s; z-index: 2; }
+.org-marco::before { left: 0; background: linear-gradient(90deg, color-mix(in srgb, var(--g-ink) 18%, transparent), transparent); }
+.org-marco::after { right: 0; background: linear-gradient(270deg, color-mix(in srgb, var(--g-ink) 18%, transparent), transparent); }
+.org-marco[data-izq="true"]::before, .org-marco[data-der="true"]::after { opacity: 1; }
+.org-aviso { position: absolute; right: 10px; bottom: 14px; z-index: 3; padding: 5px 10px; border-radius: 999px; background: var(--g-pop); border: 1px solid var(--g-line-2); font-size: 12px; font-weight: 700; color: var(--g-ink); }
+.org-lienzo-envoltura { scrollbar-width: auto; }
+/* Una sola marca: en escritorio la lleva la barra lateral; en móvil, la barra superior junto al menú */
+@media (min-width: 901px) { .al-marca-movil { display: none; } }
+.al-side .g-side__brand { display: flex; align-items: center; gap: 9px; }
+.al-side .g-side__brand b { color: var(--g-ink); }
+.al-side .g-me span:not(.g-av) { white-space: normal; overflow: visible; text-overflow: clip; }
+.g-nav__i span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.marca-punto { display: inline-block; width: 14px; height: 14px; border-radius: 50%; background: var(--brand); box-shadow: 0 0 0 4px color-mix(in srgb, var(--brand) 25%, transparent); flex: none; }
+.g-app .franja-ejemplo { color: #14161a; }
+@media (max-width: 640px) { .franja-titulo { font-size: clamp(34px, 10vw, 48px); overflow-wrap: anywhere; hyphens: auto; } }

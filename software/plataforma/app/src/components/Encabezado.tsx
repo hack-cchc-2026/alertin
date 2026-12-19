@@ -60,7 +60,7 @@ export async function Encabezado({ activo, modo, obra, obras, correo }: Props) {
       <header className="g-top al-top">
         <div className="al-top-izq">
           <BotonMenu />
-          <Link href={conObra('/')} className="g-top__brand"><span className="marca-punto" aria-hidden />Alertín</Link>
+          <Link href={conObra('/')} className="g-top__brand al-marca-movil"><span className="marca-punto" aria-hidden />Alertín</Link>
         </div>
         <div className="al-pildora">{obraYRol}</div>
         <div className="g-top__acts">
@@ -80,7 +80,7 @@ export async function Encabezado({ activo, modo, obra, obras, correo }: Props) {
 
       <div className="al-luz" aria-hidden />
       <aside className="g-side al-side" id="al-side" data-open="false" aria-label="Menú">
-        <Link href={conObra('/')} className="g-side__brand"><b>Alertín</b> obra</Link>
+        <Link href={conObra('/')} className="g-side__brand"><span className="marca-punto" aria-hidden /><b>Alertín</b></Link>
         <div className="al-side-movil">{obraYRol}</div>
         <nav className="g-nav" aria-label="Secciones">
           {principales.map((s) => (
@@ -95,12 +95,12 @@ export async function Encabezado({ activo, modo, obra, obras, correo }: Props) {
               <Icono id={s.id} /><span>{s.nombre}</span>
             </Link>
           ))}
-          <a href="/conectores" className="g-nav__i"><Icono id="consola" /><span>Consola de conectores</span></a>
+          <a href="/conectores" className="g-nav__i"><Icono id="consola" /><span>Consola</span></a>
           <a href="/onboarding" className="g-nav__i"><Icono id="onboarding" /><span>Onboarding</span></a>
         </nav>
         <div className="g-me">
           <span className="g-av" aria-hidden>{iniciales}</span>
-          <div><b>{nombreRol(rol)}</b><span>Vista de demo, no es acceso real</span></div>
+          <div><b>{nombreRol(rol)}</b><span>Vista de demo: no da acceso real</span></div>
         </div>
       </aside>
       <Velo />
