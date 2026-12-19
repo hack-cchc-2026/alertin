@@ -1,0 +1,517 @@
+<!doctype html>
+<html lang="es" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Alertín · Firmware</title>
+<style>
+/* Interfaz de firmware de Alertín. Sistema «vidrio» de la plataforma: lienzo con luz que deriva, barra lateral flotante de
+   vidrio, tarjetas de vidrio y filas sin blur (un solo nivel de blur). Oscuro por defecto, acento naranjo #F26B1D.
+   Contraste (WCAG 2.1): tinta #fff sobre #0c0a08 = 19,6:1 · secundaria .78 ≈ 11:1 · #FF8A4C (acento como texto) ≈ 7,6:1 ·
+   #140b02 sobre #F26B1D ≈ 7,1:1. */
+@font-face{font-family:Montserrat;src:url(/firmware/fuentes/Montserrat-Regular.ttf) format("truetype");font-weight:400 600;font-display:swap}
+@font-face{font-family:Montserrat;src:url(/firmware/fuentes/Montserrat-Bold.ttf) format("truetype");font-weight:700;font-display:swap}
+:root{
+ --side-w:236px;--gut:14px;--gap:14px;--r-xl:26px;--r-lg:20px;--r-md:14px;--r-sm:11px;--pill:999px;
+ --blur:blur(28px) saturate(170%);--ease:cubic-bezier(.2,.7,.2,1);
+ --font:Montserrat,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+ --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+ --brand:#F26B1D;--brand-on:#140b02;--brand-ink:#FF8A4C;--brand-press:#d85a12;
+}
+[data-theme="dark"]{
+ color-scheme:dark;--bg:#0c0a08;
+ --panel:rgba(255,255,255,.055);--panel-2:rgba(255,255,255,.09);--row:rgba(255,255,255,.04);--row-h:rgba(255,255,255,.08);
+ --field:rgba(0,0,0,.28);--line:rgba(255,255,255,.09);--line-2:rgba(255,255,255,.17);
+ --hl:inset 0 1px 0 rgba(255,255,255,.10),inset 0 0 0 1px rgba(255,255,255,.04);--shadow:0 24px 60px rgba(0,0,0,.45);
+ --ink:#fff;--ink-2:rgba(255,255,255,.78);--ink-3:rgba(255,255,255,.6);
+ --pos:#5fd68e;--pos-bg:rgba(95,214,142,.12);--neg:#ff7a66;--neg-bg:rgba(255,122,102,.12);--warn:#ffc266;--warn-bg:rgba(255,194,102,.12);
+ --luz-a:rgba(242,107,29,.22);--luz-b:rgba(255,150,60,.12);
+}
+[data-theme="light"]{
+ color-scheme:light;--bg:#fbf8f3;
+ --panel:rgba(255,255,255,.62);--panel-2:rgba(255,255,255,.8);--row:rgba(255,255,255,.5);--row-h:rgba(255,255,255,.9);
+ --field:rgba(255,255,255,.75);--line:rgba(60,40,10,.11);--line-2:rgba(60,40,10,.2);
+ --hl:inset 0 1px 0 rgba(255,255,255,.95);--shadow:0 24px 60px rgba(90,60,20,.12);
+ --ink:#141210;--ink-2:rgba(20,18,16,.78);--ink-3:rgba(20,18,16,.62);--brand-ink:#a53e05;
+ --pos:#17663a;--pos-bg:rgba(23,102,58,.10);--neg:#a8321f;--neg-bg:rgba(168,50,31,.09);--warn:#7a4a00;--warn-bg:rgba(255,181,81,.24);
+ --luz-a:rgba(242,107,29,.16);--luz-b:rgba(255,190,120,.2);
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font:14px/1.5 var(--font);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body::before,body::after{content:"";position:fixed;z-index:0;border-radius:50%;filter:blur(90px);pointer-events:none}
+body::before{width:62vw;height:62vw;left:-14vw;top:-22vw;background:radial-gradient(circle,var(--luz-a),transparent 66%);animation:deriva 26s var(--ease) infinite alternate}
+body::after{width:50vw;height:50vw;right:-12vw;bottom:-18vw;background:radial-gradient(circle,var(--luz-b),transparent 66%);animation:deriva 32s var(--ease) infinite alternate-reverse}
+@keyframes deriva{to{transform:translate(6vw,5vh) scale(1.08)}}
+@media (prefers-reduced-motion:reduce){body::before,body::after{animation:none}}
+.vidrio{background:var(--panel);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);border:1px solid var(--line);box-shadow:var(--hl),var(--shadow)}
+.app{position:relative;z-index:1;display:grid;grid-template-columns:var(--side-w) 1fr;gap:var(--gap);padding:var(--gut);min-height:100vh}
+/* barra lateral */
+.lado{position:sticky;top:var(--gut);height:calc(100vh - 2*var(--gut));border-radius:var(--r-xl);padding:18px 12px;display:flex;flex-direction:column;gap:4px}
+.marca{display:flex;align-items:center;gap:10px;padding:4px 10px 16px}
+.marca b{font-size:17px;letter-spacing:-.01em}
+.marca .punto{width:30px;height:30px;border-radius:10px;background:var(--brand);display:grid;place-items:center;color:var(--brand-on);font-weight:700}
+.marca small{display:block;color:var(--ink-3);font-size:11.5px;margin-top:-2px}
+.nav a{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:var(--r-sm);color:var(--ink-2);text-decoration:none;font-weight:600;font-size:13.5px}
+.nav a:hover{background:var(--row-h);color:var(--ink)}
+.nav a.on{background:var(--panel-2);color:var(--ink);box-shadow:var(--hl)}
+.nav a i{width:8px;height:8px;border-radius:50%;background:var(--line-2)}
+.nav a.on i{background:var(--brand)}
+.lado .pie{margin-top:auto;padding:10px;color:var(--ink-3);font-size:11.5px;display:flex;flex-direction:column;gap:8px}
+/* principal */
+main{min-width:0;display:flex;flex-direction:column;gap:var(--gap)}
+.cabeza{border-radius:var(--r-xl);padding:18px 22px;display:flex;flex-wrap:wrap;align-items:center;gap:14px 22px}
+.cabeza h1{margin:0;font-size:22px;letter-spacing:-.02em}
+.cabeza p{margin:2px 0 0;color:var(--ink-2);font-size:13px}
+.cabeza .der{margin-left:auto;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:var(--gap)}
+.card{border-radius:var(--r-lg);padding:18px;min-width:0;scroll-margin-top:var(--gut)}
+.c4{grid-column:span 4}.c5{grid-column:span 5}.c6{grid-column:span 6}.c7{grid-column:span 7}.c8{grid-column:span 8}.c12{grid-column:span 12}
+.card h2{margin:0 0 2px;font-size:15px;letter-spacing:-.01em;display:flex;align-items:center;gap:8px}
+.card .sub{color:var(--ink-3);font-size:12px;margin:0 0 14px}
+.kpi{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.kpi .n{font-size:34px;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.kpi .u{color:var(--ink-2);font-size:13px}
+.filas{display:flex;flex-direction:column;gap:6px}
+.fila{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:var(--r-md);background:var(--row);font-size:13px;min-width:0}
+.fila .k{color:var(--ink-2);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fila .v{font-weight:600;font-variant-numeric:tabular-nums;text-align:right}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:var(--pill);font-size:11.5px;font-weight:700;background:var(--panel-2);color:var(--ink-2);white-space:nowrap}
+.chip::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.chip.ok{background:var(--pos-bg);color:var(--pos)}.chip.mal{background:var(--neg-bg);color:var(--neg)}.chip.ojo{background:var(--warn-bg);color:var(--warn)}
+.chip.neutro::before{display:none}
+.vacio{padding:18px;border-radius:var(--r-md);background:var(--row);color:var(--ink-2);font-size:13px}
+.vacio code{font-family:var(--mono);font-size:12px;color:var(--brand-ink)}
+.mods{display:flex;gap:6px;flex-wrap:wrap}
+.mods button{all:unset;cursor:pointer;padding:6px 12px;border-radius:var(--pill);font-weight:700;font-size:12.5px;background:var(--row);color:var(--ink-2);border:1px solid var(--line)}
+.mods button.on{background:var(--brand);color:var(--brand-on);border-color:transparent}
+.mods button:focus-visible,.btn:focus-visible,.nav a:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.btn{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:36px;padding:0 16px;border-radius:var(--pill);font-weight:700;font-size:13px;background:var(--panel-2);color:var(--ink);border:1px solid var(--line-2);white-space:nowrap}
+.btn:hover{background:var(--row-h)}
+.btn.pri{background:var(--brand);color:var(--brand-on);border-color:transparent}
+.btn.pri:hover{background:var(--brand-press)}
+.btn[disabled]{opacity:.5;cursor:default}
+.campo{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--ink-2);font-weight:600}
+input,textarea,select{font:inherit;color:var(--ink);background:var(--field);border:1px solid var(--line-2);border-radius:var(--r-sm);padding:8px 11px;font-size:13px;width:100%}
+textarea{resize:vertical;min-height:64px}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.form .ancho{grid-column:1/-1}
+.acciones{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.nota{font-size:12px;color:var(--ink-3)}
+.msg{font-size:12.5px;padding:8px 12px;border-radius:var(--r-sm);background:var(--row);color:var(--ink-2);min-height:20px;white-space:pre-wrap;word-break:break-word}
+.msg:empty{display:none}
+.msg.ok{color:var(--pos)}.msg.mal{color:var(--neg)}
+.tabla{width:100%;border-collapse:separate;border-spacing:0 6px;font-size:13px}
+.tabla th{text-align:left;color:var(--ink-3);font-weight:600;font-size:11.5px;padding:0 10px}
+.tabla td{background:var(--row);padding:9px 10px;font-variant-numeric:tabular-nums}
+.tabla td:first-child{border-radius:var(--r-sm) 0 0 var(--r-sm)}.tabla td:last-child{border-radius:0 var(--r-sm) var(--r-sm) 0}
+.lat{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:12px}
+.lat div{background:var(--row);border-radius:var(--r-md);padding:10px 12px}
+.lat small{display:block;color:var(--ink-3);font-size:11px;font-weight:600}
+.lat b{font-size:18px;font-variant-numeric:tabular-nums}
+.lat em{display:block;font-style:normal;font-size:11px;color:var(--ink-3)}
+svg.spark{width:100%;height:84px;display:block}
+.leyenda{display:flex;gap:14px;flex-wrap:wrap;font-size:11.5px;color:var(--ink-2);margin-top:6px}
+.leyenda span::before{content:"";display:inline-block;width:10px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle;background:var(--c)}
+.eventos{max-height:320px;overflow:auto;display:flex;flex-direction:column;gap:6px}
+.ev{display:grid;grid-template-columns:62px 92px 1fr;gap:10px;padding:8px 12px;border-radius:var(--r-md);background:var(--row);font-size:12.5px}
+.ev time{color:var(--ink-3);font-variant-numeric:tabular-nums}
+.ev .t{font-weight:700}
+.ev .t.error,.ev .t.desconexion{color:var(--neg)}.ev .t.reinicio,.ev .t.tts_respaldo,.ev .t.stt_fallo{color:var(--warn)}.ev .t.version{color:var(--brand-ink)}
+pre{margin:0;font:12px/1.55 var(--mono);background:var(--field);border:1px solid var(--line);border-radius:var(--r-md);padding:12px 14px;overflow:auto;color:var(--ink-2);white-space:pre}
+.ep{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
+.ep h3{margin:0;font-size:13px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.ep h3 code{font:600 12px var(--mono);color:var(--brand-ink)}
+.metodo{font:700 10.5px var(--mono);padding:2px 7px;border-radius:6px;background:var(--panel-2);color:var(--ink)}
+.prueba{display:flex;flex-direction:column;gap:10px;padding:14px;border-radius:var(--r-md);background:var(--row)}
+.prueba h3{margin:0;font-size:13px}
+audio{width:100%;height:36px}
+.oculto{display:none!important}
+.tema{all:unset;cursor:pointer;padding:6px 10px;border-radius:var(--pill);border:1px solid var(--line-2);font-size:12px;font-weight:600;color:var(--ink-2);text-align:center}
+@media (max-width:1180px){.c4,.c5,.c7{grid-column:span 6}.c8{grid-column:span 12}.lat{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:860px){
+ .app{grid-template-columns:1fr;padding:10px;gap:10px}
+ .lado{position:sticky;top:8px;z-index:5;height:auto;flex-direction:row;align-items:center;padding:8px;border-radius:var(--r-lg);overflow-x:auto}
+ .marca{padding:0 8px 0 2px}.marca small,.lado .pie{display:none}
+ .nav{display:flex;gap:2px}.nav a{padding:7px 10px;font-size:12.5px}.nav a i{display:none}
+ .c4,.c5,.c6,.c7,.c8,.c12{grid-column:span 12}
+ .cabeza{padding:16px}.cabeza .der{margin-left:0}
+ .form{grid-template-columns:1fr}
+ .lat{grid-template-columns:repeat(2,1fr)}
+ .ev{grid-template-columns:54px 1fr}.ev .d{grid-column:1/-1}
+ .kpi .n{font-size:28px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+ <aside class="lado vidrio" aria-label="Navegación">
+  <div class="marca"><span class="punto" aria-hidden="true">A</span><div><b>Alertín</b><small>Firmware del módulo</small></div></div>
+  <nav class="nav">
+   <a href="#resumen" class="on"><i></i>Resumen</a>
+   <a href="#version"><i></i>Versiones</a>
+   <a href="#conexion"><i></i>Conexión</a>
+   <a href="#latencia"><i></i>Latencia</a>
+   <a href="#eventos"><i></i>Eventos</a>
+   <a href="#pruebas"><i></i>Pruebas</a>
+   <a href="#contrato"><i></i>Contrato</a>
+  </nav>
+  <div class="pie">
+   <span id="pie-servicios">…</span>
+   <button class="tema" id="tema" type="button">Tema claro</button>
+   <a href="/demo" style="color:var(--ink-2)">Volver al panel de demo</a>
+  </div>
+ </aside>
+
+ <main>
+  <header class="cabeza vidrio" id="resumen">
+   <div>
+    <h1>Firmware del módulo de cintura</h1>
+    <p>Versiones, conexión, latencia y pruebas. Se actualiza cada 3 s. Sin señal = más de <span id="umbral">15</span> s sin telemetría.</p>
+   </div>
+   <div class="der">
+    <div class="mods" id="mods" role="tablist" aria-label="Módulo"></div>
+    <span class="chip neutro" id="reloj">…</span>
+   </div>
+  </header>
+
+  <div class="grid">
+   <!-- Versión -->
+   <section class="card vidrio c5" id="version" aria-labelledby="t-version">
+    <h2 id="t-version">Versión</h2>
+    <p class="sub">Registrada por Vicente vs. la que reporta cada módulo (HOLA o telemetría).</p>
+    <div class="kpi"><span class="n" id="v-reportada">—</span><span class="u">reporta el módulo</span><span id="v-estado"></span></div>
+    <div class="filas" style="margin-top:12px">
+     <div class="fila"><span class="k">Última registrada</span><span class="v" id="v-ultima">—</span></div>
+     <div class="fila"><span class="k">Protocolo</span><span class="v" id="v-proto">—</span></div>
+    </div>
+    <h2 style="margin-top:18px;font-size:13px">Módulos</h2>
+    <table class="tabla" aria-label="Versión por módulo"><thead><tr><th>Módulo</th><th>Versión</th><th>Estado</th></tr></thead><tbody id="v-modulos"></tbody></table>
+   </section>
+
+   <section class="card vidrio c7" aria-labelledby="t-registrar">
+    <h2 id="t-registrar">Registrar versión</h2>
+    <p class="sub">Solo número, notas, fecha y hash del binario (opcional). Este panel no sube binarios ni hace OTA.</p>
+    <form class="form" id="f-version">
+     <label class="campo">Versión (MAYOR.MENOR.PARCHE)<input name="version" required pattern="\d{1,3}\.\d{1,3}\.\d{1,3}" placeholder="1.2.0" autocomplete="off"></label>
+     <label class="campo">Fecha<input name="fecha" type="date"></label>
+     <label class="campo ancho">Notas<textarea name="notas" maxlength="500" placeholder="Qué cambió: audio a 16 kHz, reconexión wifi…"></textarea></label>
+     <label class="campo ancho">SHA-256 del .bin (opcional)<input name="hash" pattern="[0-9a-fA-F]{64}" placeholder="shasum -a 256 .pio/build/esp32dev/firmware.bin" autocomplete="off"></label>
+     <div class="acciones ancho"><button class="btn pri" type="submit">Registrar versión</button><span class="msg" id="m-version" role="status"></span></div>
+    </form>
+    <h2 style="margin-top:16px;font-size:13px">Historial</h2>
+    <div class="filas" id="v-historial"></div>
+   </section>
+
+   <!-- Conexión -->
+   <section class="card vidrio c4" id="conexion" aria-labelledby="t-conexion">
+    <h2 id="t-conexion">Conexión</h2>
+    <p class="sub" id="c-fuente">—</p>
+    <div class="kpi"><span id="c-estado"><span class="chip">sin datos</span></span></div>
+    <div class="filas" style="margin-top:12px">
+     <div class="fila"><span class="k">Última señal</span><span class="v" id="c-ultima">—</span></div>
+     <div class="fila"><span class="k">Wifi (RSSI)</span><span class="v" id="c-rssi">—</span></div>
+     <div class="fila"><span class="k">Encendido hace</span><span class="v" id="c-uptime">—</span></div>
+     <div class="fila"><span class="k">Desconexiones registradas</span><span class="v" id="c-desc">—</span></div>
+     <div class="fila"><span class="k">Estado de la máquina</span><span class="v" id="c-maquina">—</span></div>
+     <div class="fila"><span class="k">Memoria libre</span><span class="v" id="c-heap">—</span></div>
+     <div class="fila"><span class="k">Batería</span><span class="v" id="c-bat">—</span></div>
+    </div>
+    <div class="leyenda" style="margin-top:10px"><span style="--c:var(--brand)">RSSI (dBm), últimas muestras</span></div>
+    <svg class="spark" id="s-rssi" viewBox="0 0 300 84" preserveAspectRatio="none" role="img" aria-label="RSSI reciente"></svg>
+   </section>
+
+   <!-- Latencia -->
+   <section class="card vidrio c8" id="latencia" aria-labelledby="t-latencia">
+    <h2 id="t-latencia">Latencia</h2>
+    <p class="sub">Consulta por voz medida en el servidor (voz a texto → agente → texto a voz) y lo que mide la ESP. Meta: acuse y tarjeta → cargo &lt; 1 s; respuesta completa &lt; 4 s.</p>
+    <div class="lat">
+     <div><small>Tarjeta → cargo</small><b id="l-tarjeta">—</b><em>ESP · meta &lt; 1 s</em></div>
+     <div><small>Voz a texto</small><b id="l-stt">—</b><em>Scribe</em></div>
+     <div><small>Agente</small><b id="l-agente">—</b><em>pasarela + modelo</em></div>
+     <div><small>Texto a voz</small><b id="l-tts">—</b><em>PCM 16 kHz</em></div>
+     <div><small>Total</small><b id="l-total">—</b><em id="l-total-meta">meta &lt; 4 s</em></div>
+    </div>
+    <svg class="spark" id="s-lat" viewBox="0 0 600 84" preserveAspectRatio="none" role="img" aria-label="Latencia de las últimas consultas"></svg>
+    <div class="leyenda"><span style="--c:var(--brand)">Total</span><span style="--c:#8fb8ff">Voz a texto</span><span style="--c:var(--pos)">Agente</span><span style="--c:var(--ink-3)">línea: 4 s</span></div>
+    <div class="filas" style="margin-top:12px">
+     <div class="fila"><span class="k">Ida y vuelta módulo ↔ servidor (la mide la ESP)</span><span class="v" id="l-rtt">—</span></div>
+     <div class="fila"><span class="k">Ida y vuelta navegador ↔ servidor</span><span class="v" id="l-ping">—</span></div>
+     <div class="filas" id="l-esp"></div>
+    </div>
+   </section>
+
+   <!-- Eventos -->
+   <section class="card vidrio c6" id="eventos" aria-labelledby="t-eventos">
+    <h2 id="t-eventos">Errores y eventos recientes</h2>
+    <p class="sub">Desconexiones, reinicios, errores de pieza (nfc, mic, dac, wifi, sd, enlace, batería), cambios de versión y respaldos de voz.</p>
+    <div class="eventos" id="ev-lista"></div>
+   </section>
+
+   <!-- Pruebas -->
+   <section class="card vidrio c6" id="pruebas" aria-labelledby="t-pruebas">
+    <h2 id="t-pruebas">Pruebas</h2>
+    <p class="sub">Lo mismo que recibiría la ESP. Se prueba como el módulo «PANEL»; no toca los módulos reales.</p>
+    <div class="filas">
+     <div class="prueba">
+      <h3>Texto a voz (WAV PCM 16 kHz mono)</h3>
+      <input id="tts-texto" value="Rosa, la losa del piso 8 está en la lámina E-08, revisión C." maxlength="200" aria-label="Texto para la voz">
+      <div class="acciones"><button class="btn pri" id="b-tts" type="button">Generar y escuchar</button><span class="nota" id="m-tts"></span></div>
+      <audio id="a-tts" controls class="oculto"></audio>
+     </div>
+     <div class="prueba">
+      <h3>Consulta por voz completa</h3>
+      <div class="form">
+       <label class="campo">Tarjeta<select id="q-tarjeta"></select></label>
+       <label class="campo">Texto de prueba (si la voz a texto está simulada)<input id="q-texto" value="¿dónde está el plano de la losa del piso 8?" maxlength="200"></label>
+      </div>
+      <div class="acciones">
+       <button class="btn pri" id="b-grabar" type="button" aria-pressed="false">Mantener para hablar</button>
+       <button class="btn" id="b-wav" type="button">Enviar WAV de ejemplo</button>
+       <span class="nota" id="m-grab">Máx. 15 s. El audio no se guarda.</span>
+      </div>
+      <div class="msg" id="m-consulta" role="status"></div>
+      <audio id="a-consulta" controls class="oculto"></audio>
+     </div>
+     <div class="prueba">
+      <h3>Ping de latencia</h3>
+      <div class="acciones"><button class="btn" id="b-ping" type="button">Medir 5 veces</button><span class="nota" id="m-ping"></span></div>
+     </div>
+    </div>
+   </section>
+
+   <!-- Contrato -->
+   <section class="card vidrio c12" id="contrato" aria-labelledby="t-contrato">
+    <h2 id="t-contrato">Contrato para la ESP</h2>
+    <p class="sub">Cada módulo usa su propio token en <code>Authorization: Bearer</code> (nunca en la URL). Los tokens viven en <code>MODULOS_TOKENS</code> del servidor. Detalle completo en <code>docs/arquitectura/FIRMWARE-SERVIDOR.md</code>.</p>
+    <div id="eps"></div>
+   </section>
+  </div>
+ </main>
+</div>
+
+<script>
+'use strict';
+// Token del panel: igual que /demo (?token= → sessionStorage → cabecera).
+const TOKEN = (() => { const q = new URLSearchParams(location.search).get('token'); if (q) { sessionStorage.setItem('alertin-token', q); history.replaceState(null, '', location.pathname + location.hash); } return sessionStorage.getItem('alertin-token') || ''; })();
+const api = (u, o = {}) => fetch(u, { ...o, headers: { ...(o.headers || {}), ...(TOKEN ? { 'x-alertin-token': TOKEN } : {}) } });
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const ms = (n) => (n == null ? '—' : n < 1000 ? `${n} ms` : `${(n / 1000).toFixed(2).replace('.', ',')} s`);
+const dur = (s) => { if (s == null) return '—'; const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60); return h ? `${h} h ${m} min` : m ? `${m} min ${s % 60} s` : `${s} s`; };
+const hace = (msv) => (msv == null ? '—' : msv < 1500 ? 'ahora' : msv < 60000 ? `hace ${Math.round(msv / 1000)} s` : msv < 3600000 ? `hace ${Math.round(msv / 60000)} min` : `hace ${Math.round(msv / 3600000)} h`);
+const horaLocal = (iso) => new Date(iso).toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
+const ESTADO_V = { al_dia: ['ok', 'al día'], atrasado: ['mal', 'atrasado'], adelantado: ['ojo', 'más nueva que la registrada'], no_registrada: ['ojo', 'sin versión registrada'], desconocida: ['', 'desconocida'] };
+const chipV = (e) => { const [c, t] = ESTADO_V[e] || ['', e]; return `<span class="chip ${c}">${esc(t)}</span>`; };
+
+let estado = null, sel = null;
+
+// Tema
+const tema = localStorage.getItem('alertin-tema') || 'dark';
+document.documentElement.dataset.theme = tema;
+const btnTema = $('#tema');
+const pintarTema = () => { btnTema.textContent = document.documentElement.dataset.theme === 'dark' ? 'Tema claro' : 'Tema oscuro'; };
+pintarTema();
+btnTema.onclick = () => { const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = t; localStorage.setItem('alertin-tema', t); pintarTema(); };
+
+// Navegación lateral: resalta la sección visible.
+const enlaces = [...document.querySelectorAll('.nav a')];
+const vigia = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) enlaces.forEach((a) => a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id)); }, { rootMargin: '-25% 0px -65% 0px' });
+enlaces.forEach((a) => { const s = document.querySelector(a.getAttribute('href')); if (s) vigia.observe(s); });
+
+function spark(svg, series, { w, h = 84, max = null, linea = null } = {}) {
+  const todos = series.flatMap((s) => s.v.filter((x) => x != null));
+  if (!todos.length) { svg.innerHTML = `<text x="8" y="46" fill="currentColor" opacity=".55" font-size="12">Sin datos todavía</text>`; return; }
+  const W = w || svg.viewBox.baseVal.width, top = Math.max(max ?? Math.max(...todos, linea || 0) * 1.12, 1);
+  const min = Math.min(0, ...todos);
+  const y = (v) => h - 6 - ((v - min) / (top - min || 1)) * (h - 14);
+  let out = '';
+  if (linea != null) out += `<line x1="0" x2="${W}" y1="${y(linea)}" y2="${y(linea)}" stroke="currentColor" opacity=".35" stroke-dasharray="4 4"/>`;
+  for (const s of series) {
+    const n = s.v.length; if (!n) continue;
+    const pts = s.v.map((v, i) => (v == null ? null : `${n === 1 ? W / 2 : (i / (n - 1)) * W},${y(v)}`)).filter(Boolean);
+    out += `<polyline fill="none" stroke="${s.c}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke" points="${pts.join(' ')}"/>`;
+    const ult = pts[pts.length - 1]; if (ult) { const [cx, cy] = ult.split(','); out += `<circle cx="${cx}" cy="${cy}" r="3" fill="${s.c}"/>`; }
+  }
+  svg.style.color = 'var(--ink-3)';
+  svg.innerHTML = out;
+}
+
+function pintarModulos() {
+  const mods = estado.modulos;
+  if (!sel || !mods.some((m) => m.modulo === sel)) sel = (mods.find((m) => m.en_linea && m.modulo !== 'PANEL') || mods.find((m) => m.modulo !== 'PANEL') || mods[0])?.modulo || null;
+  $('#mods').innerHTML = mods.length ? mods.map((m) => `<button role="tab" aria-selected="${m.modulo === sel}" class="${m.modulo === sel ? 'on' : ''}" data-m="${esc(m.modulo)}">${esc(m.modulo)} ${m.en_linea ? '●' : '○'}</button>`).join('') : '<span class="chip">ningún módulo ha hablado</span>';
+  $('#mods').querySelectorAll('button').forEach((b) => (b.onclick = () => { sel = b.dataset.m; pintar(); }));
+}
+
+function pintar() {
+  if (!estado) return;
+  $('#umbral').textContent = estado.umbral_sin_senal_ms / 1000;
+  $('#reloj').textContent = `Servidor ${horaLocal(estado.ahora)}`;
+  $('#pie-servicios').innerHTML = `Voz: <b>${esc(estado.voz)}</b> · Voz a texto: <b>${esc(estado.stt)}</b><br>Módulos con token: <b>${estado.permitidos.length ? esc(estado.permitidos.join(', ')) : 'ninguno'}</b>`;
+  pintarModulos();
+  const m = estado.modulos.find((x) => x.modulo === sel);
+  // Versión
+  $('#v-ultima').textContent = estado.ultima_version || 'ninguna registrada';
+  $('#v-reportada').textContent = m?.version || '—';
+  $('#v-estado').innerHTML = m ? chipV(m.estado_version) : '';
+  $('#v-proto').textContent = m?.proto != null ? `v${m.proto}` : '—';
+  $('#v-modulos').innerHTML = estado.modulos.length ? estado.modulos.map((x) => `<tr><td><b>${esc(x.modulo)}</b></td><td>${esc(x.version || '—')}</td><td>${chipV(x.estado_version)}</td></tr>`).join('') : '<tr><td colspan="3">Ningún módulo ha mandado HOLA ni telemetría.</td></tr>';
+  $('#v-historial').innerHTML = estado.versiones.length ? estado.versiones.slice(0, 6).map((v, i) => `<div class="fila"><span class="chip ${i === 0 ? 'ok' : 'neutro'}">${esc(v.version)}</span><span class="k" title="${esc(v.notas)}">${esc(v.notas || 'sin notas')}</span><span class="v nota">${esc(v.fecha)}${v.hash ? ' · ' + esc(v.hash.slice(0, 8)) : ''}</span></div>`).join('') : '<div class="vacio">Todavía no hay versiones registradas. Registra la que está grabada en la ESP.</div>';
+  // Conexión
+  if (!m) {
+    $('#c-estado').innerHTML = '<span class="chip">sin datos</span>';
+    $('#c-fuente').innerHTML = 'Cuando la ESP mande <code>POST /modulo/telemetria</code> (o el puente mande ESTADO) aparece aquí.';
+    ['#c-ultima', '#c-rssi', '#c-uptime', '#c-desc', '#c-maquina', '#c-heap', '#c-bat'].forEach((s) => ($(s).textContent = '—'));
+    spark($('#s-rssi'), [], {});
+  } else {
+    $('#c-estado').innerHTML = m.en_linea ? '<span class="chip ok">en línea</span>' : '<span class="chip mal">sin señal</span>';
+    $('#c-fuente').textContent = m.fuente === 'wifi' ? 'Directo por wifi (token del módulo)' : 'Por el puente del PC (USB)';
+    $('#c-ultima').textContent = `${hace(m.silencio_ms)} · ${horaLocal(m.ultima)}`;
+    const r = m.wifi_rssi; $('#c-rssi').innerHTML = r == null ? '—' : `${r} dBm <span class="chip ${r >= -67 ? 'ok' : r >= -78 ? 'ojo' : 'mal'}">${r >= -67 ? 'buena' : r >= -78 ? 'regular' : 'débil'}</span>`;
+    $('#c-uptime').textContent = dur(m.uptime_s);
+    $('#c-desc').textContent = m.desconexiones || 0;
+    $('#c-maquina').textContent = m.maquina || '—';
+    $('#c-heap').textContent = m.heap != null ? `${Math.round(m.heap / 1024)} KB` : '—';
+    $('#c-bat').textContent = m.bateria_mv != null ? `${(m.bateria_mv / 1000).toFixed(2).replace('.', ',')} V` : 'sin medidor';
+    spark($('#s-rssi'), [{ c: 'var(--brand)', v: m.muestras.slice(-60).map((x) => x.rssi) }], {});
+  }
+  // Latencia
+  const L = (m?.latencias || []).slice(-30), ult = L[L.length - 1] || {};
+  const esp = m?.latencias_esp || {};
+  $('#l-tarjeta').textContent = ms(esp.tarjeta_cargo_ms ?? esp.tarjeta_ms ?? null);
+  $('#l-stt').textContent = ms(ult.stt); $('#l-agente').textContent = ms(ult.agente); $('#l-tts').textContent = ms(ult.tts);
+  $('#l-total').innerHTML = ult.total == null ? '—' : `<span style="color:${ult.total <= 4000 ? 'var(--pos)' : 'var(--neg)'}">${ms(ult.total)}</span>`;
+  spark($('#s-lat'), [{ c: 'var(--brand)', v: L.map((x) => x.total) }, { c: '#8fb8ff', v: L.map((x) => x.stt) }, { c: 'var(--pos)', v: L.map((x) => x.agente) }], { linea: 4000 });
+  $('#l-rtt').textContent = ms(m?.muestras?.slice().reverse().find((x) => x.rtt_ms != null)?.rtt_ms ?? null);
+  const extra = Object.entries(esp).filter(([k]) => !/^tarjeta(_cargo)?_ms$/.test(k));
+  $('#l-esp').innerHTML = extra.map(([k, v]) => `<div class="fila"><span class="k">ESP · ${esc(k.replace(/_/g, ' '))}</span><span class="v">${ms(v)}</span></div>`).join('');
+  // Eventos
+  const ev = (m?.eventos || []).slice().reverse();
+  $('#ev-lista').innerHTML = ev.length ? ev.map((e) => `<div class="ev"><time>${horaLocal(e.t)}</time><span class="t ${esc(e.tipo)}">${esc(e.tipo.replace(/_/g, ' '))}</span><span class="d">${esc(e.detalle || '')}</span></div>`).join('') : '<div class="vacio">Sin eventos. Las desconexiones de más de 15 s, reinicios y errores de pieza aparecen aquí.</div>';
+}
+
+async function refrescar() {
+  try { const r = await api('/firmware/api/estado'); if (r.ok) { estado = await r.json(); pintar(); pintarContrato(); } else if (r.status === 403) $('#reloj').textContent = 'Sin acceso: abre /firmware?token=…'; } catch {}
+}
+
+// Contrato (curl) con la URL de este servidor.
+let contratoListo = false;
+function pintarContrato() {
+  if (contratoListo || !estado) return; contratoListo = true;
+  const B = estado.base;
+  const eps = [
+    ['POST', '/modulo/telemetria', 'Cada 5 s (máx. 1 por segundo). JSON ≤ 4 KB. Responde servidor_ms, eco_seq y el estado de versión.',
+      `curl -sS -X POST ${B}/modulo/telemetria \\\n  -H "Authorization: Bearer $TOKEN_MODULO" -H "Content-Type: application/json" \\\n  -d '{"version_firmware":"1.0.0","uptime_s":312,"heap":187000,"wifi_rssi":-61,"maquina":1,"seq":42,"rtt_ms":88,\n       "latencias":{"tarjeta_cargo_ms":420},"contadores":{"reconexiones_wifi":1,"errores_nfc":0}}'`],
+    ['POST', '/modulo/evento', 'Mismo contrato que el puente (hola, tarjeta, boton, estado, error, consulta). El módulo es el del token.',
+      `curl -sS -X POST ${B}/modulo/evento \\\n  -H "Authorization: Bearer $TOKEN_MODULO" -H "Content-Type: application/json" \\\n  -d '{"tipo":"tarjeta","uid":"04D49C"}'`],
+    ['POST', '/modulo/audio', 'WAV PCM 16-bit mono 16 kHz (o PCM crudo audio/L16;rate=16000), ≤ 15 s. Exige turno de tarjeta. JSON con audio_url de un uso (2 min), o el WAV directo con Accept: audio/wav.',
+      `curl -sS -X POST ${B}/modulo/audio \\\n  -H "Authorization: Bearer $TOKEN_MODULO" -H "Content-Type: audio/wav" \\\n  --data-binary @consulta.wav\n\n# o recibir el audio directo (texto en cabeceras X-Alertin-*):\ncurl -sS -X POST ${B}/modulo/audio -H "Authorization: Bearer $TOKEN_MODULO" \\\n  -H "Content-Type: audio/wav" -H "Accept: audio/wav" --data-binary @consulta.wav -D - -o respuesta.wav`],
+    ['GET', '/modulo/audio/<id>.wav', 'Un solo uso, vence en 2 min. También .pcm (PCM crudo sin cabecera, para escribir directo al DAC).',
+      `curl -sS ${B}/modulo/audio/<id>.wav -H "Authorization: Bearer $TOKEN_MODULO" -o respuesta.wav`],
+    ['GET', '/modulo/ping', 'Eco para medir ida y vuelta.', `curl -sS "${B}/modulo/ping?eco=7" -H "Authorization: Bearer $TOKEN_MODULO"`],
+    ['POST', '/firmware/version', 'Solo panel (token de administrador). Registra una versión; no sube binarios.',
+      `curl -sS -X POST ${B}/firmware/version \\\n  -H "x-alertin-token: $DEMO_TOKEN" -H "Content-Type: application/json" \\\n  -d '{"version":"1.1.0","notas":"audio por wifi","hash":"<sha256 del .bin>"}'`],
+  ];
+  $('#eps').innerHTML = eps.map(([mt, ruta, d, c]) => `<div class="ep"><h3><span class="metodo">${mt}</span><code>${esc(ruta)}</code><span class="nota" style="font-weight:500">${esc(d)}</span></h3><pre>${esc(c)}</pre></div>`).join('');
+}
+
+// Registrar versión
+$('#f-version').onsubmit = async (e) => {
+  e.preventDefault();
+  const f = Object.fromEntries(new FormData(e.target)); if (!f.hash) delete f.hash; if (!f.fecha) delete f.fecha;
+  const r = await api('/firmware/version', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(f) });
+  const j = await r.json().catch(() => ({}));
+  $('#m-version').className = 'msg ' + (r.ok ? 'ok' : 'mal');
+  $('#m-version').textContent = r.ok ? `Versión ${j.version.version} registrada.` : j.error || `Error ${r.status}`;
+  if (r.ok) { e.target.reset(); refrescar(); }
+};
+
+// Texto a voz
+$('#b-tts').onclick = async () => {
+  const b = $('#b-tts'); b.disabled = true; $('#m-tts').textContent = 'Generando…';
+  const t0 = performance.now();
+  try {
+    const r = await api('/firmware/api/tts', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ texto: $('#tts-texto').value }) });
+    if (!r.ok) { const j = await r.json().catch(() => ({})); $('#m-tts').textContent = j.error || `Error ${r.status}`; return; }
+    const blob = await r.blob(); const a = $('#a-tts'); a.src = URL.createObjectURL(blob); a.classList.remove('oculto'); a.play().catch(() => {});
+    $('#m-tts').textContent = r.headers.get('X-Alertin-Simulado') ? 'Voz simulada (tono): falta ELEVENLABS_API_KEY o ELEVENLABS_VOICE_ID.' : `${ms(Number(r.headers.get('X-Alertin-Ms-Tts')))}${r.headers.get('X-Alertin-Cache') === '1' ? ' (caché)' : ''} · ${Math.round(blob.size / 1024)} KB · total ${ms(Math.round(performance.now() - t0))}`;
+  } finally { b.disabled = false; }
+};
+
+// WAV 16 kHz mono desde muestras Float32
+function wav16(f32) {
+  const pcm = new Int16Array(f32.length); for (let i = 0; i < f32.length; i++) pcm[i] = Math.max(-1, Math.min(1, f32[i])) * 0x7fff;
+  const b = new ArrayBuffer(44 + pcm.byteLength), v = new DataView(b), s = (o, t) => [...t].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
+  s(0, 'RIFF'); v.setUint32(4, 36 + pcm.byteLength, true); s(8, 'WAVE'); s(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, 16000, true); v.setUint32(28, 32000, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); s(36, 'data'); v.setUint32(40, pcm.byteLength, true);
+  new Int16Array(b, 44).set(pcm); return new Blob([b], { type: 'audio/wav' });
+}
+function tonoEjemplo() { const n = 16000, f = new Float32Array(n); for (let i = 0; i < n; i++) f[i] = Math.sin(2 * Math.PI * 440 * i / 16000) * 0.25 * Math.min(1, i / 800, (n - i) / 800); return wav16(f); }
+
+async function consultar(wavBlob, origen) {
+  const out = $('#m-consulta'); out.className = 'msg'; out.textContent = 'Pasando la tarjeta…';
+  const uid = $('#q-tarjeta').value;
+  const t = await api('/modulo/evento', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ modulo: 'PANEL', tipo: 'tarjeta', uid }) }).then((r) => r.json()).catch(() => ({}));
+  const rol = t.mensajes?.find((m) => m.tipo === 'rol');
+  out.textContent = `${rol ? `Tarjeta: ${rol.cargo}${rol.nombre ? ' · ' + rol.nombre : ''}` : 'Tarjeta rechazada'}. Enviando ${origen} (${Math.round(wavBlob.size / 1024)} KB)…`;
+  const q = new URLSearchParams({ texto_prueba: $('#q-texto').value });
+  const t0 = performance.now();
+  const r = await api('/modulo/audio?' + q, { method: 'POST', headers: { 'Content-Type': 'audio/wav', 'x-alertin-modulo': 'PANEL' }, body: wavBlob });
+  const j = await r.json().catch(() => ({}));
+  const rt = Math.round(performance.now() - t0);
+  out.className = 'msg ' + (r.ok ? 'ok' : 'mal');
+  out.textContent = r.ok || j.texto_respuesta
+    ? `Oído: «${j.texto_oido ?? '—'}»\nRespuesta: «${j.texto_respuesta ?? '—'}»${j.decision ? ` (${j.decision})` : ''}\nVoz a texto ${ms(j.ms_stt)} · agente ${ms(j.ms_agente)} · texto a voz ${ms(j.ms_tts)} · servidor ${ms(j.ms_total)} · navegador ${ms(rt)}${j.respaldo ? '\nRespaldo: la voz falló, la respuesta va por WhatsApp.' : ''}${j.nota ? `\nNota: ${j.nota}` : ''}`
+    : `${r.status}: ${j.error || 'error'}`;
+  if (j.audio_url) {
+    const a = await api(new URL(j.audio_url).pathname);
+    if (a.ok) { const el = $('#a-consulta'); el.src = URL.createObjectURL(await a.blob()); el.classList.remove('oculto'); el.play().catch(() => {}); }
+  }
+  refrescar();
+}
+$('#b-wav').onclick = () => consultar(tonoEjemplo(), 'WAV de ejemplo (tono de 1 s)');
+
+// Mantener para hablar: graba del micrófono del PC, re-muestrea a 16 kHz mono, tope 15 s.
+let grab = null;
+async function empezar() {
+  if (grab) return;
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true } });
+    const ctx = new AudioContext(); const src = ctx.createMediaStreamSource(stream); const proc = ctx.createScriptProcessor(4096, 1, 1); const trozos = [];
+    proc.onaudioprocess = (e) => trozos.push(new Float32Array(e.inputBuffer.getChannelData(0)));
+    src.connect(proc); proc.connect(ctx.destination);
+    grab = { stream, ctx, proc, trozos, t0: Date.now(), tope: setTimeout(terminar, 15000) };
+    $('#b-grabar').setAttribute('aria-pressed', 'true'); $('#b-grabar').textContent = 'Grabando… suelta para enviar';
+  } catch (e) { $('#m-grab').textContent = 'Sin micrófono: ' + e.message; }
+}
+async function terminar() {
+  if (!grab) return; const g = grab; grab = null; clearTimeout(g.tope);
+  g.proc.disconnect(); g.stream.getTracks().forEach((t) => t.stop());
+  $('#b-grabar').setAttribute('aria-pressed', 'false'); $('#b-grabar').textContent = 'Mantener para hablar';
+  const n = g.trozos.reduce((a, t) => a + t.length, 0); const todo = new Float32Array(n); let o = 0; for (const t of g.trozos) { todo.set(t, o); o += t.length; }
+  const sr = g.ctx.sampleRate; await g.ctx.close();
+  if (n < sr * 0.3) { $('#m-grab').textContent = 'Muy corto: mantén apretado mientras hablas.'; return; }
+  const off = new OfflineAudioContext(1, Math.ceil((n / sr) * 16000), 16000); const buf = off.createBuffer(1, n, sr); buf.copyToChannel(todo, 0);
+  const s = off.createBufferSource(); s.buffer = buf; s.connect(off.destination); s.start(); const r = await off.startRendering();
+  consultar(wav16(r.getChannelData(0)), `tu voz (${(n / sr).toFixed(1).replace('.', ',')} s)`);
+}
+const bg = $('#b-grabar');
+bg.addEventListener('pointerdown', (e) => { e.preventDefault(); empezar(); });
+['pointerup', 'pointerleave', 'pointercancel'].forEach((t) => bg.addEventListener(t, terminar));
+bg.addEventListener('keydown', (e) => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); empezar(); } });
+bg.addEventListener('keyup', (e) => { if (e.key === ' ' || e.key === 'Enter') terminar(); });
+
+// Ping
+$('#b-ping').onclick = async () => {
+  const v = []; for (let i = 0; i < 5; i++) { const t0 = performance.now(); await api('/firmware/api/ping'); v.push(Math.round(performance.now() - t0)); }
+  v.sort((a, b) => a - b); $('#m-ping').textContent = `mediana ${ms(v[2])} · mín ${ms(v[0])} · máx ${ms(v[4])}`; $('#l-ping').textContent = ms(v[2]);
+};
+
+// Tarjetas de demo (ficticias) para la prueba.
+api('/estado').then((r) => r.json()).then((e) => { $('#q-tarjeta').innerHTML = Object.values(e.tarjetas || {}).map((t) => `<option value="${esc(t.uid)}">${esc(t.etiqueta)}</option>`).join(''); }).catch(() => {});
+refrescar(); setInterval(refrescar, 3000);
+</script>
+</body>
+</html>
