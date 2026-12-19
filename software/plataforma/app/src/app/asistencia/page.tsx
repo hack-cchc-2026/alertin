@@ -27,7 +27,7 @@ export default function Pagina({ searchParams }: { searchParams: Promise<{ obra?
                     const n = nodo(m.nodo)!;
                     return (
                       <tr key={m.nodo}>
-                        <td><span className="persona-celda"><Avatar nombre={n.nombre} area={n.area} tam={28} /><span>{n.nombre}<br /><span className="meta">{n.cargo}</span></span></span></td>
+                        <td><span className="persona-celda"><Avatar nombre={n.nombre} area={n.area} foto={n.foto} tam={28} /><span>{n.nombre}<br /><span className="meta">{n.cargo}</span></span></span></td>
                         <td><span className={`pill ${m.presente ? 'pill-en_linea' : ''}`}>{m.presente ? 'En obra' : 'Sin marca'}</span></td>
                         <td className="hora">{m.hora_entrada ?? '—'}</td>
                         <td className="meta">{m.nota ?? ''}</td>

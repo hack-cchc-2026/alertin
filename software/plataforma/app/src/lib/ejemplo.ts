@@ -17,7 +17,7 @@ export const personasEjemplo: Persona[] = [
   { membresia_id: 'M-A05', nombre: 'Rosa Díaz', cargo: 'MAE' },
   { membresia_id: 'M-A07', nombre: 'Jorge Muñoz', cargo: 'BOD' },
   { membresia_id: 'M-A08', nombre: 'Daniela Pizarro', cargo: 'PR' },
-  { membresia_id: 'M-A09', nombre: 'Martina Leiva', cargo: 'PRA' },
+  { membresia_id: 'M-A09', nombre: 'Javiera Leiva', cargo: 'PRA' },
 ];
 
 // Tarjetas para el botón «Simular tarjeta» del modo ejemplo. El UID va enmascarado como en la base (nunca el completo).

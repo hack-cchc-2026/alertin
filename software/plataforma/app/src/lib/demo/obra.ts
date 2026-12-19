@@ -1,17 +1,22 @@
 // Obra de demo «Sede CChC» (obra CCHC): organigrama, radios, comunicaciones, automatizaciones, conectores y asistencia.
-// TODO ES FICTICIO Y ROTULADO («datos de ejemplo»): personas inventadas, sin RUT, sin teléfonos, sin fotos.
+// TODO ES FICTICIO Y ROTULADO («datos de ejemplo»): personas inventadas, sin RUT ni teléfonos, con retrato ilustrado.
+// Excepción: el administrador de obra, el jefe de terreno y el operador de grúa son integrantes del equipo Alertín
+// (nombre real y foto autorizada por cada uno). Sus datos de obra siguen siendo ficticios.
 // Los nombres de AO, OT, JT, capataz de enfierradura, bodega y prevención son los mismos de backend/supabase/seed.sql.
 // Solo RAD-2 y RAD-4 existen como placa física del Hack; el resto de las radios son de ejemplo.
 
 export const OBRA_DEMO = { id: 'CCHC', nombre: 'Obra Sede CChC (demo)', detalle: 'Apoquindo 6750 · 22 pisos + 9 subterráneos · datos de obra ficticios' } as const;
 
-export type Software = 'whatsapp' | 'gmail' | 'drive' | 'calendar' | 'bim' | 'asistencia' | 'llamada';
+export type Software = 'whatsapp' | 'gmail' | 'drive' | 'calendar' | 'project' | 'iconstruye' | 'calidad' | 'bim' | 'asistencia' | 'llamada';
 
 export const SOFTWARE: Record<Software, string> = {
   whatsapp: 'WhatsApp',
   gmail: 'Gmail',
   drive: 'Drive',
   calendar: 'Calendar',
+  project: 'Microsoft Project',
+  iconstruye: 'IConstruye',
+  calidad: 'Calidad Cloud',
   bim: 'Plataforma de planos',
   asistencia: 'Asistencia',
   llamada: 'Llamada',
@@ -27,6 +32,8 @@ export type NodoObra = {
   id: string;
   nombre: string;
   cargo: string;
+  foto?: string;                   // solo integrantes del equipo con foto autorizada
+  equipo?: boolean;                // integrante del equipo Alertín (nombre real); el resto es ficticio
   sigla: string;
   area: Area;
   depende: string | null;          // a quién reporta (línea del organigrama)
@@ -37,7 +44,6 @@ export type NodoObra = {
   rol: string;                      // permisos en una línea
   puede: string[];                  // qué puede consultar o hacer Alertín por esta persona
   noPuede: string[];
-  cuadrilla?: number;
   interacciones: Interaccion[];
 };
 
@@ -50,7 +56,7 @@ export const CANALES = {
 
 export const ORGANIGRAMA: NodoObra[] = [
   {
-    id: 'AO', nombre: 'Camila Rojas', cargo: 'Administradora de obra', sigla: 'AO', area: 'mando', depende: null,
+    id: 'AO', nombre: 'Rodrigo Requena', cargo: 'Administrador de obra', foto: '/equipo/rodrigo-requena.webp', equipo: true, sigla: 'AO', area: 'mando', depende: null,
     radio: { id: 'RAD-2', estado: 'en_linea', senalHaceMin: 0, placaHack: true, tarjeta: '****7F' },
     canales: [CANALES.mando, CANALES.terreno, CANALES.prevencion], software: ['whatsapp', 'gmail', 'drive', 'calendar', 'bim', 'asistencia', 'llamada'],
     rol: 'Ve toda la obra · aprueba compras y avances',
@@ -63,15 +69,6 @@ export const ORGANIGRAMA: NodoObra[] = [
     ],
   },
   {
-    id: 'ITOE', nombre: 'Ricardo Alarcón', cargo: 'ITO externo', sigla: 'ITO', area: 'inspeccion', depende: 'AO', lateral: true,
-    radio: { id: 'RAD-11', estado: 'sin_senal', senalHaceMin: 95, placaHack: false, tarjeta: '****B2' },
-    canales: [CANALES.mando], software: ['gmail', 'bim'],
-    rol: 'Inspección del mandante · solo lectura de planos',
-    puede: ['Planos vigentes y su revisión', 'Libro de obra (lectura)'],
-    noPuede: ['Costos de la constructora', 'Asistencia de personas'],
-    interacciones: [{ hora: '09:40', tipo: 'correo', texto: 'Acta de inspección de enfierradura losa S-1 (borrador)' }],
-  },
-  {
     id: 'ITOI', nombre: 'Francisca Morales', cargo: 'ITO interno', sigla: 'ITO', area: 'inspeccion', depende: 'AO', lateral: true,
     radio: { id: 'RAD-12', estado: 'en_linea', senalHaceMin: 2, placaHack: false, tarjeta: '****C4' },
     canales: [CANALES.mando, CANALES.terreno], software: ['whatsapp', 'gmail', 'bim'],
@@ -81,12 +78,12 @@ export const ORGANIGRAMA: NodoObra[] = [
     interacciones: [{ hora: '09:55', tipo: 'radio', texto: 'Visto bueno a enfierradura losa S-1 eje C' }],
   },
   {
-    id: 'JT', nombre: 'Andrés Soto', cargo: 'Jefe de terreno', sigla: 'JT', area: 'terreno', depende: 'AO',
+    id: 'JT', nombre: 'Martín', cargo: 'Jefe de terreno', foto: '/equipo/martin.webp', equipo: true, sigla: 'JT', area: 'terreno', depende: 'AO',
     radio: { id: 'RAD-3', estado: 'en_linea', senalHaceMin: 0, placaHack: false, tarjeta: '****3D' },
     canales: [CANALES.mando, CANALES.terreno, CANALES.grua, CANALES.prevencion], software: ['whatsapp', 'gmail', 'drive', 'calendar', 'bim', 'asistencia', 'llamada'],
     rol: 'Ve terreno completo · decide avances',
     puede: ['Comunicaciones de todos los canales', 'Asistencia de la obra', 'Planos y anotaciones', 'Programa de hormigonado (Calendar)'],
-    noPuede: ['Montos del presupuesto (los ve la administradora)'],
+    noPuede: ['Montos del presupuesto (los ve el administrador)'],
     interacciones: [
       { hora: '12:20', tipo: 'plano', texto: 'Recibió lámina E-S1-04 rev R03' },
       { hora: '08:15', tipo: 'radio', texto: 'Confirmó camión de hormigón para las 10:30' },
@@ -139,12 +136,12 @@ export const ORGANIGRAMA: NodoObra[] = [
     radio: { id: 'RAD-9', estado: 'sin_senal', senalHaceMin: 960, placaHack: false, tarjeta: '****9D' },
     canales: [CANALES.terreno], software: ['whatsapp'],
     rol: 'Stock y recepción de materiales',
-    puede: ['Stock de bodega', 'Proponer compras (las aprueba la administradora)'],
+    puede: ['Stock de bodega', 'Proponer compras (las aprueba el administrador)'],
     noPuede: ['Costos', 'Planos de especialidades'],
     interacciones: [{ hora: '13:24', tipo: 'asistencia', texto: 'Consulta de asistencia: sin marca de entrada hoy' }],
   },
   {
-    id: 'CAP1', nombre: 'Luis Paredes', cargo: 'Capataz de enfierradura', sigla: 'CAP', area: 'partida', depende: 'JO', cuadrilla: 9,
+    id: 'CAP1', nombre: 'Luis Paredes', cargo: 'Capataz de enfierradura', sigla: 'CAP', area: 'partida', depende: 'JO',
     radio: { id: 'RAD-4', estado: 'en_linea', senalHaceMin: 0, placaHack: true, tarjeta: '****5A' },
     canales: [CANALES.terreno], software: ['whatsapp', 'bim'],
     rol: 'Su partida · planos de enfierradura',
@@ -156,7 +153,7 @@ export const ORGANIGRAMA: NodoObra[] = [
     ],
   },
   {
-    id: 'CAP2', nombre: 'Pedro Soto', cargo: 'Capataz de moldaje', sigla: 'CAP', area: 'partida', depende: 'JO', cuadrilla: 7,
+    id: 'CAP2', nombre: 'Pedro Soto', cargo: 'Capataz de moldaje', sigla: 'CAP', area: 'partida', depende: 'JO',
     radio: { id: 'RAD-10', estado: 'en_linea', senalHaceMin: 2, placaHack: false, tarjeta: '****A1' },
     canales: [CANALES.terreno], software: ['whatsapp'],
     rol: 'Su partida · planos de moldaje',
@@ -165,7 +162,7 @@ export const ORGANIGRAMA: NodoObra[] = [
     interacciones: [{ hora: '08:40', tipo: 'radio', texto: '«Moldaje muro eje 4 listo para revisión»' }],
   },
   {
-    id: 'CAP3', nombre: 'Marcela Tapia', cargo: 'Capataz de hormigón', sigla: 'CAP', area: 'partida', depende: 'JO', cuadrilla: 6,
+    id: 'CAP3', nombre: 'Marcela Tapia', cargo: 'Capataz de hormigón', sigla: 'CAP', area: 'partida', depende: 'JO',
     radio: { id: 'RAD-13', estado: 'en_linea', senalHaceMin: 1, placaHack: false, tarjeta: '****D7' },
     canales: [CANALES.terreno], software: ['whatsapp', 'calendar'],
     rol: 'Su partida · programa de hormigonado',
@@ -174,7 +171,7 @@ export const ORGANIGRAMA: NodoObra[] = [
     interacciones: [{ hora: '10:31', tipo: 'radio', texto: '«Primer camión descargando, losa S-1 eje A»' }],
   },
   {
-    id: 'GRU', nombre: 'Iván Saavedra', cargo: 'Operador de grúa', sigla: 'GRU', area: 'grua', depende: 'JO',
+    id: 'GRU', nombre: 'Vicente', cargo: 'Operador de grúa', foto: '/equipo/vicente.webp', equipo: true, sigla: 'GRU', area: 'grua', depende: 'JO',
     radio: { id: 'RAD-14', estado: 'en_linea', senalHaceMin: 0, placaHack: false, tarjeta: '****E3' },
     canales: [CANALES.grua], software: ['whatsapp', 'llamada'],
     rol: 'Canal de grúa · avisos de viento',
@@ -201,7 +198,7 @@ export const ORGANIGRAMA: NodoObra[] = [
     interacciones: [{ hora: '11:46', tipo: 'radio', texto: 'Reportó «fumando en bodega S-1» por el canal de prevención' }],
   },
   {
-    id: 'PRA', nombre: 'Martina Leiva', cargo: 'Practicante', sigla: 'PRA', area: 'tecnica', depende: 'OT', lateral: true,
+    id: 'PRA', nombre: 'Javiera Leiva', cargo: 'Practicante', sigla: 'PRA', area: 'tecnica', depende: 'OT', lateral: true,
     radio: { id: 'RAD-18', estado: 'en_linea', senalHaceMin: 5, placaHack: false, tarjeta: '****09' },
     canales: [CANALES.terreno], software: ['drive', 'bim'],
     rol: 'Apoyo a oficina técnica',
@@ -248,7 +245,7 @@ export const COMUNICACIONES: Comunicacion[] = [
 export const RESUMENES = [
   { hora: '08:00', rango: '06:00 a 08:00', puntos: ['Ingreso normal de cuadrillas: 38 personas por torniquete.', 'Bodeguero sin marca de entrada: recepción de materiales la cubre el jefe de obra.', 'Sin alertas de seguridad.'] },
   { hora: '10:00', rango: '08:00 a 10:00', puntos: ['Hormigonado losa S-1 confirmado para 10:30 (42 m³).', 'ITO interno da visto bueno a enfierradura eje C.', 'Oficina técnica coordinó entrega de fierro para las 13:00.'] },
-  { hora: '12:00', rango: '10:00 a 12:00', puntos: ['Hormigonado S-1 en curso: eje A completo, eje B en proceso.', '⚠ 11:46 reportan fumando en bodega S-1: llamada a la administradora, prevención acudió y detuvo la situación.', 'Sin atrasos de camiones.'] },
+  { hora: '12:00', rango: '10:00 a 12:00', puntos: ['Hormigonado S-1 en curso: eje A completo, eje B en proceso.', '⚠ 11:46 reportan fumando en bodega S-1: llamada a el administrador, prevención acudió y detuvo la situación.', 'Sin atrasos de camiones.'] },
   { hora: '14:00', rango: '12:00 a 14:00', puntos: ['Nueva revisión R03 de lámina E-S1-04, enviada al capataz de enfierradura.', 'Recepción de 4,2 t de fierro Ø16.', '⚠ 13:05 viento 42 km/h: izaje detenido 35 min, se retomó a las 13:40.'] },
 ];
 
@@ -261,26 +258,26 @@ export const TIPO_REGISTRO: Record<TipoRegistro, string> = {
 };
 
 export const REGISTRO: Registro[] = [
-  { id: 'r14', hora: '14:00', tipo: 'resumen', detalle: 'Resumen 12:00-14:00 por WhatsApp', destino: 'Administradora de obra', fuente: 'Radio y mensajes del tramo', estado: 'enviado' },
+  { id: 'r14', hora: '14:00', tipo: 'resumen', detalle: 'Resumen 12:00-14:00 por WhatsApp', destino: 'Administrador de obra', fuente: 'Radio y mensajes del tramo', estado: 'enviado' },
   { id: 'r13', hora: '13:22', tipo: 'asistencia', detalle: '«¿Llegó el capataz de moldaje?» → sí, 07:42', destino: 'Jefe de terreno', fuente: 'Control de acceso (datos de ejemplo)', estado: 'respondida' },
   { id: 'r12', hora: '13:05', tipo: 'alerta', detalle: 'Viento 42 km/h sobre umbral 40 km/h', destino: 'Canal de grúa + prevención', fuente: 'Anemómetro de la torre (ejemplo)', estado: 'avisada' },
   { id: 'r11', hora: '12:21', tipo: 'plano', detalle: 'Lámina E-S1-04 rev R03 por WhatsApp', destino: 'Capataz de enfierradura', fuente: 'Plataforma de planos de la obra', estado: 'entregado' },
-  { id: 'r10', hora: '12:00', tipo: 'resumen', detalle: 'Resumen 10:00-12:00 por WhatsApp', destino: 'Administradora de obra', fuente: 'Radio y mensajes del tramo', estado: 'enviado' },
-  { id: 'r9', hora: '11:47', tipo: 'llamada', detalle: 'Llamada de alerta «fumando en bodega S-1»', destino: 'Administradora de obra', fuente: 'Oyente del canal 4', estado: 'contestada' },
+  { id: 'r10', hora: '12:00', tipo: 'resumen', detalle: 'Resumen 10:00-12:00 por WhatsApp', destino: 'Administrador de obra', fuente: 'Radio y mensajes del tramo', estado: 'enviado' },
+  { id: 'r9', hora: '11:47', tipo: 'llamada', detalle: 'Llamada de alerta «fumando en bodega S-1»', destino: 'Administrador de obra', fuente: 'Oyente del canal 4', estado: 'contestada' },
   { id: 'r8', hora: '11:46', tipo: 'alerta', detalle: 'Palabra clave «fumando» en canal de prevención', destino: 'Prevención de riesgos', fuente: 'Oyente del canal 4', estado: 'avisada' },
-  { id: 'r7', hora: '10:05', tipo: 'mensaje', detalle: 'Costo partida 3.2 losa S-1 (monto solo por WhatsApp)', destino: 'Administradora de obra', fuente: 'Presupuesto rev 4 (ejemplo)', estado: 'enviado' },
-  { id: 'r6', hora: '10:00', tipo: 'resumen', detalle: 'Resumen 08:00-10:00 por WhatsApp', destino: 'Administradora de obra', fuente: 'Radio y mensajes del tramo', estado: 'enviado' },
+  { id: 'r7', hora: '10:05', tipo: 'mensaje', detalle: 'Costo partida 3.2 losa S-1 (monto solo por WhatsApp)', destino: 'Administrador de obra', fuente: 'Presupuesto rev 4 (ejemplo)', estado: 'enviado' },
+  { id: 'r6', hora: '10:00', tipo: 'resumen', detalle: 'Resumen 08:00-10:00 por WhatsApp', destino: 'Administrador de obra', fuente: 'Radio y mensajes del tramo', estado: 'enviado' },
   { id: 'r5', hora: '09:12', tipo: 'mensaje', detalle: 'Viga V-S1-08: Ø22 (respuesta por radio)', destino: 'Capataz de enfierradura', fuente: 'Lámina E-S1-04 rev R02', estado: 'respondida' },
   { id: 'r4', hora: '08:50', tipo: 'correo', detalle: 'Borrador al proveedor de fierro (lo envía una persona)', destino: 'Oficina técnica', fuente: 'Programa de obra (ejemplo)', estado: 'borrador listo' },
-  { id: 'r3', hora: '08:00', tipo: 'resumen', detalle: 'Resumen 06:00-08:00 por WhatsApp', destino: 'Administradora de obra', fuente: 'Radio y mensajes del tramo', estado: 'enviado' },
+  { id: 'r3', hora: '08:00', tipo: 'resumen', detalle: 'Resumen 06:00-08:00 por WhatsApp', destino: 'Administrador de obra', fuente: 'Radio y mensajes del tramo', estado: 'enviado' },
 ];
 
 // ── Automatizaciones ──
 export type Automatizacion = { id: string; nombre: string; cuando: string; hace: string; destino: string; activa: boolean; ultima: string; veces: number; roles: string[] };
 
 export const AUTOMATIZACIONES: Automatizacion[] = [
-  { id: 'au1', nombre: 'Resumen cada 2 horas', cuando: 'A las 08, 10, 12, 14, 16 y 18 h', hace: 'Resume radio, WhatsApp, llamadas y planos del tramo', destino: 'Administradora de obra por WhatsApp', activa: true, ultima: '14:00', veces: 4, roles: ['AO', 'JT'] },
-  { id: 'au2', nombre: 'Alerta de seguridad por palabra clave', cuando: '«fumando», «caída», «accidente», «sin arnés» en el canal de prevención', hace: 'Avisa a prevención y llama a la administradora', destino: 'Prevención + llamada a la administradora', activa: true, ultima: '11:46', veces: 1, roles: ['AO', 'JT', 'PR'] },
+  { id: 'au1', nombre: 'Resumen cada 2 horas', cuando: 'A las 08, 10, 12, 14, 16 y 18 h', hace: 'Resume radio, WhatsApp, llamadas y planos del tramo', destino: 'Administrador de obra por WhatsApp', activa: true, ultima: '14:00', veces: 4, roles: ['AO', 'JT'] },
+  { id: 'au2', nombre: 'Alerta de seguridad por palabra clave', cuando: '«fumando», «caída», «accidente», «sin arnés» en el canal de prevención', hace: 'Avisa a prevención y llama a el administrador', destino: 'Prevención + llamada a el administrador', activa: true, ultima: '11:46', veces: 1, roles: ['AO', 'JT', 'PR'] },
   { id: 'au3', nombre: 'Viento sobre el umbral', cuando: 'Viento en la torre > 40 km/h', hace: 'Aviso por radio al canal de grúa y a prevención', destino: 'Operador de grúa, rigger y prevención', activa: true, ultima: '13:05', veces: 1, roles: ['AO', 'JT', 'PR', 'GRU'] },
   { id: 'au4', nombre: 'Plano nuevo a la partida', cuando: 'Revisión nueva de una lámina en la plataforma de planos', hace: 'Envía la lámina y qué cambió al capataz de la partida', destino: 'Capataz de la partida por WhatsApp', activa: true, ultima: '12:21', veces: 2, roles: ['AO', 'JT', 'CAP'] },
   { id: 'au5', nombre: 'Atraso de camión de hormigón', cuando: 'Camión 20 min atrasado según el programa', hace: 'Deja un borrador de correo al proveedor', destino: 'Oficina técnica (borrador, lo envía una persona)', activa: false, ultima: 'ayer 11:10', veces: 0, roles: ['AO', 'JT'] },
@@ -291,9 +288,9 @@ export type ConectorObra = { id: Software; nombre: string; estado: 'conectado (e
 
 export const CONECTORES_OBRA: ConectorObra[] = [
   { id: 'drive', nombre: 'Google Drive', estado: 'conectado (ejemplo)', para: 'Protocolos, especificaciones y actas', usan: ['AO', 'JT', 'OT', 'CAL', 'PR'], permisos: ['Leer la carpeta de la obra', 'No borra ni comparte archivos'] },
-  { id: 'gmail', nombre: 'Gmail', estado: 'conectado (ejemplo)', para: 'Borradores a proveedores e inspección', usan: ['AO', 'JT', 'OT', 'ITOE', 'ITOI'], permisos: ['Crear borradores', 'Nunca envía solo: lo envía una persona'] },
+  { id: 'gmail', nombre: 'Gmail', estado: 'conectado (ejemplo)', para: 'Borradores a proveedores e inspección', usan: ['AO', 'JT', 'OT', 'ITOI'], permisos: ['Crear borradores', 'Nunca envía solo: lo envía una persona'] },
   { id: 'calendar', nombre: 'Google Calendar', estado: 'conectado (ejemplo)', para: 'Programa de hormigonado, visitas e inspecciones', usan: ['AO', 'JT', 'OT', 'JO', 'CAP3'], permisos: ['Leer el calendario de la obra', 'Proponer eventos (los confirma una persona)'] },
-  { id: 'bim', nombre: 'Plataforma de planos de la obra', estado: 'conectado (ejemplo)', para: 'Planos vigentes, revisiones y anotaciones', usan: ['AO', 'JT', 'OT', 'CAL', 'ITOE', 'ITOI', 'JO', 'CAP1'], permisos: ['Leer láminas vigentes y su revisión', 'Leer anotaciones', 'Avisar revisiones nuevas'] },
+  { id: 'bim', nombre: 'Plataforma de planos de la obra', estado: 'conectado (ejemplo)', para: 'Planos vigentes, revisiones y anotaciones', usan: ['AO', 'JT', 'OT', 'CAL', 'ITOI', 'JO', 'CAP1'], permisos: ['Leer láminas vigentes y su revisión', 'Leer anotaciones', 'Avisar revisiones nuevas'] },
   { id: 'asistencia', nombre: 'Asistencia (control de acceso)', estado: 'demo', para: '¿Llegó tal persona? ¿A qué hora?', usan: ['AO', 'JT', 'PR'], permisos: ['Una persona por consulta', 'Sin RUT ni rankings', 'Solo cargos autorizados'] },
   { id: 'whatsapp', nombre: 'WhatsApp de Alertín', estado: 'conectado (ejemplo)', para: 'Respuestas, planos, resúmenes y alertas', usan: ['AO', 'JT', 'PR', 'CAL', 'ITOI', 'JO', 'BOD', 'CAP1', 'CAP2', 'CAP3', 'GRU', 'RIG'], permisos: ['Escribe solo a quien aceptó en el onboarding', 'Llama solo para alertas de seguridad'] },
 ];
@@ -303,7 +300,6 @@ export type MarcaAsistencia = { nodo: string; presente: boolean; hora_entrada: s
 
 export const ASISTENCIA_HOY: MarcaAsistencia[] = [
   { nodo: 'AO', presente: true, hora_entrada: '07:42' },
-  { nodo: 'ITOE', presente: false, hora_entrada: null, nota: 'Visita programada 15:00' },
   { nodo: 'ITOI', presente: true, hora_entrada: '08:05' },
   { nodo: 'JT', presente: true, hora_entrada: '07:15' },
   { nodo: 'CAL', presente: true, hora_entrada: '08:12' },
