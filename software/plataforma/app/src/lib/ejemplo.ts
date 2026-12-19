@@ -1,6 +1,6 @@
 // Datos de EJEMPLO, ficticios, para cuando Supabase no está configurado. Son los mismos de backend/supabase/seed.sql.
 // La app los rotula siempre como «ejemplo»: nunca se presentan como datos reales.
-import type { Accion, AlertaCanal, Consulta, EventoModulo, Obra, Persona, Propuesta } from './tipos';
+import type { Accion, AlertaCanal, Consulta, EstadoModulo, EventoModulo, Obra, Persona, Propuesta } from './tipos';
 
 const hace = (min: number) => new Date(Date.now() - min * 60_000).toISOString();
 
@@ -19,22 +19,38 @@ export const personasEjemplo: Persona[] = [
   { membresia_id: 'M-A09', nombre: 'Martina Leiva', cargo: 'PRA' },
 ];
 
-// Tarjetas para el botón «Simular tarjeta» del modo ejemplo (UID → membresía). 049901 está revocada.
+// Tarjetas para el botón «Simular tarjeta» del modo ejemplo. El UID va enmascarado como en la base (nunca el completo).
+// ****01 es una tarjeta revocada.
 export const tarjetasEjemplo: { uid: string; membresia_id: string | null; permitido: boolean }[] = [
-  { uid: '04C35A', membresia_id: 'M-A04', permitido: true },
-  { uid: '04A17F', membresia_id: 'M-A01', permitido: true },
-  { uid: '04D49C', membresia_id: 'M-A05', permitido: true },
-  { uid: '049901', membresia_id: null, permitido: false },
-  { uid: '04F209', membresia_id: 'M-A09', permitido: true },
+  { uid: '****5A', membresia_id: 'M-A04', permitido: true },
+  { uid: '****7F', membresia_id: 'M-A01', permitido: true },
+  { uid: '****9C', membresia_id: 'M-A05', permitido: true },
+  { uid: '****01', membresia_id: null, permitido: false },
+  { uid: '****09', membresia_id: 'M-A09', permitido: true },
 ];
 
+// Hechos del módulo con el formato del protocolo v1: sin `estado` (ese vive en estadosEjemplo) y sin batería (la placa no la mide).
+const evento = (id: string, dispositivo: string, tipo: EventoModulo['tipo'], payload: Record<string, unknown>, min: number, resto: Partial<EventoModulo> = {}): EventoModulo => ({
+  id, obra_id: 'A', dispositivo_id: dispositivo, tipo, payload, uid: null, membresia_id: null, cargo: null, permitido: null,
+  ocurrido_en: hace(min), creado_en: hace(min), ...resto,
+});
+
 export const eventosEjemplo = (): EventoModulo[] => [
-  { id: 'e6', obra_id: 'A', dispositivo_id: 'RAD-2', tipo: 'boton', payload: { boton: 'consulta', estado: 'apretado' }, uid: null, membresia_id: 'M-A01', cargo: 'AO', permitido: null, creado_en: hace(5) },
-  { id: 'e5', obra_id: 'A', dispositivo_id: 'RAD-2', tipo: 'tarjeta', payload: { uid: '04A17F' }, uid: '04A17F', membresia_id: 'M-A01', cargo: 'AO', permitido: true, creado_en: hace(6) },
-  { id: 'e4', obra_id: 'A', dispositivo_id: 'RAD-4', tipo: 'audio_fin', payload: {}, uid: null, membresia_id: 'M-A04', cargo: 'CAP', permitido: null, creado_en: hace(11) },
-  { id: 'e3', obra_id: 'A', dispositivo_id: 'RAD-4', tipo: 'boton', payload: { boton: 'consulta', estado: 'apretado' }, uid: null, membresia_id: 'M-A04', cargo: 'CAP', permitido: null, creado_en: hace(11) },
-  { id: 'e2', obra_id: 'A', dispositivo_id: 'RAD-4', tipo: 'tarjeta', payload: { uid: '04C35A' }, uid: '04C35A', membresia_id: 'M-A04', cargo: 'CAP', permitido: true, creado_en: hace(12) },
-  { id: 'e1', obra_id: 'A', dispositivo_id: 'RAD-4', tipo: 'hola', payload: { modulo: 'RAD-4', version: '0.1', bateria_mv: 4010 }, uid: null, membresia_id: null, cargo: null, permitido: null, creado_en: hace(13) },
+  evento('e6', 'RAD-2', 'boton', { modulo: 'RAD-2', boton: 'consulta', estado: 'apretado' }, 5, { membresia_id: 'M-A01', cargo: 'AO' }),
+  evento('e5', 'RAD-2', 'tarjeta', { modulo: 'RAD-2' }, 6, { uid: '****7F', membresia_id: 'M-A01', cargo: 'AO', permitido: true }),
+  evento('e4', 'RAD-4', 'audio_fin', { modulo: 'RAD-4', motivo: 'soltó', duracion_ms: 2400 }, 11, { membresia_id: 'M-A04', cargo: 'CAP' }),
+  evento('e3', 'RAD-4', 'boton', { modulo: 'RAD-4', boton: 'consulta', estado: 'apretado' }, 11, { membresia_id: 'M-A04', cargo: 'CAP' }),
+  evento('e2', 'RAD-4', 'tarjeta', { modulo: 'RAD-4' }, 12, { uid: '****5A', membresia_id: 'M-A04', cargo: 'CAP', permitido: true }),
+  evento('e1', 'RAD-4', 'hola', { modulo: 'RAD-4', version: '0.1.0' }, 13),
+];
+
+// La pizarra de ejemplo: una fila por módulo. RAD-4 tiene una falla vieja para ver cómo se muestran.
+export const estadosEjemplo = (): EstadoModulo[] => [
+  { obra_id: 'A', dispositivo_id: 'RAD-2', maquina: 'reposo', version: '0.1.0', heap: 181000, uptime_s: 420, wifi_rssi: -61, bateria_mv: null,
+    latencia_tarjeta_ms: 640, capturas: 1, fallas: {}, visto_en: new Date().toISOString(), ocurrido_en: new Date().toISOString() },
+  { obra_id: 'A', dispositivo_id: 'RAD-4', maquina: 'reposo', version: '0.1.0', heap: 182500, uptime_s: 840, wifi_rssi: -70, bateria_mv: null,
+    latencia_tarjeta_ms: 1250, capturas: 2, fallas: { enlace: { detalle: 'el PC no respondió en 8 s', en: hace(9) } },
+    visto_en: new Date().toISOString(), ocurrido_en: new Date().toISOString() },
 ];
 
 export const consultasEjemplo = (): Consulta[] => [

@@ -4,7 +4,8 @@
 
 | Ruta | Qué muestra |
 |---|---|
-| `/` | **Monitor en vivo** (lo que se proyecta en la demo): cargo de la última tarjeta, eventos del módulo, consultas y alertas del oyente de canal, con Supabase Realtime |
+| `/` | **Monitor en vivo**: cargo de la última tarjeta, estado de cada módulo (conexión, qué está haciendo, latencia tarjeta → cargo, fallas), bitácora del módulo, consultas y alertas del oyente de canal, con Supabase Realtime |
+| `/franja` | **Vista para proyectar**: cargo en grande, qué hace el módulo (reposo, escuchando, esperando respuesta, hablando) y si hay señal. Todo lo demás está en `/` |
 | `/bitacora` | Consultas con su decisión, clase, herramienta, fuente y costo; acciones (WhatsApp, llamada, borrador de correo) |
 | `/propuestas` | Lo reportado con REPORTE, con **Aprobar / Rechazar** (decide la base, no el navegador) |
 | `/conectores` | La consola de conectores estática de [`../frontend/`](../frontend/) (trabajo previo), servida **tal cual** |
@@ -33,7 +34,12 @@ qué ve cada cargo. La app **no usa ni necesita** la llave de servidor.
 
 - `src/lib/datos.ts`: todas las lecturas. Con Supabase usa la sesión; sin Supabase, `src/lib/ejemplo.ts`.
 - `src/proxy.ts`: refresca la sesión y manda a `/entrar` a quien no la tiene (Next 16 renombró `middleware` a `proxy`).
-- `src/components/Monitor.tsx`: se suscribe a `eventos_modulo`, `consultas` y `alertas_canal` de la obra.
+- `src/lib/useModulo.ts`: la suscripción Realtime del módulo que comparten `/` y `/franja` (`eventos_modulo` y `estado_modulo`).
+  Al volver una conexión caída vuelve a leer lo vigente. En modo ejemplo simula el latido y el ciclo de una tarjeta.
+- `src/lib/modulo.ts`: funciones puras (describir un evento, «conectado», semáforo de latencia, fallas por pieza). Tienen
+  pruebas: `npm test` (Node 20.9 o más; sin paquetes nuevos).
+- `src/components/Monitor.tsx` y `Franja.tsx`: las dos vistas. `EstadoModulos.tsx`: la tarjeta de cada módulo.
+- `Monitor.tsx` además se suscribe a `consultas` y `alertas_canal` de la obra.
 - `scripts/copiar-conectores.mjs`: copia `../frontend/index.html` y `../frontend/logos/` a `public/conectores/` antes
   de `dev` y `build`. La copia no se versiona.
 - `next.config.ts`: cabeceras de seguridad y CSP; `/conectores` conserva la CSP de su propio `vercel.json`.
@@ -47,3 +53,18 @@ qué ve cada cargo. La app **no usa ni necesita** la llave de servidor.
    `../frontend/`. Si se apaga, `/conectores` queda vacío (el build avisa y sigue).
 4. Variables (Production y Preview): `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. Nada más.
 5. Agregar la URL de Vercel en Supabase → Authentication → URL Configuration (ver [`../backend/README.md`](../backend/README.md)).
+
+## Cómo se lee el módulo (qué muestra y qué no)
+
+- **Dos tablas.** `estado_modulo` es la pizarra (una fila por módulo, cómo está ahora) y `eventos_modulo` es el libro (solo
+  hechos: tarjeta, botón, error…). El estado periódico no llena la lista de eventos, así que la última tarjeta no se pierde.
+- **«En línea» se calcula.** Si pasan más de 15 s desde la última señal (`visto_en`), la tarjeta dice «Sin señal» y la
+  máquina deja de mostrarse como si estuviera viva. El reloj es el del servidor de la app, no el del navegador.
+- **Lo que no se sabe dice «sin medir».** La placa no mide batería. La latencia tarjeta → cargo y las consultas captadas
+  las suma el puente cuando puede; si no llegan, se muestra «sin medir», nunca 0.
+- **«Sin fallas reportadas», no «funciona».** El módulo reporta errores, no su salud: una pieza sin error no está
+  confirmada como sana.
+- **El UID llega enmascarado** (`****7F`). La base nunca guarda el completo.
+- **Pendiente de verificar con un Supabase real** (todavía no existe el proyecto): Realtime sobre `estado_modulo`, que las
+  filas lleguen filtradas por RLS y que la relectura al reconectar funcione. Con los datos de ejemplo sí se probó el ciclo
+  completo en el navegador.
