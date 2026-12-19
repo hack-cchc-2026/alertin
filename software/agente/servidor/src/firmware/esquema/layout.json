@@ -1,0 +1,1417 @@
+{
+  "_nota": "Posiciones del esquema del módulo (versión UDA1334A), medidas sobre la imagen del equipo (1600 × 1131 px). Los CABLES salen de firmware/plano-conexiones.csv: aquí solo van componentes, pines, agujeros y el trazado opcional (via) de cada cable.",
+  "version": "UDA1334A",
+  "lienzo": {
+    "x": 0,
+    "y": 72,
+    "ancho": 1600,
+    "alto": 742
+  },
+  "redes": {
+    "3v3": {
+      "nombre": "3,3 V",
+      "color": "#E8620C",
+      "suave": "#F7D3BC",
+      "detalle": "3,3 V"
+    },
+    "5v": {
+      "nombre": "5 V",
+      "color": "#D93030",
+      "suave": "#F5C9C9",
+      "detalle": "5 V"
+    },
+    "gnd": {
+      "nombre": "GND",
+      "color": "#22272E",
+      "suave": "#D2D5D9",
+      "detalle": "GND (tierra)"
+    },
+    "spi": {
+      "nombre": "SPI",
+      "color": "#1F6FC5",
+      "suave": "#C9DDF3",
+      "detalle": "Bus SPI (SCK, MISO, MOSI)"
+    },
+    "i2s": {
+      "nombre": "I2S",
+      "color": "#9B3FC0",
+      "suave": "#E6D3EF",
+      "detalle": "Audio I2S (BCLK, WS, datos)"
+    },
+    "senal": {
+      "nombre": "Señales",
+      "color": "#2E9E46",
+      "suave": "#CDEBD3",
+      "detalle": "Señales (CS, SDA, RST, botón, LED)"
+    },
+    "audio": {
+      "nombre": "Audio analógico",
+      "color": "#11869A",
+      "suave": "#C5E6EB",
+      "detalle": "Audio analógico al amplificador (L, R)"
+    },
+    "parlante": {
+      "nombre": "Salida parlante",
+      "color": "#C2185B",
+      "suave": "#F2C6D8",
+      "detalle": "Salida al parlante (L+, L−)"
+    }
+  },
+  "red_por_cable": {
+    "D1": "i2s",
+    "D2": "i2s",
+    "D3": "senal",
+    "D4": "senal",
+    "D5": "senal"
+  },
+  "extremos": {
+    "UDA1334A (WCMCU-1334) GND": "uda.GNDa"
+  },
+  "ocultos": [
+    "B5",
+    "B7",
+    "B17",
+    "B18",
+    "A12",
+    "D1",
+    "D2",
+    "D3",
+    "D4",
+    "D5"
+  ],
+  "rectos": [
+    "A9"
+  ],
+  "via": {
+    "B16": [
+      [
+        342.5,
+        626
+      ],
+      [
+        560,
+        626
+      ],
+      [
+        560,
+        351
+      ],
+      [
+        448,
+        351
+      ]
+    ],
+    "B13": [
+      [
+        379,
+        618
+      ],
+      [
+        575,
+        618
+      ],
+      [
+        575,
+        423
+      ],
+      [
+        448,
+        423
+      ]
+    ],
+    "B15": [
+      [
+        807,
+        622
+      ],
+      [
+        605,
+        622
+      ],
+      [
+        605,
+        375
+      ],
+      [
+        424,
+        375
+      ]
+    ],
+    "B12": [
+      [
+        770,
+        630
+      ],
+      [
+        590,
+        630
+      ],
+      [
+        590,
+        447
+      ],
+      [
+        424,
+        447
+      ]
+    ],
+    "B4": [
+      [
+        448,
+        567
+      ],
+      [
+        545,
+        567
+      ],
+      [
+        545,
+        610
+      ],
+      [
+        415,
+        610
+      ]
+    ],
+    "B3": [
+      [
+        424,
+        567
+      ],
+      [
+        560,
+        567
+      ]
+    ],
+    "B11": [
+      [
+        400,
+        459
+      ],
+      [
+        620,
+        459
+      ]
+    ],
+    "B14": [
+      [
+        400,
+        387
+      ],
+      [
+        620,
+        387
+      ]
+    ],
+    "B6": [
+      [
+        190,
+        292
+      ],
+      [
+        190,
+        483
+      ],
+      [
+        424,
+        483
+      ]
+    ],
+    "B9": [
+      [
+        220,
+        531
+      ],
+      [
+        448,
+        531
+      ]
+    ],
+    "A11": [
+      [
+        1134.5,
+        447
+      ],
+      [
+        1302,
+        447
+      ],
+      [
+        1302,
+        86
+      ],
+      [
+        632,
+        86
+      ],
+      [
+        632,
+        495
+      ],
+      [
+        496,
+        495
+      ]
+    ],
+    "D9": [
+      [
+        60,
+        736
+      ]
+    ],
+    "D10": [
+      [
+        40,
+        772.5
+      ]
+    ],
+    "A20": [
+      [
+        1110.5,
+        231.4
+      ],
+      [
+        1215,
+        231.4
+      ],
+      [
+        1215,
+        201
+      ]
+    ],
+    "A21": [
+      [
+        1134.5,
+        255.4
+      ],
+      [
+        1220,
+        255.4
+      ],
+      [
+        1220,
+        433
+      ]
+    ],
+    "A17": [
+      [
+        1110.5,
+        303.2
+      ],
+      [
+        1230,
+        303.2
+      ],
+      [
+        1230,
+        227
+      ]
+    ],
+    "A18": [
+      [
+        1134.5,
+        327.2
+      ],
+      [
+        1235,
+        327.2
+      ],
+      [
+        1235,
+        459
+      ]
+    ],
+    "A14": [
+      [
+        1110.5,
+        375
+      ],
+      [
+        1245,
+        375
+      ],
+      [
+        1245,
+        254
+      ]
+    ],
+    "A15": [
+      [
+        1134.5,
+        399
+      ],
+      [
+        1250,
+        399
+      ],
+      [
+        1250,
+        486
+      ]
+    ],
+    "A7": [
+      [
+        1134.5,
+        494.7
+      ],
+      [
+        1260,
+        494.7
+      ],
+      [
+        1260,
+        281
+      ]
+    ],
+    "A8": [
+      [
+        1158.5,
+        518.7
+      ],
+      [
+        1265,
+        518.7
+      ],
+      [
+        1265,
+        513
+      ]
+    ],
+    "A3": [
+      [
+        1134.5,
+        542.6
+      ],
+      [
+        1275,
+        542.6
+      ],
+      [
+        1275,
+        307
+      ]
+    ],
+    "A4": [
+      [
+        1158.5,
+        566.6
+      ],
+      [
+        1280,
+        566.6
+      ],
+      [
+        1280,
+        539
+      ]
+    ],
+    "A10": [
+      [
+        881,
+        655
+      ],
+      [
+        1030,
+        655
+      ],
+      [
+        1030,
+        458.9
+      ]
+    ],
+    "A6": [
+      [
+        919,
+        662
+      ],
+      [
+        1040,
+        662
+      ],
+      [
+        1040,
+        506.7
+      ]
+    ],
+    "A2": [
+      [
+        956,
+        668
+      ],
+      [
+        1050,
+        668
+      ],
+      [
+        1050,
+        554.6
+      ]
+    ]
+  },
+  "protoboards": [
+    {
+      "id": "PB",
+      "zona": "Protoboard B",
+      "titulo": "Protoboard B",
+      "sub": "5 V · GND-C · botón, LED · bus I2S",
+      "x": 300,
+      "y": 140,
+      "w": 233,
+      "h": 466,
+      "colX": [
+        400,
+        424,
+        448,
+        472,
+        496
+      ],
+      "fila1Y": 578.5,
+      "paso": 23.94,
+      "numX": 314,
+      "bandas": [
+        {
+          "col": 10,
+          "etiqueta": "WS",
+          "red": "i2s"
+        },
+        {
+          "col": 7,
+          "etiqueta": "BCLK",
+          "red": "i2s"
+        },
+        {
+          "col": 4,
+          "etiqueta": "GND-C",
+          "red": "gnd"
+        },
+        {
+          "col": 2,
+          "etiqueta": "5V",
+          "red": "5v"
+        }
+      ],
+      "libres": []
+    },
+    {
+      "id": "PA",
+      "zona": "Protoboard A",
+      "titulo": "Protoboard A",
+      "sub": "3,3 V · GND-A y GND-B · bus SPI",
+      "x": 1060,
+      "y": 140,
+      "w": 233,
+      "h": 466,
+      "colX": [
+        1086.5,
+        1110.5,
+        1134.5,
+        1158.5,
+        1182.5
+      ],
+      "fila1Y": 578.5,
+      "paso": 23.94,
+      "numX": 1278,
+      "bandas": [
+        {
+          "col": 15,
+          "etiqueta": "MOSI",
+          "red": "spi"
+        },
+        {
+          "col": 12,
+          "etiqueta": "MISO",
+          "red": "spi"
+        },
+        {
+          "col": 9,
+          "etiqueta": "SCK",
+          "red": "spi"
+        },
+        {
+          "col": 6,
+          "etiqueta": "GND-B",
+          "red": "gnd"
+        },
+        {
+          "col": 4,
+          "etiqueta": "GND-A",
+          "red": "gnd"
+        },
+        {
+          "col": 2,
+          "etiqueta": "3V3",
+          "red": "3v3"
+        }
+      ],
+      "libres": [
+        {
+          "col": 6,
+          "fila": "e"
+        }
+      ]
+    }
+  ],
+  "componentes": [
+    {
+      "id": "esp32",
+      "tipo": "esp32",
+      "nombres": [
+        "ESP32"
+      ],
+      "corto": "ESP32",
+      "titulo": "ESP32-WROOM-32",
+      "sub": "orden típico DevKit 30 pines: confirma con la serigrafía",
+      "x": 740,
+      "y": 167,
+      "w": 187,
+      "h": 440,
+      "pines": [
+        {
+          "id": "EN",
+          "x": 740,
+          "y": 220,
+          "dir": "izq"
+        },
+        {
+          "id": "VP",
+          "x": 740,
+          "y": 245.3,
+          "dir": "izq"
+        },
+        {
+          "id": "VN",
+          "x": 740,
+          "y": 270.6,
+          "dir": "izq"
+        },
+        {
+          "id": "D34",
+          "x": 740,
+          "y": 295.9,
+          "dir": "izq"
+        },
+        {
+          "id": "D35",
+          "x": 740,
+          "y": 321.2,
+          "dir": "izq"
+        },
+        {
+          "id": "D32",
+          "x": 740,
+          "y": 346.5,
+          "dir": "izq"
+        },
+        {
+          "id": "D33",
+          "x": 740,
+          "y": 371.8,
+          "dir": "izq"
+        },
+        {
+          "id": "D25",
+          "x": 740,
+          "y": 397.1,
+          "dir": "izq"
+        },
+        {
+          "id": "D26",
+          "x": 740,
+          "y": 422.4,
+          "dir": "izq"
+        },
+        {
+          "id": "D27",
+          "x": 740,
+          "y": 447.7,
+          "dir": "izq"
+        },
+        {
+          "id": "D14",
+          "x": 740,
+          "y": 473,
+          "dir": "izq"
+        },
+        {
+          "id": "D12",
+          "x": 740,
+          "y": 498.3,
+          "dir": "izq"
+        },
+        {
+          "id": "D13",
+          "x": 740,
+          "y": 523.6,
+          "dir": "izq"
+        },
+        {
+          "id": "GND2",
+          "etiqueta": "GND",
+          "x": 740,
+          "y": 548.9,
+          "dir": "izq"
+        },
+        {
+          "id": "VIN",
+          "alias": [
+            "5V"
+          ],
+          "x": 740,
+          "y": 574.2,
+          "dir": "izq"
+        },
+        {
+          "id": "D23",
+          "x": 927,
+          "y": 220,
+          "dir": "der"
+        },
+        {
+          "id": "D22",
+          "x": 927,
+          "y": 245.3,
+          "dir": "der"
+        },
+        {
+          "id": "TX0",
+          "x": 927,
+          "y": 270.6,
+          "dir": "der"
+        },
+        {
+          "id": "RX0",
+          "x": 927,
+          "y": 295.9,
+          "dir": "der"
+        },
+        {
+          "id": "D21",
+          "x": 927,
+          "y": 321.2,
+          "dir": "der"
+        },
+        {
+          "id": "D19",
+          "x": 927,
+          "y": 346.5,
+          "dir": "der"
+        },
+        {
+          "id": "D18",
+          "x": 927,
+          "y": 371.8,
+          "dir": "der"
+        },
+        {
+          "id": "D5",
+          "x": 927,
+          "y": 397.1,
+          "dir": "der"
+        },
+        {
+          "id": "TX2",
+          "x": 927,
+          "y": 422.4,
+          "dir": "der"
+        },
+        {
+          "id": "RX2",
+          "x": 927,
+          "y": 447.7,
+          "dir": "der"
+        },
+        {
+          "id": "D4",
+          "x": 927,
+          "y": 473,
+          "dir": "der"
+        },
+        {
+          "id": "D2",
+          "x": 927,
+          "y": 498.3,
+          "dir": "der"
+        },
+        {
+          "id": "D15",
+          "x": 927,
+          "y": 523.6,
+          "dir": "der"
+        },
+        {
+          "id": "GND",
+          "x": 927,
+          "y": 548.9,
+          "dir": "der"
+        },
+        {
+          "id": "3V3",
+          "x": 927,
+          "y": 574.2,
+          "dir": "der"
+        }
+      ]
+    },
+    {
+      "id": "sd",
+      "tipo": "caja",
+      "nombres": [
+        "MicroSD"
+      ],
+      "corto": "MicroSD",
+      "titulo": "MicroSD",
+      "sub": "lector de tarjeta",
+      "nota": "orden real: 3V3 CS MOSI CLK MISO GND",
+      "x": 1347,
+      "y": 140,
+      "w": 213,
+      "h": 220,
+      "pines": [
+        {
+          "id": "CS",
+          "x": 1347,
+          "y": 174,
+          "dir": "izq"
+        },
+        {
+          "id": "MOSI",
+          "x": 1347,
+          "y": 201,
+          "dir": "izq"
+        },
+        {
+          "id": "MISO",
+          "x": 1347,
+          "y": 227,
+          "dir": "izq"
+        },
+        {
+          "id": "CLK",
+          "x": 1347,
+          "y": 254,
+          "dir": "izq"
+        },
+        {
+          "id": "GND",
+          "x": 1347,
+          "y": 281,
+          "dir": "izq"
+        },
+        {
+          "id": "3V3",
+          "x": 1347,
+          "y": 307,
+          "dir": "izq"
+        }
+      ]
+    },
+    {
+      "id": "rc522",
+      "tipo": "caja",
+      "nombres": [
+        "RFID-RC522",
+        "RC522"
+      ],
+      "corto": "RC522",
+      "titulo": "RFID-RC522",
+      "sub": "lector de tarjetas (azul)",
+      "sub2": "solo 3,3 V · IRQ libre",
+      "x": 1347,
+      "y": 400,
+      "w": 213,
+      "h": 246,
+      "pines": [
+        {
+          "id": "MOSI",
+          "x": 1347,
+          "y": 433,
+          "dir": "izq"
+        },
+        {
+          "id": "MISO",
+          "x": 1347,
+          "y": 459,
+          "dir": "izq"
+        },
+        {
+          "id": "SCK",
+          "x": 1347,
+          "y": 486,
+          "dir": "izq"
+        },
+        {
+          "id": "GND",
+          "x": 1347,
+          "y": 513,
+          "dir": "izq"
+        },
+        {
+          "id": "3.3V",
+          "alias": [
+            "3V3"
+          ],
+          "x": 1347,
+          "y": 539,
+          "dir": "izq"
+        },
+        {
+          "id": "IRQ",
+          "x": 1347,
+          "y": 566,
+          "dir": "izq",
+          "libre": true
+        },
+        {
+          "id": "RST",
+          "x": 1347,
+          "y": 593,
+          "dir": "izq"
+        },
+        {
+          "id": "SDA",
+          "x": 1347,
+          "y": 619,
+          "dir": "izq"
+        }
+      ]
+    },
+    {
+      "id": "bateria",
+      "tipo": "bateria",
+      "nombres": [
+        "Módulo batería 18650"
+      ],
+      "corto": "Batería",
+      "titulo": "Módulo batería 18650",
+      "sub": "salida 5,0 V",
+      "nota": "R6: calibra a 5,0 V",
+      "nota2": "sin carga, antes de cablear",
+      "x": 26,
+      "y": 490,
+      "w": 200,
+      "h": 116,
+      "pines": [
+        {
+          "id": "OUT-",
+          "etiqueta": "OUT−",
+          "x": 226,
+          "y": 523,
+          "dir": "der"
+        },
+        {
+          "id": "OUT+",
+          "x": 226,
+          "y": 563,
+          "dir": "der"
+        }
+      ]
+    },
+    {
+      "id": "boton",
+      "tipo": "boton",
+      "nombres": [
+        "Botón"
+      ],
+      "corto": "Botón",
+      "titulo": "Botón 4 patas",
+      "sub": "usa la diagonal 1 L ↔ 2 R",
+      "x": 73,
+      "y": 200,
+      "w": 70,
+      "h": 67,
+      "pines": [
+        {
+          "id": "1L",
+          "etiqueta": "1 L",
+          "corto": "botón 1 L",
+          "alias": [
+            "Terminal 1 L"
+          ],
+          "x": 73,
+          "y": 200,
+          "dir": "arriba"
+        },
+        {
+          "id": "1R",
+          "etiqueta": "1 R",
+          "alias": [
+            "Terminal 1 R"
+          ],
+          "x": 143,
+          "y": 200,
+          "dir": "arriba",
+          "libre": true
+        },
+        {
+          "id": "2L",
+          "etiqueta": "2 L",
+          "alias": [
+            "Terminal 2 L"
+          ],
+          "x": 73,
+          "y": 267,
+          "dir": "abajo",
+          "libre": true
+        },
+        {
+          "id": "2R",
+          "etiqueta": "2 R",
+          "alias": [
+            "Terminal 2 R"
+          ],
+          "x": 143,
+          "y": 267,
+          "dir": "abajo"
+        }
+      ]
+    },
+    {
+      "id": "led",
+      "tipo": "led",
+      "nombres": [
+        "LED"
+      ],
+      "corto": "LED",
+      "titulo": "LED + 220 Ω",
+      "x": 205,
+      "y": 195,
+      "w": 30,
+      "h": 40,
+      "pines": [
+        {
+          "id": "anodo",
+          "etiqueta": "ánodo + (larga)",
+          "corto": "LED ánodo",
+          "alias": [
+            "ánodo"
+          ],
+          "x": 220,
+          "y": 195,
+          "dir": "arriba"
+        },
+        {
+          "id": "catodo",
+          "etiqueta": "cátodo − (corta)",
+          "alias": [
+            "cátodo"
+          ],
+          "x": 220,
+          "y": 235,
+          "dir": "abajo",
+          "badge": "izq"
+        }
+      ]
+    },
+    {
+      "id": "resistencia",
+      "tipo": "resistencia",
+      "nombres": [
+        "Resistencia 220 Ω"
+      ],
+      "corto": "220 Ω",
+      "titulo": "220 Ω",
+      "x": 212,
+      "y": 305,
+      "w": 16,
+      "h": 52,
+      "pines": [
+        {
+          "id": "T1",
+          "alias": [
+            "Terminal 1"
+          ],
+          "x": 220,
+          "y": 290,
+          "dir": "arriba",
+          "badge": "izq"
+        },
+        {
+          "id": "T2",
+          "alias": [
+            "Terminal 2"
+          ],
+          "x": 220,
+          "y": 373,
+          "dir": "abajo",
+          "badge": "izq"
+        }
+      ]
+    },
+    {
+      "id": "parlante",
+      "tipo": "parlante",
+      "nombres": [
+        "Parlante ZX 8Ω 5W"
+      ],
+      "corto": "Parlante",
+      "titulo": "Parlante",
+      "sub": "8 Ω · 5 W",
+      "x": 30,
+      "y": 664,
+      "w": 44,
+      "h": 46,
+      "pines": [
+        {
+          "id": "T1",
+          "etiqueta": "1",
+          "alias": [
+            "Terminal 1"
+          ],
+          "x": 60,
+          "y": 726,
+          "dir": "abajo",
+          "badge": "no"
+        },
+        {
+          "id": "T2",
+          "etiqueta": "2",
+          "alias": [
+            "Terminal 2"
+          ],
+          "x": 40,
+          "y": 726,
+          "dir": "abajo",
+          "badge": "no"
+        }
+      ]
+    },
+    {
+      "id": "pam",
+      "tipo": "caja",
+      "nombres": [
+        "HW-104 (PAM8403)",
+        "HW-104",
+        "PAM8403"
+      ],
+      "corto": "PAM8403",
+      "titulo": "PAM8403",
+      "sub": "amplificador HW-104",
+      "pie": "entrada L G R · salida L+ L−",
+      "x": 86,
+      "y": 639,
+      "w": 134,
+      "h": 160,
+      "tituloY": 700,
+      "pines": [
+        {
+          "id": "5V+",
+          "x": 119.5,
+          "y": 639,
+          "dir": "arriba"
+        },
+        {
+          "id": "5V-",
+          "etiqueta": "5V−",
+          "x": 186,
+          "y": 639,
+          "dir": "arriba"
+        },
+        {
+          "id": "L",
+          "x": 220,
+          "y": 729,
+          "dir": "der"
+        },
+        {
+          "id": "G",
+          "x": 220,
+          "y": 752.5,
+          "dir": "der"
+        },
+        {
+          "id": "R",
+          "x": 220,
+          "y": 776,
+          "dir": "der"
+        },
+        {
+          "id": "L+",
+          "x": 86,
+          "y": 736,
+          "dir": "izq"
+        },
+        {
+          "id": "L-",
+          "etiqueta": "L−",
+          "x": 86,
+          "y": 772.5,
+          "dir": "izq"
+        }
+      ]
+    },
+    {
+      "id": "uda",
+      "tipo": "caja",
+      "nombres": [
+        "UDA1334A (WCMCU-1334)",
+        "UDA1334A"
+      ],
+      "corto": "UDA",
+      "titulo": "UDA1334A",
+      "sub": "DAC de audio (WCMCU-1334)",
+      "alerta": "MUTE y SCLK sin conectar",
+      "x": 320,
+      "y": 693,
+      "w": 280,
+      "h": 106,
+      "tituloY": 768,
+      "pines": [
+        {
+          "id": "WSEL",
+          "x": 342.5,
+          "y": 693,
+          "dir": "arriba"
+        },
+        {
+          "id": "BCLK",
+          "x": 379,
+          "y": 693,
+          "dir": "arriba"
+        },
+        {
+          "id": "VIN",
+          "x": 415,
+          "y": 693,
+          "dir": "arriba"
+        },
+        {
+          "id": "DIN",
+          "x": 451,
+          "y": 693,
+          "dir": "arriba"
+        },
+        {
+          "id": "SCLK",
+          "x": 487.5,
+          "y": 693,
+          "dir": "arriba",
+          "libre": true
+        },
+        {
+          "id": "GND",
+          "x": 524,
+          "y": 693,
+          "dir": "arriba"
+        },
+        {
+          "id": "MUTE",
+          "x": 559,
+          "y": 693,
+          "dir": "arriba",
+          "libre": true
+        },
+        {
+          "id": "L",
+          "x": 320,
+          "y": 729,
+          "dir": "izq"
+        },
+        {
+          "id": "GNDa",
+          "etiqueta": "GND",
+          "x": 320,
+          "y": 752.5,
+          "dir": "izq"
+        },
+        {
+          "id": "R",
+          "x": 320,
+          "y": 776,
+          "dir": "izq"
+        }
+      ]
+    },
+    {
+      "id": "inmp",
+      "tipo": "caja",
+      "nombres": [
+        "INMP441"
+      ],
+      "corto": "INMP441",
+      "titulo": "INMP441",
+      "sub": "micrófono I2S",
+      "x": 747,
+      "y": 693,
+      "w": 226,
+      "h": 106,
+      "tituloY": 768,
+      "pines": [
+        {
+          "id": "SCK",
+          "x": 770,
+          "y": 693,
+          "dir": "arriba"
+        },
+        {
+          "id": "WS",
+          "x": 807,
+          "y": 693,
+          "dir": "arriba"
+        },
+        {
+          "id": "SD",
+          "x": 844,
+          "y": 693,
+          "dir": "arriba"
+        },
+        {
+          "id": "L/R",
+          "x": 881,
+          "y": 693,
+          "dir": "arriba"
+        },
+        {
+          "id": "GND",
+          "x": 919,
+          "y": 693,
+          "dir": "arriba"
+        },
+        {
+          "id": "VDD",
+          "alias": [
+            "VDD"
+          ],
+          "x": 956,
+          "y": 693,
+          "dir": "arriba"
+        }
+      ]
+    }
+  ],
+  "decoracion": [
+    {
+      "tipo": "jack",
+      "x": 612,
+      "y": 757,
+      "texto": "jack 3,5 mm (queda libre)"
+    }
+  ],
+  "antes_de_energizar": [
+    {
+      "titulo": "Batería",
+      "texto": "Con el módulo encendido y sin carga, mide OUT+ y OUT− (V DC, rango 20) y gira R6 hasta 5,0 V. Apágalo antes de cablear.",
+      "cables": [
+        "B1",
+        "B2"
+      ]
+    },
+    {
+      "titulo": "USB + batería",
+      "texto": "No enchufes el USB al ESP32 con la batería encendida si no sabes si la placa tiene diodo de protección.",
+      "cables": [
+        "B3"
+      ]
+    },
+    {
+      "titulo": "UDA1334A",
+      "texto": "MUTE y SCLK sin conectar (MUTE en alto = silencio). El audio sale por L, GND y R al amplificador.",
+      "cables": [
+        "D6",
+        "D7",
+        "D8"
+      ]
+    },
+    {
+      "titulo": "Amplificador",
+      "texto": "L− va al parlante, nunca a GND. D8 (canal R) es opcional. Prueba primero con el volumen bajo.",
+      "cables": [
+        "D9",
+        "D10",
+        "D8"
+      ]
+    },
+    {
+      "titulo": "D21",
+      "texto": "El LED usa el mismo pin que el cable al autodiagnóstico (pantalla amarilla). Si usas los dos, mueve uno a otro pin.",
+      "cables": [
+        "B7"
+      ]
+    },
+    {
+      "titulo": "MicroSD",
+      "texto": "Tu lector es de 3,3 V (pin 3V3, cable A3) y no trae CD. Suelda los pines antes de cablear.",
+      "cables": [
+        "A3"
+      ]
+    },
+    {
+      "titulo": "Tierras",
+      "texto": "A9 une GND-A con GND-B y A11 une GND-B con GND-C (Protoboard B): sin esos dos cables no hay tierra común.",
+      "cables": [
+        "A9",
+        "A11"
+      ]
+    },
+    {
+      "titulo": "Botón",
+      "texto": "Usa la diagonal Terminal 1 L ↔ Terminal 2 R y configura D27 como INPUT_PULLUP.",
+      "cables": [
+        "B5",
+        "B6"
+      ]
+    },
+    {
+      "titulo": "PCM5102A",
+      "texto": "Mismos pines D26, D25 y D14. Su SCK va a GND, pero la col 4 de la Protoboard B ya está llena (B18 usa la fila d).",
+      "cables": [
+        "B11",
+        "B14",
+        "D2"
+      ]
+    }
+  ],
+  "diferencias": [
+    {
+      "cables": [
+        "D1",
+        "D2",
+        "D3",
+        "D4",
+        "D5"
+      ],
+      "texto": "El CSV pone «Directo» como red de D1-D5; la imagen los pinta por función (D1 y D2 morado I2S, D3-D5 verde señal). Se usa el color de la imagen: el CSV no define bus para esos cables."
+    },
+    {
+      "cables": [
+        "D7"
+      ],
+      "texto": "El CSV dice «Audio GND»; la imagen lo dibuja negro como tierra. Se pinta GND."
+    },
+    {
+      "cables": [
+        "B3"
+      ],
+      "texto": "El CSV dice «ESP32 5V (o VIN)»; la imagen rotula el pin VIN. Es el mismo pin del DevKit de 30 pines."
+    },
+    {
+      "cables": [],
+      "texto": "No existe B10: el CSV salta de B9 a B11 y la imagen lo dice («sin B10»). Coinciden."
+    },
+    {
+      "cables": [
+        "A12",
+        "B17",
+        "B18",
+        "D1",
+        "D2",
+        "D3",
+        "D4",
+        "D5",
+        "B5",
+        "B7"
+      ],
+      "texto": "La imagen no dibuja línea para estos 10 cables (el destino va escrito al lado). Aquí se dibujan punteados y se ven completos al resaltarlos."
+    },
+    {
+      "cables": [],
+      "texto": "La imagen ordena los pines de la MicroSD como CS, MOSI, MISO, CLK, GND, 3V3 y anota que el orden real del módulo es 3V3 CS MOSI CLK MISO GND. El CSV no fija orden: se respeta la imagen y su nota."
+    },
+    {
+      "cables": [
+        "B1",
+        "B3"
+      ],
+      "texto": "firmware/CONTEXTO.md (19-dic): hoy el 5 V del módulo está desconectado y la placa va solo por USB. El esquema muestra el armado completo del CSV."
+    }
+  ]
+}

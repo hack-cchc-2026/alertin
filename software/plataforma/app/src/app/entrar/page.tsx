@@ -29,6 +29,7 @@ export default async function Entrar({ searchParams }: { searchParams: Promise<{
           </p>
         )}
         {error ? <p className="error">No se pudo entrar. Vuelve a intentarlo.</p> : null}
+        <p className="pie-entrar">¿Primera vez? <a href="/onboarding">Crea tu cuenta y conecta tu WhatsApp</a>.</p>
         <p className="pie-entrar">Terreno no usa esta pantalla: entra con su tarjeta en el módulo o por WhatsApp.</p>
       </div>
     </main>

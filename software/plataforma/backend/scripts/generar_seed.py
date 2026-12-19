@@ -178,8 +178,12 @@ def main():
         w(f"insert into public.membresias (id, persona_id, obra_id, cargo, estado, partida, revocada_en) values "
           f"({q(m['id'])}, {q(m['persona_id'])}, {q(m['obra_id'])}, {q(cargo)}, {q(m['estado'])}, {q(m.get('partida'))}, {q(m.get('revocada_en'))});")
     w('')
-    w('-- Módulos de cintura')
-    for d in datos['dispositivos']:
+    w('-- Módulos de cintura. La demo puede correr en la obra CCHC (OBRA_DEMO=CCHC, software/agente): es la misma placa física que se mueve')
+    w('-- de obra, así que los módulos de la obra A existen también ahí. Por eso la llave de dispositivos es (obra_id, id) (0003_modulo.sql).')
+    dispositivos = list(datos['dispositivos'])
+    if any(o['id'] == 'CCHC' for o in datos['obras']):
+        dispositivos += [{**d, 'obra_id': 'CCHC'} for d in datos['dispositivos'] if d['obra_id'] == 'A']
+    for d in dispositivos:
         w(f"insert into public.dispositivos (id, obra_id, tipo, nombre, nivel_autonomia, estado) values "
           f"({q(d['id'])}, {q(d['obra_id'])}, 'modulo_cintura', {q(d['nombre'])}, {q(d['nivel_autonomia'])}, {q(d['estado'])});")
     w('')
@@ -205,14 +209,22 @@ insert into public.turnos (id, obra_id, tarjeta_uid, membresia_id, dispositivo_i
   ('00000000-0000-4000-a000-000000000001', 'A', '04C35A', 'M-A04', 'RAD-4', now() - interval '12 minutes', now() + interval '18 minutes'),
   ('00000000-0000-4000-a000-000000000002', 'A', '04A17F', 'M-A01', 'RAD-2', now() - interval '6 minutes',  now() + interval '24 minutes');
 
-insert into public.eventos_modulo (obra_id, dispositivo_id, tipo, payload, uid, membresia_id, cargo, permitido, creado_en) values
-  ('A', 'RAD-4', 'hola',    '{"tipo":"hola","modulo":"RAD-4","version":"0.1","bateria_mv":4010}', null, null, null, null, now() - interval '13 minutes'),
-  ('A', 'RAD-4', 'tarjeta', '{"tipo":"tarjeta","uid":"04C35A"}', '04C35A', 'M-A04', 'CAP', true, now() - interval '12 minutes'),
-  ('A', 'RAD-4', 'boton',   '{"tipo":"boton","boton":"consulta","estado":"apretado"}', null, 'M-A04', 'CAP', null, now() - interval '11 minutes'),
-  ('A', 'RAD-4', 'audio_fin','{"tipo":"audio_fin"}', null, 'M-A04', 'CAP', null, now() - interval '11 minutes'),
-  ('A', 'RAD-2', 'tarjeta', '{"tipo":"tarjeta","uid":"04A17F"}', '04A17F', 'M-A01', 'AO', true, now() - interval '6 minutes'),
-  ('A', 'RAD-2', 'boton',   '{"tipo":"boton","boton":"consulta","estado":"apretado"}', null, 'M-A01', 'AO', null, now() - interval '5 minutes'),
-  ('B', 'RAD-B1','tarjeta', '{"tipo":"tarjeta","uid":"04E521"}', '04E521', 'M-B02', 'CAP', true, now() - interval '4 minutes');
+-- Eventos del módulo (protocolo v1): solo hechos, UID enmascarado, sin batería (la placa no la mide). El estado va en estado_modulo.
+insert into public.eventos_modulo (obra_id, dispositivo_id, tipo, payload, uid, membresia_id, cargo, permitido, ocurrido_en, creado_en) values
+  ('A', 'RAD-4', 'hola',    '{"modulo":"RAD-4","version":"0.1.0"}', null, null, null, null, now() - interval '13 minutes', now() - interval '13 minutes'),
+  ('A', 'RAD-4', 'tarjeta', '{"modulo":"RAD-4"}', '****5A', 'M-A04', 'CAP', true, now() - interval '12 minutes', now() - interval '12 minutes'),
+  ('A', 'RAD-4', 'boton',   '{"modulo":"RAD-4","boton":"consulta","estado":"apretado"}', null, 'M-A04', 'CAP', null, now() - interval '11 minutes', now() - interval '11 minutes'),
+  ('A', 'RAD-4', 'audio_fin','{"modulo":"RAD-4","motivo":"soltó","duracion_ms":2400}', null, 'M-A04', 'CAP', null, now() - interval '11 minutes', now() - interval '11 minutes'),
+  ('A', 'RAD-2', 'tarjeta', '{"modulo":"RAD-2"}', '****7F', 'M-A01', 'AO', true, now() - interval '6 minutes', now() - interval '6 minutes'),
+  ('A', 'RAD-2', 'boton',   '{"modulo":"RAD-2","boton":"consulta","estado":"apretado"}', null, 'M-A01', 'AO', null, now() - interval '5 minutes', now() - interval '5 minutes'),
+  ('B', 'RAD-B1','tarjeta', '{"modulo":"RAD-B1"}', '****21', 'M-B02', 'CAP', true, now() - interval '4 minutes', now() - interval '4 minutes');
+
+-- La pizarra: una fila por módulo. «Conectado» se calcula con visto_en (ver desde cuándo llegó la última señal).
+insert into public.estado_modulo (obra_id, dispositivo_id, maquina, version, heap, uptime_s, wifi_rssi, bateria_mv, latencia_tarjeta_ms, capturas, fallas, visto_en, ocurrido_en) values
+  ('A', 'RAD-2',  'con tarjeta', '0.1.0', 181000, 420, null, null,  640, 1, '{}'::jsonb, now(), now()),
+  ('A', 'RAD-4',  'reposo',      '0.1.0', 182500, 840, null, null, 1250, 2,
+     jsonb_build_object('enlace', jsonb_build_object('detalle', 'el PC no respondió en 8 s', 'en', now() - interval '9 minutes')), now(), now()),
+  ('B', 'RAD-B1', 'reposo',      '0.1.0', 180200, 300, null, null,  720, 0, '{}'::jsonb, now(), now());
 
 insert into public.consultas (id, obra_id, membresia_id, turno_id, canal, boton, texto, respuesta, cargo, tipo_dato, clase, herramienta, permitido, decision, fuente, version_politica, modelo, tokens_entrada, tokens_salida, costo_usd, latencia_ms, creado_en) values
   ('00000000-0000-4000-b000-000000000001', 'A', 'M-A04', '00000000-0000-4000-a000-000000000001', 'radio', 'consulta',

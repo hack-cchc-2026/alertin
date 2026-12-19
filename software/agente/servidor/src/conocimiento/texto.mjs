@@ -10,3 +10,9 @@ export function sinDatosPersonales(t) {
     .replace(/\+?56\s?9\s?(?!5555)\d{4}\s?\d{4}/g, '[teléfono omitido]')
     .replace(/[\w.+-]+@(?![\w-]+\.example\b)[\w-]+(\.[\w-]+)+/g, '[correo omitido]');
 }
+
+/**
+ * Fragmento con datos de asistencia (quién vino, a qué hora marcó): NUNCA entra al índice ni al modelo de la conversación
+ * libre. La asistencia solo sale por la pasarela (fila 20), de a una persona. Incluye «persona + hora de llegada».
+ */
+export const CON_ASISTENCIA = /\b(asistencia|control de acceso|marc[oó] entrada|registra entrada|dotaci[oó]n)\b|\b(lleg[oó]|entr[oó]|vino|marc[oó])\b[^\n]{0,60}\b\d{1,2}:\d{2}\b|\b\d{1,2}:\d{2}\b[^\n]{0,40}\b(control de acceso|entrada)\b/i;

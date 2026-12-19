@@ -1,8 +1,11 @@
-// Eventos del módulo (firmware/PROTOCOLO.md v0) que llegan por el puente del PC (USB serie → HTTP).
+// Eventos del módulo (firmware/PROTOCOLO.md v1, traducidos por el puente del PC) o del módulo directo por wifi con su token.
 // Devuelve los mensajes PC → ESP32 que el puente debe escribir en la serie (una línea JSON cada uno).
 import { resolverTarjeta } from './pasarela.mjs';
 import { responder } from './agente.mjs';
 import { log } from './bitacora.mjs';
+import { leerSeguro, escribirSeguro, almacen } from './almacen.mjs';
+import { registrarMuestra, registrarError } from './firmware/telemetria.mjs';
+import { ID_MODULO } from './firmware/modulos.mjs';
 
 const TURNO_MS = 30 * 60 * 1000; // 30 min sin uso (personas.json, turnos_ejemplo)
 const turnos = new Map();         // modulo → { ctx, abierto, ultimo }
@@ -20,11 +23,26 @@ export const estadoModulos = () => ({
  */
 export async function transcribir(_audioPcm) { return null; }
 
-function turnoVigente(modulo) {
-  const t = turnos.get(modulo);
+// El turno también queda en el almacén (archivo en el PC, Blob privado en la nube) para que el módulo que habla directo por
+// wifi lo encuentre aunque la tarjeta y el audio caigan en instancias distintas. Se guarda SOLO el UID (ficticio, del alias)
+// y las horas; el cargo se vuelve a resolver con la pasarela (si la tarjeta se revocó, el turno muere).
+const claveTurno = (m) => (ID_MODULO.test(m) ? `modulo/turnos/${m.toLowerCase()}.json` : null);
+
+export async function turnoVigente(modulo) {
+  let t = turnos.get(modulo);
+  const k = claveTurno(modulo);
+  if (!t && k) {
+    const g = await leerSeguro(k);
+    if (g?.uid) {
+      const r = resolverTarjeta(g.uid);
+      if (r.ok) { t = { ctx: r.ctx, uid: g.uid, abierto: g.abierto, ultimo: g.ultimo }; turnos.set(modulo, t); }
+      else { await almacen.borrar(k).catch(() => {}); return null; }
+    }
+  }
   if (!t) return null;
-  if (Date.now() - t.ultimo > TURNO_MS) { turnos.delete(modulo); log('info', `Turno de ${modulo} vencido por inactividad`); return null; }
+  if (Date.now() - t.ultimo > TURNO_MS) { turnos.delete(modulo); if (k) await almacen.borrar(k).catch(() => {}); log('info', `Turno de ${modulo} vencido por inactividad`); return null; }
   t.ultimo = Date.now();
+  if (k) await escribirSeguro(k, { uid: t.uid, abierto: t.abierto, ultimo: t.ultimo }, { ttlDias: 1 });
   return t;
 }
 
@@ -36,19 +54,25 @@ export async function eventoModulo(ev = {}) {
     case 'hola':
     case 'estado':
       modulos.set(modulo, { ...ev, visto: new Date().toISOString() });
+      // Telemetría para /firmware (HOLA y ESTADO del protocolo v1, traducidos por el puente).
+      if (ID_MODULO.test(modulo)) await registrarMuestra(modulo, ev, { fuente: ev.fuente === 'wifi' ? 'wifi' : 'puente' }).catch(() => null);
       if (ev.tipo === 'hola') log('info', `Módulo ${modulo} conectado (v${ev.version || '?'}, batería ${ev.bateria_mv || '?'} mV)`, { modulo });
       return { mensajes: ev.tipo === 'hola' ? [{ tipo: 'led', color: 'azul', modo: 'parpadeo' }] : [] };
     case 'error':
       log('error', `Módulo ${modulo}: falla en ${ev.pieza}: ${ev.detalle || ''}`, { modulo });
+      if (ID_MODULO.test(modulo)) await registrarError(modulo, ev).catch(() => null);
       return { mensajes: [] };
     case 'tarjeta': {
       const r = resolverTarjeta(ev.uid);
       if (!r.ok) {
         turnos.delete(modulo);
+        if (claveTurno(modulo)) await almacen.borrar(claveTurno(modulo)).catch(() => {});
         log('aviso', `Tarjeta ${ev.uid || '(vacía)'} rechazada: ${r.motivo}`, { modulo, turno: false });
         return { mensajes: [{ tipo: 'rol', cargo: null, nombre: null, permitido: false }, { tipo: 'led', color: 'naranjo', modo: 'parpadeo' }], voz: r.texto };
       }
-      turnos.set(modulo, { ctx: r.ctx, abierto: Date.now(), ultimo: Date.now() });
+      const ahora = Date.now();
+      turnos.set(modulo, { ctx: r.ctx, uid: r.ctx.uid, abierto: ahora, ultimo: ahora });
+      if (claveTurno(modulo)) await escribirSeguro(claveTurno(modulo), { uid: r.ctx.uid, abierto: ahora, ultimo: ahora }, { ttlDias: 1 });
       log('ok', `🪪 ${r.ctx.nombre} · ${r.ctx.cargo_nombre} · ${r.ctx.obra_nombre} (módulo ${modulo})`, { modulo, cargo: r.ctx.cargo, cargo_nombre: r.ctx.cargo_nombre, obra: r.ctx.obra_nombre, persona: r.ctx.nombre, turno: true });
       return { mensajes: [{ tipo: 'rol', cargo: r.ctx.cargo_nombre, nombre: r.ctx.nombre, permitido: true }, { tipo: 'led', color: 'azul', modo: 'fijo' }], ctx: { nombre: r.ctx.nombre, cargo: r.ctx.cargo_nombre, obra: r.ctx.obra_nombre } };
     }
@@ -62,7 +86,7 @@ export async function eventoModulo(ev = {}) {
     }
     case 'consulta': {
       const texto = String(ev.texto || '').slice(0, 500).trim();
-      const t = turnoVigente(modulo);
+      const t = await turnoVigente(modulo);
       if (!t) return { mensajes: [{ tipo: 'rol', cargo: null, nombre: null, permitido: false }], voz: 'Pasa tu tarjeta primero.' };
       if (!texto) return { mensajes: [{ tipo: 'acuse' }], voz: 'No te escuché. Repite corto.' };
       log('info', `🎙️ ${t.ctx.cargo_nombre} (${ev.boton || 'consulta'}): «${texto}»`, { modulo });

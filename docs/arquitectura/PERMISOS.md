@@ -98,6 +98,9 @@ Notas de la tabla:
 - ¹ PRY tiene «—» en seguridad en la matriz de Martín (no está en terreno). Choca con «C0 siempre pasa». Propuesta: un
   proyectista con turno abierto en la obra recibe C0. Ver [`../contexto/PREGUNTAS-ABIERTAS.md`](../contexto/PREGUNTAS-ABIERTAS.md).
 - ² PR ve la restricción médica necesaria para gestionar un accidente, no el diagnóstico (ORGANIGRAMA §4, celdas que pueden sorprender).
+- Fila 20 en la demo (consejo, 19-dic): el agente solo deja consultar la asistencia a AO, JT y PR, una persona por
+  consulta, con datos ficticios de la plataforma de Alertín y el dato por WhatsApp (nunca por radio). OT, CAP y MAE
+  quedan fuera hasta definir el alcance por frente y cuadrilla (`servidor/politica/permisos-v1.json`).
 - MAE cubre maestro, jefe de cuadrilla y ayudante (la matriz no los separa). Practicante: no está en la matriz; ver §6.
 
 ### 2.1 Qué aprueba cada cargo (propuestas, no datos)

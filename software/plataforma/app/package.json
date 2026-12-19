@@ -9,7 +9,8 @@
     "prebuild": "node scripts/copiar-conectores.mjs",
     "build": "next build",
     "start": "next start",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "node --test \"src/lib/*.test.ts\""
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

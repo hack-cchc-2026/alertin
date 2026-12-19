@@ -2,7 +2,7 @@ import 'server-only';
 import { supabaseConfigurado } from './supabase/config';
 import { supabaseServidor } from './supabase/server';
 import * as ej from './ejemplo';
-import type { Accion, AlertaCanal, Consulta, EventoModulo, Obra, Persona, Propuesta } from './tipos';
+import type { Accion, AlertaCanal, Consulta, EstadoModulo, EventoModulo, Obra, Persona, Propuesta } from './tipos';
 
 // Toda lectura pasa por aquí. Con Supabase: sesión del usuario + RLS. Sin Supabase: datos de ejemplo rotulados.
 
@@ -13,7 +13,10 @@ export type Contexto =
   | { modo: 'real'; obras: Obra[]; obra: Obra; correo: string | null };
 
 export async function contexto(obraPedida?: string): Promise<Contexto> {
-  if (!supabaseConfigurado) return { modo: 'ejemplo', obras: ej.obrasEjemplo, obra: ej.obrasEjemplo[0], correo: null };
+  if (!supabaseConfigurado) {
+    const obra = ej.obrasEjemplo.find((o) => o.id === obraPedida) ?? ej.obrasEjemplo[0];
+    return { modo: 'ejemplo', obras: ej.obrasEjemplo, obra, correo: null };
+  }
   const sb = await supabaseServidor();
   const { data: u } = await sb.auth.getUser();
   if (!u.user) return { modo: 'sin_sesion' };
@@ -23,28 +26,41 @@ export async function contexto(obraPedida?: string): Promise<Contexto> {
   return { modo: 'real', obras: obras as Obra[], obra: obra as Obra, correo: u.user.email ?? null };
 }
 
-export async function datosMonitor(obraId: string, modo: 'ejemplo' | 'real') {
+// Lo que necesitan las dos vistas del módulo (/ y /franja): los hechos, la pizarra por módulo y la última tarjeta.
+// `ahora` es la hora de ESTE servidor: la pantalla la usa para calcular «sin señal» sin fiarse del reloj del navegador.
+export async function datosModulo(obraId: string, modo: 'ejemplo' | 'real') {
+  const ahora = Date.now();
   if (modo === 'ejemplo') {
-    return {
-      eventos: ej.eventosEjemplo(),
-      consultas: ej.consultasEjemplo(),
-      alertas: ej.alertasEjemplo(),
-      personas: ej.personasEjemplo,
-    };
+    return { eventos: ej.eventosEjemplo(), estados: ej.estadosEjemplo(), ultimaTarjeta: null as EventoModulo | null, personas: ej.personasEjemplo, ahora };
   }
   const sb = await supabaseServidor();
-  const [eventos, consultas, alertas, personas] = await Promise.all([
+  const [eventos, estados, tarjeta, personas] = await Promise.all([
     sb.from('eventos_modulo').select('*').eq('obra_id', obraId).order('creado_en', { ascending: false }).limit(40),
-    sb.from('consultas').select('*').eq('obra_id', obraId).order('creado_en', { ascending: false }).limit(20),
-    sb.from('alertas_canal').select('*').eq('obra_id', obraId).order('creado_en', { ascending: false }).limit(10),
+    sb.from('estado_modulo').select('*').eq('obra_id', obraId).order('dispositivo_id'),
+    // La última tarjeta se pide aparte: 40 hechos sin tarjeta no deben borrar al «último cargo» de la pantalla.
+    sb.from('eventos_modulo').select('*').eq('obra_id', obraId).eq('tipo', 'tarjeta').order('creado_en', { ascending: false }).limit(1),
     personasDeObra(obraId),
   ]);
   return {
     eventos: (eventos.data ?? []) as EventoModulo[],
-    consultas: (consultas.data ?? []) as Consulta[],
-    alertas: (alertas.data ?? []) as AlertaCanal[],
+    estados: (estados.data ?? []) as EstadoModulo[],
+    ultimaTarjeta: ((tarjeta.data ?? [])[0] ?? null) as EventoModulo | null,
     personas,
+    ahora,
   };
+}
+
+export async function datosMonitor(obraId: string, modo: 'ejemplo' | 'real') {
+  const modulo = await datosModulo(obraId, modo);
+  if (modo === 'ejemplo') {
+    return { ...modulo, consultas: ej.consultasEjemplo(), alertas: ej.alertasEjemplo() };
+  }
+  const sb = await supabaseServidor();
+  const [consultas, alertas] = await Promise.all([
+    sb.from('consultas').select('*').eq('obra_id', obraId).order('creado_en', { ascending: false }).limit(20),
+    sb.from('alertas_canal').select('*').eq('obra_id', obraId).order('creado_en', { ascending: false }).limit(10),
+  ]);
+  return { ...modulo, consultas: (consultas.data ?? []) as Consulta[], alertas: (alertas.data ?? []) as AlertaCanal[] };
 }
 
 export async function personasDeObra(obraId: string): Promise<Persona[]> {

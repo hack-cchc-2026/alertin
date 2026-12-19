@@ -1,0 +1,177 @@
+// Rutas del módulo directo por wifi y de la interfaz de firmware (/firmware). Contrato: docs/arquitectura/FIRMWARE-SERVIDOR.md.
+//
+// Módulo (token propio en `Authorization: Bearer`, lista MODULOS_TOKENS; el panel también puede, para probar):
+//   POST /modulo/telemetria          JSON ≤ 4 KB, máx. 1 por segundo por módulo
+//   POST /modulo/evento              lo mismo que el puente (tarjeta, boton, hola, estado, error, consulta), módulo = el del token
+//   POST /modulo/audio               WAV o PCM 16 kHz ≤ 15 s; JSON con audio_url, o el WAV directo con `Accept: audio/wav`
+//   GET  /modulo/audio/<id>.wav|.pcm un solo uso, vence en 2 min
+//   GET  /modulo/ping                eco para medir ida y vuelta
+// Panel (loopback o DEMO_TOKEN, igual que /demo):
+//   GET  /firmware · GET /firmware/api/estado · POST /firmware/api/frecuencia · POST /firmware/api/tts · GET /firmware/api/ping
+//   GET  /firmware/api/audio/<id>.wav (audios de laboratorio, ver lab.mjs)
+import fs from 'node:fs';
+import path from 'node:path';
+import { log } from '../bitacora.mjs';
+import { eventoModulo } from '../modulo.mjs';
+import { moduloDeToken, traeBearer, dentroDeFrecuencia, leerCuerpo, modulosPermitidos, ID_MODULO, tarjetaAsignada } from './modulos.mjs';
+import { estadoCuota } from '../cuota-elevenlabs.mjs';
+import { registrarMuestra, resumen, estadoVersion, listarVersiones, UMBRAL_SIN_SENAL_MS, fijarIntervalo, intervaloDe } from './telemetria.mjs';
+import { leerLab, labActivo, LAB_MS } from './lab.mjs';
+import { EN_NUBE } from '../config.mjs';
+import { consultaPorVoz, tomarAudioUnUso, hablar, tono, pcmAWav, MAX_BYTES_AUDIO, ID_AUDIO } from './audio.mjs';
+import { cfg } from '../config.mjs';
+import { rutaEsquema } from './esquema/rutas.mjs';
+
+const PAGINA = path.join(import.meta.dirname, 'pagina.html');
+const FUENTES = path.join(import.meta.dirname, '..', '..', 'fuentes');
+const MAX_TELEMETRIA = 4096;
+const tarjetasVistas = new Map(); // modulo → Map(uid → ms)
+const json = (res, status, obj, extra = {}) => { res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...extra }); res.end(JSON.stringify(obj)); };
+const wav = (res, buf, extra = {}) => { res.writeHead(200, { 'Content-Type': 'audio/wav', 'Content-Length': buf.length, 'Cache-Control': 'no-store', ...extra }); res.end(buf); };
+const base = (req) => cfg.urlPublica || `http://${String(req.headers.host || 'localhost').replace(/[^a-zA-Z0-9.:[\]-]/g, '')}`;
+
+/**
+ * Quién habla: el módulo del token, o el panel (local / DEMO_TOKEN) actuando por un módulo (cabecera x-alertin-modulo).
+ * → { modulo, panel } | { status, error }
+ */
+function quien(req, esLocal) {
+  const m = moduloDeToken(req);
+  if (m) return { modulo: m, panel: false };
+  if (traeBearer(req)) return { status: 401, error: 'token de módulo inválido' };
+  if (esLocal(req)) {
+    const pedido = String(req.headers['x-alertin-modulo'] || 'PANEL').toUpperCase();
+    if (!ID_MODULO.test(pedido)) return { status: 400, error: 'x-alertin-modulo inválido' };
+    return { modulo: pedido, panel: true };
+  }
+  return { status: 401, error: 'falta Authorization: Bearer <token del módulo>' };
+}
+
+/** ¿Es una ruta de este archivo? Devuelve true si la atendió. */
+export async function rutaFirmware(req, res, url, { esLocal, leerJson }) {
+  const p = url.pathname, metodo = req.method;
+  // Fuente Montserrat (OFL) para la página: pública, como cualquier fuente web.
+  if (metodo === 'GET' && /^\/firmware\/fuentes\/Montserrat-(Regular|Bold)\.ttf$/.test(p)) {
+    res.writeHead(200, { 'Content-Type': 'font/ttf', 'Cache-Control': 'public, max-age=86400' });
+    fs.createReadStream(path.join(FUENTES, path.basename(p))).pipe(res);
+    return true;
+  }
+  if (p.startsWith('/modulo/') && p !== '/modulo/evento') return rutaModulo(req, res, url, esLocal);
+  if (p === '/modulo/evento' && traeBearer(req)) {
+    // El módulo directo por wifi usa el MISMO contrato que el puente; el módulo es el del token, no el del cuerpo.
+    const q = quien(req, () => false);
+    if (q.status) return json(res, q.status, { error: q.error }), true;
+    const ev = await leerJson(req);
+    // Topes por módulo (S3-1): 120 eventos/min, 10 consultas/min y 3 tarjetas DISTINTAS por minuto (probar UIDs al azar).
+    const lim = (clave, op) => { const f = dentroDeFrecuencia(clave, op); if (!f.ok) json(res, 429, { error: 'demasiados eventos seguidos', reintentar_ms: f.reintentar_ms }, { 'Retry-After': String(Math.ceil(f.reintentar_ms / 1000)) }); return f.ok; };
+    if (!lim(`ev:${q.modulo}`, { ventanaMs: 60_000, max: 120 })) return true;
+    if (ev?.tipo === 'consulta' && !lim(`consulta:${q.modulo}`, { ventanaMs: 60_000, max: 10 })) return true;
+    if (ev?.tipo === 'tarjeta') {
+      const uid = String(ev.uid || '').toUpperCase().slice(0, 20);
+      const vistas = tarjetasVistas.get(q.modulo) || new Map();
+      for (const [u, t] of vistas) if (Date.now() - t > 60_000) vistas.delete(u);
+      if (!vistas.has(uid) && vistas.size >= 3) return json(res, 429, { error: 'demasiadas tarjetas distintas en un minuto', reintentar_ms: 60_000 }, { 'Retry-After': '60' }), true;
+      vistas.set(uid, Date.now()); tarjetasVistas.set(q.modulo, vistas);
+      // Solo tarjetas asignadas a este módulo (S3-3). Rechazo con el mismo formato que una tarjeta revocada.
+      if (!tarjetaAsignada(q.modulo, uid)) {
+        log('aviso', `Módulo ${q.modulo}: tarjeta no asignada a este módulo, rechazada`, { servicio: 'firmware', modulo: q.modulo });
+        await eventoModulo({ modulo: q.modulo, tipo: 'tarjeta', uid: '' }); // cierra cualquier turno abierto
+        return json(res, 200, { mensajes: [{ tipo: 'rol', cargo: null, nombre: null, permitido: false }, { tipo: 'led', color: 'naranjo', modo: 'parpadeo' }], voz: 'Esta tarjeta no está asignada a este módulo.' }), true;
+      }
+    }
+    const r = await eventoModulo({ ...ev, modulo: q.modulo, fuente: 'wifi' });
+    json(res, r.error ? 400 : 200, r);
+    return true;
+  }
+  if (p === '/firmware' || p.startsWith('/firmware/')) {
+    if (!esLocal(req)) return json(res, 403, { error: 'solo desde el PC de la demo (o con DEMO_TOKEN)' }), true;
+    if (metodo === 'GET' && (p === '/firmware' || p === '/firmware/')) {
+      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'Content-Security-Policy': "default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' blob: data:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'" });
+      res.end(fs.readFileSync(PAGINA));
+      return true;
+    }
+    if (metodo === 'GET' && p === '/firmware/api/estado') return json(res, 200, { ...(await resumen()), cuota: await estadoCuota(), laboratorio: { local: !EN_NUBE, audio_entrada: labActivo(), vence_min: LAB_MS / 60000 }, permitidos: modulosPermitidos(), voz: cfg.modo('voz'), stt: cfg.modo('stt'), base: base(req) }), true;
+    if (metodo === 'GET' && p === '/firmware/api/ping') return json(res, 200, { ok: true, servidor_ms: Date.now() }), true;
+    if (metodo === 'POST' && p === '/firmware/api/frecuencia') {
+      const { modulo, intervalo_s } = await leerJson(req);
+      const ok = await fijarIntervalo(String(modulo || '').toUpperCase(), Number(intervalo_s));
+      return json(res, ok ? 200 : 400, ok ? { ok: true } : { error: 'intervalo_s debe ser 1, 2 o 5' }), true;
+    }
+    const lab = p.match(/^\/firmware\/api\/audio\/([0-9a-f]{24})\.wav$/);
+    if (metodo === 'GET' && lab) { const b = leerLab(lab[1]); return b ? wav(res, b) : json(res, 404, { error: 'audio de prueba vencido (15 min) o no retenido' }), true; }
+    if (metodo === 'POST' && p === '/firmware/api/tts') {
+      // Probar la voz: el MISMO WAV (PCM 16 kHz) que recibiría la ESP. Sin ElevenLabs: un tono, marcado como simulado.
+      const { texto } = await leerJson(req);
+      const t = String(texto || '').trim().slice(0, 200);
+      if (!t) return json(res, 400, { error: 'falta texto' }), true;
+      const v = await hablar(t, { cache: true });
+      if (v.ok) return wav(res, v.wav, { 'X-Alertin-Ms-Tts': String(v.ms), 'X-Alertin-Cache': v.cache ? '1' : '0' }), true;
+      if (v.simulado) return wav(res, pcmAWav(tono(500)), { 'X-Alertin-Simulado': '1' }), true;
+      if (v.cuota) return json(res, 429, { error: v.motivo }), true;
+      return json(res, 502, { error: v.motivo }), true;
+    }
+    if (p === '/firmware/esquema' || p.startsWith('/firmware/esquema/')) { if (rutaEsquema(req, res, p)) return true; } // Esquema del módulo: esquema/rutas.mjs
+    return json(res, 404, { error: 'ruta desconocida' }), true;
+  }
+  return false;
+}
+
+async function rutaModulo(req, res, url, esLocal) {
+  const p = url.pathname, metodo = req.method;
+  const q = quien(req, esLocal);
+  if (q.status) return json(res, q.status, { error: q.error }), true;
+  const { modulo } = q;
+
+  if (metodo === 'GET' && p === '/modulo/ping') return json(res, 200, { ok: true, modulo, servidor_ms: Date.now(), eco: url.searchParams.get('eco')?.slice(0, 20) || null }), true;
+
+  if (metodo === 'POST' && p === '/modulo/telemetria') {
+    const f = dentroDeFrecuencia(`tel:${modulo}`, { minMs: 1000, ventanaMs: 60_000, max: 90 });
+    if (!f.ok) return json(res, 429, { error: 'demasiado seguido: máximo 1 por segundo', reintentar_ms: f.reintentar_ms }, { 'Retry-After': String(Math.ceil(f.reintentar_ms / 1000)) }), true;
+    let cuerpo;
+    try { const b = await leerCuerpo(req, MAX_TELEMETRIA); cuerpo = JSON.parse(b.toString('utf8') || '{}'); }
+    catch (e) { return json(res, e.status || 400, { error: e.status ? e.message : 'JSON inválido' }), true; }
+    if (!cuerpo || typeof cuerpo !== 'object' || Array.isArray(cuerpo)) return json(res, 400, { error: 'se espera un objeto JSON' }), true;
+    // El panel puede «simular módulo» (solo en local): sus datos quedan rotulados como simulados y no registran versiones.
+    if (q.panel && EN_NUBE) return json(res, 403, { error: 'simular módulo solo en local' }), true;
+    const { registro, desconexion_ms } = await registrarMuestra(modulo, cuerpo, { fuente: q.panel ? 'simulado' : 'wifi' });
+    const ultima = (await listarVersiones())[0]?.version || null;
+    return json(res, 200, {
+      ok: true, modulo, servidor_ms: Date.now(), eco_seq: Number.isInteger(cuerpo.seq) ? cuerpo.seq : null,
+      intervalo_s: await intervaloDe(modulo), umbral_sin_senal_s: UMBRAL_SIN_SENAL_MS / 1000,
+      version_registrada: ultima, estado_version: estadoVersion(registro.version, ultima),
+      ...(desconexion_ms ? { desconexion_registrada_s: Math.round(desconexion_ms / 1000) } : {}),
+    }), true;
+  }
+
+  if (metodo === 'POST' && p === '/modulo/audio') {
+    const f = dentroDeFrecuencia(`audio:${modulo}`, { minMs: q.panel ? 0 : 1500, ventanaMs: 600_000, max: q.panel ? 60 : 40 });
+    if (!f.ok) return json(res, 429, { error: 'demasiadas consultas seguidas', reintentar_ms: f.reintentar_ms }, { 'Retry-After': String(Math.ceil(f.reintentar_ms / 1000)) }), true;
+    let buf;
+    try { buf = await leerCuerpo(req, MAX_BYTES_AUDIO); }
+    catch (e) { return json(res, e.status || 400, { error: e.status === 413 ? `audio demasiado grande: el tope es 15 s de PCM 16 kHz (${MAX_BYTES_AUDIO} bytes)` : e.message }), true; }
+    // texto_prueba: solo el panel, y solo si la voz a texto está simulada (para ensayar sin créditos).
+    const textoPrueba = q.panel ? url.searchParams.get('texto_prueba') : null;
+    const directo = /audio\/wav/i.test(String(req.headers.accept || ''));
+    const r = await consultaPorVoz(modulo, buf, String(req.headers['content-type'] || ''), { textoPrueba, base: base(req), panel: q.panel, directo });
+    if (r.status === 200 && r.wav && directo) {
+      // La ESP prefirió el audio directo: el resto va en cabeceras (texto codificado como URI).
+      const enc = (s) => encodeURIComponent(String(s ?? '')).slice(0, 1500);
+      return wav(res, r.wav, {
+        'X-Alertin-Texto-Oido': enc(r.cuerpo.texto_oido), 'X-Alertin-Texto-Respuesta': enc(r.cuerpo.texto_respuesta),
+        'X-Alertin-Ms-Stt': String(r.cuerpo.ms_stt), 'X-Alertin-Ms-Agente': String(r.cuerpo.ms_agente), 'X-Alertin-Ms-Tts': String(r.cuerpo.ms_tts), 'X-Alertin-Ms-Total': String(r.cuerpo.ms_total),
+        'X-Alertin-Respaldo': r.cuerpo.respaldo ? '1' : '0',
+      }), true;
+    }
+    return json(res, r.status, r.cuerpo), true;
+  }
+
+  const m = p.match(/^\/modulo\/audio\/([0-9a-f]{32})\.(wav|pcm)$/);
+  if (metodo === 'GET' && m && ID_AUDIO.test(m[1])) {
+    const buf = await tomarAudioUnUso(m[1], q.panel ? null : modulo);
+    if (!buf) return json(res, 404, { error: 'no existe, ya se usó o venció (2 min)' }), true;
+    if (m[2] === 'pcm') { res.writeHead(200, { 'Content-Type': 'audio/L16;rate=16000;channels=1', 'Content-Length': buf.length - 44, 'Cache-Control': 'no-store' }); res.end(buf.subarray(44)); return true; }
+    return wav(res, buf), true;
+  }
+  log('aviso', `Módulo ${modulo}: ${metodo} ${p} no existe`, { servicio: 'firmware' });
+  return json(res, 404, { error: 'ruta desconocida' }), true;
+}
+export const _olvidarTarjetasVistas = () => tarjetasVistas.clear();

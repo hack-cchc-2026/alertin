@@ -1,0 +1,668 @@
+<!doctype html>
+<html lang="es" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Alertín · Esquema del módulo</title>
+<style>
+/* Esquema del módulo de cintura. Sistema «vidrio» de /firmware (oscuro, acento #F26B1D) con el lienzo del esquema
+   sobre papel técnico claro, para que los colores de cada red se lean igual que en la imagen del equipo. */
+@font-face{font-family:Montserrat;src:url(/firmware/fuentes/Montserrat-Regular.ttf) format("truetype");font-weight:400 600;font-display:swap}
+@font-face{font-family:Montserrat;src:url(/firmware/fuentes/Montserrat-Bold.ttf) format("truetype");font-weight:700;font-display:swap}
+:root{
+ --gut:14px;--gap:14px;--r-xl:26px;--r-lg:20px;--r-md:14px;--r-sm:11px;--pill:999px;
+ --blur:blur(28px) saturate(170%);--ease:cubic-bezier(.2,.7,.2,1);
+ --font:Montserrat,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+ --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+ --brand:#F26B1D;--brand-on:#140b02;--brand-ink:#FF8A4C;
+ color-scheme:dark;--bg:#0c0a08;
+ --panel:rgba(255,255,255,.055);--panel-2:rgba(255,255,255,.09);--row:rgba(255,255,255,.04);--row-h:rgba(255,255,255,.08);
+ --field:rgba(0,0,0,.28);--line:rgba(255,255,255,.09);--line-2:rgba(255,255,255,.17);
+ --hl:inset 0 1px 0 rgba(255,255,255,.10),inset 0 0 0 1px rgba(255,255,255,.04);--shadow:0 24px 60px rgba(0,0,0,.45);
+ --ink:#fff;--ink-2:rgba(255,255,255,.78);--ink-3:rgba(255,255,255,.6);
+ --pos:#5fd68e;--pos-bg:rgba(95,214,142,.12);--warn:#ffc266;--warn-bg:rgba(255,194,102,.12);--neg:#ff7a66;
+ --luz-a:rgba(242,107,29,.22);--luz-b:rgba(255,150,60,.12);
+ --papel:#fbfaf6;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:14px/1.5 var(--font);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body::before,body::after{content:"";position:fixed;z-index:0;border-radius:50%;filter:blur(90px);pointer-events:none}
+body::before{width:62vw;height:62vw;left:-14vw;top:-22vw;background:radial-gradient(circle,var(--luz-a),transparent 66%);animation:deriva 26s var(--ease) infinite alternate}
+body::after{width:50vw;height:50vw;right:-12vw;bottom:-18vw;background:radial-gradient(circle,var(--luz-b),transparent 66%);animation:deriva 32s var(--ease) infinite alternate-reverse}
+@keyframes deriva{to{transform:translate(6vw,5vh) scale(1.08)}}
+@media (prefers-reduced-motion:reduce){body::before,body::after{animation:none}}
+.vidrio{background:var(--panel);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);border:1px solid var(--line);box-shadow:var(--hl),var(--shadow)}
+.envoltura{position:relative;z-index:1;max-width:1560px;margin:0 auto;padding:var(--gut);display:flex;flex-direction:column;gap:var(--gap)}
+a{color:var(--brand-ink)}
+code,.mono{font-family:var(--mono)}
+/* barra superior */
+.barra{display:flex;align-items:center;gap:14px;border-radius:var(--pill);padding:8px 10px 8px 14px}
+.marca{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)}
+.marca .punto{width:30px;height:30px;border-radius:10px;background:var(--brand);display:grid;place-items:center;color:var(--brand-on);font-weight:700}
+.marca b{font-size:15px}.marca small{display:block;color:var(--ink-3);font-size:11px;margin-top:-3px}
+.barra nav{margin-left:auto;display:flex;gap:4px;flex-wrap:wrap}
+.barra nav a{color:var(--ink-2);text-decoration:none;font-weight:600;font-size:13px;padding:7px 12px;border-radius:var(--pill)}
+.barra nav a:hover{background:var(--row-h);color:var(--ink)}
+.barra nav a.on{background:var(--panel-2);color:var(--ink);box-shadow:var(--hl)}
+/* portada */
+.portada{border-radius:var(--r-xl);padding:28px 30px;display:grid;grid-template-columns:1.4fr 1fr;gap:24px;align-items:end}
+.etiqueta{display:inline-flex;align-items:center;gap:8px;font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--brand-ink)}
+.etiqueta::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--brand);box-shadow:0 0 0 4px rgba(242,107,29,.18)}
+h1{font-size:clamp(26px,3.2vw,40px);line-height:1.08;letter-spacing:-.02em;margin:10px 0 10px}
+.lead{color:var(--ink-2);font-size:15px;max-width:62ch;margin:0}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.kpi{background:var(--row);border:1px solid var(--line);border-radius:var(--r-md);padding:12px 14px}
+.kpi .n{font-size:28px;font-weight:700;letter-spacing:-.02em;line-height:1.1}
+.kpi .k{color:var(--ink-3);font-size:12px}
+.progreso{grid-column:1/-1;background:var(--row);border:1px solid var(--line);border-radius:var(--r-md);padding:12px 14px;display:flex;align-items:center;gap:14px}
+.progreso .barra-p{flex:1;height:8px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
+.progreso .barra-p i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--brand),#ffb070);border-radius:99px;transition:width .4s var(--ease)}
+.progreso b{font-size:18px;white-space:nowrap}
+.progreso small{color:var(--ink-3)}
+/* herramientas */
+.herramientas{border-radius:var(--r-lg);padding:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;position:sticky;top:8px;z-index:5}
+.buscar{flex:1 1 240px;display:flex;align-items:center;gap:8px;background:var(--field);border:1px solid var(--line);border-radius:var(--pill);padding:0 14px;min-width:200px}
+.buscar input{flex:1;background:none;border:0;color:var(--ink);font:500 14px var(--font);padding:10px 0;outline:none;min-width:0}
+.buscar:focus-within{border-color:var(--brand)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line-2);background:var(--row);color:var(--ink-2);border-radius:var(--pill);padding:6px 11px;font:600 12.5px var(--font);cursor:pointer}
+.chip i{width:14px;height:4px;border-radius:2px;box-shadow:0 0 0 1px rgba(255,255,255,.35)}
+.chip small{color:var(--ink-3);font-weight:600}
+.chip[aria-pressed="true"]{background:var(--panel-2);color:var(--ink);border-color:var(--ink-3)}
+.chip:hover{color:var(--ink)}
+.btn{border:1px solid var(--line-2);background:var(--row);color:var(--ink);border-radius:var(--pill);padding:8px 13px;font:600 13px var(--font);cursor:pointer;white-space:nowrap}
+.btn:hover{background:var(--row-h)}
+.btn.primario{background:var(--brand);color:var(--brand-on);border-color:transparent}
+.grupo{display:flex;gap:6px}
+button:focus-visible,a:focus-visible,input:focus-visible,.fila-c:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+/* área principal */
+.principal{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:var(--gap);align-items:start}
+.lienzo{position:relative;border-radius:var(--r-xl);padding:8px;overflow:hidden}
+.papel{position:relative;background:var(--papel);border-radius:20px;overflow:hidden;aspect-ratio:1600/860;max-height:84vh;min-height:420px;width:100%}
+.papel svg{display:block;width:100%;height:100%;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.papel svg.arrastrando{cursor:grabbing}
+.zoom{position:absolute;right:12px;bottom:12px;display:flex;gap:6px}
+.zoom button{width:34px;height:34px;border-radius:12px;border:1px solid rgba(0,0,0,.12);background:rgba(255,255,255,.92);color:#1b1d21;font:700 17px var(--font);cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.12)}
+.zoom button.ancho{width:auto;padding:0 10px;font-size:12px}
+.ayuda{color:var(--ink-3);font-size:12px;padding:8px 10px 2px}
+/* SVG: foco y filtros */
+svg .cable .linea{transition:opacity .18s}
+svg .cable.oculto .linea{opacity:0}
+svg .cable .halo{opacity:0}
+svg.atenuar .cable:not(.on) .linea{opacity:.08}
+svg.atenuar .badge:not(.on){opacity:.18}
+svg.atenuar .cable.on .linea{opacity:1;stroke-dasharray:none}
+svg.atenuar .cable.on .halo{opacity:.95}
+svg.atenuar .pin-et.tenue{opacity:.35}
+svg .cable .toque{cursor:pointer}
+svg .badge{cursor:pointer}
+svg .comp{cursor:pointer}
+svg .badge.hecho rect,svg .badge.hecho circle{stroke:#1aa053;stroke-width:2.4}
+svg .badge.sel rect,svg .badge.sel circle{stroke:#F26B1D;stroke-width:3}
+/* panel lateral */
+.lado{display:flex;flex-direction:column;gap:var(--gap);position:sticky;top:74px;max-height:calc(100vh - 88px)}
+.ficha{border-radius:var(--r-lg);padding:16px 18px}
+.ficha h2,.lista h2,.seccion h2{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);margin:0 0 10px}
+.ficha .vacia{color:var(--ink-3);font-size:13.5px}
+.ficha .titulo{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.ficha .titulo b{font-size:20px}
+.num{display:inline-grid;place-items:center;min-width:38px;height:24px;padding:0 7px;border-radius:7px;color:#fff;font:700 12px var(--mono);box-shadow:inset 0 0 0 1px rgba(255,255,255,.28)}
+.par{display:grid;grid-template-columns:62px 1fr;gap:4px 10px;font-size:13.5px}
+.par dt{color:var(--ink-3)}.par dd{margin:0;font-weight:600}
+.par dd .mono{font-weight:500}
+.nota{margin-top:10px;background:var(--warn-bg);color:var(--warn);border-radius:var(--r-sm);padding:8px 10px;font-size:13px}
+.marcar{margin-top:12px;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:var(--r-md);background:var(--row);border:1px solid var(--line);cursor:pointer;font-weight:600}
+.marcar input{width:18px;height:18px;accent-color:#1aa053}
+.lista{border-radius:var(--r-lg);padding:14px 10px 10px;display:flex;flex-direction:column;min-height:0;flex:1}
+.lista .cab{display:flex;align-items:center;justify-content:space-between;padding:0 8px}
+.lista .cab label{font-size:12.5px;color:var(--ink-2);display:flex;align-items:center;gap:6px;cursor:pointer}
+.filas{overflow:auto;min-height:120px;padding-right:2px}
+.zona-t{font-size:11.5px;font-weight:700;color:var(--ink-3);padding:10px 8px 4px;letter-spacing:.04em}
+.fila-c{display:grid;grid-template-columns:20px 42px 1fr;gap:8px;align-items:center;padding:7px 8px;border-radius:var(--r-sm);cursor:pointer}
+.fila-c:hover{background:var(--row-h)}
+.fila-c.sel{background:var(--panel-2);box-shadow:var(--hl)}
+.fila-c input{width:16px;height:16px;margin:0;accent-color:#1aa053}
+.fila-c .ruta{font-size:12.5px;line-height:1.3;color:var(--ink-2);min-width:0}
+.fila-c .ruta b{color:var(--ink);font-weight:600}
+.fila-c.hecha .ruta{opacity:.55}
+.sin{color:var(--ink-3);padding:14px 8px;font-size:13px}
+/* secciones */
+.seccion{border-radius:var(--r-xl);padding:24px 26px}
+.seccion h2{font-size:13px}
+.seccion .titular{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.seccion .titular h3{font-size:22px;margin:0;letter-spacing:-.01em}
+.seccion .titular p{margin:0;color:var(--ink-3);font-size:13px}
+.tarjetas{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.tarjeta{background:var(--row);border:1px solid var(--line);border-radius:var(--r-md);padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.tarjeta b{font-size:15px;display:flex;align-items:center;gap:8px}
+.tarjeta b::before{content:"!";display:inline-grid;place-items:center;width:20px;height:20px;border-radius:6px;background:rgba(242,107,29,.16);color:var(--brand-ink);font-size:12px}
+.tarjeta p{margin:0;color:var(--ink-2);font-size:13.5px}
+.tarjeta .refs{display:flex;gap:5px;flex-wrap:wrap;margin-top:auto}
+.tarjeta .refs button,.dif .refs button{border:0;cursor:pointer}
+.leyenda{display:grid;grid-template-columns:repeat(4,1fr);gap:10px 18px}
+.leyenda div{display:flex;align-items:center;gap:10px;font-size:13.5px;color:var(--ink-2)}
+.leyenda i{width:30px;height:5px;border-radius:3px;flex:none}
+.leyenda svg{flex:none}
+.difs{display:flex;flex-direction:column;gap:8px}
+.dif{display:grid;grid-template-columns:28px 1fr;gap:10px;background:var(--row);border:1px solid var(--line);border-radius:var(--r-md);padding:12px 14px}
+.dif .i{width:26px;height:26px;border-radius:8px;background:var(--warn-bg);color:var(--warn);display:grid;place-items:center;font-weight:700}
+.dif p{margin:0 0 6px;color:var(--ink-2);font-size:13.5px}
+.dif .refs{display:flex;gap:5px;flex-wrap:wrap}
+.verif{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.ok{display:inline-flex;align-items:center;gap:6px;background:var(--pos-bg);color:var(--pos);border-radius:99px;padding:5px 11px;font-size:12.5px;font-weight:600}
+.mal{background:var(--warn-bg);color:var(--warn)}
+.pie{color:var(--ink-3);font-size:12.5px;text-align:center;padding:8px 0 18px;overflow-wrap:anywhere}
+dialog{border:0;border-radius:var(--r-xl);padding:0;background:#111;color:var(--ink);max-width:min(96vw,1640px);width:96vw;box-shadow:0 30px 90px rgba(0,0,0,.6)}
+dialog::backdrop{background:rgba(0,0,0,.72);backdrop-filter:blur(4px)}
+dialog .cab{display:flex;align-items:center;justify-content:space-between;padding:12px 16px}
+dialog img{display:block;width:100%;height:auto;background:#fff}
+@media (max-width:1180px){
+ .principal{grid-template-columns:1fr}
+ .lado{position:static;max-height:none}
+ .lista .filas{max-height:520px}
+ .tarjetas{grid-template-columns:repeat(2,1fr)}
+ .leyenda{grid-template-columns:repeat(2,1fr)}
+}
+@media (max-width:720px){
+ :root{--gut:10px;--gap:10px}
+ .barra{border-radius:var(--r-lg);flex-wrap:wrap}
+ .barra nav{margin-left:0;width:100%}
+ .barra nav a{padding:6px 9px;font-size:12px}
+ .portada{grid-template-columns:1fr;padding:20px 18px}
+ .lead{font-size:14px}
+ .kpi .n{font-size:22px}
+ .herramientas{position:static;flex-wrap:nowrap;flex-direction:column;align-items:stretch}
+ .buscar{flex:none}
+ .kpi{padding:10px 12px}.kpi .k{font-size:11px}
+ .chips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+ .chip{flex:none}
+ .grupo{overflow-x:auto}
+ .papel{aspect-ratio:auto;height:46vh;min-height:300px}
+ .ayuda{display:none}
+ .tarjetas,.leyenda{grid-template-columns:1fr}
+ .seccion{padding:18px 16px}
+ .chip{padding:5px 9px;font-size:12px}
+}
+</style>
+</head>
+<body>
+<div class="envoltura">
+ <header class="barra vidrio">
+  <a class="marca" href="/firmware" id="volver"><span class="punto" aria-hidden="true">A</span><div><b>Alertín</b><small>Firmware del módulo</small></div></a>
+  <nav aria-label="Secciones">
+   <a href="/firmware" id="volver2">← Firmware</a>
+   <a href="#esquema" class="on">Esquema</a>
+   <a href="#energizar">Antes de energizar</a>
+   <a href="#leyenda">Cómo leerlo</a>
+   <a href="#diferencias">Imagen vs CSV</a>
+  </nav>
+ </header>
+
+ <section class="portada vidrio">
+  <div>
+   <span class="etiqueta">Módulo de cintura · versión UDA1334A</span>
+   <h1>Esquema de conexiones,<br>cable por cable</h1>
+   <p class="lead" id="lead">Cada línea sale del plano de conexiones del firmware. Pasa el dedo o el mouse por un cable para ver de dónde a dónde va, filtra por red, busca un pin y marca lo que ya está conectado.</p>
+  </div>
+  <div class="kpis">
+   <div class="kpi"><div class="n" id="k-cables">—</div><div class="k">cables en el CSV</div></div>
+   <div class="kpi"><div class="n" id="k-comp">—</div><div class="k">componentes</div></div>
+   <div class="kpi"><div class="n">2</div><div class="k">protoboards</div></div>
+   <div class="progreso"><b id="p-num">0/48</b><div class="barra-p"><i id="p-barra"></i></div><small>conectados</small><button class="btn" id="p-reiniciar" type="button">Reiniciar</button></div>
+  </div>
+ </section>
+
+ <div class="herramientas vidrio" id="esquema">
+  <label class="buscar"><span aria-hidden="true">⌕</span><input id="q" type="search" placeholder="Busca un pin o componente: D25, RC522, GND-C…" autocomplete="off" aria-label="Buscar pin, cable o componente"></label>
+  <div class="chips" id="chips" role="group" aria-label="Filtrar por red"></div>
+  <div class="grupo">
+   <button class="btn" id="b-limpiar" type="button">Limpiar</button>
+   <button class="btn" id="b-original" type="button">Ver imagen original</button>
+   <button class="btn primario" id="b-svg" type="button">Descargar SVG</button>
+  </div>
+ </div>
+
+ <div class="principal">
+  <div class="lienzo vidrio">
+   <div class="papel" id="papel">
+    <svg id="svg" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Esquema de conexiones del módulo de cintura"></svg>
+    <div class="zoom" aria-label="Zoom">
+     <button type="button" id="z-mas" aria-label="Acercar">+</button>
+     <button type="button" id="z-menos" aria-label="Alejar">−</button>
+     <button type="button" id="z-encajar" class="ancho" aria-label="Encajar todo">Encajar</button>
+    </div>
+   </div>
+   <div class="ayuda">Rueda o pinza: zoom · arrastra: mover · toca un cable o su etiqueta: ficha · clic en un componente: todos sus cables · Esc: soltar</div>
+  </div>
+  <aside class="lado">
+   <div class="ficha vidrio" id="ficha" aria-live="polite"></div>
+   <div class="lista vidrio">
+    <div class="cab"><h2>Lista de armado</h2><label><input type="checkbox" id="solo-pend"> Solo pendientes</label></div>
+    <div class="filas" id="filas"></div>
+   </div>
+  </aside>
+ </div>
+
+ <section class="seccion vidrio" id="energizar">
+  <div class="titular"><div><h2>Antes de energizar</h2><h3>Nueve chequeos antes de darle corriente</h3></div><p>Del esquema del equipo. Toca un cable para verlo en el plano.</p></div>
+  <div class="tarjetas" id="tarjetas"></div>
+ </section>
+
+ <section class="seccion vidrio" id="leyenda">
+  <div class="titular"><div><h2>Cómo leerlo</h2><h3>Colores por red y símbolos</h3></div><p>Toca un color para filtrar el plano.</p></div>
+  <div class="leyenda" id="leyenda-l"></div>
+ </section>
+
+ <section class="seccion vidrio" id="diferencias">
+  <div class="titular"><div><h2>Diferencias imagen vs CSV</h2><h3>Dónde no calzan y qué se usó</h3></div><p>Cuando chocan, manda el CSV.</p></div>
+  <div class="difs" id="difs"></div>
+  <div class="verif" id="verif"></div>
+ </section>
+
+ <p class="pie" id="pie"></p>
+</div>
+
+<dialog id="dlg" aria-label="Imagen original del esquema">
+ <div class="cab"><b>Imagen original del equipo (versión UDA1334A)</b><button class="btn" id="dlg-cerrar" type="button">Cerrar</button></div>
+ <img id="dlg-img" alt="Esquema de conexiones dibujado por el equipo">
+</dialog>
+
+<script>
+/*__LOGICA__*/
+</script>
+<script>
+'use strict';
+const D = "__DATOS__";
+const L = D.layout, R = L.redes, CABLES = D.cables, POR_N = new Map(CABLES.map((c) => [c.n, c]));
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const SANS = 'Montserrat, system-ui, sans-serif', MONO = 'ui-monospace, Menlo, Consolas, monospace';
+const TOKEN = (() => { const q = new URLSearchParams(location.search).get('token'); if (q) { sessionStorage.setItem('alertin-token', q); history.replaceState(null, '', location.pathname + location.hash); } return sessionStorage.getItem('alertin-token') || ''; })();
+if (TOKEN) for (const a of [$('#volver'), $('#volver2')]) a.href = '/firmware?token=' + encodeURIComponent(TOKEN);
+
+// ── Estado ──
+const CLAVE = 'alertin-esquema-conectados-v1';
+const st = {
+  redes: new Set(), q: '', fijo: null, comp: null, hover: null,
+  hechos: new Set((() => { try { return JSON.parse(localStorage.getItem(CLAVE) || '[]'); } catch { return []; } })().filter((n) => POR_N.has(n))),
+};
+const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify([...st.hechos])); } catch {} };
+
+// ── Dibujo del esquema (SVG con atributos en línea: el mismo archivo se descarga) ──
+const t = (x, y, txt, o = {}) => `<text x="${x}" y="${y}" font-family="${o.mono ? MONO : SANS}" font-size="${o.s || 11}" font-weight="${o.w || 400}" fill="${o.c || '#1b1d21'}"${o.a ? ` text-anchor="${o.a}"` : ''}${o.op ? ` opacity="${o.op}"` : ''}${o.cls ? ` class="${o.cls}"` : ''}>${txt}</text>`;
+const ocupados = new Map(); // id de pin/agujero → [cables]
+for (const c of CABLES) for (const p of [c.p1, c.p2]) if (p.id) { if (!ocupados.has(p.id)) ocupados.set(p.id, []); ocupados.get(p.id).push(c); }
+const col = (c) => R[c.red]?.color || '#888';
+const otro = (c, id) => (c.p1.id === id ? c.p2 : c.p1);
+
+function dibujarProtoboard(pb) {
+  let s = `<g class="comp" data-comp="${pb.id}">`;
+  const cx = pb.x + pb.w / 2;
+  s += t(cx, pb.y - 26, pb.titulo, { s: 19, w: 700, a: 'middle' }) + t(cx, pb.y - 10, pb.sub, { s: 10.5, c: '#5b6068', a: 'middle' });
+  s += `<rect x="${pb.x}" y="${pb.y}" width="${pb.w}" height="${pb.h}" rx="12" fill="#eef0f3" stroke="#c4c9d0" stroke-width="1.4"/>`;
+  'abcde'.split('').forEach((f, i) => { s += t(pb.colX[i], pb.y + 21, f, { s: 13, w: 700, a: 'middle', c: '#3b4048' }); });
+  const yDe = (col) => +(pb.fila1Y - (col - 1) * pb.paso).toFixed(1);
+  const bandas = new Map(pb.bandas.map((b) => [b.col, b]));
+  let etq = '';
+  for (const b of pb.bandas) {
+    const y = yDe(b.col), r = R[b.red];
+    s += `<rect x="${pb.colX[0] - 15}" y="${y - 12}" width="${pb.colX[4] - pb.colX[0] + 30}" height="24" rx="12" fill="${r.suave}" stroke="${r.color}" stroke-opacity=".35"/>`;
+    const w = b.etiqueta.length * 7.6 + 10;
+    etq += `<rect x="${pb.colX[0] - 26}" y="${y - 31}" width="${w}" height="15" rx="4" fill="#fff" stroke="${r.color}" stroke-width="1.2"/>` + t(pb.colX[0] - 26 + w / 2, y - 20, b.etiqueta, { s: 9.5, w: 700, a: 'middle', c: r.color, mono: true });
+  }
+  for (let col = 1; col <= 18; col++) {
+    const y = yDe(col), b = bandas.get(col);
+    s += t(pb.numX, y + 4, col, { s: b ? 14 : 10.5, w: b ? 700 : 400, a: 'middle', c: b ? '#1b1d21' : '#a4a9b0' });
+    pb.colX.forEach((x) => { s += `<circle cx="${x}" cy="${y}" r="2.6" fill="#c9cdd3"/>`; });
+  }
+  s += etq;
+  for (const lb of pb.libres) {
+    const x = pb.colX['abcde'.indexOf(lb.fila)], y = yDe(lb.col);
+    s += `<circle cx="${x}" cy="${y}" r="10" fill="#fff" stroke="#9aa0a8" stroke-width="1.4"/><path d="M${x - 5} ${y - 5}L${x + 5} ${y + 5}M${x + 5} ${y - 5}L${x - 5} ${y + 5}" stroke="#9aa0a8" stroke-width="1.6"/>`;
+  }
+  s += t(cx, pb.y + pb.h + 17, 'girada: columna 1 abajo, fila a a la izquierda', { s: 9.5, c: '#8a9098', a: 'middle' });
+  return s + '</g>';
+}
+
+function etiquetaPin(comp, p, usado, anot) {
+  const oscuro = comp.tipo === 'esp32';
+  const base = oscuro ? (usado ? '#ffffff' : '#7d8694') : usado ? '#1b1d21' : '#9aa0a8';
+  const nom = esc(p.etiqueta || p.id), w = usado ? 700 : 400, cls = usado ? 'pin-et' : 'pin-et tenue';
+  const ac = anot ? col(anot.c) : null;
+  const an = anot ? esc(anot.txt) : '';
+  if (comp.tipo === 'boton' || comp.tipo === 'led' || comp.tipo === 'resistencia' || comp.tipo === 'parlante') return '';
+  if (p.dir === 'izq') return t(p.x + 11, p.y + 4, `${nom}${an ? `<tspan dx="5" font-size="8.5" fill="${ac}" font-weight="700">→ ${an}</tspan>` : ''}`, { s: oscuro ? 11.5 : 11.5, w, c: base, cls });
+  if (p.dir === 'der') return t(p.x - 11, p.y + 4, `${an ? `<tspan font-size="8.5" fill="${ac}" font-weight="700">${an} ←</tspan><tspan dx="6">` : '<tspan>'}${nom}</tspan>`, { s: oscuro ? 11.5 : 11.5, w, c: base, a: 'end', cls });
+  if (p.dir === 'arriba') {
+    if (!anot) return t(p.x, p.y + 17, nom, { s: 10.5, w, c: base, a: 'middle', cls });
+    const pal = anot.txt.split(' '), corte = /^Protob/.test(anot.txt) ? 2 : Math.ceil(pal.length / 2);
+    return t(p.x, p.y + 17, nom, { s: 10.5, w, c: base, a: 'middle', cls }) + t(p.x, p.y + 29, esc(pal.slice(0, corte).join(' ')), { s: 8.5, w: 700, c: ac, a: 'middle' }) + t(p.x, p.y + 39, esc(pal.slice(corte).join(' ')), { s: 8.5, w: 700, c: ac, a: 'middle' });
+  }
+  return '';
+}
+
+function dibujarComponente(c) {
+  let s = `<g class="comp" data-comp="${c.id}">`;
+  const pinesUsados = (p) => ocupados.get(`${c.id}.${p.id}`) || [];
+  if (c.tipo === 'esp32') {
+    s += t(c.x + c.w / 2, c.y - 24, c.titulo, { s: 17, w: 700, a: 'middle' }) + t(c.x + c.w / 2, c.y - 9, c.sub, { s: 9, c: '#8a9098', a: 'middle' });
+    s += `<rect x="${c.x}" y="${c.y}" width="${c.w}" height="${c.h}" rx="14" fill="#1e2733" stroke="#0f141b" stroke-width="2"/>`;
+    s += `<rect x="${c.x + 47}" y="${c.y + 8}" width="93" height="27" rx="5" fill="#a9afb7"/>` + t(c.x + c.w / 2, c.y + 26, 'antena', { s: 10, c: '#3b4048', a: 'middle' });
+    s += `<rect x="${c.x + c.w / 2 - 21}" y="${c.y + c.h - 4}" width="42" height="18" rx="4" fill="#8f969f"/>` + t(c.x + c.w / 2, c.y + c.h + 9, 'USB', { s: 9, w: 700, c: '#fff', a: 'middle' });
+  } else if (c.tipo === 'caja' || c.tipo === 'bateria') {
+    s += `<rect x="${c.x}" y="${c.y}" width="${c.w}" height="${c.h}" rx="10" fill="#e8f0f8" stroke="#2b3a4a" stroke-width="1.6"/>`;
+    if (c.tipo === 'bateria') {
+      s += t(c.x + 12, c.y + 21, c.titulo, { s: 13, w: 700 }) + t(c.x + 12, c.y + 35, c.sub, { s: 9.5, c: '#5b6068' });
+      s += `<rect x="${c.x + 12}" y="${c.y + 45}" width="100" height="26" rx="7" fill="#3d93f0" stroke="#1f6fc5"/><rect x="${c.x + 112}" y="${c.y + 52}" width="6" height="12" rx="2" fill="#1f6fc5"/>` + t(c.x + 62, c.y + 62, 'celda 18650', { s: 10, w: 700, c: '#fff', a: 'middle' });
+      s += t(c.x + 12, c.y + 91, c.nota, { s: 9.5, w: 700, c: '#c62828' }) + t(c.x + 12, c.y + 104, c.nota2, { s: 9, c: '#5b6068' });
+    } else if (c.tituloY) {
+      s += t(c.x + c.w / 2, c.tituloY, c.titulo, { s: 16, w: 700, a: 'middle' }) + t(c.x + c.w / 2, c.tituloY + 15, c.sub, { s: 10, c: '#5b6068', a: 'middle' });
+      if (c.pie) s += t(c.x + c.w / 2, c.y + c.h - 8, c.pie, { s: 8.5, c: '#5b6068', a: 'middle' });
+      if (c.alerta) s += t(c.x + c.w - 12, c.y + 58, c.alerta, { s: 9, w: 700, c: '#c62828', a: 'end' });
+    } else {
+      s += t(c.x + c.w - 12, c.y + 24, c.titulo, { s: 16, w: 700, a: 'end' }) + t(c.x + c.w - 12, c.y + 39, c.sub, { s: 9.5, c: '#5b6068', a: 'end' });
+      if (c.sub2) s += t(c.x + c.w - 12, c.y + 53, c.sub2, { s: 9, c: '#5b6068', a: 'end' });
+      if (c.nota) s += t(c.x + c.w - 12, c.y + c.h - 12, c.nota, { s: 8.5, c: '#5b6068', a: 'end' });
+    }
+  } else if (c.tipo === 'boton') {
+    s += t(c.x + c.w / 2 - 6, c.y - 44, c.titulo, { s: 12, w: 700, a: 'middle' }) + t(c.x + c.w / 2 - 6, c.y - 32, c.sub, { s: 8.5, c: '#5b6068', a: 'middle' });
+    s += `<rect x="${c.x}" y="${c.y}" width="${c.w}" height="${c.h}" rx="6" fill="#dfe3e8" stroke="#6b7280" stroke-width="1.4"/><circle cx="${c.x + c.w / 2}" cy="${c.y + c.h / 2}" r="19" fill="#1f2328"/>`;
+    for (const p of c.pines) { const u = pinesUsados(p).length; s += `<circle cx="${p.x}" cy="${p.y}" r="3.6" fill="${u ? col(pinesUsados(p)[0]) : '#9aa0a8'}"/>` + t(p.x + (p.x < c.x + c.w / 2 ? 9 : -9), p.y + (p.y < c.y + c.h / 2 ? 13 : -6), esc(p.etiqueta), { s: 9, w: u ? 700 : 400, c: u ? '#1b1d21' : '#9aa0a8', a: p.x < c.x + c.w / 2 ? 'start' : 'end' }); }
+    for (const p of c.pines) { const u = pinesUsados(p)[0]; if (u?.oculto) s += t(c.x - 20, c.y + c.h + 42, `${esc(u.n)} → ${esc(otro(u, c.id + '.' + p.id).corto)}`, { s: 9, w: 700, c: col(u) }) + t(c.x - 20, c.y + c.h + 53, '(INPUT_PULLUP)', { s: 8.5, c: '#5b6068' }); }
+  } else if (c.tipo === 'led') {
+    s += t(c.x + 28, c.y - 50, c.titulo, { s: 12.5, w: 700, a: 'middle' });
+    const [a, k] = c.pines;
+    s += `<line x1="${a.x}" y1="${a.y}" x2="${a.x}" y2="${k.y}" stroke="#555" stroke-width="1.6"/><path d="M${a.x - 13} ${a.y + 10} H${a.x + 13} L${a.x} ${a.y + 31} Z" fill="#f5c400" stroke="#8a6d00" stroke-width="1.2"/><line x1="${a.x - 13}" y1="${a.y + 31}" x2="${a.x + 13}" y2="${a.y + 31}" stroke="#8a6d00" stroke-width="2"/>`;
+    for (const p of c.pines) { const u = pinesUsados(p)[0]; s += `<circle cx="${p.x}" cy="${p.y}" r="3.6" fill="${u ? col(u) : '#9aa0a8'}"/>` + t(p.x + 18, p.y + 3, esc(p.etiqueta), { s: 8.5, c: '#5b6068' }); if (u?.oculto) s += t(c.x - 16, c.y - 35, `${esc(otro(u, c.id + '.' + p.id).corto)} ⚠`, { s: 8.5, w: 700, c: col(u) }); }
+  } else if (c.tipo === 'resistencia') {
+    const [a, b] = c.pines;
+    s += `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="#555" stroke-width="1.6"/><rect x="${c.x}" y="${c.y}" width="${c.w}" height="${c.h}" rx="5" fill="#e3c9a0" stroke="#8a6d3b" stroke-width="1.2"/>` + t(c.x + c.w + 10, c.y + c.h / 2 + 4, c.titulo, { s: 10, w: 700 });
+    for (const p of c.pines) s += `<circle cx="${p.x}" cy="${p.y}" r="3.6" fill="${pinesUsados(p).length ? col(pinesUsados(p)[0]) : '#9aa0a8'}"/>` + t(p.x + 18, p.y + 3, esc(p.id), { s: 8.5, c: '#5b6068' });
+  } else if (c.tipo === 'parlante') {
+    s += t(c.x + 20, c.y - 18, c.titulo, { s: 11.5, w: 700, a: 'middle' }) + t(c.x + 20, c.y - 6, c.sub, { s: 8.5, c: '#5b6068', a: 'middle' });
+    s += `<rect x="${c.x + 6}" y="${c.y + 12}" width="14" height="22" fill="#2b2f36"/><path d="M${c.x + 20} ${c.y + 12} L${c.x + 40} ${c.y} V${c.y + c.h} L${c.x + 20} ${c.y + 34} Z" fill="#4b525c"/>`;
+    for (const p of c.pines) s += `<line x1="${p.x}" y1="${c.y + 34}" x2="${p.x}" y2="${p.y}" stroke="#555" stroke-width="1.4"/><circle cx="${p.x}" cy="${p.y}" r="3.4" fill="${col(pinesUsados(p)[0] || {})}"/>` + t(p.x + (p.id === 'T1' ? 7 : -7), p.y - 10, esc(p.etiqueta), { s: 8.5, c: '#5b6068', a: p.id === 'T1' ? 'start' : 'end' });
+  }
+  // pines (cuadrado de color si está usado) y etiqueta con el destino de los cables sin línea
+  if (c.tipo === 'esp32' || c.tipo === 'caja' || c.tipo === 'bateria') {
+    for (const p of c.pines) {
+      const us = pinesUsados(p), u = us[0];
+      const id = `${c.id}.${p.id}`;
+      const anot = u && u.oculto ? { c: u, txt: (otro(u, id).corto || '').replace(/^Protob\./, 'Protob.') } : null;
+      const fill = u ? col(u) : p.libre ? '#c4c9d0' : c.tipo === 'esp32' ? '#55606e' : '#b8bec6';
+      s += `<rect x="${p.x - 4.5}" y="${p.y - 4.5}" width="9" height="9" rx="1.5" fill="${fill}"${c.tipo === 'esp32' ? ' stroke="#0f141b"' : ''}/>`;
+      s += etiquetaPin(c, p, !!u, anot);
+      if (p.libre) { const [bx, by] = posBadge(p); s += `<rect x="${bx - 17}" y="${by - 8}" width="34" height="16" rx="4" fill="#fff" stroke="#9aa0a8" stroke-dasharray="3 2"/>` + t(bx, by + 3.5, 'libre', { s: 8.5, w: 700, c: '#8a9098', a: 'middle' }); }
+    }
+  }
+  return s + '</g>';
+}
+
+function posBadge(p) {
+  const d = p.badge || p.dir;
+  return d === 'izq' ? [p.x - 24, p.y] : d === 'der' ? [p.x + 24, p.y] : d === 'arriba' ? [p.x, p.y - 20] : [p.x, p.y + 20];
+}
+const pinDe = (id) => { const [cid, ...pp] = id.split('.'); return L.componentes.find((c) => c.id === cid)?.pines.find((p) => p.id === pp.join('.')); };
+
+function dibujarBadges() {
+  let s = '';
+  for (const c of CABLES) for (const e of [c.p1, c.p2]) {
+    const color = col(c);
+    if (e.tipo === 'agujero') {
+      s += `<g class="badge" data-n="${c.n}"><circle cx="${e.x}" cy="${e.y}" r="10.5" fill="${color}" stroke="#fff" stroke-width="1.6"/>${t(e.x, e.y + 3.2, c.n, { s: c.n.length > 2 ? 8 : 9, w: 700, c: '#fff', a: 'middle' })}</g>`;
+    } else {
+      const p = pinDe(e.id);
+      if (!p || p.badge === 'no') continue;
+      const [bx, by] = posBadge(p);
+      const w = c.n.length > 2 ? 32 : 26;
+      const ln = p.dir === 'izq' || p.dir === 'der' ? `<line x1="${p.x}" y1="${p.y}" x2="${bx + (p.dir === 'izq' ? w / 2 : -w / 2)}" y2="${by}" stroke="${color}" stroke-width="2"/>` : `<line x1="${p.x}" y1="${p.y}" x2="${bx}" y2="${by + 8}" stroke="${color}" stroke-width="2"/>`;
+      s += `<g class="badge" data-n="${c.n}">${p.badge ? '' : ln}<rect x="${bx - w / 2}" y="${by - 8}" width="${w}" height="16" rx="4" fill="${color}" stroke="#fff" stroke-width="1"/>${t(bx, by + 3.6, c.n, { s: 9.5, w: 700, c: '#fff', a: 'middle' })}</g>`;
+    }
+  }
+  return s;
+}
+
+function dibujarCables() {
+  let s = '';
+  for (const c of CABLES) {
+    if (!c.d) continue;
+    const color = col(c);
+    s += `<g class="cable${c.oculto ? ' oculto' : ''}" data-n="${c.n}" data-red="${c.red}">`
+      + `<path class="halo" d="${c.d}" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>`
+      + `<path class="linea" d="${c.d}" fill="none" stroke="${color}" stroke-width="${c.oculto ? 2 : 2.6}" stroke-linecap="round" stroke-linejoin="round"${c.oculto ? ' stroke-dasharray="5 5"' : ''}/>`
+      + `<path class="toque" d="${c.d}" fill="none" stroke="transparent" stroke-width="14" pointer-events="stroke"/></g>`;
+  }
+  return s;
+}
+
+function dibujarDecoracion() {
+  let s = '';
+  for (const d of L.decoracion || []) if (d.tipo === 'jack') {
+    s += `<rect x="${d.x}" y="${d.y}" width="30" height="18" rx="6" fill="#2b2f36"/><circle cx="${d.x + 30}" cy="${d.y + 9}" r="6" fill="#9aa0a8" stroke="#2b2f36" stroke-width="2"/>`;
+    const [a, b] = d.texto.split(' (');
+    s += t(d.x, d.y + 32, esc(a), { s: 8.5, c: '#5b6068' }) + t(d.x, d.y + 42, esc('(' + b), { s: 8.5, c: '#5b6068' });
+  }
+  return s;
+}
+
+const svg = $('#svg');
+const LZ = L.lienzo;
+function dibujar() {
+  const fondo = `<defs><pattern id="cuad" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#e9e7df" stroke-width="1"/></pattern></defs>`
+    + `<rect x="${LZ.x - 400}" y="${LZ.y - 400}" width="${LZ.ancho + 800}" height="${LZ.alto + 800}" fill="#fbfaf6"/><rect x="${LZ.x - 400}" y="${LZ.y - 400}" width="${LZ.ancho + 800}" height="${LZ.alto + 800}" fill="url(#cuad)"/>`
+    + `<rect class="fondo" x="${LZ.x}" y="${LZ.y}" width="${LZ.ancho}" height="${LZ.alto}" fill="transparent"/>`;
+  const titulo = t(LZ.x + 30, 46, `Alertín · Esquema de conexiones del módulo (versión ${esc(L.version)})`, { s: 24, w: 700 })
+    + t(LZ.x + 30, 66, `${CABLES.length} cables: A1–A21 en la Protoboard A, B1–B18 en la Protoboard B (sin B10), D1–D10 directos. Generado desde firmware/plano-conexiones.csv (${esc(D.sha)}).`, { s: 11, c: '#5b6068' });
+  svg.innerHTML = fondo + titulo + L.protoboards.map(dibujarProtoboard).join('') + L.componentes.map(dibujarComponente).join('') + dibujarDecoracion()
+    + `<g id="cables">${dibujarCables()}</g><g id="badges">${dibujarBadges()}</g>`;
+}
+dibujar();
+
+// ── Zoom y desplazamiento (viewBox) ──
+const TODO = { x: LZ.x, y: 18, w: LZ.ancho, h: LZ.y + LZ.alto - 18 + 46 };
+let vb = { ...TODO };
+const ponerVb = () => svg.setAttribute('viewBox', `${vb.x} ${vb.y} ${vb.w} ${vb.h}`);
+function encajar() {
+  const r = svg.getBoundingClientRect(), ar = r.width / r.height, arT = TODO.w / TODO.h;
+  vb = ar > arT ? { x: TODO.x - (TODO.h * ar - TODO.w) / 2, y: TODO.y, w: TODO.h * ar, h: TODO.h } : { x: TODO.x, y: TODO.y - (TODO.w / ar - TODO.h) / 2, w: TODO.w, h: TODO.w / ar };
+  ponerVb();
+}
+const aSvg = (cx, cy) => { const r = svg.getBoundingClientRect(); return { x: vb.x + ((cx - r.left) / r.width) * vb.w, y: vb.y + ((cy - r.top) / r.height) * vb.h }; };
+function zoom(f, cx, cy) {
+  const r = svg.getBoundingClientRect();
+  const p = cx == null ? { x: vb.x + vb.w / 2, y: vb.y + vb.h / 2 } : aSvg(cx, cy);
+  const w = Math.min(Math.max(vb.w * f, 140), TODO.w * 2.5), k = w / vb.w;
+  vb = { x: p.x - (p.x - vb.x) * k, y: p.y - (p.y - vb.y) * k, w, h: vb.h * k };
+  ponerVb();
+}
+function irA(n) {
+  const g = svg.querySelector(`.cable[data-n="${n}"] .linea`); if (!g) return;
+  const b = g.getBBox(), r = svg.getBoundingClientRect(), ar = r.width / r.height;
+  let w = Math.max(b.width + 140, 260), h = Math.max(b.height + 140, 200);
+  if (w / h > ar) h = w / ar; else w = h * ar;
+  vb = { x: b.x + b.width / 2 - w / 2, y: b.y + b.height / 2 - h / 2, w, h };
+  ponerVb();
+}
+svg.addEventListener('wheel', (e) => { e.preventDefault(); zoom(Math.exp(e.deltaY * (e.ctrlKey ? 0.01 : 0.0018)), e.clientX, e.clientY); }, { passive: false });
+const punteros = new Map(); let arrastre = null, movido = false, pinza = null;
+svg.addEventListener('pointerdown', (e) => {
+  punteros.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (punteros.size === 1) { arrastre = { x: e.clientX, y: e.clientY, vb: { ...vb } }; movido = false; }
+  if (punteros.size === 2) { const [a, b] = [...punteros.values()]; pinza = { d: Math.hypot(a.x - b.x, a.y - b.y), vb: { ...vb } }; arrastre = null; movido = true; }
+});
+svg.addEventListener('pointermove', (e) => {
+  if (!punteros.has(e.pointerId)) return;
+  punteros.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  const r = svg.getBoundingClientRect();
+  if (pinza && punteros.size === 2) {
+    const [a, b] = [...punteros.values()]; const d = Math.hypot(a.x - b.x, a.y - b.y);
+    vb = { ...pinza.vb }; zoom(pinza.d / d, (a.x + b.x) / 2, (a.y + b.y) / 2); return;
+  }
+  if (arrastre) {
+    const dx = e.clientX - arrastre.x, dy = e.clientY - arrastre.y;
+    if (!movido && Math.hypot(dx, dy) > 5) { movido = true; svg.setPointerCapture(e.pointerId); svg.classList.add('arrastrando'); }
+    if (movido) { vb = { ...arrastre.vb, x: arrastre.vb.x - dx * (vb.w / r.width), y: arrastre.vb.y - dy * (vb.h / r.height) }; ponerVb(); }
+  }
+});
+const soltar = (e) => { punteros.delete(e.pointerId); if (punteros.size < 2) pinza = null; if (!punteros.size) { arrastre = null; svg.classList.remove('arrastrando'); } };
+svg.addEventListener('pointerup', soltar); svg.addEventListener('pointercancel', soltar);
+$('#z-mas').onclick = () => zoom(0.75); $('#z-menos').onclick = () => zoom(1.33); $('#z-encajar').onclick = encajar;
+addEventListener('resize', () => encajar());
+
+// ── Foco, filtros y búsqueda ──
+function activos() {
+  if (st.hover) return new Set([st.hover]);
+  if (st.fijo) return new Set([st.fijo]);
+  if (st.comp) return cablesDe(CABLES, st.comp);
+  if (st.redes.size || st.q) return filtrar(CABLES, { redes: st.redes, q: st.q });
+  return null;
+}
+function aplicar() {
+  const act = activos();
+  svg.classList.toggle('atenuar', !!act);
+  for (const g of svg.querySelectorAll('.cable,.badge')) {
+    const n = g.dataset.n;
+    g.classList.toggle('on', !!act && act.has(n));
+    if (g.classList.contains('badge')) { g.classList.toggle('hecho', st.hechos.has(n)); g.classList.toggle('sel', st.fijo === n); }
+  }
+  // los cables en foco quedan arriba
+  const capa = svg.querySelector('#cables');
+  if (act) for (const n of act) { const g = capa.querySelector(`.cable[data-n="${n}"]`); if (g) capa.appendChild(g); }
+  for (const b of document.querySelectorAll('#chips .chip')) b.setAttribute('aria-pressed', String(st.redes.has(b.dataset.red)));
+  pintarFicha(); pintarLista(); pintarProgreso();
+}
+function pintarFicha() {
+  const f = $('#ficha');
+  const n = st.hover || st.fijo;
+  if (n) {
+    const c = POR_N.get(n), r = R[c.red];
+    f.innerHTML = `<h2>Cable</h2><div class="titulo"><span class="num" style="background:${r.color}">${esc(c.n)}</span><b>${esc(r.nombre)}</b></div>
+      <dl class="par"><dt>De</dt><dd>${esc(c.de)}</dd><dt>A</dt><dd>${esc(c.a)}</dd><dt>Red</dt><dd class="mono">${esc(c.redTexto)}</dd><dt>Zona</dt><dd>${esc(c.zona)}</dd></dl>
+      ${c.notas ? `<div class="nota">${esc(c.notas)}</div>` : ''}${c.oculto ? `<div class="nota" style="background:var(--row);color:var(--ink-2)">En la imagen este cable va sin línea: el destino está escrito al lado del pin.</div>` : ''}
+      <label class="marcar"><input type="checkbox" id="f-hecho" ${st.hechos.has(c.n) ? 'checked' : ''}> Conectado</label>`;
+    $('#f-hecho').onchange = (e) => { marcar(c.n, e.target.checked); };
+    return;
+  }
+  if (st.comp) {
+    const ns = [...cablesDe(CABLES, st.comp)];
+    const nombre = L.componentes.find((c) => c.id === st.comp)?.titulo || L.protoboards.find((p) => p.id === st.comp)?.titulo;
+    f.innerHTML = `<h2>Componente</h2><div class="titulo"><b>${esc(nombre)}</b></div><p class="vacia">${ns.length} cables: ${ns.map((n) => `<span class="num" style="background:${col(POR_N.get(n))};margin:2px 2px 0 0">${esc(n)}</span>`).join('')}</p>`;
+    return;
+  }
+  const act = activos();
+  f.innerHTML = `<h2>Cable</h2><p class="vacia">${act ? `${act.size} de ${CABLES.length} cables calzan con el filtro.` : 'Pasa el mouse o toca un cable, una etiqueta o una fila de la lista. Clic en un componente para ver todos sus cables.'}</p>`;
+}
+const ZONAS = ['Protoboard A', 'Protoboard B', 'Directo al ESP32', 'Directo (audio)', 'Directo (salida)'];
+function pintarLista() {
+  const vis = filtrar(CABLES, { redes: st.redes, q: st.q }), comp = st.comp ? cablesDe(CABLES, st.comp) : null;
+  const solo = $('#solo-pend').checked;
+  const lista = CABLES.filter((c) => vis.has(c.n) && (!comp || comp.has(c.n)) && (!solo || !st.hechos.has(c.n)));
+  const zonas = [...new Set([...ZONAS, ...CABLES.map((c) => c.zona)])];
+  let h = '';
+  for (const z of zonas) {
+    const cs = lista.filter((c) => c.zona === z); if (!cs.length) continue;
+    h += `<div class="zona-t">${esc(z)} · ${cs.length}</div>`;
+    for (const c of cs) h += `<div class="fila-c${st.fijo === c.n ? ' sel' : ''}${st.hechos.has(c.n) ? ' hecha' : ''}" data-n="${esc(c.n)}" tabindex="0" role="button" aria-label="Cable ${esc(c.n)}"><input type="checkbox" ${st.hechos.has(c.n) ? 'checked' : ''} aria-label="Conectado ${esc(c.n)}"><span class="num" style="background:${col(c)}">${esc(c.n)}</span><span class="ruta"><b>${esc(c.de)}</b> → ${esc(c.a)}</span></div>`;
+  }
+  $('#filas').innerHTML = h || '<p class="sin">Ningún cable calza con el filtro.</p>';
+}
+function pintarProgreso() {
+  const n = st.hechos.size;
+  $('#p-num').textContent = `${n}/${CABLES.length}`;
+  $('#p-barra').style.width = `${(n / CABLES.length) * 100}%`;
+}
+function marcar(n, si) { if (si) st.hechos.add(n); else st.hechos.delete(n); guardar(); aplicar(); }
+function fijar(n, { mover = false } = {}) { st.fijo = st.fijo === n && !mover ? null : n; st.comp = null; aplicar(); if (mover && st.fijo) irA(n); }
+
+// eventos del SVG
+svg.addEventListener('pointerover', (e) => { const g = e.target.closest('.cable,.badge'); if (g && e.pointerType === 'mouse') { st.hover = g.dataset.n; aplicar(); } });
+svg.addEventListener('pointerout', (e) => { const g = e.target.closest('.cable,.badge'); if (g && st.hover && !g.contains(e.relatedTarget)) { st.hover = null; aplicar(); } });
+svg.addEventListener('click', (e) => {
+  if (movido) { movido = false; return; }
+  const g = e.target.closest('.cable,.badge');
+  if (g) { st.hover = null; fijar(g.dataset.n); return; }
+  const c = e.target.closest('.comp');
+  if (c) { st.fijo = null; st.comp = st.comp === c.dataset.comp ? null : c.dataset.comp; aplicar(); return; }
+  st.fijo = null; st.comp = null; aplicar();
+});
+$('#filas').addEventListener('click', (e) => {
+  const f = e.target.closest('.fila-c'); if (!f) return;
+  if (e.target.matches('input')) { marcar(f.dataset.n, e.target.checked); return; }
+  fijar(f.dataset.n, { mover: true });
+  if (matchMedia('(max-width:1180px)').matches) $('#papel').scrollIntoView({ behavior: 'smooth', block: 'center' });
+});
+$('#filas').addEventListener('keydown', (e) => { const f = e.target.closest('.fila-c'); if (f && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); fijar(f.dataset.n, { mover: true }); } });
+$('#solo-pend').onchange = pintarLista;
+$('#q').addEventListener('input', (e) => { st.q = e.target.value.trim(); st.fijo = null; st.comp = null; aplicar(); });
+$('#b-limpiar').onclick = () => { st.redes.clear(); st.q = ''; $('#q').value = ''; st.fijo = null; st.comp = null; aplicar(); encajar(); };
+$('#p-reiniciar').onclick = () => { if (st.hechos.size && confirm('¿Desmarcar los ' + st.hechos.size + ' cables conectados?')) { st.hechos.clear(); guardar(); aplicar(); } };
+
+// chips de red (filtro) y leyenda
+const cuenta = (red) => CABLES.filter((c) => c.red === red).length;
+$('#chips').innerHTML = Object.entries(R).map(([k, r]) => `<button type="button" class="chip" data-red="${k}" aria-pressed="false"><i style="background:${r.color}"></i>${esc(r.nombre)} <small>${cuenta(k)}</small></button>`).join('');
+const alternarRed = (k) => { if (st.redes.has(k)) st.redes.delete(k); else st.redes.add(k); st.fijo = null; st.comp = null; aplicar(); };
+$('#chips').addEventListener('click', (e) => { const b = e.target.closest('.chip'); if (b) alternarRed(b.dataset.red); });
+$('#leyenda-l').innerHTML = Object.entries(R).map(([k, r]) => `<div><button type="button" class="chip" data-red="${k}" style="padding:0;border:0;background:none"><i style="background:${r.color};width:30px;height:5px"></i></button>${esc(r.detalle)}</div>`).join('')
+  + `<div><svg width="30" height="22" aria-hidden="true"><circle cx="15" cy="11" r="10" fill="#1F6FC5" stroke="#fff"/><text x="15" y="14" font-size="8" font-weight="700" fill="#fff" text-anchor="middle" font-family="${SANS}">A14</text></svg>agujero ocupado, con el número del cable</div>`
+  + `<div><svg width="30" height="22" aria-hidden="true"><rect x="1" y="3" width="28" height="16" rx="4" fill="#2E9E46"/><text x="15" y="14.5" font-size="9" font-weight="700" fill="#fff" text-anchor="middle" font-family="${SANS}">D3</text></svg>etiqueta del cable en el pin</div>`
+  + `<div><svg width="30" height="22" aria-hidden="true"><path d="M1 11H29" stroke="#2E9E46" stroke-width="2" stroke-dasharray="5 5"/></svg>punteado: en la imagen va sin línea (aparece al resaltarlo)</div>`
+  + `<div><svg width="30" height="22" aria-hidden="true"><circle cx="15" cy="11" r="9" fill="#fff" stroke="#9aa0a8" stroke-width="1.4"/><path d="M10 6L20 16M20 6L10 16" stroke="#9aa0a8" stroke-width="1.6"/></svg>dejar libre</div>`;
+$('#leyenda-l').addEventListener('click', (e) => { const b = e.target.closest('.chip'); if (b) { alternarRed(b.dataset.red); $('#esquema').scrollIntoView({ behavior: 'smooth' }); } });
+
+// tarjetas, diferencias y verificación
+const refs = (ns) => ns.filter((n) => POR_N.has(n)).map((n) => `<button type="button" class="num" data-ir="${esc(n)}" style="background:${col(POR_N.get(n))}">${esc(n)}</button>`).join('');
+$('#tarjetas').innerHTML = L.antes_de_energizar.map((a) => `<div class="tarjeta"><b>${esc(a.titulo)}</b><p>${esc(a.texto)}</p><div class="refs">${refs(a.cables || [])}</div></div>`).join('');
+$('#difs').innerHTML = L.diferencias.map((d) => `<div class="dif"><span class="i">≠</span><div><p>${esc(d.texto)}</p><div class="refs">${refs(d.cables || [])}</div></div></div>`).join('')
+  + D.errores.map((e) => `<div class="dif"><span class="i">!</span><div><p><b>El CSV no calza con el layout:</b> ${esc(e)}</p></div></div>`).join('');
+document.addEventListener('click', (e) => { const b = e.target.closest('[data-ir]'); if (!b) return; fijar(b.dataset.ir, { mover: true }); $('#esquema').scrollIntoView({ behavior: 'smooth' }); });
+const dibujados = CABLES.filter((c) => c.d).length;
+const porZona = (re) => CABLES.filter((c) => re.test(c.n)).length;
+$('#verif').innerHTML = [
+  [dibujados === CABLES.length, `${dibujados}/${CABLES.length} cables del CSV dibujados`],
+  [!D.errores.length, D.errores.length ? `${D.errores.length} extremos sin ubicar` : 'todos los extremos ubicados en el layout'],
+  [!D.avisos.length, D.avisos.length ? `${D.avisos.length} avisos: ${D.avisos.join(' · ')}` : 'ningún agujero ni pin usado dos veces'],
+  [porZona(/^A/) === 21 && porZona(/^B/) === 17 && porZona(/^D/) === 10, `A: ${porZona(/^A/)} · B: ${porZona(/^B/)} · D: ${porZona(/^D/)} (la imagen dice 21 · 17 · 10)`],
+].map(([ok, txt]) => `<span class="ok${ok ? '' : ' mal'}">${ok ? '✓' : '!'} ${esc(txt)}</span>`).join('');
+$('#k-cables').textContent = CABLES.length;
+$('#k-comp').textContent = L.componentes.length;
+$('#pie').innerHTML = `Fuente: <code>${esc(D.fuente)}</code> · sha256 <code>${esc(D.sha)}</code> · layout <code>software/agente/servidor/src/firmware/esquema/layout.json</code>`;
+
+// descargar SVG (el plano completo, sin foco ni filtros)
+$('#b-svg').onclick = () => {
+  const cl = svg.cloneNode(true);
+  cl.removeAttribute('class'); cl.setAttribute('viewBox', `${TODO.x} ${TODO.y} ${TODO.w} ${TODO.h}`); cl.setAttribute('width', TODO.w); cl.setAttribute('height', TODO.h);
+  cl.querySelectorAll('.toque,.halo').forEach((p) => p.remove());
+  cl.querySelectorAll('.oculto .linea').forEach((p) => p.setAttribute('opacity', '.5'));
+  const blob = new Blob(['<?xml version="1.0" encoding="UTF-8"?>\n' + new XMLSerializer().serializeToString(cl)], { type: 'image/svg+xml' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `alertin-esquema-modulo-${L.version.toLowerCase()}.svg`; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+};
+// imagen original (con el token del panel en la cabecera, como /firmware)
+$('#b-original').onclick = async () => {
+  const dlg = $('#dlg'), img = $('#dlg-img');
+  if (!img.src) {
+    try { const r = await fetch('/firmware/esquema/original.jpg', { headers: TOKEN ? { 'x-alertin-token': TOKEN } : {} }); if (r.ok) img.src = URL.createObjectURL(await r.blob()); } catch {}
+  }
+  dlg.showModal();
+};
+$('#dlg-cerrar').onclick = () => $('#dlg').close();
+$('#dlg').addEventListener('click', (e) => { if (e.target === e.currentTarget) e.currentTarget.close(); });
+addEventListener('keydown', (e) => { if (e.key === 'Escape' && (st.fijo || st.comp)) { st.fijo = null; st.comp = null; aplicar(); } });
+
+// navegación: resalta la sección visible
+const enlaces = [...document.querySelectorAll('.barra nav a[href^="#"]')];
+const vigia = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) enlaces.forEach((a) => a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id)); }, { rootMargin: '-30% 0px -60% 0px' });
+enlaces.forEach((a) => { const s = document.querySelector(a.getAttribute('href')); if (s) vigia.observe(s); });
+
+// estado inicial por URL: #cable=B14 o ?red=i2s o ?q=D25 (útil para compartir y para las capturas)
+const u = new URLSearchParams(location.search);
+if (u.get('red')) u.get('red').split(',').forEach((r) => R[r] && st.redes.add(r));
+if (u.get('q')) { st.q = u.get('q'); $('#q').value = st.q; }
+encajar();
+const h = location.hash.match(/^#cable=([A-D]\d{1,2})$/);
+if (h && POR_N.has(h[1])) fijar(h[1], { mover: u.get('zoom') === '1' }); else aplicar();
+</script>
+</body>
+</html>

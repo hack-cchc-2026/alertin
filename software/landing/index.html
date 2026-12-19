@@ -1,802 +1,946 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Alertín · la radio de tu obra ahora responde</title>
-<meta name="description" content="Alertín se conecta a la radio que tu obra ya usa: aprietas CONSULTA, preguntas por voz y te responde por el parlante de tu radio, con el plano por WhatsApp. Prototipo para el Hack 2026 CChC.">
-<meta name="theme-color" content="#17120d">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23FFB551'/%3E%3Ccircle cx='24' cy='38' r='6' fill='%23140b02'/%3E%3Cpath d='M34 30a12 12 0 0 1 0 16M40 24a20 20 0 0 1 0 28' stroke='%23140b02' stroke-width='5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<script>
+// ── Configuración de la landing (cambiar aquí) ─────────────────────────────
+// PLATAFORMA: si app.alertin.cl todavía no apunta a Vercel, pon la URL del deploy.
+// WHATSAPP: número en formato internacional sin «+» ni espacios (ej. 569XXXXXXXX). Vacío = no se muestra.
+window.ALERTIN={
+ PLATAFORMA:'https://app.alertin.cl/onboarding',
+ PLATAFORMA_INICIO:'https://app.alertin.cl',
+ CONECTORES:'https://conectores.alertin.cl',
+ PORTAL:'https://alertin-agente.vercel.app/portal',
+ WHATSAPP:'',
+ WHATSAPP_TEXTO:'Hola Alertín',
+ REPO:'https://github.com/hack-cchc-2026/alertin',
+ ONEPAGER:'/alertin-one-pager.pdf'
+};
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alertín · la radio de la obra, con cerebro</title>
+<meta name="description" content="Alertín escucha la radio de la obra y actúa: avisa por WhatsApp, deja el correo listo, llama cuando hay riesgo y controla quién puede pedir qué.">
+<meta property="og:title" content="Alertín · la radio de la obra, con cerebro">
+<meta property="og:description" content="El módulo que le da cerebro a la radio de la obra.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23F26B1D'/%3E%3Ccircle cx='24' cy='38' r='6' fill='%23120d09'/%3E%3Cpath d='M34 30a12 12 0 0 1 0 16M40 24a20 20 0 0 1 0 28' stroke='%23120d09' stroke-width='5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-/* Alertín · landing simple y animada (sitio/, 6-dic-2026)
-   Marca: la de ../landing/src.html (negro, ámbar #FFB551, arena #FFD99E, naranja #FF7A34, Montserrat).
-   Contenido visible por defecto: las animaciones de entrada solo se activan con JS (html.anim) y sin reduced-motion. */
-:root{
-  color-scheme:dark;
-  --bg:#17120d;--bg2:#211912;--card:#251c14;--ink:#fff;--mut:#d6ccbe;--dim:#a39686;
-  --cream:#FBF3E6;--sky:#E4F1F8;--concrete:#E7E3DD;--hat:#FFC629;--safety:#F26B1D;--txt-or:#A8440A;
-  --amb:#FFB551;--or:#FE9A48;--sand:#FFD99E;--hot:#FF7A34;--wa:#5bd98a;
-  --line:rgba(255,217,158,.14);--line2:rgba(255,217,158,.3);--on:#140b02;
-  --pad:max(5vw,18px);
-}
+:root{color-scheme:dark;--bg:#120d09;--bg2:#1b140e;--ink:#fff8ee;--mut:#e3d6c4;--dim:#a8977f;--or:#F26B1D;--hat:#FFC629;--ok:#5bd98a;--no:#ff5a4e;--sky:#8fd3ff;--gl:rgba(255,248,238,.07);--gl2:rgba(255,248,238,.13);--edge:rgba(255,248,238,.16);--blur:saturate(160%) blur(18px);--ease:cubic-bezier(.2,.8,.2,1)}
 *{box-sizing:border-box;min-width:0}
-html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Montserrat,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
-a{color:inherit}
-h1,h2,h3{margin:0;letter-spacing:-.025em;line-height:1.05}
-h1{font-size:clamp(40px,6vw,86px);font-weight:900;max-width:12ch}
-h2{font-size:clamp(30px,4.2vw,58px);font-weight:900;max-width:18ch}
-h3{font-size:19px;font-weight:800;letter-spacing:-.01em}
-p{margin:0;max-width:52ch}
-.wrap{max-width:1180px;margin:0 auto;width:100%}
-.kick{display:inline-block;font-weight:800;font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--amb);margin-bottom:16px}
-.lead{color:var(--mut);font-size:clamp(17px,1.4vw,20px);margin-top:18px}
-.amb{color:var(--amb)}.hot{color:var(--hot)}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 26px;border-radius:999px;font:800 16px Montserrat,sans-serif;text-decoration:none;background:var(--or);color:var(--on);transition:background .2s,transform .2s}
-.btn:hover{background:var(--amb);transform:translateY(-2px)}
-.btn:focus-visible{outline:2px solid var(--sand);outline-offset:3px}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:17px/1.5 Inter,system-ui,sans-serif;overflow:hidden}
+h1,h2,h3{font-family:Montserrat,sans-serif;font-weight:800;line-height:1.04;margin:0;letter-spacing:-.02em}
+h1{font-size:clamp(44px,8.6vw,132px)}
+h2{font-size:clamp(34px,5.2vw,76px)}
+h3{font-size:clamp(18px,1.6vw,24px);font-weight:700;letter-spacing:0}
+p{margin:0}
+img{display:block;max-width:100%}
+#fondo{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.grano{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.07;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+#deck{position:relative;z-index:2;height:100svh;overflow-y:auto;scroll-snap-type:y mandatory;scroll-behavior:smooth;scrollbar-width:none}
+#deck::-webkit-scrollbar{display:none}
+.s{position:relative;min-height:100svh;scroll-snap-align:start;scroll-snap-stop:always;display:grid;align-items:center;padding:clamp(24px,5vw,80px) clamp(20px,6vw,110px);overflow:hidden}
+.full{position:absolute;inset:0;z-index:-1}
+.full img{width:100%;height:100%;object-fit:cover}
+.full::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(18,13,9,.94) 0%,rgba(18,13,9,.7) 45%,rgba(18,13,9,.25) 100%)}
+.or{color:var(--or)}.hat{color:var(--hat)}.ok{color:var(--ok)}.no{color:var(--no)}
+.sub{font-family:Montserrat;font-weight:600;font-size:clamp(18px,2vw,28px);color:var(--mut);margin-top:18px;max-width:30ch}
+.glass{background:var(--gl);border:1px solid var(--edge);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);border-radius:24px;box-shadow:0 30px 80px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.08)}
+.chip{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;background:var(--gl2);border:1px solid var(--edge);font:600 14px Montserrat;white-space:nowrap}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--or);flex:none}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(24px,5vw,80px);align-items:center;width:100%;max-width:1400px;margin:0 auto}
+.wrap{width:100%;max-width:1400px;margin:0 auto}
+/* 3D y fotos reales (v3) */
+#tres{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;opacity:0;transition:opacity .8s}
+.tres-ok #tres{opacity:1}
+.tres-ok .heroe img,.tres-ok #explFb{visibility:hidden}
+#etq{position:fixed;inset:0;z-index:3;pointer-events:none;opacity:0;transition:opacity .5s}
+#etq.v{opacity:1}
+#etq div{position:absolute;left:0;top:0;display:flex;align-items:center;gap:10px;font:700 clamp(13px,1.05vw,16px) Montserrat;color:var(--ink);white-space:nowrap;will-change:transform}
+#etq div::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--hat);box-shadow:0 0 0 5px rgba(255,198,41,.22);flex:none}
+#etq div span{padding:6px 12px;border-radius:999px;background:rgba(18,13,9,.72);border:1px solid var(--edge);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur)}
+#etq div.izq{flex-direction:row-reverse}
+.full{overflow:hidden;transform:translate3d(calc(var(--px,0)*-14px),calc(var(--py,0)*-10px),0) scale(1.05);transition:transform .8s var(--ease)}
+.on .full img{animation:kb 20s ease-out both}
+@keyframes kb{from{transform:scale(1.16) translate(1.6%,1.2%)}to{transform:scale(1.02) translate(0,0)}}
+.full.tenue::after{background:linear-gradient(180deg,rgba(18,13,9,.92),rgba(18,13,9,.83) 50%,rgba(18,13,9,.94))}
+.cine{position:absolute;inset:0;z-index:-1;overflow:hidden;opacity:0;transition:opacity 1.2s var(--ease)}
+.cine video{width:100%;height:100%;object-fit:cover;display:block}
+.cine::after{content:"";position:absolute;inset:0;background:var(--velo);transition:opacity .8s}
+.cine.d3{--velo:linear-gradient(90deg,rgba(18,13,9,.9) 0%,rgba(18,13,9,.5) 42%,rgba(18,13,9,.08) 100%),linear-gradient(0deg,rgba(18,13,9,.75),transparent 38%)}
+.cine.d2{--velo:linear-gradient(90deg,rgba(18,13,9,.9),rgba(18,13,9,.7))}
+.on .cine.listo{opacity:1}
+.on .cine.d2.listo{opacity:0}
+.on .cine.d3.listo~.full{opacity:0}
+.intro .cine{z-index:8;opacity:1!important}.intro .cine::after{opacity:0}
+.intro>:not(.cine):not(.full){opacity:0!important;transition:opacity .3s}
+#saltar{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:25;display:none}
+body.cine-on #saltar.v{display:inline-flex}
+@media (prefers-reduced-motion:reduce){.cine{display:none}}
+.full.abajo::after{background:linear-gradient(90deg,rgba(18,13,9,.95) 0%,rgba(18,13,9,.62) 48%,rgba(18,13,9,.12) 100%),linear-gradient(0deg,rgba(18,13,9,.9),transparent 40%)}
+.tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:30px;height:min(50svh,520px)}
+.tri figure{margin:0;position:relative;border-radius:24px;overflow:hidden;border:1px solid var(--edge);clip-path:inset(100% 0 0 0 round 24px);transition:clip-path 1.2s var(--ease);transition-delay:calc(var(--d,0)*160ms)}
+.on .tri figure{clip-path:inset(0 0 0 0 round 24px)}
+.tri img{width:100%;height:100%;object-fit:cover;transform:scale(1.3);transition:transform 3s var(--ease);transition-delay:calc(var(--d,0)*160ms)}
+.on .tri img{transform:scale(1.03)}
+.tri figure::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(18,13,9,.85),transparent 55%)}
+.tri figcaption{position:absolute;left:16px;bottom:16px;z-index:1}
+.w{display:inline-block;white-space:nowrap}
+.ch{display:inline-block;opacity:0;transform:translateY(.55em) rotate(4deg);filter:blur(8px);transition:opacity .6s var(--ease),transform .9s var(--ease),filter .6s;transition-delay:calc(var(--i)*24ms + 120ms)}
+.on .ch{opacity:1;transform:none;filter:none}
+.sale .wrap,.sale .two{transform:scale(.96);opacity:.4;transition:transform .6s var(--ease),opacity .6s}
+#cursor{position:fixed;left:0;top:0;width:520px;height:520px;margin:-260px 0 0 -260px;border-radius:50%;background:radial-gradient(circle,rgba(242,107,29,.13),transparent 62%);z-index:1;pointer-events:none;transform:translate3d(var(--mx,-999px),var(--my,-999px),0);transition:transform .25s ease-out}
+#por-dentro .wrap{align-self:start;padding-top:2svh}
+#explFb{width:min(70%,900px);margin:2svh auto 0}
+#cierre .wrap{align-self:start;padding-top:6svh}
+#cierre .equipo{position:absolute;left:0;right:0;bottom:7svh;justify-content:center}
+@media(max-width:900px){.tri{grid-template-columns:minmax(0,1fr);height:auto}.tri figure{height:22svh}#etq div{font-size:11px}}
+@media(prefers-reduced-motion:reduce){.ch{opacity:1;transform:none;filter:none}.tri figure{clip-path:none}#cursor{display:none}}
 
-/* nav */
-nav{position:fixed;inset:0 0 auto 0;z-index:30;padding:calc(env(safe-area-inset-top,0px) + 12px) var(--pad) 12px;background:linear-gradient(180deg,rgba(23,18,13,.94),rgba(23,18,13,0))}
-nav .in{display:flex;align-items:center;justify-content:space-between;gap:14px;max-width:1240px;margin:0 auto}
-.brand{display:flex;align-items:center;gap:10px;font-weight:900;font-size:21px;text-decoration:none}
-.mark{width:34px;height:34px;border-radius:10px;background:var(--amb);display:grid;place-items:center;flex:none}
-.mark svg{width:22px;height:22px}
-nav .tag{font-size:12px;font-weight:700;color:var(--sand);border:1px solid var(--line2);border-radius:999px;padding:5px 12px;background:rgba(23,18,13,.7);white-space:nowrap}
+/* entrada */
+.a{opacity:0;transform:translateY(34px);transition:opacity .9s var(--ease),transform .9s var(--ease);transition-delay:calc(var(--d,0)*120ms)}
+.on .a{opacity:1;transform:none}
+.zoom{transform:scale(1.12);transition:transform 6s ease-out}
+.on .zoom{transform:scale(1)}
 
-/* barra de progreso */
-#prog{position:fixed;left:0;top:0;height:3px;width:100%;transform-origin:0 50%;transform:scaleX(var(--sp,0));background:linear-gradient(90deg,var(--amb),var(--hot));z-index:40}
+/* 1 gancho */
+#inicio{text-align:left}
+.ondas{display:flex;align-items:center;gap:4px;height:90px;margin:26px 0}
+.ondas i{width:6px;border-radius:3px;background:var(--or);height:8px;opacity:.85}
+.on .ondas i{animation:vu 1.1s ease-in-out infinite;animation-delay:calc(var(--k)*-73ms)}
+@keyframes vu{0%,100%{height:8px}50%{height:calc(12px + var(--h)*1px)}}
+.tx{display:grid;gap:12px;margin-top:10px;max-width:720px}
+.tx div{font:600 clamp(16px,1.6vw,22px) Montserrat;color:var(--mut);display:flex;gap:12px;align-items:baseline}
+.tx b{font-size:13px;letter-spacing:.02em;color:var(--hat);min-width:88px;font-weight:700}
+.tx .x{text-decoration:line-through;text-decoration-color:var(--no);color:var(--dim)}
 
-/* secciones: una idea por pantalla */
-.sec{position:relative;min-height:100vh;min-height:100svh;display:flex;align-items:center;padding:clamp(90px,11vh,130px) var(--pad);border-top:1px solid var(--line);overflow:hidden}
-.sec.alt{background:var(--bg2)}
-.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,72px);align-items:center}
+/* 2 red de actores */
+.mapa{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:28px;align-items:center;margin-top:18px}
+.red2 svg{width:100%;height:auto;max-height:66svh;overflow:visible;display:block}
+.red2 .e{stroke:rgba(255,248,238,.2);stroke-width:1.6;fill:none;transition:stroke .5s,stroke-width .5s}
+.red2 .e.tel{stroke-dasharray:5 6}
+.red2 .e.v{stroke:var(--or);stroke-width:3.4;stroke-dasharray:8 7;animation:flujo 1s linear infinite}
+.red2 .e.v.tel{stroke:var(--hat)}
+@keyframes flujo{to{stroke-dashoffset:-30}}
+.red2 .k rect{fill:#1d1610;stroke:var(--edge);stroke-width:1.2;transition:all .5s}
+.red2 .k text{fill:var(--mut);font:700 17px Montserrat;text-anchor:middle;dominant-baseline:central;transition:fill .5s}
+.red2 .k.v rect{fill:#3a2010;stroke:var(--or);stroke-width:2}
+.red2 .k.v text{fill:var(--ink)}
+.red2 .k.jt rect{stroke:var(--hat);stroke-width:2.4}
+.red2 .k.jt text{fill:var(--hat);font-size:19px}
+.red2 .k.ext rect{stroke-dasharray:4 4;fill:transparent}
+.red2 .halo{fill:none;stroke:var(--hat);opacity:.5;transform-box:fill-box;transform-origin:center}
+.on .red2 .halo{animation:halo 2.4s ease-out infinite}
+@keyframes halo{0%{transform:scale(.85);opacity:.6}100%{transform:scale(1.4);opacity:0}}
+.red2 .tag{fill:var(--hat);font:600 14px Inter;text-anchor:middle}
+.ficha{padding:22px;display:grid;gap:14px;align-content:start}
+.chans{display:flex;flex-wrap:wrap;gap:8px}
+.chans button{min-height:38px;padding:6px 14px;border-radius:999px;border:1px solid var(--edge);background:transparent;color:var(--mut);font:600 13px Montserrat;cursor:pointer}
+.chans button[aria-selected=true]{background:var(--or);border-color:var(--or);color:#120d09}
+.chans button:focus-visible{outline:2px solid var(--hat);outline-offset:2px}
+.cn{font:800 clamp(24px,2.4vw,34px)/1.1 Montserrat}
+.cr{font:600 clamp(17px,1.5vw,21px)/1.35 Montserrat;color:var(--mut);min-height:2.8em}
+#cAcc{justify-self:start;color:var(--hat)}
+/* 3 costo */
+.costos{display:flex;gap:12px;flex-wrap:wrap;margin-top:30px}
+.costos .chip{font-size:16px;padding:12px 18px}
+.costos .chip .dot{background:var(--no);box-shadow:0 0 0 0 rgba(255,90,78,.6)}
+.on .costos .chip .dot{animation:late 1.6s infinite}
+@keyframes late{to{box-shadow:0 0 0 14px rgba(255,90,78,0)}}
 
-/* ===== HERO ===== */
-.hero{border-top:0;padding-top:calc(100px + env(safe-area-inset-top,0px))}
-.hero{background:#17120d url(img/obra-losa-fierro.webp) 62% 50%/cover no-repeat}
-.hero:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(23,18,13,.94) 0%,rgba(23,18,13,.82) 42%,rgba(23,18,13,.45) 75%,rgba(23,18,13,.6) 100%),linear-gradient(0deg,rgba(23,18,13,.85),transparent 35%),radial-gradient(45% 55% at 78% 45%,rgba(242,107,29,.22),transparent 70%);pointer-events:none}
-.hero .grid2{position:relative}
-.decide{margin-top:26px;font-weight:800;font-size:16px;color:var(--sand)}
-.decide b{color:var(--amb)}
-.scene{position:relative;aspect-ratio:1/1.02;width:100%;max-width:560px;margin:0 auto}
-.scene svg.radio{position:absolute;left:0;bottom:2%;width:42%;height:auto;overflow:visible;filter:drop-shadow(0 40px 60px rgba(0,0,0,.6))}
-.radio .float{animation:flo 6s ease-in-out infinite;transform-origin:50% 100%}
-@keyframes flo{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-12px) rotate(1deg)}}
-.ring{fill:none;stroke:var(--amb);stroke-width:3;opacity:0;transform-box:fill-box;transform-origin:0 50%}
-.ring{animation:ring 2.4s ease-out infinite}
-.ring.r2{animation-delay:.8s}.ring.r3{animation-delay:1.6s}
-@keyframes ring{0%{opacity:.9;transform:scale(.6)}100%{opacity:0;transform:scale(1.6)}}
-.led{animation:led 1.2s steps(2) infinite}
-@keyframes led{50%{fill:#5a2a10}}
-.grill rect{animation:gr 1s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 50%}
-.grill rect:nth-child(2n){animation-delay:.25s}.grill rect:nth-child(3n){animation-delay:.5s}
-@keyframes gr{0%,100%{transform:scaleY(.4)}50%{transform:scaleY(1)}}
-.bub{position:absolute;right:0;border-radius:18px;padding:14px 16px;font-size:15px;line-height:1.45;max-width:58%;box-shadow:0 20px 50px rgba(0,0,0,.45)}
-.bub .who{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;margin-bottom:6px}
-.bub.q{top:6%;background:rgba(29,25,21,.94);border:1px solid var(--line2)}
-.bub.q .who{color:var(--mut)}
-.bub.a{top:34%;background:rgba(45,31,16,.9);border:1px solid rgba(255,181,81,.5);backdrop-filter:blur(6px)}
-.bub.a .who{color:var(--amb)}
-.bub.w{top:72%;right:4%;max-width:50%;background:#0f1a12;border:1px solid rgba(91,217,138,.4);font-size:13.5px;color:#cfe9d7}
-.bub.w .who{color:var(--wa)}
-.chip{font-size:10px;font-weight:900;letter-spacing:.06em;border-radius:999px;padding:2px 8px;color:var(--on);background:var(--amb)}
-.chip.r{background:var(--hot)}
-.wave{display:inline-flex;align-items:center;gap:3px;height:14px;margin-left:auto}
-.wave b{width:3px;height:40%;border-radius:2px;background:currentColor;animation:wv .9s ease-in-out infinite}
-.wave b:nth-child(2){animation-delay:.15s}.wave b:nth-child(3){animation-delay:.3s}.wave b:nth-child(4){animation-delay:.45s}
-@keyframes wv{0%,100%{height:30%}50%{height:100%}}
-.fict{font-size:12px;color:var(--dim);font-weight:600;margin-top:12px}
-/* ciclo de conversación en el hero (solo con html.anim) */
-.anim .bub.q{animation:bq 10s ease infinite}
-.anim .bub.a{animation:ba 10s ease infinite}
-.anim .bub.w{animation:bw 10s ease infinite}
-@keyframes bq{0%{opacity:0;transform:translateY(14px) scale(.96)}6%,88%{opacity:1;transform:none}96%,100%{opacity:0;transform:translateY(-8px)}}
-@keyframes ba{0%,22%{opacity:0;transform:translateY(14px) scale(.96)}30%,88%{opacity:1;transform:none}96%,100%{opacity:0;transform:translateY(-8px)}}
-@keyframes bw{0%,46%{opacity:0;transform:translateX(20px)}54%,88%{opacity:1;transform:none}96%,100%{opacity:0}}
-.anim .typing{display:inline-block;overflow:hidden;white-space:nowrap;vertical-align:bottom}
-.scrollhint{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);display:flex;flex-direction:column;align-items:center;gap:8px}
-.scrollhint i{width:2px;height:34px;background:linear-gradient(var(--amb),transparent);animation:sh 1.8s ease-in-out infinite;transform-origin:top}
-@keyframes sh{0%{transform:scaleY(0)}60%{transform:scaleY(1)}100%{transform:scaleY(1);opacity:0}}
+/* 4 alertín */
+.heroe{position:relative;display:grid;place-items:center}
+.heroe img{width:min(100%,640px);-webkit-mask:radial-gradient(ellipse 48% 50% at 52% 50%,#000 62%,transparent 100%);mask:radial-gradient(ellipse 48% 50% at 52% 50%,#000 62%,transparent 100%);filter:drop-shadow(0 40px 60px rgba(0,0,0,.6));transform:perspective(1000px) rotateY(var(--ry,0deg)) rotateX(var(--rx,0deg));transition:transform .3s ease-out}
+.heroe::before{content:"";position:absolute;width:70%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(242,107,29,.45),transparent 65%);filter:blur(20px)}
+.marca{font-size:clamp(64px,11vw,170px);letter-spacing:-.04em}
+.marca span{color:var(--or)}
 
-/* ===== secciones claras (paleta de obra) ===== */
-.light{--ink:#1d1813;--mut:#54493f;--dim:#6f6457;--line:rgba(70,45,20,.14);--line2:rgba(70,45,20,.26);--card:#fff;color:var(--ink);background:var(--cream)}
-.light.sky{background:var(--sky)}
-.light.concrete{background:var(--concrete)}
-.light.hat{background:var(--hat);--line:rgba(40,25,5,.18);--line2:rgba(40,25,5,.3);--mut:#3d2f1c;--dim:#4f3e26}
-.light .kick{color:var(--txt-or)}
-.light.hat .kick{color:#5a2c05}
-.light .amb,.light .gap,.light .big-decide .amb{color:var(--txt-or)}
-.light .gap{color:#7a3608}
-.light .tc,.light .st,.light .tf,.light .fs,.light .pv{box-shadow:0 18px 40px -24px rgba(60,35,10,.35)}
-.light .tc svg [stroke="#c9c0b3"]{stroke:#6f6457}
-.light .tf .vis,.light .fv{background:#f1e7d6}
-.light .stage{background:radial-gradient(70% 70% at 50% 50%,rgba(255,181,81,.18),transparent 70%),#fff}
-.light .li{background:#fff}
-.light .date div,.light .skills span{background:rgba(255,255,255,.75)}
-.light .date b{color:#8a3a06}
-.light .hackcard{background:rgba(255,255,255,.55)}
-.light .fbadge{background:#1d1813;color:var(--hat)}
-.light .tf .t,.light .fs .n,.light .st .n{color:var(--txt-or)}
-.light .tf q{color:#1d1813}
-.light .spawn .sb{fill:#fff}
-.light .mock{background:#fff;box-shadow:0 10px 24px -12px rgba(60,35,10,.4)}
-.light .stage path[stroke="#c9c0b3"]{stroke:#8e8a84}
+/* 5 cómo */
+.flujo{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) 40px minmax(0,1.3fr);gap:14px;align-items:center;margin-top:50px;position:relative}
+.paso{padding:22px 16px;text-align:center;display:grid;gap:12px;justify-items:center}
+.paso svg{width:44px;height:44px}
+.paso b{font:700 15px Montserrat}
+.flecha{height:2px;background:linear-gradient(90deg,var(--or),transparent);position:relative}
+.salidas{display:grid;gap:12px}
+.salida{display:flex;align-items:center;gap:14px;padding:14px 18px}
+.salida svg{width:38px;height:38px;flex:none}
+.salida b{font:700 16px Montserrat;display:block}
+.salida small{color:var(--dim);font:500 13px Inter}
+.pulso{position:absolute;top:50%;left:0;width:14px;height:14px;margin-top:-7px;border-radius:50%;background:var(--hat);box-shadow:0 0 22px var(--hat);opacity:0}
+.on .pulso{animation:viaja 3.4s var(--ease) infinite 1s}
+@keyframes viaja{0%{left:0;opacity:0}8%{opacity:1}70%{left:72%;opacity:1}85%,100%{left:74%;opacity:0}}
 
-/* ===== fotos ===== */
-.ph{position:relative;margin:0;border-radius:22px;overflow:hidden;background:#2a2017;box-shadow:0 30px 60px -30px rgba(0,0,0,.55)}
-.ph img{display:block;width:100%;height:100%;object-fit:cover}
-.ph.px img{height:116%;margin-top:-8%;will-change:transform}
-.ph:after{content:"";position:absolute;left:0;right:0;bottom:0;height:46%;background:linear-gradient(transparent,rgba(15,10,5,.78));pointer-events:none}
-.ph figcaption{z-index:1;position:absolute;left:14px;bottom:14px;right:14px;font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#fff;text-shadow:0 1px 10px rgba(0,0,0,.7)}
-.ph figcaption small{display:block;font-size:11px;font-weight:600;letter-spacing:.02em;text-transform:none;opacity:.85}
-.duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;margin-top:22px}
-.duo .ph{aspect-ratio:4/3}
-.gal{display:grid;grid-template-columns:1.25fr 1fr 1fr;grid-template-rows:auto auto;gap:16px;margin-top:40px}
-.gal .ph{aspect-ratio:4/3}
-.gal .ph.tall{grid-row:span 2;aspect-ratio:auto;min-height:100%}
-.gal .ph.wide{grid-column:span 2;aspect-ratio:auto;height:100%;min-height:220px}
-.gal .ph.wide img{object-position:50% 45%}
-.render{margin-top:14px}
-.render .ph{aspect-ratio:1100/690;background:#f6ece0}
-.tf .vis img{width:100%;height:100%;object-fit:cover;display:block}
-.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:22px}
-.stats div{background:rgba(255,255,255,.7);border:1px solid var(--line);border-radius:16px;padding:14px 12px}
-.stats b{display:block;font-size:clamp(30px,3vw,42px);font-weight:900;line-height:1;color:#1d1813;font-variant-numeric:tabular-nums}
-.stats small{display:block;margin-top:6px;font-size:12.5px;font-weight:700;color:#3d2f1c;line-height:1.3}
-.credit{display:block;margin-top:8px;font-size:11.5px;font-weight:500;color:var(--dim)}
-.credit a{color:inherit}
+/* demo portada */
+#demo{text-align:center}
+.rec{display:inline-flex;align-items:center;gap:12px;font:800 15px Montserrat;color:var(--no);letter-spacing:.04em}
+.rec i{width:14px;height:14px;border-radius:50%;background:var(--no);animation:late 1.2s infinite}
+.cuatro{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:46px}
+.cuatro .glass{padding:26px 18px;display:grid;gap:14px;justify-items:center}
+.cuatro svg{width:52px;height:52px}
+.cuatro b{font:700 17px Montserrat}
 
-/* ===== PROBLEMA ===== */
-.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:40px}
-.tc{border:1px solid var(--line);border-radius:20px;background:var(--card);padding:26px;display:flex;flex-direction:column;gap:14px}
-.tc svg{width:64px;height:64px}
-.tc p{color:var(--mut);font-size:15.5px}
-.tc h3{font-size:21px}
-.phone .x{stroke:var(--hot);stroke-width:5;stroke-linecap:round;stroke-dasharray:40;stroke-dashoffset:0}
-.anim .tc.in .phone .x{animation:dx 1s .4s ease both}
-@keyframes dx{from{stroke-dashoffset:40}to{stroke-dashoffset:0}}
-.anim .tc.in .rw{animation:ring 2s ease-out infinite}
-.office .doc{animation:doc 3s ease-in-out infinite}
-@keyframes doc{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
-.gap{margin-top:30px;font-size:clamp(19px,1.8vw,24px);font-weight:800;color:var(--sand);max-width:40ch}
-
-/* ===== PASOS ===== */
-.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:40px;position:relative}
-.steps:before{content:"";position:absolute;top:58px;left:8%;right:8%;height:2px;background:linear-gradient(90deg,var(--amb),var(--hot));transform-origin:0 50%;transform:scaleX(var(--p,1));opacity:.5}
-.st{position:relative;border:1px solid var(--line);border-radius:20px;background:var(--card);padding:24px;display:flex;flex-direction:column;gap:12px}
-.st .n{font-size:12.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--amb)}
-.st p{color:var(--mut);font-size:15.5px}
-.st h3{font-size:22px}
-.key{width:72px;height:72px;border-radius:50%;display:grid;place-items:center;font-size:9px;font-weight:900;letter-spacing:.04em;color:var(--on);background:var(--amb);box-shadow:inset 0 -5px 0 rgba(0,0,0,.25),0 0 0 5px rgba(255,181,81,.15)}
-.key.r{background:var(--hot);box-shadow:inset 0 -5px 0 rgba(0,0,0,.25),0 0 0 5px rgba(255,122,52,.15)}
-.anim .st.in .key{animation:press 2.4s ease-in-out infinite}
-@keyframes press{0%,70%,100%{transform:none;box-shadow:inset 0 -5px 0 rgba(0,0,0,.25),0 0 0 5px rgba(255,181,81,.15)}78%{transform:translateY(3px);box-shadow:inset 0 -1px 0 rgba(0,0,0,.25),0 0 0 14px rgba(255,181,81,0)}}
-.ic{width:72px;height:72px;border-radius:50%;display:grid;place-items:center;border:1.5px solid var(--line2);background:#16130f}
-.ic svg{width:38px;height:38px}
-.rep{margin-top:18px;border:1px solid rgba(255,122,52,.45);border-radius:20px;background:rgba(255,122,52,.07);padding:22px 24px;display:flex;gap:20px;align-items:center}
-.rep p{color:var(--mut);font-size:15.5px}
-.rep h3{margin-bottom:4px}
-.big-decide{margin-top:26px;font-size:clamp(22px,2.4vw,32px);font-weight:900;letter-spacing:-.02em}
-
-/* ===== CASO ===== */
-.tl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:40px;counter-reset:t}
-.tf{border:1px solid var(--line);border-radius:20px;background:var(--card);padding:20px;display:flex;flex-direction:column;gap:12px}
-.tf .vis{height:150px;border-radius:14px;background:#17140f;display:grid;place-items:center;overflow:hidden}
-.tf .vis svg{width:100%;height:100%}
-.tf .t{font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--amb)}
-.tf p{color:var(--mut);font-size:15px}
-.tf q{color:#fff;font-weight:700;quotes:"«" "»"}
-.nfcw{fill:none;stroke:var(--amb);stroke-width:2.5;stroke-linecap:round}
-.anim .tf.in .nfcw{animation:ring 1.8s ease-out infinite;transform-box:fill-box;transform-origin:0 50%}
-.anim .tf.in .nfcw.b{animation-delay:.5s}
-.mesh line{stroke:var(--sand);stroke-width:2}
-.mesh .m2 line{stroke:var(--hot)}
-.anim .tf.in .mesh .m2{animation:m2 3s ease-in-out infinite}
-@keyframes m2{0%,100%{transform:translate(0,0)}50%{transform:translate(6px,6px)}}
-.anim .tf.in .pin{animation:pin 1.6s ease-in-out infinite}
-@keyframes pin{50%{transform:translateY(-5px)}}
-.fbadge{display:inline-block;margin-top:22px;font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--on);background:var(--sand);border-radius:999px;padding:5px 12px}
-
-/* ===== AGENTES: Alertín -> subagentes -> MCP -> plataformas ===== */
-.tree{width:100%;max-width:540px;margin:0 auto;display:flex;flex-direction:column;align-items:center}
-.tr-top{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
-.tr-a{width:108px;height:108px;border-radius:50%;display:grid;place-items:center;background:var(--amb);color:var(--on);font-weight:900;font-size:19px;box-shadow:0 0 0 10px rgba(255,181,81,.12),0 0 70px rgba(255,181,81,.35)}
-.anim .tr-a{animation:hb 3s ease-in-out infinite}
-@keyframes hb{50%{box-shadow:0 0 0 18px rgba(255,181,81,.05),0 0 90px rgba(255,181,81,.45)}}
-.tr-top small,.tr-s small{display:block;font-weight:600;font-size:12px;color:var(--mut)}
-.tr-top small{font-size:13px;font-weight:700;color:var(--sand)}
-.tree svg{display:block;width:100%;height:auto;overflow:visible}
-.link{stroke:var(--line2);stroke-width:2;fill:none}
-.pulse{stroke:var(--amb);stroke-width:3;fill:none;stroke-dasharray:12 200;stroke-linecap:round}
-.pulse.dn{stroke:var(--sand)}
-.anim .pulse{animation:pl 2.4s linear infinite}
-.pulse.p2{animation-delay:.6s}.pulse.p3{animation-delay:1.2s}.pulse.p4{animation-delay:1.8s}
-@keyframes pl{from{stroke-dashoffset:212}to{stroke-dashoffset:0}}
-.tr-subs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:100%}
-.tr-s{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;font-weight:800;font-size:15px}
-.tr-s .dot{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:#1b1712;border:1.5px solid var(--line2)}
-.tr-s .dot svg{width:30px;height:30px}
-.tr-bus{width:100%;border-radius:14px;border:1.5px solid rgba(255,181,81,.55);background:linear-gradient(90deg,rgba(255,181,81,.14),rgba(255,122,52,.1));padding:10px 14px;text-align:center;font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--amb);position:relative;overflow:hidden}
-.tr-bus:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,217,158,.22),transparent);transform:translateX(-100%)}
-.anim .tr-bus:after{animation:bus 3.2s ease-in-out infinite}
-@keyframes bus{to{transform:translateX(100%)}}
-.tr-pl{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:12px}
-.tr-pl span{font-size:13.5px;font-weight:700;border:1px solid var(--line2);border-radius:999px;padding:6px 13px;background:#1b1712;color:#efe7db}
-.quote{margin-top:26px;font-size:clamp(20px,2vw,27px);font-weight:800;color:var(--sand);max-width:30ch;line-height:1.3}
-
-/* ===== CÓMO SE CONECTA (ilustración, no es un login) ===== */
-.flow{list-style:none;padding:0;margin:40px 0 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
-.fs{border:1px solid var(--line);border-radius:20px;background:var(--card);padding:18px;display:flex;flex-direction:column;gap:10px}
-.fs .n{font-size:12.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--amb)}
-.fs h3{font-size:19px}
-.fs p{color:var(--mut);font-size:15px}
-.anim .fs.in{animation:lit 8s ease-in-out infinite}
-.anim .fs.in.d1{animation-delay:2s}.anim .fs.in.d2{animation-delay:4s}.anim .fs.in.d3{animation-delay:6s}
-@keyframes lit{0%,30%,100%{border-color:var(--line)}8%,22%{border-color:rgba(255,181,81,.7)}}
-.fv{height:150px;border-radius:14px;background:#17140f;display:grid;place-items:center;overflow:hidden;position:relative}
-.mock{width:84%;max-width:220px;background:#f4ede2;color:#140b02;border-radius:12px;padding:11px 12px;display:flex;flex-direction:column;gap:6px;position:relative;font-size:11.5px;font-weight:700;line-height:1.2}
-.mk-t{font-weight:900;font-size:12px;margin-bottom:2px}
-.gbtn{display:flex;align-items:center;justify-content:center;gap:8px;border:1.5px solid #c9bfae;border-radius:999px;padding:9px 10px;background:#fff;font-weight:800;margin-top:8px}
-.gdot{width:13px;height:13px;border-radius:50%;border:2px solid #140b02;flex:none}
-.anim .fs.in .gbtn{animation:gb 4s ease-in-out infinite}
-@keyframes gb{0%,52%,70%,100%{background:#fff}58%{background:#ffe3c4}}
-.cursor{position:absolute;right:18%;bottom:6px;width:14px;height:20px;background:#140b02;clip-path:polygon(0 0,100% 72%,58% 70%,78% 100%,62% 100%,44% 74%,0 92%);filter:drop-shadow(0 0 1px #fff)}
-.anim .fs.in .cursor{animation:cur 4s ease-in-out infinite}
-@keyframes cur{0%{transform:translate(30px,30px);opacity:0}15%{opacity:1}50%{transform:translate(0,0)}56%{transform:translate(0,2px) scale(.9)}62%,85%{transform:translate(0,0);opacity:1}100%{transform:translate(0,0);opacity:0}}
-.ob{border:1px solid #d8cdbb;border-radius:8px;padding:6px 8px;display:flex;justify-content:space-between;align-items:center;gap:6px}
-.ob.sel{border-color:var(--hot);background:#ffe3c4}
-.anim .fs.in .ob.sel{animation:sel 4s ease-in-out infinite}
-@keyframes sel{0%,25%{background:#f4ede2;border-color:#d8cdbb}40%,100%{background:#ffe3c4;border-color:var(--hot)}}
-.lock{position:relative;width:10px;height:8px;border-radius:2px;background:#140b02;margin-top:4px;flex:none}
-.lock:before{content:"";position:absolute;left:2px;top:-6px;width:6px;height:6px;border:2px solid #140b02;border-bottom:0;border-radius:4px 4px 0 0;box-sizing:border-box}
-.tg{display:flex;justify-content:space-between;align-items:center;gap:6px}
-.tg em{font-style:normal}
-.sw{position:relative;width:28px;height:16px;border-radius:999px;background:var(--hot);flex:none}
-.sw:after{content:"";position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:#fff;transform:translateX(12px)}
-.anim .fs.in .sw{animation:swb 6s ease-in-out infinite}
-.anim .fs.in .sw:after{animation:swk 6s ease-in-out infinite}
-.anim .fs.in .s2,.anim .fs.in .s2:after{animation-delay:.5s}.anim .fs.in .s3,.anim .fs.in .s3:after{animation-delay:1s}
-@keyframes swb{0%,20%{background:#cfc4b2}30%,92%{background:var(--hot)}100%{background:#cfc4b2}}
-@keyframes swk{0%,20%{transform:none}30%,92%{transform:translateX(12px)}100%{transform:none}}
-.ro{align-self:flex-start;font-size:9.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;background:#140b02;color:var(--sand);border-radius:999px;padding:3px 8px;margin-top:2px}
-.spawn{width:100%;height:100%}
-.spawn .sl{stroke:var(--line2);stroke-width:2;fill:none}
-.spawn .sb{fill:#1b1712;stroke:var(--amb);stroke-width:2.5;transform-box:fill-box;transform-origin:center}
-.anim .fs.in .sb{animation:pop 4s ease-out infinite}
-.anim .fs.in .b2{animation-delay:.3s}.anim .fs.in .b3{animation-delay:.6s}.anim .fs.in .b4{animation-delay:.9s}
-@keyframes pop{0%{transform:scale(0)}12%{transform:scale(1.25)}20%,90%{transform:scale(1)}100%{transform:scale(0)}}
-
-/* ===== DISPOSITIVO (ensamble por scroll) ===== */
-.dev{min-height:auto}
-.devgrid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(24px,4vw,60px);align-items:center;margin-top:36px}
-.stage{position:relative;border:1px solid var(--line);border-radius:24px;background:radial-gradient(70% 70% at 50% 50%,rgba(255,181,81,.09),transparent 70%),var(--card);padding:16px}
-.stage svg{width:100%;height:auto;display:block;overflow:visible}
-.pc{transition:none}
-.plabel{font:700 16px Montserrat,sans-serif;fill:var(--mut);opacity:var(--lo,1)}
-.lst{display:grid;gap:10px}
-.li{display:flex;gap:14px;align-items:flex-start;border:1px solid var(--line);border-radius:14px;padding:13px 16px;background:var(--card)}
-.li b{display:block;font-size:15.5px}
-.li span{color:var(--mut);font-size:14px;line-height:1.45}
-.li i{flex:none;width:10px;height:10px;border-radius:50%;background:var(--amb);margin-top:6px}
-.li.st2 i{background:var(--hot)}
-.note{font-size:12.5px;color:var(--dim);font-weight:600;margin-top:12px}
-
-/* ===== CONECTORES (marquee) ===== */
-.conn{display:block;min-height:auto}
-.conn .wrap{padding:0}
-.mq{margin-top:40px;display:grid;gap:14px;mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
-.row{display:flex;gap:12px;width:max-content}
-.row span{flex:none;font-weight:700;font-size:16px;border:1px solid var(--line2);border-radius:999px;padding:10px 18px;background:var(--card);white-space:nowrap;color:#efe7db}
-.row span:nth-child(5n){border-color:rgba(255,181,81,.55);color:var(--amb)}
-.anim .row{animation:mq 70s linear infinite}
-.anim .row.b{animation-duration:85s;animation-direction:reverse}
-.anim .row.c{animation-duration:60s}
-@keyframes mq{from{transform:translateX(0)}to{transform:translateX(-50%)}}
-.mq:hover .row{animation-play-state:paused}
-
-/* ===== HACK + PRIVACIDAD ===== */
-.hackcard{border:1px solid var(--line2);border-radius:24px;padding:28px;background:linear-gradient(160deg,rgba(255,181,81,.1),transparent 60%),var(--card)}
-.date{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}
-.date div{border-radius:16px;background:#1b1712;border:1px solid var(--line);padding:14px 16px;text-align:center;min-width:84px}
-.date b{display:block;font-size:34px;font-weight:900;color:var(--amb);line-height:1}
-.date small{font-size:12px;font-weight:700;color:var(--mut);letter-spacing:.08em;text-transform:uppercase}
-.skills{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
-.skills span{font-size:14px;font-weight:700;border-radius:999px;padding:7px 14px;background:#1b1712;border:1px solid var(--line2)}
-.priv{display:grid;gap:12px}
-.pv{display:flex;gap:16px;align-items:center;border:1px solid var(--line);border-radius:18px;padding:18px 20px;background:var(--card)}
-.pv svg{width:40px;height:40px;flex:none}
-.pv p{color:var(--mut);font-size:15px}
-.pv h3{font-size:18px;margin-bottom:2px}
-
-/* ===== CIERRE ===== */
-.cta{text-align:center;justify-content:center}
-.cta h2{margin:0 auto;max-width:16ch}
-.cta .lead{margin:18px auto 30px}
-.cta{background:#17120d url(img/grua-cielo.webp) 50% 30%/cover no-repeat}
-.cta:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(23,18,13,.62),rgba(23,18,13,.82)),radial-gradient(50% 60% at 50% 50%,rgba(242,107,29,.25),transparent 70%);pointer-events:none}
-.cta .rings{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:520px;height:520px;pointer-events:none}
-.cta .rings i{position:absolute;inset:0;border:2px solid rgba(255,181,81,.35);border-radius:50%;opacity:0}
-.anim .cta .rings i{animation:cr 4.5s ease-out infinite}
-.cta .rings i:nth-child(2){animation-delay:1.5s}.cta .rings i:nth-child(3){animation-delay:3s}
-@keyframes cr{0%{transform:scale(.3);opacity:.8}100%{transform:scale(1.4);opacity:0}}
-footer{padding:28px var(--pad) calc(28px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);color:var(--dim);font-size:14px;font-weight:600;text-align:center}
-footer b{color:var(--ink)}
-
-/* entradas por scroll (solo con JS y movimiento permitido) */
-.anim .rv{opacity:0;transform:translateY(34px);transition:opacity .8s cubic-bezier(.2,.7,.2,1),transform .8s cubic-bezier(.2,.7,.2,1)}
-.anim .rv.in{opacity:1;transform:none}
-.anim .rv.d1{transition-delay:.12s}.anim .rv.d2{transition-delay:.24s}.anim .rv.d3{transition-delay:.36s}
-
-/* ===== responsive ===== */
-@media (max-width:900px){
-  .grid2,.devgrid{grid-template-columns:minmax(0,1fr)}
-  .trio,.steps{grid-template-columns:minmax(0,1fr)}
-  .flow{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .steps:before{display:none}
-  .tl{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .gal{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
-  .gal .ph.tall{grid-row:auto;grid-column:1/-1;aspect-ratio:16/10}
-  .gal .ph.wide{grid-column:1/-1;height:auto;aspect-ratio:16/9}
-  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .sec{min-height:auto}
-  .hero{min-height:100svh}
-  .scene{max-width:440px}
+/* teléfono */
+.tel{width:min(100%,360px);aspect-ratio:9/18.5;margin:auto;border-radius:46px;padding:12px;background:#0a0a0a;border:1px solid #333;box-shadow:0 50px 100px rgba(0,0,0,.6),0 0 0 2px #1d1d1d,inset 0 0 0 2px #222;position:relative}
+.pant{width:100%;height:100%;border-radius:36px;overflow:hidden;position:relative;display:flex;flex-direction:column}
+.isla{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:96px;height:26px;border-radius:20px;background:#000;z-index:5}
+/* whatsapp */
+.wa{background:#0b141a}
+.wa .top{background:#1f2c34;padding:44px 14px 10px;display:flex;align-items:center;gap:10px}
+.wa .av{width:36px;height:36px;border-radius:50%;background:var(--or);display:grid;place-items:center;font:800 16px Montserrat;color:#120d09;flex:none}
+.wa .nm{font:600 15px Inter;color:#e9edef}
+.wa .es{font:400 12px Inter;color:#8696a0}
+.wa .chat{flex:1;padding:14px 10px;display:flex;flex-direction:column;gap:8px;justify-content:flex-end;background:#0b141a radial-gradient(rgba(255,255,255,.03) 1px,transparent 1px) 0 0/14px 14px}
+.bb{max-width:82%;padding:7px 9px 18px;border-radius:9px;font:400 13.5px/1.35 Inter;color:#e9edef;position:relative;opacity:0;transform:translateY(12px) scale(.96);transition:all .45s var(--ease)}
+.bb.v{opacity:1;transform:none}
+.bb.in{background:#1f2c34;align-self:flex-start;border-top-left-radius:2px}
+.bb.out{background:#005c4b;align-self:flex-end;border-top-right-radius:2px}
+.bb .h{position:absolute;right:8px;bottom:4px;font-size:10.5px;color:#8696a0}
+.bb .h em{color:#53bdeb;font-style:normal}
+.voz{display:flex;align-items:center;gap:8px;min-width:200px}
+.voz .pl{width:0;height:0;border-left:10px solid #8696a0;border-top:6px solid transparent;border-bottom:6px solid transparent}
+.voz .w{flex:1;height:22px;background:repeating-linear-gradient(90deg,#8696a0 0 2px,transparent 2px 5px);mask:linear-gradient(transparent 30%,#000 30% 70%,transparent 70%);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 20' preserveAspectRatio='none'%3E%3Cpath d='M0 9h100v2H0z M5 6h3v8H5z M15 3h3v14h-3z M25 7h3v6h-3z M35 2h3v16h-3z M45 5h3v10h-3z M55 8h3v4h-3z M65 4h3v12h-3z M75 6h3v8h-3z M85 3h3v14h-3z M95 7h3v6h-3z'/%3E%3C/svg%3E") center/100% 100%}
+.plano{width:230px;border-radius:6px;overflow:hidden;background:#f4efe6;margin-bottom:6px}
+.plano svg{width:100%;display:block}
+.wa .bar{background:#1f2c34;padding:8px 10px 16px;display:flex;gap:8px;align-items:center}
+.wa .bar div{flex:1;background:#2a3942;border-radius:20px;height:34px}
+.wa .bar span{width:38px;height:38px;border-radius:50%;background:#00a884}
+.escribe{font:italic 12px Inter;color:#00a884;opacity:0;transition:opacity .3s}
+.escribe.v{opacity:1}
+/* correo */
+.mail{width:min(100%,640px);margin:auto;border-radius:16px;overflow:hidden;background:#fff;color:#202124;box-shadow:0 50px 100px rgba(0,0,0,.6);font:14px/1.5 Inter}
+.mail .tb{background:#404040;color:#fff;padding:10px 16px;font:500 13px Inter;display:flex;justify-content:space-between}
+.mail .f{padding:10px 18px;border-bottom:1px solid #e8eaed;display:flex;gap:10px;color:#5f6368}
+.mail .f b{color:#202124;font-weight:500}
+.mail .cu{padding:16px 18px;min-height:210px;white-space:pre-wrap}
+.mail .cu::after{content:"";display:inline-block;width:2px;height:16px;background:#1a73e8;vertical-align:-3px;animation:parp 1s steps(1) infinite}
+@keyframes parp{50%{opacity:0}}
+.mail .pie{display:flex;align-items:center;gap:12px;padding:12px 18px 18px}
+.mail .env{background:#0b57d0;color:#fff;border-radius:20px;padding:9px 22px;font:500 14px Inter}
+.sello{display:inline-flex;gap:8px;align-items:center;background:#fef7e0;color:#7a4f01;border:1px solid #f9d77e;border-radius:8px;padding:6px 10px;font:600 12px Inter}
+.cita{font:600 13px Inter;color:#5f6368;opacity:0;transition:opacity .5s}
+.cita.v{opacity:1}
+/* llamada */
+.call{background:linear-gradient(180deg,#2b1c12,#0d0907);align-items:center;text-align:center;color:#fff;padding:56px 16px 30px;justify-content:space-between}
+.call .who{display:grid;gap:8px;justify-items:center}
+.call .ava{width:78px;height:78px;border-radius:50%;background:var(--or);display:grid;place-items:center;font:900 44px Montserrat;color:#120d09;position:relative}
+.call .ava::after{content:"";position:absolute;inset:-10px;border-radius:50%;border:2px solid var(--or);opacity:0}
+.call.suena .ava::after{animation:ring 1.3s infinite}
+@keyframes ring{0%{transform:scale(.9);opacity:.9}100%{transform:scale(1.5);opacity:0}}
+.call .nm{font:600 26px Inter}
+.call .es{font:400 15px Inter;color:#cbbfb0}
+.call .btns{display:flex;justify-content:space-around;width:100%}
+.call .btns span{width:66px;height:66px;border-radius:50%;display:grid;place-items:center}
+.call .btns .r{background:#eb4d3d}.call .btns .g{background:#34c759}
+.call .btns svg{width:30px;height:30px;fill:#fff}
+.conv{display:grid;gap:8px;text-align:left;min-height:13em;align-content:end}
+.conv p{font:500 13.5px/1.35 Inter;padding:8px 11px;border-radius:14px;background:rgba(255,248,238,.1);opacity:0;transform:translateY(8px);transition:all .4s var(--ease)}
+.conv p.v{opacity:1;transform:none}
+.conv p b{display:block;font:700 10.5px Montserrat;color:var(--hat);margin-bottom:2px}
+.conv p.yo{background:rgba(52,199,89,.18);justify-self:end;max-width:80%}
+.conv p.yo b{color:#7be495}
+.call .vu{display:flex;gap:3px;height:56px;margin-bottom:8px;align-items:center;justify-content:center;opacity:0;transition:opacity .4s}
+.call.habla .vu{opacity:1}
+.call .vu i{width:4px;border-radius:2px;background:var(--hat);height:6px}
+.call.habla .vu i{animation:vu .8s ease-in-out infinite;animation-delay:calc(var(--k)*-61ms)}
+.canal{padding:20px 22px;display:grid;gap:12px;max-width:520px}
+.canal .lin{display:flex;gap:12px;align-items:baseline;font:600 16px Montserrat;color:var(--mut);opacity:0;transform:translateX(-14px);transition:all .5s var(--ease)}
+.canal .lin.v{opacity:1;transform:none}
+.canal .lin b{font-size:12px;color:var(--hat);min-width:74px}
+.canal .lin.alerta{color:var(--ink)}
+.canal .lin.alerta b{color:var(--no)}
+.marcaje{display:inline-flex;gap:8px;align-items:center;font:700 13px Montserrat;color:var(--no);opacity:0;transition:opacity .4s}
+.marcaje.v{opacity:1}
+/* identidad */
+.tarjetas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.tj{padding:22px;display:grid;gap:14px;position:relative;overflow:hidden}
+.tj .nfc{display:flex;align-items:center;gap:12px}
+.tj .cred{width:64px;height:42px;border-radius:7px;background:linear-gradient(135deg,var(--hat),var(--or));position:relative;flex:none}
+.tj .cred::after{content:"";position:absolute;right:8px;top:8px;width:12px;height:12px;border:2px solid #120d09;border-radius:50%;border-left-color:transparent;border-bottom-color:transparent;transform:rotate(45deg)}
+.tj b{font:700 17px Montserrat}
+.tj q{font:500 15px Inter;color:var(--mut);quotes:"«" "»"}
+.res{display:flex;gap:10px;align-items:center;font:700 15px Montserrat;padding:12px 14px;border-radius:14px;opacity:0;transform:scale(.96);transition:all .45s var(--ease)}
+.res.v{opacity:1;transform:none}
+.res.no{background:rgba(255,90,78,.14);border:1px solid rgba(255,90,78,.4)}
+.res.ok{background:rgba(91,217,138,.12);border:1px solid rgba(91,217,138,.4)}
+.res.ok{color:var(--ok)}.res.no{color:var(--no)}
+.falso{margin-top:18px;padding:18px 22px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+/* roles */
+.pir{display:grid;gap:10px;justify-items:center}
+.pir div{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 18px;border-radius:16px;background:var(--gl);border:1px solid var(--edge);font:700 15px Montserrat;width:var(--w)}
+.pir div span{display:flex;gap:5px}
+.pir i{width:26px;height:8px;border-radius:4px;background:var(--or);opacity:.25}
+.pir i.y{opacity:1}
+.leyenda{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px;justify-content:center}
+/* cinco */
+.cinco{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin-top:44px}
+.cinco .glass{padding:22px 18px;display:grid;gap:12px;align-content:start}
+.cinco .q{font:800 15px Montserrat;color:var(--hat)}
+.cinco p{font:600 16px/1.35 Montserrat}
+/* hecho aquí */
+.collage{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:170px;gap:12px}
+.collage img{width:100%;height:100%;object-fit:cover;border-radius:18px;border:1px solid var(--edge)}
+.collage .g{grid-row:span 2}
+.linea{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:28px}
+.linea div{padding:16px;border-left:3px solid var(--or);display:grid;gap:6px}
+.linea b{font:800 14px Montserrat;color:var(--hat)}
+.linea span{font:600 15px Montserrat}
+/* piloto */
+.sem{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:40px}
+.sem div{padding:20px 14px;border-radius:16px;background:var(--gl);border:1px solid var(--edge);font:700 15px Montserrat;display:grid;gap:8px}
+.sem div:first-child{background:rgba(255,198,41,.12);border-color:rgba(255,198,41,.4)}
+.sem small{font:500 13px Inter;color:var(--dim)}
+/* cierre */
+#cierre{text-align:center}
+.equipo{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:34px}
+/* chrome */
+#barra{position:fixed;left:0;top:0;height:3px;background:linear-gradient(90deg,var(--or),var(--hat));z-index:20;width:0;transition:width .3s}
+#puntos{position:fixed;right:18px;top:50%;transform:translateY(-50%);display:grid;gap:9px;z-index:20}
+#puntos button{width:9px;height:9px;padding:0;border-radius:50%;border:0;background:rgba(255,248,238,.25);cursor:pointer;transition:all .3s}
+#puntos button[aria-current]{background:var(--or);height:24px;border-radius:6px}
+#ayuda{position:fixed;left:18px;bottom:14px;z-index:20;font:500 12px Inter;color:var(--dim);opacity:.7}
+#nav{position:fixed;right:18px;bottom:14px;z-index:20;display:flex;gap:8px}
+#nav button{width:44px;height:44px;border-radius:50%;border:1px solid var(--edge);background:var(--gl);color:var(--ink);backdrop-filter:var(--blur);font:700 18px Montserrat;cursor:pointer}
+#nav button:focus-visible,#puntos button:focus-visible{outline:2px solid var(--hat);outline-offset:3px}
+#notas{position:fixed;left:50%;bottom:16px;transform:translate(-50%,140%);width:min(940px,calc(100% - 32px));z-index:30;padding:18px 22px;transition:transform .4s var(--ease);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px;align-items:start}
+#notas.v{transform:translate(-50%,0)}
+#notas .txt{font:500 16px/1.5 Inter;color:var(--ink);max-height:30vh;overflow:auto}
+#notas .txt b{color:var(--hat)}
+#notas .reloj{text-align:right;font:800 28px Montserrat;font-variant-numeric:tabular-nums}
+#notas .reloj small{display:block;font:600 12px Inter;color:var(--dim)}
+#notas .reloj .tarde{color:var(--no)}
+#negro{position:fixed;inset:0;background:#000;z-index:40;display:none}
+#negro.v{display:block}
+@media(max-width:900px){
+ .two,.mapa{grid-template-columns:minmax(0,1fr)}
+ .flujo{grid-template-columns:repeat(2,minmax(0,1fr))}.flujo .flecha,.flujo .pulso{display:none}.salidas{grid-column:1/-1}
+ .cuatro,.cinco{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .sem{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .tarjetas{grid-template-columns:minmax(0,1fr)}
+ .collage{grid-auto-rows:120px}
+ .linea{grid-template-columns:minmax(0,1fr)}
+ #puntos,#ayuda{display:none}
+ .tel{width:min(100%,300px)}
+ .s{padding-top:56px;padding-bottom:80px}
 }
-@media (max-width:560px){
-  body{font-size:16px}
-  .tl,.flow{grid-template-columns:minmax(0,1fr)}
-  .gal{grid-template-columns:minmax(0,1fr)}
-  .gal .ph{aspect-ratio:4/3}
-  .duo{gap:10px}
-  .duo .ph{aspect-ratio:3/4}
-  .ph figcaption{left:10px;bottom:10px;font-size:11.5px}
-  .hero{background-position:70% 50%}
-  .hero:before{background:linear-gradient(180deg,rgba(23,18,13,.9),rgba(23,18,13,.78) 50%,rgba(23,18,13,.9))}
-  nav .tag{display:none}
-  .scene{aspect-ratio:auto;display:grid;grid-template-columns:36% minmax(0,1fr);gap:12px;align-items:start;margin-top:6px}
-  .scene svg.radio{position:static;width:100%;grid-row:1/4}
-  .bub{position:static;max-width:none;font-size:13.5px;padding:11px 13px}
-  .bub .who{font-size:10px;letter-spacing:.06em;flex-wrap:wrap}
-  .bub.w{max-width:none;font-size:12.5px}
-  .rep{flex-direction:column;align-items:flex-start}
-  .tr-s{font-size:12.5px}
-  .tr-s .dot{width:48px;height:48px}
-  .tr-s .dot svg{width:24px;height:24px}
-  .tr-s small{font-size:10.5px}
-  .tr-a{width:86px;height:86px;font-size:15px}
-  .tr-bus{font-size:11px;letter-spacing:.05em;padding:9px 10px}
-  .tr-pl span{font-size:12.5px;padding:5px 11px}
-  .scrollhint{display:none}
-  .cta .rings{width:320px;height:320px}
+
+/* landing pública (alertin.cl) */
+#entrar{position:fixed;top:16px;right:18px;z-index:26;display:inline-flex;align-items:center;gap:10px;padding:12px 20px;border-radius:999px;background:linear-gradient(135deg,var(--or),#ff8a3d);color:#120d09;font:800 15px Montserrat;text-decoration:none;box-shadow:0 12px 34px rgba(242,107,29,.38),inset 0 1px 0 rgba(255,255,255,.35);transition:transform .25s var(--ease),box-shadow .25s}
+#entrar:hover{transform:translateY(-2px);box-shadow:0 18px 44px rgba(242,107,29,.5),inset 0 1px 0 rgba(255,255,255,.35)}
+#entrar:focus-visible,.hub a:focus-visible{outline:2px solid var(--hat);outline-offset:3px}
+#entrar svg{width:16px;height:16px}
+#marca{position:fixed;top:18px;left:20px;z-index:26;display:flex;align-items:center;gap:10px;font:800 18px Montserrat;color:var(--ink);text-decoration:none;letter-spacing:-.01em}
+#marca i{width:30px;height:30px;border-radius:9px;background:var(--or);display:grid;place-items:center}
+#marca i svg{width:18px;height:18px}
+#pista{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:21;display:flex;flex-direction:column;align-items:center;gap:6px;font:600 12px Montserrat;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);opacity:0;transition:opacity .6s;pointer-events:none}
+#pista.v{opacity:.85}
+#pista span{width:22px;height:34px;border:2px solid var(--mut);border-radius:12px;position:relative}
+#pista span::after{content:"";position:absolute;left:50%;top:6px;width:4px;height:7px;margin-left:-2px;border-radius:2px;background:var(--hat);animation:rueda 1.6s ease-in-out infinite}
+@keyframes rueda{0%{transform:translateY(0);opacity:1}70%{transform:translateY(10px);opacity:0}100%{opacity:0}}
+#ayuda{display:none}
+body.presentar #ayuda{display:block}
+.hub{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:34px}
+.hub a{display:flex;flex-direction:column;gap:8px;padding:22px 22px 20px;text-decoration:none;color:var(--ink);transition:transform .3s var(--ease),border-color .3s,background .3s}
+.hub a[hidden]{display:none}
+.hub a:hover{transform:translateY(-4px);border-color:rgba(242,107,29,.55);background:rgba(255,248,238,.1)}
+.hub a.prin{background:linear-gradient(135deg,rgba(242,107,29,.28),rgba(255,198,41,.1));border-color:rgba(242,107,29,.6)}
+.hub b{font:800 20px Montserrat;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.hub b::after{content:"→";color:var(--or);transition:transform .3s}
+.hub a:hover b::after{transform:translateX(4px)}
+.hub small{font:500 15px/1.45 Inter;color:var(--mut)}
+.hub em{font:600 12px Montserrat;font-style:normal;color:var(--hat);letter-spacing:.06em;text-transform:uppercase}
+.pie{margin-top:28px;font:500 13px Inter;color:var(--dim)}
+.pie a{color:var(--mut)}
+@media(max-width:900px){
+ #deck{scroll-snap-type:y proximity}
+ .s{scroll-snap-stop:normal}
+ #entrar{top:12px;right:12px;padding:10px 15px;font-size:13px}
+ #marca{top:14px;left:14px;font-size:16px}#marca i{width:26px;height:26px}
+ .hub{grid-template-columns:minmax(0,1fr);gap:12px}
+ .hub a{padding:16px 18px}
+ #nav{display:none}
+ .s{padding-top:84px}
 }
-@media (prefers-reduced-motion:reduce){
-  *,*:before,*:after{animation:none!important;transition:none!important}
-  html{scroll-behavior:auto}
-  .ring{opacity:.5}
-}
+@media(max-width:700px){#etq div:nth-child(7){display:none}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.a{opacity:1;transform:none}}
 </style>
 </head>
 <body>
-<div id="prog" aria-hidden="true"></div>
-<nav aria-label="Principal">
-  <div class="in">
-    <a class="brand" href="#top" aria-label="Alertín, inicio">
-      <span class="mark"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="24" cy="38" r="7" fill="#140b02"/><path d="M34 30a12 12 0 0 1 0 16M40 24a20 20 0 0 1 0 28" stroke="#140b02" stroke-width="5" fill="none" stroke-linecap="round"/></svg></span>
-      Alertín
-    </a>
-    <span class="tag">Prototipo · Hack 2026 CChC</span>
-  </div>
-</nav>
+<script>{const q=new URLSearchParams(location.search);if(q.has('presentar'))document.body.classList.add('presentar','cine-on')}</script>
+<a id="marca" href="#inicio" aria-label="Alertín, inicio"><i><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="24" cy="38" r="7" fill="#120d09"/><path d="M34 30a12 12 0 0 1 0 16M40 22a21 21 0 0 1 0 32" stroke="#120d09" stroke-width="6" fill="none" stroke-linecap="round"/></svg></i>Alertín</a>
+<a id="entrar" href="https://app.alertin.cl/onboarding" rel="noopener">Entrar a la plataforma<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4l4 4-4 4" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+<div id="pista" aria-hidden="true"><span></span>Desliza</div>
+<canvas id="fondo"></canvas>
+<div class="grano"></div>
+<div id="barra"></div>
 
-<main id="top">
+<canvas id="tres" aria-hidden="true"></canvas>
+<div id="cursor" aria-hidden="true"></div>
+<main id="deck">
 
-<!-- 1 · HERO -->
-<section class="sec hero" aria-labelledby="h1">
-  <div class="wrap grid2">
-    <div>
-      <span class="kick">Agentes para la obra</span>
-      <h1 id="h1">La radio de tu obra ahora <span class="amb">responde</span></h1>
-      <p class="lead">Un módulo se conecta al walkie-talkie que ya usas. Aprietas un botón, preguntas en voz alta y Alertín te contesta por el parlante de tu radio.</p>
-      <p class="decide">Alertín propone, <b>una persona decide.</b></p>
-    </div>
-    <div class="scene" aria-label="Ilustración: una radio de obra pregunta y Alertín responde">
-      <svg class="radio" viewBox="0 0 220 420" aria-hidden="true">
-        <g class="float">
-          <!-- ondas desde la antena -->
-          <path class="ring" d="M150 40 a26 26 0 0 1 0 52" transform="translate(0 0)"/>
-          <path class="ring r2" d="M150 40 a26 26 0 0 1 0 52"/>
-          <path class="ring r3" d="M150 40 a26 26 0 0 1 0 52"/>
-          <rect x="132" y="8" width="18" height="110" rx="9" fill="#2a241d"/>
-          <rect x="136" y="4" width="10" height="20" rx="5" fill="#3a3128"/>
-          <rect x="24" y="100" width="172" height="300" rx="34" fill="#1f1a15" stroke="#3a3128" stroke-width="3"/>
-          <rect x="36" y="112" width="148" height="276" rx="26" fill="#26201a"/>
-          <circle cx="62" cy="126" r="12" fill="#3a3128"/><circle cx="62" cy="126" r="5" fill="#140b02"/>
-          <circle class="led" cx="158" cy="126" r="6" fill="#FF7A34"/>
-          <rect x="54" y="150" width="112" height="56" rx="10" fill="#0d1a12" stroke="#2c4a35" stroke-width="2"/>
-          <text x="66" y="175" font-family="Montserrat" font-weight="800" font-size="13" fill="#7fe3a5">CH 3</text>
-          <text x="66" y="194" font-family="Montserrat" font-weight="700" font-size="10" fill="#5bd98a">ALERTÍN</text>
-          <g class="grill" fill="#FFB551">
-            <rect x="58" y="226" width="8" height="70" rx="4"/><rect x="74" y="226" width="8" height="70" rx="4"/><rect x="90" y="226" width="8" height="70" rx="4"/>
-            <rect x="106" y="226" width="8" height="70" rx="4"/><rect x="122" y="226" width="8" height="70" rx="4"/><rect x="138" y="226" width="8" height="70" rx="4"/><rect x="154" y="226" width="8" height="70" rx="4"/>
-          </g>
-          <rect x="14" y="170" width="12" height="70" rx="5" fill="#FFB551"/>
-          <!-- módulo Alertín -->
-          <rect x="52" y="314" width="116" height="62" rx="14" fill="#FFB551"/>
-          <circle cx="86" cy="345" r="17" fill="#140b02"/><circle cx="86" cy="345" r="12" fill="#FFD99E"/>
-          <circle cx="134" cy="345" r="17" fill="#140b02"/><circle cx="134" cy="345" r="12" fill="#FF7A34"/>
-          <text x="86" y="372" text-anchor="middle" font-family="Montserrat" font-weight="900" font-size="7" fill="#140b02">CONSULTA</text>
-          <text x="134" y="372" text-anchor="middle" font-family="Montserrat" font-weight="900" font-size="7" fill="#140b02">REPORTE</text>
-        </g>
-      </svg>
-      <div class="bub q">
-        <div class="who"><span class="chip">CONSULTA</span> Tú</div>
-        «Atento Alertín, ¿dónde estoy?»
-      </div>
-      <div class="bub a">
-        <div class="who">Alertín · solo por tu parlante <span class="wave" aria-hidden="true"><b></b><b></b><b></b><b></b></span></div>
-        «Estás en el subterráneo S-2, frente al eje 4. El plano pide muro de 20 cm con doble malla. Te mandé el corte.»
-      </div>
-      <div class="bub w">
-        <div class="who">WhatsApp</div>
-        Corte del muro eje 4 · S-2
-      </div>
-    </div>
+<!-- 1 · GANCHO -->
+<section class="s" id="inicio" data-t="0" data-n="Gancho">
+ <div class="cine d3"><video data-src="vid/inicio.mp4" muted playsinline preload="none" aria-hidden="true"></video></div>
+ <div class="full abajo"><img src="img/obra-gruas-atardecer.webp" alt="Grúas torre de una obra al atardecer"></div>
+ <div class="wrap">
+  <span class="chip a"><span class="dot"></span>Canal 2 · obra en altura · 07:42</span>
+  <div class="ondas a" style="--d:1" id="vu1"></div>
+  <h1 class="a" style="--d:2">La obra habla<br>por <span class="or">radio</span>.</h1>
+  <div class="tx" id="tx1">
+   <div class="a" style="--d:4"><b>GRÚA</b>«Señalero, ¿me copia? Se está moviendo la carga.»</div>
+   <div class="a" style="--d:5"><b>BOMBA</b>«¿Y el mixer de las once?»</div>
+   <div class="a" style="--d:6"><b>BODEGA</b><span class="x">«Ya se fue el camión.»</span></div>
   </div>
-  <div class="scrollhint" aria-hidden="true">Desliza<i></i></div>
+ </div>
+ <aside class="nota"><b>[0:00 · silencio 2 s, luego fuerte]</b> «Canal dos, ¿me copia?» (con la radio en la mano). Una obra en altura tiene diez canales de radio abiertos todo el día. Grúa, bomba, bodega, prevención. <b>Todo lo importante de la obra se dice por radio.</b></aside>
 </section>
 
-<!-- 2 · PROBLEMA -->
-<section class="sec light" aria-labelledby="p-h">
-  <div class="wrap">
-    <span class="kick rv">El contexto</span>
-    <h2 id="p-h" class="rv">En terreno manda la radio</h2>
-    <div class="trio">
-      <div class="tc rv">
-        <svg class="phone" viewBox="0 0 64 64" aria-hidden="true"><rect x="18" y="6" width="28" height="52" rx="6" fill="none" stroke="#c9c0b3" stroke-width="3"/><path class="x" d="M10 54 54 10"/></svg>
-        <h3>El celular, poco</h3>
-        <p>En obra se usa poco o está restringido. Con guantes, ruido y altura, no es la herramienta.</p>
-      </div>
-      <div class="tc rv d1">
-        <svg viewBox="0 0 64 64" aria-hidden="true"><rect x="20" y="18" width="24" height="42" rx="6" fill="#FFB551"/><rect x="34" y="4" width="5" height="16" rx="2" fill="#FFB551"/><path class="rw ring" d="M44 10a10 10 0 0 1 0 18" style="transform-origin:44px 19px"/><rect x="25" y="28" width="14" height="10" rx="2" fill="#140b02"/></svg>
-        <h3>La radio, siempre</h3>
-        <p>Es la herramienta de trabajo: va en el cinturón de todos, todo el día.</p>
-      </div>
-      <div class="tc rv d2 office">
-        <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M6 58V28l26-16 26 16v30z" fill="none" stroke="#c9c0b3" stroke-width="3" stroke-linejoin="round"/><g class="doc"><rect x="20" y="30" width="24" height="22" rx="2" fill="#FFD99E"/><path d="M24 36h16M24 41h16M24 46h10" stroke="#140b02" stroke-width="2.5"/></g></svg>
-        <h3>La información, en la oficina</h3>
-        <p>Los planos, el programa y el avance viven en la oficina de faena, lejos de quien los necesita.</p>
-      </div>
-    </div>
-    <div class="duo">
-      <figure class="ph px rv"><img src="img/radio-en-mano.webp" alt="Mano sosteniendo una radio portátil al aire libre" width="880" height="967" loading="lazy" decoding="async"><figcaption>En terreno<small>La radio va en la mano y en el cinturón</small></figcaption></figure>
-      <figure class="ph px rv d1"><img src="img/plano-en-obra.webp" alt="Persona de espaldas revisando un plano impreso en una obra" width="880" height="1100" loading="lazy" decoding="async"><figcaption>En la oficina<small>El plano y el programa se quedan acá</small></figcaption></figure>
-    </div>
-    <p class="gap rv">Alertín acerca esa información a la radio, sin cambiar cómo trabaja la cuadrilla.</p>
+<!-- 2 · QUIÉN HABLA CON QUIÉN -->
+<section class="s" id="se-pierde" data-t="20" data-n="Quién habla con quién">
+ <div class="cine d2"><video data-src="vid/se-pierde.mp4" muted playsinline preload="none" aria-hidden="true"></video></div>
+ <div class="wrap">
+  <h2 class="a">Quién habla<br>con <span class="or">quién</span>.</h2>
+  <div class="mapa">
+   <div class="red2 a" style="--d:1" id="red2"></div>
+   <div class="ficha glass a" style="--d:2">
+    <div class="chans" id="chans" role="tablist" aria-label="Canales de radio"></div>
+    <b class="cn" id="cNom"></b>
+    <p class="cr" id="cRie"></p>
+    <span class="chip" id="cAcc"></span>
+   </div>
   </div>
+ </div>
+ <aside class="nota"><b>[0:20 · bajar la voz]</b> Mapeamos quién habla con quién en una obra: cada línea es un canal de radio. En la grúa, el operador no ve dónde descarga y depende de la voz del rigger. En prevención, la orden de detener una faena llega al capataz, pero no al subcontrato. Y fíjense en el centro: <b>el jefe de terreno está en casi todos los canales. Lo que entiende mal, lo repite a toda la obra.</b> El proveedor de hormigón ni siquiera está en la radio.</aside>
 </section>
 
-<!-- 3 · CÓMO FUNCIONA -->
-<section class="sec" aria-labelledby="c-h" id="como">
-  <div class="wrap">
-    <span class="kick rv">Cómo funciona</span>
-    <h2 id="c-h" class="rv">Tres pasos, con la radio que ya tienes</h2>
-    <div class="steps" id="steps">
-      <div class="st rv">
-        <span class="key" aria-hidden="true">CONSULTA</span>
-        <span class="n">Paso 1</span>
-        <h3>Aprietas CONSULTA</h3>
-        <p>Tu voz no sale al canal: la cuadrilla no la oye.</p>
-      </div>
-      <div class="st rv d1">
-        <span class="ic" aria-hidden="true"><svg viewBox="0 0 40 40"><rect x="14" y="4" width="12" height="20" rx="6" fill="#FFB551"/><path d="M8 18a12 12 0 0 0 24 0M20 30v6" stroke="#FFD99E" stroke-width="3" fill="none" stroke-linecap="round"/></svg></span>
-        <span class="n">Paso 2</span>
-        <h3>Preguntas por voz</h3>
-        <p>Como le preguntarías a alguien que conoce la obra.</p>
-      </div>
-      <div class="st rv d2">
-        <span class="ic" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M6 15h7l9-7v24l-9-7H6z" fill="#FFB551"/><path d="M27 14a8 8 0 0 1 0 12M31 10a14 14 0 0 1 0 20" stroke="#FFD99E" stroke-width="3" fill="none" stroke-linecap="round"/></svg></span>
-        <span class="n">Paso 3</span>
-        <h3>Alertín responde</h3>
-        <p>Por el parlante de <b>tu</b> radio, sin transmitir a la cuadrilla. El plano te llega por WhatsApp.</p>
-      </div>
-    </div>
-    <div class="rep rv">
-      <span class="key r" aria-hidden="true">REPORTE</span>
-      <div>
-        <h3>Y para informar avance, REPORTE</h3>
-        <p>Lo dices por voz y queda listo para que una persona lo apruebe.</p>
-      </div>
-    </div>
-    <p class="big-decide rv">Alertín propone, <span class="amb">una persona decide.</span></p>
+<!-- 3 · COSTO -->
+<section class="s" id="costo" data-t="40" data-n="El costo">
+ <div class="cine d3"><video data-src="vid/costo.mp4" muted playsinline preload="none" aria-hidden="true"></video></div>
+ <div class="wrap">
+  <h2 class="a">Un aviso que no llega<br><span class="hat">detiene la obra</span>.</h2>
+  <div class="tri">
+   <figure style="--d:1"><img src="img/grua-cielo.webp" alt="Grúa torre contra el cielo"><figcaption class="chip"><span class="dot"></span>Grúa detenida</figcaption></figure>
+   <figure style="--d:2"><img src="img/camion-hormigon.webp" alt="Camión de hormigón descargando en obra"><figcaption class="chip"><span class="dot"></span>Mixer esperando</figcaption></figure>
+   <figure style="--d:3"><img src="img/cuadrilla-revision.webp" alt="Cuadrilla con casco y chaleco revisando en terreno"><figcaption class="chip"><span class="dot"></span>Cuadrilla parada</figcaption></figure>
   </div>
+ </div>
+ <aside class="nota"><b>[0:40 · lento, mirando al jurado]</b> Cuando el viento para la grúa, el balde no sube. El camión de hormigón espera. La cuadrilla espera. Y la persona que tenía que decidir se entera tarde, o no se entera. <b>Ese aviso existía: se dijo por radio.</b></aside>
 </section>
 
-<!-- 4 · CASO -->
-<section class="sec light sky" aria-labelledby="k-h">
-  <div class="wrap">
-    <span class="kick rv">Un caso</span>
-    <h2 id="k-h" class="rv">La practicante en su primer día</h2>
-    <div class="tl">
-      <div class="tf rv">
-        <div class="vis"><img src="img/3d-credencial-nfc.webp" alt="Ilustración 3D: la practicante junto a la estación con su credencial NFC" width="900" height="640" loading="lazy" decoding="async"></div>
-        <span class="t">En la oficina de faena</span>
-        <p>Se identifica acercando su credencial NFC.</p>
-      </div>
-      <div class="tf rv d1">
-        <div class="vis"><img style="object-position:50% 30%" src="img/3d-ubicacion-s2.webp" alt="Ilustración 3D: la practicante en el subterráneo S-2, eje 4" width="800" height="860" loading="lazy" decoding="async"></div>
-        <span class="t">En el subterráneo</span>
-        <p>Aprieta CONSULTA: <q>¿Dónde estoy?</q> Subterráneo S-2, eje 4.</p>
-      </div>
-      <div class="tf rv d2">
-        <div class="vis"><img src="img/3d-losa-fierro.webp" alt="Ilustración 3D: la practicante revisa el fierro de la losa" width="1100" height="626" loading="lazy" decoding="async"></div>
-        <span class="t">Revisa el fierro</span>
-        <p>Alertín le recuerda: el plano pide <b>doble malla</b>.</p>
-      </div>
-      <div class="tf rv d3">
-        <div class="vis" aria-hidden="true"><svg viewBox="0 0 200 120"><rect x="66" y="8" width="68" height="106" rx="12" fill="#0f1a12" stroke="#2c4a35" stroke-width="3"/><rect x="74" y="24" width="52" height="40" rx="4" fill="#f4ede2"/><path d="M86 30v28M114 30v28M86 58h28" stroke="#140b02" stroke-width="3"/><path d="M90 34v20M110 34v20" stroke="#FF7A34" stroke-width="2"/><rect x="74" y="72" width="40" height="7" rx="3" fill="#5bd98a"/><rect x="74" y="84" width="30" height="7" rx="3" fill="#2c4a35"/></svg></div>
-        <span class="t">En su WhatsApp</span>
-        <p>Le llega el corte del muro para comparar en terreno.</p>
-      </div>
-    </div>
-    <span class="fbadge rv">Ejemplo ficticio · ilustraciones del video del prototipo</span>
+<!-- 4 · ALERTÍN -->
+<section class="s" id="alertin" data-t="55" data-n="Alertín">
+ <div class="two">
+  <div>
+   <h1 class="marca a">Alert<span>í</span>n</h1>
+   <p class="sub a" style="--d:1">La radio de la obra, con cerebro.</p>
+   <div class="costos"><span class="chip a" style="--d:2">Va en la cintura</span><span class="chip a" style="--d:3">Junto a la radio de siempre</span></div>
   </div>
+  <div class="heroe a" style="--d:1" id="heroe"><img src="img/modulo-heroe.webp" alt="Módulo Alertín con botones CONSULTA y REPORTE y lector de tarjeta"></div>
+ </div>
+ <aside class="nota"><b>[0:55 · energía arriba]</b> Por eso hicimos Alertín. <b>Le pusimos cerebro a la radio de la obra.</b> Es un módulo que va en la cintura, al lado de la radio que la obra ya usa. No cambiamos las radios: les damos alguien que escucha, entiende y actúa.</aside>
 </section>
 
-<!-- 5 · AGENTES -->
-<section class="sec" aria-labelledby="g-h">
-  <div class="wrap grid2">
-    <div>
-      <span class="kick rv">Quién responde</span>
-      <h2 id="g-h" class="rv">Alertín arma un equipo de subagentes por especialidad</h2>
-      <p class="lead rv">Alertín es el agente de la obra. Crea un subagente por especialidad: fierro, moldaje, hormigón y tabiquería. Cada uno consulta en tiempo real, por MCP, las plataformas que la obra ya usa: planos y modelo, programa, calidad y bodega.</p>
-      <p class="quote rv">«El maestro se graba una vez y el saber se queda en la obra.»</p>
-    </div>
-    <div class="tree rv" role="img" aria-label="Alertín crea cuatro subagentes: fierro, moldaje, hormigón y tabiquería. Los subagentes consultan por MCP, en solo lectura, planos y modelo, programa, calidad y bodega.">
-      <div class="tr-top"><span class="tr-a">Alertín</span><small>El agente de obra</small></div>
-      <svg viewBox="0 0 400 70" aria-hidden="true" preserveAspectRatio="none">
-        <path class="link" d="M200 0 C200 40 50 30 50 70"/><path class="link" d="M200 0 C200 40 150 30 150 70"/><path class="link" d="M200 0 C200 40 250 30 250 70"/><path class="link" d="M200 0 C200 40 350 30 350 70"/>
-        <path class="pulse" d="M200 0 C200 40 50 30 50 70"/><path class="pulse p2" d="M200 0 C200 40 150 30 150 70"/><path class="pulse p3" d="M200 0 C200 40 250 30 250 70"/><path class="pulse p4" d="M200 0 C200 40 350 30 350 70"/>
-      </svg>
-      <div class="tr-subs">
-        <div class="tr-s"><span class="dot"><svg viewBox="0 0 32 32"><path d="M6 10h20M6 16h20M6 22h20M10 6v20M16 6v20M22 6v20" stroke="#FFB551" stroke-width="2.5"/></svg></span>Fierro<small>subagente</small></div>
-        <div class="tr-s"><span class="dot"><svg viewBox="0 0 32 32"><rect x="6" y="6" width="20" height="20" fill="none" stroke="#FFB551" stroke-width="2.5"/><path d="M6 13h20M6 20h20" stroke="#FFD99E" stroke-width="2"/></svg></span>Moldaje<small>subagente</small></div>
-        <div class="tr-s"><span class="dot"><svg viewBox="0 0 32 32"><path d="M6 24 10 10h12l4 14z" fill="#FFB551"/><circle cx="16" cy="17" r="3" fill="#140b02"/></svg></span>Hormigón<small>subagente</small></div>
-        <div class="tr-s"><span class="dot"><svg viewBox="0 0 32 32"><path d="M8 6v20M16 6v20M24 6v20M8 16h16" stroke="#FFB551" stroke-width="2.5"/></svg></span>Tabiquería<small>subagente</small></div>
-      </div>
-      <svg viewBox="0 0 400 40" aria-hidden="true" preserveAspectRatio="none">
-        <path class="link" d="M50 0V40M150 0V40M250 0V40M350 0V40"/>
-        <path class="pulse dn" d="M50 0V40"/><path class="pulse dn p2" d="M150 40V0"/><path class="pulse dn p3" d="M250 0V40"/><path class="pulse dn p4" d="M350 40V0"/>
-      </svg>
-      <div class="tr-bus">MCP · tiempo real · solo lectura</div>
-      <div class="tr-pl"><span>Planos y modelo</span><span>Programa</span><span>Calidad</span><span>Bodega</span></div>
-    </div>
-  </div>
+<!-- 4b · POR DENTRO (3D) -->
+<section class="s" id="por-dentro" data-t="63" data-n="Por dentro">
+ <div class="wrap">
+  <h2 class="a">Por <span class="or">dentro</span>.</h2>
+  <p class="sub a" style="--d:1">Cinco piezas impresas en 3D. Electrónica de catálogo.</p>
+  <img id="explFb" class="a" style="--d:2" src="img/modulo-explotado.webp" alt="Módulo Alertín con sus piezas separadas: tapa, lector de tarjeta, micrófono, ESP32, batería, botones y clip">
+ </div>
+ <aside class="nota"><b>[1:03 · Martín, 8 segundos]</b> «Lo diseñamos nosotros: lector de tarjeta, micrófono, el ESP32, batería para el turno, dos botones que se distinguen con guante y un clip para el cinturón.» (El módulo se arma solo al volver a la escena siguiente.)</aside>
 </section>
 
-<!-- 6 · CÓMO SE CONECTA -->
-<section class="sec light" aria-labelledby="cx-h" id="conecta">
-  <div class="wrap">
-    <span class="kick rv">Cómo se conecta</span>
-    <h2 id="cx-h" class="rv">De tu cuenta a la radio, en cuatro pasos</h2>
-    <p class="lead rv">Alertín se conecta a las plataformas de tu obra a través de MCP. Ilustración del flujo; no es un formulario real.</p>
-    <ol class="flow" id="flow">
-      <li class="fs rv">
-        <div class="fv" aria-hidden="true">
-          <div class="mock">
-            <span class="mk-t">Alertín</span>
-            <span class="gbtn"><i class="gdot"></i>Continuar con Google</span>
-            <span class="cursor"></span>
-          </div>
-        </div>
-        <span class="n">Paso 1</span>
-        <h3>Entras con tu cuenta de Google</h3>
-        <p>Sin contraseñas nuevas: usas la cuenta que ya tienes.</p>
-      </li>
-      <li class="fs rv d1">
-        <div class="fv" aria-hidden="true">
-          <div class="mock">
-            <span class="mk-t">Elige tu obra</span>
-            <span class="ob">Edificio Los Aromos</span>
-            <span class="ob sel">Torre Eje C <b class="lock"></b></span>
-            <span class="ob">Bodega Norte</span>
-          </div>
-        </div>
-        <span class="n">Paso 2</span>
-        <h3>Eliges tu obra</h3>
-        <p>La autenticación es por proyecto: cada obra ve solo lo suyo.</p>
-      </li>
-      <li class="fs rv d2">
-        <div class="fv" aria-hidden="true">
-          <div class="mock">
-            <span class="mk-t">Conectores · MCP</span>
-            <span class="tg"><em>Planos y modelo</em><i class="sw s1"></i></span>
-            <span class="tg"><em>Programa</em><i class="sw s2"></i></span>
-            <span class="tg"><em>Calidad</em><i class="sw s3"></i></span>
-            <span class="ro">Solo lectura</span>
-          </div>
-        </div>
-        <span class="n">Paso 3</span>
-        <h3>Activas los conectores</h3>
-        <p>De las plataformas de tu obra, por MCP y en solo lectura.</p>
-      </li>
-      <li class="fs rv d3">
-        <div class="fv" aria-hidden="true">
-          <svg class="spawn" viewBox="0 0 200 120">
-            <path class="sl" d="M100 46 L40 98M100 46 L80 98M100 46 L120 98M100 46 L160 98"/>
-            <circle class="sb b1" cx="40" cy="100" r="9"/><circle class="sb b2" cx="80" cy="100" r="9"/><circle class="sb b3" cx="120" cy="100" r="9"/><circle class="sb b4" cx="160" cy="100" r="9"/>
-            <circle cx="100" cy="40" r="22" fill="#FFB551"/>
-            <path class="ring" d="M128 26a20 20 0 0 1 0 28"/><path class="ring r2" d="M136 18a32 32 0 0 1 0 44"/>
-            <text x="100" y="44" text-anchor="middle" font-family="Montserrat" font-weight="900" font-size="10" fill="#140b02">Alertín</text>
-          </svg>
-        </div>
-        <span class="n">Paso 4</span>
-        <h3>Alertín crea sus subagentes</h3>
-        <p>Uno por especialidad, y queda funcionando en la radio.</p>
-      </li>
-    </ol>
+<!-- 5 · CÓMO -->
+<section class="s" id="como" data-t="70" data-n="Cómo funciona">
+ <div class="cine d2"><video data-src="vid/como.mp4" muted playsinline preload="none" aria-hidden="true"></video></div>
+ <div class="full tenue"><img src="img/radio-chaleco.webp" alt="Radio portátil enganchada al chaleco"></div>
+ <div class="wrap">
+  <h2 class="a">Escucha. Entiende. <span class="or">Actúa.</span></h2>
+  <div class="flujo">
+   <div class="paso glass a" style="--d:1"><svg viewBox="0 0 48 48" fill="none" stroke="#FFC629" stroke-width="3"><rect x="6" y="12" width="36" height="24" rx="4"/><path d="M30 20a6 6 0 010 8M34 17a10 10 0 010 14"/></svg><b>Pasa su tarjeta</b></div>
+   <div class="paso glass a" style="--d:2"><svg viewBox="0 0 48 48" fill="none" stroke="#FFC629" stroke-width="3"><rect x="10" y="16" width="28" height="18" rx="5"/><path d="M18 16v-5h12v5"/></svg><b>Aprieta el botón</b></div>
+   <div class="paso glass a" style="--d:3"><svg viewBox="0 0 48 48" fill="none" stroke="#FFC629" stroke-width="3"><rect x="18" y="6" width="12" height="22" rx="6"/><path d="M11 22a13 13 0 0026 0M24 35v7"/></svg><b>Habla</b></div>
+   <div class="paso glass a" style="--d:4"><svg viewBox="0 0 48 48" fill="none" stroke="#F26B1D" stroke-width="3"><circle cx="24" cy="24" r="16"/><path d="M16 24h4l3-7 4 14 3-7h4"/></svg><b>Alertín decide</b></div>
+   <div class="flecha a" style="--d:5"></div>
+   <div class="salidas">
+    <div class="salida glass a" style="--d:6"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="22" fill="#25D366"/><path d="M15 33l1.6-5A9.5 9.5 0 1124 33.5a9.4 9.4 0 01-4.6-1.2z" fill="none" stroke="#fff" stroke-width="2.4"/></svg><div><b>WhatsApp</b><small>Planos y detalles</small></div></div>
+    <div class="salida glass a" style="--d:7"><svg viewBox="0 0 48 48"><rect x="4" y="10" width="40" height="28" rx="5" fill="#fff"/><path d="M6 13l18 14 18-14" fill="none" stroke="#EA4335" stroke-width="4"/></svg><div><b>Correo</b><small>Lo formal, en borrador</small></div></div>
+    <div class="salida glass a" style="--d:8"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="22" fill="#F26B1D"/><path d="M17 14c2 0 3 4 3 5s-2 2-2 3 4 6 6 6 2-2 3-2 5 1 5 3-2 4-4 4c-7 0-15-8-15-15 0-2 2-4 4-4z" fill="#fff"/></svg><div><b>Llamada</b><small>Lo urgente, al tiro</small></div></div>
+   </div>
+   <span class="pulso"></span>
   </div>
+ </div>
+ <aside class="nota"><b>[1:10 · ritmo]</b> Funciona así: pasas tu tarjeta, aprietas el botón y hablas. Alertín entiende qué necesitas y <b>elige el canal</b>: si es un plano, te lo manda al WhatsApp. Si es formal, deja el correo escrito. Si es grave, llama. Mejor se lo mostramos.</aside>
 </section>
 
-<!-- 7 · LA OBRA REAL -->
-<section class="sec" aria-labelledby="o-h">
-  <div class="wrap">
-    <span class="kick rv">Donde trabaja</span>
-    <h2 id="o-h" class="rv">Hecho para la obra de verdad</h2>
-    <p class="lead rv">Fierro, moldaje, grúa y programa: cada especialidad tiene su subagente, y cada subagente conoce su frente.</p>
-    <div class="gal">
-      <figure class="ph px tall rv"><img src="img/fierro-cuadrilla.webp" alt="Cuadrilla con casco armando fierro de columnas en altura" width="1200" height="874" loading="lazy" decoding="async"><figcaption>Fierro<small>Subagente de fierro</small></figcaption></figure>
-      <figure class="ph px rv d1"><img src="img/moldaje.webp" alt="Moldaje metálico de muros en una obra" width="1200" height="800" loading="lazy" decoding="async"><figcaption>Moldaje<small>Subagente de moldaje</small></figcaption></figure>
-      <figure class="ph px rv d2"><img src="img/grua-cielo.webp" alt="Grúa torre amarilla junto a un edificio en construcción, cielo azul" width="1200" height="900" loading="lazy" decoding="async"><figcaption>Programa<small>Lo que toca hoy en cada frente</small></figcaption></figure>
-      <figure class="ph wide rv d3"><img src="img/3d-modulo-radio.webp" alt="Ilustración 3D del módulo Alertín conectado a una radio de obra" width="1100" height="690" loading="lazy" decoding="async" style="background:#f6ece0"><figcaption>El módulo<small>Entre la radio y su micrófono</small></figcaption></figure>
-    </div>
+<!-- 6 · DEMO -->
+<section class="s" id="demo" data-t="85" data-n="Demo en vivo">
+ <div class="cine d3"><video data-src="vid/demo.mp4" muted playsinline preload="none" aria-hidden="true"></video></div>
+ <div class="full tenue"><img src="img/estructura-obra.webp" alt="Edificio en obra gruesa con trabajadores en los pisos"></div>
+ <div class="wrap">
+  <span class="rec a"><i></i>EN VIVO</span>
+  <h2 class="a" style="--d:1;margin-top:18px">Cuatro pruebas.<br>Cero maqueta.</h2>
+  <div class="cuatro">
+   <div class="glass a" style="--d:2"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="22" fill="#25D366"/><path d="M15 33l1.6-5A9.5 9.5 0 1124 33.5a9.4 9.4 0 01-4.6-1.2z" fill="none" stroke="#fff" stroke-width="2.4"/></svg><b>El plano</b></div>
+   <div class="glass a" style="--d:3"><svg viewBox="0 0 48 48"><rect x="4" y="10" width="40" height="28" rx="5" fill="#fff"/><path d="M6 13l18 14 18-14" fill="none" stroke="#EA4335" stroke-width="4"/></svg><b>El correo</b></div>
+   <div class="glass a" style="--d:4"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="22" fill="#F26B1D"/><path d="M17 14c2 0 3 4 3 5s-2 2-2 3 4 6 6 6 2-2 3-2 5 1 5 3-2 4-4 4c-7 0-15-8-15-15 0-2 2-4 4-4z" fill="#fff"/></svg><b>La llamada</b></div>
+   <div class="glass a" style="--d:5"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="22" fill="#ff5a4e"/><path d="M16 16l16 16M32 16L16 32" stroke="#fff" stroke-width="4"/></svg><b>El intruso</b></div>
   </div>
+ </div>
+ <aside class="nota"><b>[1:25 · pasar la radio a Martín]</b> «Martín es maestro en esta obra. Martín, tu radio.» Vicente comparte el teléfono en pantalla. <b>Si algo falla:</b> «Esto pasa en obra todos los días: por eso Alertín nunca te deja en silencio» y se avanza a la escena siguiente, que muestra el paso.</aside>
 </section>
 
-<!-- 8 · DISPOSITIVO -->
-<section class="sec light concrete dev" aria-labelledby="d-h" id="dispositivo">
-  <div class="wrap">
-    <span class="kick rv">El dispositivo</span>
-    <h2 id="d-h" class="rv">Un módulo para cualquier walkie-talkie</h2>
-    <div class="devgrid">
-      <div class="stage" id="stage">
-        <svg viewBox="0 0 520 440" aria-label="Piezas del módulo que se ensamblan: carcasa, botones, ESP32-S3, batería y cable Kenwood">
-          <!-- cada pieza se desplaza (dx,dy) * (1 - p); p=1 armado -->
-          <g class="pc" data-dx="0" data-dy="-120"><rect x="150" y="150" width="200" height="40" rx="14" fill="#FFB551"/><text class="plabel" x="360" y="176" style="--lo:var(--lab,1)">Carcasa</text></g>
-          <g class="pc" data-dx="-40" data-dy="-110"><circle cx="210" cy="170" r="16" fill="#FFD99E" stroke="#140b02" stroke-width="5"/><circle cx="290" cy="170" r="16" fill="#FF7A34" stroke="#140b02" stroke-width="5"/><text class="plabel" x="150" y="130" style="--lo:var(--lab,1)">CONSULTA · REPORTE</text></g>
-          <g class="pc" data-dx="0" data-dy="-40"><rect x="164" y="196" width="172" height="40" rx="6" fill="#1d5a3a"/><rect x="226" y="204" width="48" height="24" rx="3" fill="#0b0b0b"/><text x="250" y="220" text-anchor="middle" font-family="Montserrat" font-weight="800" font-size="8" fill="#9ad8b1">ESP32-S3</text><circle cx="180" cy="216" r="3" fill="#FFD99E"/><circle cx="320" cy="216" r="3" fill="#FFD99E"/><text class="plabel" x="360" y="222" style="--lo:var(--lab,1)">ESP32-S3 + audio</text></g>
-          <g class="pc" data-dx="0" data-dy="50"><rect x="172" y="242" width="156" height="34" rx="6" fill="#3a3128"/><rect x="180" y="250" width="110" height="18" rx="3" fill="#5a4c3d"/><rect x="292" y="254" width="8" height="10" fill="#5a4c3d"/><text class="plabel" x="360" y="264" style="--lo:var(--lab,1)">Batería</text></g>
-          <g class="pc" data-dx="0" data-dy="130"><rect x="150" y="282" width="200" height="40" rx="14" fill="#e39a3e"/><text class="plabel" x="360" y="308" style="--lo:var(--lab,1)">Base</text></g>
-          <g class="pc" data-dx="-70" data-dy="0"><path d="M150 236 C90 236 90 330 40 330" stroke="#c9c0b3" stroke-width="7" fill="none" stroke-linecap="round"/><rect x="18" y="318" width="34" height="24" rx="5" fill="#2a241d" stroke="#c9c0b3" stroke-width="2"/><text class="plabel" x="0" y="370" style="--lo:var(--lab,1)">Cable Kenwood</text></g>
-        </svg>
-      </div>
-      <div class="lst">
-        <div class="li rv"><i></i><div><b>Cable Kenwood</b><span>Se conecta a la radio como un micrófono de solapa.</span></div></div>
-        <div class="li rv d1"><i></i><div><b>ESP32-S3</b><span>Escucha solo cuando aprietas un botón.</span></div></div>
-        <div class="li rv d2"><i></i><div><b>2 botones grandes</b><span>CONSULTA y REPORTE, para usarlos con guante.</span></div></div>
-        <div class="li rv d3"><i></i><div><b>Batería y carcasa</b><span>Recargable, en una carcasa para obra.</span></div></div>
-        <div class="li st2 rv"><i></i><div><b>Estación en la oficina de faena</b><span>Conecta los módulos de la obra con los agentes.</span></div></div>
-        <p class="note">Prototipo: las piezas y el diseño pueden cambiar.</p>
-      </div>
-    </div>
+<!-- 7 · WHATSAPP -->
+<section class="s demo" id="whatsapp" data-t="90" data-n="1 · WhatsApp">
+ <div class="cine d2"><video data-src="vid/whatsapp.mp4" muted playsinline preload="none" aria-hidden="true"></video></div>
+ <div class="two">
+  <div>
+   <span class="chip a"><span class="dot" style="background:#25D366"></span>Prueba 1</span>
+   <h2 class="a" style="--d:1;margin-top:16px">Pides el plano.<br><span class="ok">Te llega</span> al teléfono.</h2>
+   <p class="sub a" style="--d:2">Con guantes, sin buscar, sin subir a la oficina.</p>
   </div>
+  <div class="tel a" style="--d:1"><div class="pant wa"><div class="isla"></div>
+   <div class="top"><div class="av">A</div><div><div class="nm">Alertín · Obra</div><div class="es" id="waEs">en línea</div></div></div>
+   <div class="chat" id="waChat">
+    <div class="bb out" data-p="0"><div class="voz"><span class="pl"></span><span class="w"></span><span style="font-size:11px;color:#8696a0">0:03</span></div><div style="margin-top:6px;color:#cfe;font-size:12.5px">«Mándame la planta del subterráneo menos uno»</div><span class="h">07:51 <em>✓✓</em></span></div>
+    <div class="bb in" data-p="1"><div class="plano"><svg viewBox="0 0 230 150"><rect width="230" height="150" fill="#f4efe6"/><g stroke="#c9bfae" stroke-width=".6"><path d="M25 12v118M70 12v118M115 12v118M160 12v118M205 12v118M12 22h208M12 62h208M12 102h208"/></g><g fill="#7a6a55" font-family="Montserrat" font-size="7" font-weight="700"><text x="22" y="9">1</text><text x="67" y="9">2</text><text x="112" y="9">3</text><text x="157" y="9">4</text><text x="202" y="9">5</text><text x="3" y="25">A</text><text x="3" y="65">B</text><text x="3" y="105">C</text></g><path d="M25 22h180v100H25z" fill="none" stroke="#2b2b2b" stroke-width="2"/><path d="M25 22h95v60H25z" fill="rgba(242,107,29,.16)" stroke="#F26B1D" stroke-width="1.4"/><path d="M120 22v60M120 62h85M25 82h180M150 82v40M180 82v40" stroke="#2b2b2b" stroke-width="1"/><g fill="#2b2b2b" font-family="Montserrat" font-size="7" font-weight="700"><text x="50" y="55" fill="#F26B1D">AUDITORIO</text><text x="142" y="45">CAFETERÍA</text><text x="40" y="104">CIRCULACIÓN</text><text x="155" y="105">SALAS</text></g><text x="25" y="140" font-family="Montserrat" font-size="6.5" fill="#2b2b2b" font-weight="700">S01 · PLANTA SUBTERRÁNEO -1 · NPT −4,88 · REV R03</text></svg></div>Te mando la planta del Subterráneo -1, lámina S01, rev. R03. Es el modelo de referencia, no as-built.<span class="h">07:51</span></div>
+    <div class="bb in" data-p="2">Fuente: plataforma de planos de la obra · rev. R03 del 12-12-2026.<span class="h">07:51</span></div>
+   </div>
+   <div class="bar"><div></div><span></span></div>
+  </div></div>
+ </div>
+ <aside class="nota"><b>[1:30 · MARTÍN por la radio]</b> «Alertín, mándame la planta del subterráneo menos uno.» (plan B: «el detalle de la losa del piso 8») <b>[esperar el WhatsApp en la pantalla del teléfono]</b> Rodrigo: «Lámina correcta, revisión vigente y con su fuente. El maestro no subió a la oficina técnica.»</aside>
 </section>
 
-<!-- 9 · CONECTORES -->
-<section class="sec alt conn" aria-labelledby="x-h">
-  <div class="wrap">
-    <span class="kick rv">Software de la obra</span>
-    <h2 id="x-h" class="rv">Conectable al software que tu obra ya usa</h2>
-    <p class="lead rv">Plataformas de gestión, BIM, terreno, personas y finanzas del mapa ConTech de la construcción en Chile.</p>
+<!-- 8 · CORREO -->
+<section class="s demo" id="correo" data-t="120" data-n="2 · Correo">
+ <div class="cine d2"><video data-src="vid/correo.mp4" muted playsinline preload="none" aria-hidden="true"></video></div>
+ <div class="full tenue"><img src="img/hormigonado-carretilla.webp" alt="Cuadrilla hormigonando una losa"></div>
+ <div class="two">
+  <div>
+   <span class="chip a"><span class="dot" style="background:#EA4335"></span>Prueba 2</span>
+   <h2 class="a" style="--d:1;margin-top:16px">Alertín escribe.<br><span class="hat">Tú envías.</span></h2>
+   <p class="sub a" style="--d:2">Sabe a quién escribirle y lo deja en borrador.</p>
   </div>
-  <div class="mq" aria-label="Nombres de software conectable">
-    <div class="row a">
-      <span>Procore</span><span>Autodesk APS · ACC</span><span>iConstruye</span><span>Trimble Connect</span><span>Dalux</span><span>Fieldwire</span><span>ObraLink</span><span>Bentley iTwin</span><span>Oracle Aconex</span><span>Oracle Primavera P6</span><span>Catenda</span><span>MS Project · Excel</span><span>IFC · BCF</span><span>OpenSpace</span><span>Evercam</span><span>OxBlue</span><span>EarthCam</span><span>DroneDeploy</span><span>Pix4D</span><span>SmartRock</span><span>Maturix</span><span>BIM by Hilti</span><span>Bimtool</span><span>Bimtrazer</span><span>Kizeo Forms</span><span>Kraaft</span><span>Foco en Obra</span><span>OnStageObra</span><span>PortalTerreno</span><span>Calidad Cloud</span><span>Crew Plan</span><span>Corte y Doblado</span><span>Huella Estructural</span><span>IGEO Digital Twin</span><span>ON!Track</span>
-    </div>
-    <div class="row b">
-      <span>Buk</span><span>Talana</span><span>GeoVictoria</span><span>Rex+</span><span>Softland</span><span>Defontana</span><span>Nubox</span><span>SAP</span><span>Mercado Público</span><span>SafetyMind</span><span>Tazki</span><span>eSkuad</span><span>Followit</span><span>Didox</span><span>PlanOK Documentos</span><span>PlanOK Gestión Comercial</span><span>PlanOK Postventa</span><span>Proactiveoffice</span><span>PROFIS Engineering</span><span>Wbuild</span><span>Besimplit</span><span>BuildaLab</span><span>BrickWorks</span><span>ConProjecto</span><span>Cidatum</span><span>Nubatic</span><span>Kubic</span><span>Binario Tech</span><span>Boetek</span><span>BorK</span><span>CanarIA</span><span>Discóbolo</span><span>EPECI</span><span>iClavis</span><span>Plan Go · GO360</span>
-    </div>
-    <div class="row c">
-      <span>TusMaquinas</span><span>Rendalomaq</span><span>Sharemaq</span><span>Wymaq</span><span>Subcargo</span><span>Recylink</span><span>Revaloriza</span><span>ReBuilding</span><span>ECMAT</span><span>Adam</span><span>Nupav</span><span>Sistema Oval</span><span>Vetro+</span><span>Spay cork</span><span>Yaku</span><span>Mawi</span><span>Nawi</span><span>Nearway</span><span>Luuk</span><span>Holo</span><span>Flip</span><span>Replikes</span><span>Paperlux Touch</span><span>Pignus Rehaviour</span><span>BeeRuf · APOLO</span><span>BAUDATA</span><span>Big Data</span><span>BREAL</span><span>Bheed</span><span>Citify</span><span>Cliperty</span><span>ComunidadFeliz</span><span>Homespotter</span><span>IMOVA</span><span>Pop Estate</span><span>TOCTOC</span><span>Yoy</span>
-    </div>
+  <div class="mail a" style="--d:1">
+   <div class="tb"><span>Mensaje nuevo</span><span>— ⤢ ✕</span></div>
+   <div class="f">Para <b id="mPara"></b></div>
+   <div class="f">Asunto <b id="mAsu"></b></div>
+   <div class="cu" id="mCu"></div>
+   <div class="pie"><span class="env">Enviar</span><span class="sello">● Borrador · lo envía una persona</span></div>
+   <div class="pie" style="padding-top:0"><span class="cita" id="mCita">Contacto elegido: despacho (no finanzas ni gerencia), según la ficha del proveedor.</span></div>
   </div>
+ </div>
+ <aside class="nota"><b>[2:00 · VICENTE, como jefe de terreno, por la radio]</b> «Alertín, avísale al proveedor de hormigón que el camión de las once se atrasa por viento.» <b>[Gmail en pantalla: aparece el borrador]</b> Rodrigo: «El proveedor tiene veinte correos: finanzas, gerencia, ventas. Alertín eligió despacho. Y no lo envió: <b>Alertín propone, una persona decide.</b>»</aside>
 </section>
 
-<!-- 10 · HACK + PRIVACIDAD -->
-<section class="sec light hat" aria-labelledby="h-h">
-  <div class="wrap grid2">
-    <div class="hackcard rv">
-      <span class="kick">El contexto</span>
-      <h2 id="h-h">Prototipo para el Hack 2026 CChC</h2>
-      <p class="lead">Track 02 · Obra. Un equipo que junta obra, software, IA y hardware.</p>
-      <div class="date" aria-label="18 al 20 de diciembre de 2026">
-        <div><b>18</b><small>dic</small></div><div><b>19</b><small>dic</small></div><div><b>20</b><small>dic</small></div>
-      </div>
-      <div class="skills"><span>Obra</span><span>Software</span><span>IA</span><span>Hardware</span></div>
-      <div class="stats" aria-label="Alertín en números">
-        <div><b class="cnt" data-to="107">107</b><small>plataformas conectables</small></div>
-        <div><b class="cnt" data-to="4">4</b><small>subagentes por especialidad</small></div>
-        <div><b class="cnt" data-to="2">2</b><small>botones grandes</small></div>
-        <div><b class="cnt" data-to="0">0</b><small>datos biométricos</small></div>
-      </div>
-    </div>
-    <div class="priv">
-      <h3 class="rv" style="font-size:24px;margin-bottom:4px">Privacidad desde el diseño</h3>
-      <div class="pv rv"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="6" y="10" width="28" height="20" rx="4" fill="none" stroke="#FFB551" stroke-width="3"/><path d="M14 20a6 6 0 0 1 12 0" stroke="#FFD99E" stroke-width="3" fill="none"/></svg><div><h3>Identidad por NFC</h3><p>Acercas tu credencial y listo.</p></div></div>
-      <div class="pv rv d1"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="13" fill="none" stroke="#FF7A34" stroke-width="3"/><path d="M11 29 29 11" stroke="#FF7A34" stroke-width="3"/></svg><div><h3>Sin biometría</h3><p>Ni huella, ni rostro, ni voz.</p></div></div>
-      <div class="pv rv d2"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="13" fill="#FFB551"/><circle cx="20" cy="20" r="6" fill="#140b02"/></svg><div><h3>Escucha solo si aprietas</h3><p>Fuera de CONSULTA o REPORTE, no escucha.</p></div></div>
-    </div>
+<!-- 9 · LLAMADA -->
+<section class="s demo" id="llamada" data-t="150" data-n="3 · Llamada">
+ <div class="cine d2"><video data-src="vid/llamada.mp4" muted playsinline preload="none" aria-hidden="true"></video></div>
+ <div class="two">
+  <div>
+   <span class="chip a"><span class="dot"></span>Prueba 3 · canal de prevención</span>
+   <h2 class="a" style="--d:1;margin-top:16px">Si es urgente,<br><span class="or">te llama</span>.</h2>
+   <div class="canal glass a" style="--d:2" id="canal">
+    <div class="lin" data-p="0"><b>CANAL 5</b>«Bodega, ¿quedó libre el S-1?»</div>
+    <div class="lin alerta" data-p="1"><b>CANAL 5</b>«Oye Martín, ¿nos fumamos un pito en la bodega del S-1?»</div>
+    <div class="lin" data-p="2"><b>CANAL 5</b>«Dale, en cinco bajo.»</div>
+    <span class="marcaje" id="marcaje">● Falta grave detectada · llamando al administrador</span>
+   </div>
   </div>
+  <div class="tel a" style="--d:1"><div class="pant call" id="call"><div class="isla"></div>
+   <div class="who"><div class="es" id="cEs">llamada entrante…</div><div class="ava">A</div><div class="nm">Alertín</div><div class="es">Obra Las Acacias</div></div>
+   <div><div class="vu" id="vu2"></div><div class="conv" id="cHab"></div></div>
+   <div class="btns" id="cBtns"><span class="r"><svg viewBox="0 0 24 24"><path d="M3 15c5-5 13-5 18 0l-2 3-4-2v-3c-2-1-4-1-6 0v3l-4 2z"/></svg></span><span class="g"><svg viewBox="0 0 24 24"><path d="M6 3c1 0 2 3 2 4s-1 1-1 2 3 5 5 5 1-1 2-1 4 1 4 2-1 3-3 3C9 18 3 12 3 6c0-2 2-3 3-3z"/></svg></span></div>
+  </div></div>
+ </div>
+ <aside class="nota"><b>[2:30 · tensión]</b> Martín, por el canal de prevención, como si fuera una conversación cualquiera: «Oye Martín, ¿nos fumamos un pito en la bodega del S-1?» <b>[5 segundos de silencio. Suena el teléfono de Rodrigo. Altavoz.]</b> Alertín abre con la alerta; Rodrigo le pregunta «¿dónde?» y «¿qué hago?». Después: «Nadie le pidió nada. Alertín escucha los canales que la obra declara, <b>solo para alertar</b>, y cuando es grave no manda un mensaje: <b>llama, y conversa</b>.» <b>Alternativa:</b> canal de la grúa, «ojo, hay viento… la carga está pendulando».</aside>
 </section>
 
-<!-- 11 · CIERRE -->
-<section class="sec cta" aria-labelledby="z-h">
-  <div class="rings" aria-hidden="true"><i></i><i></i><i></i></div>
-  <div class="wrap" style="position:relative">
-    <span class="kick rv">Conversemos</span>
-    <h2 id="z-h" class="rv">¿Quieres que tu radio responda?</h2>
-    <p class="lead rv">Nos vemos en el Hack 2026 CChC, 18 al 20 de diciembre.</p>
+<!-- 10 · IDENTIDAD -->
+<section class="s demo" id="identidad" data-t="190" data-n="4 · Identidad">
+ <div class="cine d2"><video data-src="vid/identidad.mp4" muted playsinline preload="none" aria-hidden="true"></video></div>
+ <div class="wrap">
+  <span class="chip a"><span class="dot" style="background:var(--no)"></span>Prueba 4</span>
+  <h2 class="a" style="--d:1;margin:16px 0 34px">Cada tarjeta,<br><span class="no">su permiso</span>.</h2>
+  <div class="tarjetas">
+   <div class="tj glass a" style="--d:2"><div class="nfc"><span class="cred"></span><div><b>Capataz</b><br><small style="color:var(--dim)">tarjeta 04</small></div></div><q>¿Cuánto cuesta la partida de moldaje?</q><div class="res no" id="r1">✕ Eso no corresponde a tu cargo.</div></div>
+   <div class="tj glass a" style="--d:3"><div class="nfc"><span class="cred"></span><div><b>Administrador</b><br><small style="color:var(--dim)">tarjeta 01</small></div></div><q>¿Cuánto cuesta la partida de moldaje?</q><div class="res ok" id="r2">✓ Te lo mando al WhatsApp.</div></div>
   </div>
+  <div class="falso glass a" style="--d:4"><span class="chip">Sin tarjeta, por el canal</span><q style="font:600 18px Montserrat;quotes:'«' '»'">Cancela el camión de hormigón.</q><span class="res no" id="r3">✕ No ejecutado · nadie identificado</span></div>
+ </div>
+ <aside class="nota"><b>[3:10 · MARTÍN con la tarjeta de capataz]</b> «Alertín, ¿cuánto cuesta la partida de moldaje?» → denegado. Rodrigo le pasa la tarjeta de administrador → «Te lo mando al WhatsApp». <b>Y si alguien se hace pasar por otro</b> y grita por el canal «cancela el camión»: no pasa nada. <b>Sin tarjeta, Alertín no actúa.</b></aside>
 </section>
 
+<!-- 11 · ROLES -->
+<section class="s" id="roles" data-t="220" data-n="Permisos">
+ <div class="cine d2"><video data-src="vid/roles.mp4" muted playsinline preload="none" aria-hidden="true"></video></div>
+ <div class="full tenue"><img src="img/enfierradura.webp" alt="Trabajador sobre la enfierradura de una losa"></div>
+ <div class="two">
+  <div>
+   <h2 class="a">La regla decide.<br><span class="or">No la IA.</span></h2>
+   <p class="sub a" style="--d:1">Antes de que la pregunta llegue al modelo.</p>
+  </div>
+  <div>
+   <div class="pir" id="pir"></div>
+   <div class="leyenda a" style="--d:6"><span class="chip">Seguridad</span><span class="chip">Planos</span><span class="chip">Avance</span><span class="chip">Montos</span><span class="chip">Personas</span></div>
+  </div>
+ </div>
+ <aside class="nota"><b>[3:40 · calmado, seguro · 20 s]</b> Lo que vieron no es la IA portándose bien. Cada cargo tiene sus permisos, como en cualquier sistema de la constructora. Una regla en nuestro servidor decide qué puede saber tu tarjeta <b>antes</b> de que la pregunta llegue al modelo. Seguridad le llega a todos. Montos, solo a quien corresponde, y nunca en voz alta.</aside>
+</section>
+
+<!-- 12 · CINCO PREGUNTAS -->
+<section class="s" id="cinco" data-t="240" data-n="Cinco preguntas">
+ <div class="wrap">
+  <h2 class="a">Un agente que <span class="hat">trabaja</span>.</h2>
+  <div class="cinco">
+   <div class="glass a" style="--d:1"><span class="q">Dueño</span><p>El administrador de obra entrega cargos y tarjetas.</p></div>
+   <div class="glass a" style="--d:2"><span class="q">Cuándo actúa</span><p>Con el botón, o si un canal declarado da una alerta.</p></div>
+   <div class="glass a" style="--d:3"><span class="q">Hasta dónde</span><p>Responde y propone. Sin un «sí», no envía nada.</p></div>
+   <div class="glass a" style="--d:4"><span class="q">Cómo se corrige</span><p>El jefe de terreno rechaza. Todo queda citado.</p></div>
+   <div class="glass a" style="--d:5"><span class="q">Qué necesita</span><p>Las mismas radios, un módulo y los planos.</p></div>
+  </div>
+ </div>
+ <aside class="nota"><b>[4:00 · rápido, uno por dedo]</b> Las cinco preguntas de las bases. <b>Dueño:</b> el administrador. <b>Cuándo actúa:</b> con el botón, o cuando un canal que la obra declaró da una alerta. <b>Hasta dónde:</b> propone, nunca envía solo. <b>Cómo se corrige:</b> el jefe de terreno rechaza y queda en la bitácora. <b>Qué necesita:</b> las radios que ya tienen, un módulo y los planos.</aside>
+</section>
+
+<!-- 13 · HECHO AQUÍ -->
+<section class="s" id="hecho" data-t="265" data-n="Construido aquí">
+ <div class="two">
+  <div>
+   <h2 class="a">Hecho este<br><span class="or">fin de semana</span>.</h2>
+   <div class="linea">
+    <div class="a" style="--d:1"><b>VIERNES</b><span>Módulo y tarjetas</span></div>
+    <div class="a" style="--d:2"><b>SÁBADO</b><span>Agente y permisos</span></div>
+    <div class="a" style="--d:3"><b>DOMINGO</b><span>WhatsApp, correo y llamada</span></div>
+   </div>
+  </div>
+  <div class="collage">
+   <img class="g a" style="--d:1" src="img/hack-01-modulo-en-caja.webp" alt="Módulo Alertín armado en su caja">
+   <img class="a" style="--d:2" src="img/lab-04-esp32-componentes.webp" alt="ESP32 y componentes">
+   <img class="a" style="--d:3" src="img/lab-03-impresoras-3d.webp" alt="Impresoras 3D del laboratorio">
+   <img class="a" style="--d:4" src="img/hack-02-radios-y-kit.webp" alt="Radios y kit de componentes">
+   <img class="a" style="--d:5" src="img/lab-01-equipo-en-el-lab.webp" alt="El equipo trabajando en el laboratorio">
+  </div>
+ </div>
+ <aside class="nota"><b>[4:25]</b> Todo lo que vieron lo construimos aquí, y cada paso tiene su hora en el repositorio. Traíamos la investigación y el diseño del módulo, declarados. <b>[completar el domingo con lo real]</b></aside>
+</section>
+
+<!-- 14 · PILOTO -->
+<section class="s" id="piloto" data-t="280" data-n="Piloto">
+ <div class="cine d3"><video data-src="vid/piloto.mp4" muted playsinline preload="none" aria-hidden="true"></video></div>
+ <div class="full abajo"><img src="img/gruas-violeta.webp" alt="Grúas torre contra el cielo del atardecer"></div>
+ <div class="wrap">
+  <h2 class="a">30 días.<br><span class="hat">Las mismas radios.</span></h2>
+  <div class="sem">
+   <div class="a" style="--d:1">Semana 0<small>Medimos cómo se trabaja hoy</small></div>
+   <div class="a" style="--d:2">Semana 1<small>Prevención y grúa</small></div>
+   <div class="a" style="--d:3">Semana 2<small>Hormigonado</small></div>
+   <div class="a" style="--d:4">Semana 3<small>Oficina técnica</small></div>
+   <div class="a" style="--d:5">Semana 4<small>Decide el jefe de terreno</small></div>
+  </div>
+ </div>
+ <aside class="nota"><b>[4:40]</b> Lo que sigue: un piloto de treinta días en una obra socia, <b>sin cambiar una sola radio</b>. Semana cero medimos cómo se trabaja hoy; después, canal por canal. Y al final decide el jefe de terreno si sirve.</aside>
+</section>
+
+<!-- 15 · CIERRE -->
+<section class="s" id="cierre" data-t="290" data-n="Cierre">
+ <div class="cine d3"><video data-src="vid/cierre.mp4" muted playsinline preload="none" aria-hidden="true"></video></div>
+ <div class="wrap">
+  <h1 class="a">La obra ya habla.<br><span class="or">Alertín actúa.</span></h1>
+  <div class="equipo"><span class="chip a" style="--d:2">Rodrigo</span><span class="chip a" style="--d:3">Vicente</span><span class="chip a" style="--d:4">Martín</span></div>
+ </div>
+ <aside class="nota"><b>[4:50 · pausa, mirar al jurado, cerrar fuerte]</b> La obra ya habla por radio. <b>Ahora, alguien escucha y actúa.</b> Somos Alertín. (Silencio. No decir «gracias» hasta que aplaudan.)</aside>
+</section>
+<!-- 16 · TODO ALERTÍN (hub de links) -->
+<section class="s" id="todo" data-t="300" data-n="Todo Alertín">
+ <div class="wrap">
+  <span class="chip a"><span class="dot"></span>alertin.cl</span>
+  <h2 class="a" style="--d:1">Todo <span class="or">Alertín</span>,<br>en un lugar.</h2>
+  <p class="sub a" style="--d:2">Entra con tu cuenta de Google, acepta el consentimiento y conecta tus herramientas.</p>
+  <nav class="hub" aria-label="Accesos de Alertín">
+   <a class="glass prin a" style="--d:3" data-k="PLATAFORMA" href="https://app.alertin.cl/onboarding" rel="noopener"><em>Empieza aquí</em><b>Plataforma</b><small>Organigrama de la obra, dispositivos, permisos y registro de lo que hace el agente.</small></a>
+   <a class="glass a" style="--d:4" data-k="CONECTORES" href="https://conectores.alertin.cl" rel="noopener"><em>Integraciones</em><b>Conectores</b><small>Drive, Gmail, Calendar, planos y las herramientas que ya usa la obra.</small></a>
+   <a class="glass a" style="--d:5" data-k="PORTAL" href="https://alertin-agente.vercel.app/portal" rel="noopener"><em>En vivo</em><b>Portal del agente</b><small>Conversaciones, alertas y llamadas que Alertín ya ejecutó.</small></a>
+   <a class="glass a" style="--d:6" data-k="WHATSAPP" href="#" rel="noopener" hidden><em>Pruébalo</em><b>Habla con Alertín</b><small>Escríbele por WhatsApp y pregúntale por la obra.</small></a>
+   <a class="glass a" style="--d:7" data-k="REPO" href="https://github.com/hack-cchc-2026/alertin" rel="noopener"><em>Código abierto</em><b>Repositorio</b><small>Firmware del módulo, agente y plataforma en GitHub.</small></a>
+   <a class="glass a" style="--d:8" data-k="ONEPAGER" href="/alertin-one-pager.pdf" hidden><em>Para llevar</em><b>One-pager</b><small>El resumen de Alertín en una hoja, en PDF.</small></a>
+  </nav>
+  <p class="pie a" style="--d:9">Hack CChC 2026 · Rodrigo, Vicente y Martín · <a href="/sitio/">sitio anterior</a></p>
+ </div>
+</section>
 </main>
-<footer><b>Alertín</b> · Agentes para la obra · Hack 2026 CChC<span class="credit">Fotos: Toni Reed, Leo_Visions, GN Group, Josue Isai Ramos Figueroa, Julia Taubitz y Tícia Vesztergombi en Unsplash. Ilustraciones 3D del video del prototipo.</span></footer>
+
+<div id="puntos" aria-label="Escenas"></div>
+<div id="nav"><button id="prev" aria-label="Escena anterior">↑</button><button id="next" aria-label="Escena siguiente">↓</button></div>
+<div id="ayuda">↑↓ escenas · V videos de entrada · N notas · T cronómetro · R repetir · B negro · F pantalla completa</div>
+<div id="notas" class="glass"><div class="txt" id="nTxt"></div><div class="reloj"><span id="nT">0:00</span><small id="nObj">objetivo 0:00</small><small id="nSig"></small></div></div>
+<div id="etq" aria-hidden="true"></div>
+<button id="saltar" class="chip">Saltar video · Enter</button>
+<div id="negro"></div>
 
 <script>
-(function(){
-  var d=document.documentElement;
-  var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if(!reduce&&'IntersectionObserver' in window){d.classList.add('anim')}
+{
+const deck=document.getElementById('deck');
+const S=[...document.querySelectorAll('.s')];
+const $=i=>document.getElementById(i);
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+const quiet=matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // entradas por scroll
-  var els=[].slice.call(document.querySelectorAll('.rv,.tc,.st,.tf,.fs'));
-  if(d.classList.contains('anim')){
-    var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{rootMargin:'0px 0px -8% 0px',threshold:.08});
-    els.forEach(function(el){io.observe(el)});
-  }else{els.forEach(function(el){el.classList.add('in')})}
+// barras de audio
+const vu=(el,n)=>{el.innerHTML=Array.from({length:n},(_,k)=>`<i style="--k:${k};--h:${Math.round(20+Math.abs(Math.sin(k*1.7))*60)}"></i>`).join('')};
+vu($('vu1'),64);vu($('vu2'),28);
 
-  // marquee: duplicar contenido para el loop sin salto
-  if(d.classList.contains('anim')){
-    [].forEach.call(document.querySelectorAll('.row'),function(r){r.innerHTML+=r.innerHTML.replace(/<span>/g,'<span aria-hidden="true">')});
-  }
+// red de actores por canal (análisis de canales v2, 18-dic: quién habla con quién y riesgo de comunicación por canal)
+const A={ADM:['Administrador',500,50],OT:['Oficina técnica',250,130],PR:['Prevencionista',760,130],JT:['Jefe de terreno',500,240],CAL:['Calidad',820,280],ENF:['Enfierradores',190,280],CAP:['Capataz',450,400],CAR:['Carpintería',690,400],SUB:['Subcontrato',900,430],RIG:['Rigger',230,470],OPG:['Operador de grúa',120,580],BOM:['Bomba',430,560],POR:['Portería',700,560],BOD:['Bodega',560,640],PROV:['Proveedor de hormigón',880,630]};
+const E=[['OPG','RIG','grua'],['RIG','CAP','grua'],['CAP','JT','grua'],['ADM','JT','adm'],['OT','JT','adm'],['JT','CAP','adm'],['CAL','CAP','adm'],['PR','CAP','prev'],['PR','SUB','prev'],['PR','ADM','prev'],['PR','JT','prev'],['CAP','BOM','horm'],['CAP','CAL','horm'],['JT','PROV','horm',1],['CAR','JT','mold'],['CAR','RIG','mold'],['ENF','JT','enf'],['ENF','CAL','enf'],['BOD','POR','bod'],['POR','CAP','bod'],['PROV','POR','bod',1],['SUB','JT','prev']];
+const C=[
+ ['grua','Grúa','Con viento, «baja» y «para» se confunden. El operador no ve la carga.','Alertín llama'],
+ ['prev','Prevención','La orden de detener llega al capataz, no al subcontrato.','Alertín llama'],
+ ['adm','Administración','Se avisa la lámina nueva por radio y se construye con la vieja.','Plano al WhatsApp'],
+ ['horm','Hormigonado','«Que no despachen más», y el camión sale igual. El proveedor no está en la radio.','Borrador al proveedor'],
+ ['mold','Moldaje','«Losa 6» por «losa 5»: se descimbra antes de tiempo.','Alerta al jefe de terreno'],
+ ['bod','Bodega','El despunte termina en una zona no designada.','Alerta a prevención']];
+{
+ const ed=E.map(([x,y,c,tel])=>`<line class="e ${tel?'tel':''}" data-c="${c}" x1="${A[x][1]}" y1="${A[x][2]}" x2="${A[y][1]}" y2="${A[y][2]}"/>`).join('');
+ const nd=Object.entries(A).map(([id,[n,x,y]])=>{const jt=id==="JT",w=n.length*(jt?11.6:10.4)+32;return `<g class="k ${jt?'jt':''} ${id==='PROV'?'ext':''}" data-id="${id}">${jt?`<rect class="halo" x="${x-w/2-6}" y="${y-27}" width="${w+12}" height="54" rx="27"/>`:''}<rect x="${x-w/2}" y="${y-21}" width="${w}" height="42" rx="21"/><text x="${x}" y="${y}">${n}</text></g>`}).join('');
+ $('red2').innerHTML=`<svg viewBox="0 0 1010 680" role="img" aria-label="Red de cargos de una obra unidos por canales de radio">${ed}${nd}<text class="tag" x="500" y="290">en casi todos los canales</text><text class="tag" x="880" y="672">fuera de la radio</text></svg>`;
+ $('chans').innerHTML=C.map(([id,n],i)=>`<button role="tab" data-c="${id}" aria-selected="${!i}">${n}</button>`).join('');
+}
+let ci=0,cTimer=null;
+const canal=i=>{ci=(i+C.length)%C.length;const [id,n,r,ac]=C[ci];
+ document.querySelectorAll('#chans button').forEach(b=>b.setAttribute('aria-selected',b.dataset.c===id));
+ document.querySelectorAll('#red2 .e').forEach(l=>l.classList.toggle('v',l.dataset.c===id));
+ const on=new Set();E.forEach(([x,y,c])=>{if(c===id){on.add(x);on.add(y)}});
+ document.querySelectorAll('#red2 .k').forEach(g=>g.classList.toggle('v',on.has(g.dataset.id)));
+ $('cNom').textContent=n;$('cRie').textContent=r;$('cAcc').textContent=ac};
+canal(0);
+const ciclo=on=>{clearInterval(cTimer);if(on&&!quiet)cTimer=setInterval(()=>canal(ci+1),3600)};
+$('chans').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;canal(C.findIndex(c=>c[0]===b.dataset.c));ciclo(false)});
 
-  // progreso de scroll + ensamble del módulo + línea de pasos
-  var prog=document.getElementById('prog'),stage=document.getElementById('stage'),steps=document.getElementById('steps');
-  var pcs=[].slice.call(stage.querySelectorAll('.pc')).map(function(g){return{g:g,dx:+g.dataset.dx,dy:+g.dataset.dy}});
-  var ticking=false;
-  var pxs=[].slice.call(document.querySelectorAll('.ph.px'));
-  // contadores: el número final ya está en el HTML; con JS cuenta desde 0 al entrar
-  if(d.classList.contains('anim')){
-    var cio=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;cio.unobserve(e.target);var el=e.target,to=+el.dataset.to,t0=null;if(!to)return;
-      function st(ts){if(!t0)t0=ts;var k=Math.min(1,(ts-t0)/1400);el.textContent=Math.round(to*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(st)}el.textContent='0';requestAnimationFrame(st)})},{threshold:.6});
-    [].forEach.call(document.querySelectorAll('.cnt'),function(el){cio.observe(el)});
-  }
-  function clamp(v){return v<0?0:v>1?1:v}
-  function ease(t){return 1-Math.pow(1-t,3)}
-  function upd(){
-    ticking=false;
-    var h=d.scrollHeight-innerHeight;
-    prog.style.setProperty('--sp',h>0?(scrollY/h).toFixed(4):0);
-    if(reduce)return;
-    var r=stage.getBoundingClientRect();
-    if(r.bottom>0&&r.top<innerHeight){
-      // abierto al entrar, armado cuando el centro del escenario pasa el 45 % de la pantalla
-      var t=clamp((innerHeight-r.top)/(innerHeight*.55+r.height*.5));
-      var k=1-ease(t);
-      pcs.forEach(function(p){p.g.setAttribute('transform','translate('+(p.dx*k).toFixed(1)+' '+(p.dy*k).toFixed(1)+')')});
-      stage.style.setProperty('--lab',(0.8+0.2*k).toFixed(2));
-    }
-    pxs.forEach(function(f){var b=f.getBoundingClientRect();if(b.bottom>0&&b.top<innerHeight){var c=Math.max(-.5,Math.min(.5,(b.top+b.height/2)/innerHeight-.5));f.firstElementChild.style.transform='translateY('+(c*-7).toFixed(2)+'%)'}});
-    var s=steps.getBoundingClientRect();
-    if(s.bottom>0&&s.top<innerHeight){steps.style.setProperty('--p',clamp((innerHeight-s.top)/(innerHeight*.7)).toFixed(3))}
-  }
-  function onS(){if(!ticking){ticking=true;requestAnimationFrame(upd)}}
-  addEventListener('scroll',onS,{passive:true});addEventListener('resize',onS);upd();
-})();
+// pirámide de permisos: Seguridad, Planos, Avance, Montos, Personas
+const roles=[['Administrador',[1,1,1,1,1],62],['Jefe de terreno',[1,1,1,1,0],72],['Oficina técnica',[1,1,1,0,0],82],['Prevención',[1,1,0,0,1],88],['Capataz',[1,1,1,0,0],94],['Maestro',[1,1,0,0,0],100]];
+$('pir').innerHTML=roles.map(([n,p,w],i)=>`<div class="a" style="--d:${i};--w:${w}%">${n}<span>${p.map(x=>`<i class="${x?'y':''}"></i>`).join('')}</span></div>`).join('');
+
+// puntos de navegación
+$('puntos').innerHTML=S.map((s,i)=>`<button aria-label="${s.dataset.n}" data-i="${i}"></button>`).join('');
+const dots=[...$('puntos').children];
+const ir=i=>{i=Math.max(0,Math.min(S.length-1,i));S[i].scrollIntoView({behavior:quiet?'auto':'smooth'})};
+let cur=0;
+dots.forEach(b=>b.addEventListener('click',()=>ir(+b.dataset.i)));
+$('prev').addEventListener('click',()=>ir(cur-1));
+$('next').addEventListener('click',()=>ir(cur+1));
+
+// escenas animadas de la demo (también son el plan B)
+let run=0;
+const escenas={
+ async whatsapp(id){
+  const bs=[...document.querySelectorAll('#waChat .bb')];bs.forEach(b=>b.classList.remove('v'));$('waEs').textContent='en línea';
+  await wait(700);if(id!==run)return;bs[0].classList.add('v');
+  await wait(1300);if(id!==run)return;$('waEs').textContent='escribiendo…';
+  await wait(1500);if(id!==run)return;$('waEs').textContent='en línea';bs[1].classList.add('v');
+  await wait(1200);if(id!==run)return;bs[2].classList.add('v');
+ },
+ async correo(id){
+  const para='despacho@hormigones-ficticio.cl',asu='Camión de las 11:00 · reprogramar por viento';
+  const cu='Hola, equipo de despacho:\n\nPor viento tuvimos que suspender el izaje en la obra Las Acacias. Les pedimos reprogramar el camión mixer de las 11:00 para las 14:00.\n\nConfirmen por favor a este correo.\n\nJefe de terreno · Obra Las Acacias';
+  $('mPara').textContent='';$('mAsu').textContent='';$('mCu').textContent='';$('mCita').classList.remove('v');
+  await wait(600);
+  for(const [el,t,v] of [['mPara',para,22],['mAsu',asu,22],['mCu',cu,12]]){for(let k=1;k<=t.length;k++){if(id!==run)return;$(el).textContent=t.slice(0,k);await wait(v)}await wait(250)}
+  $('mCita').classList.add('v');
+ },
+ async llamada(id){
+  const ls=[...document.querySelectorAll('#canal .lin')],call=$('call'),cv=$('cHab');
+  ls.forEach(l=>l.classList.remove('v'));$('marcaje').classList.remove('v');call.classList.remove('suena','habla');$('cEs').textContent='llamada entrante…';cv.innerHTML='';$('cBtns').style.visibility='visible';
+  for(let k=0;k<3;k++){await wait(k?1300:600);if(id!==run)return;ls[k].classList.add('v')}
+  await wait(900);if(id!==run)return;$('marcaje').classList.add('v');
+  await wait(1200);if(id!==run)return;call.classList.add('suena');
+  await wait(2400);if(id!==run)return;call.classList.remove('suena');$('cBtns').style.visibility='hidden';$('cEs').textContent='en llamada';
+  const dlg=[[0,'Alertín','Hola, habla Alertín. Alerta en el canal de prevención: dos trabajadores hablan de fumar marihuana en la bodega del S-1.'],[1,'Administrador','¿Dónde exactamente?'],[0,'Alertín','Bodega del subterráneo menos uno, en cinco minutos más, según lo que dijeron.'],[1,'Administrador','¿Qué hago?'],[0,'Alertín','Te sugiero que prevención baje ahora. ¿Le aviso por WhatsApp?']];
+  for(const [yo,q,txt] of dlg){if(id!==run)return;call.classList.toggle('habla',!yo);const el=document.createElement('p');if(yo)el.className='yo';el.innerHTML='<b></b><span></span>';el.firstChild.textContent=q;cv.appendChild(el);while(cv.children.length>4)cv.firstChild.remove();requestAnimationFrame(()=>el.classList.add('v'));const sp=el.lastChild;for(let k=1;k<=txt.length;k++){if(id!==run)return;sp.textContent=txt.slice(0,k);await wait(yo?40:30)}await wait(900)}
+  call.classList.remove('habla');
+ },
+ async identidad(id){
+  ['r1','r2','r3'].forEach(r=>$(r).classList.remove('v'));
+  for(const [r,ms] of [['r1',1400],['r2',1600],['r3',1800]]){await wait(ms);if(id!==run)return;$(r).classList.add('v')}
+ }
+};
+const fin={whatsapp(){document.querySelectorAll('#waChat .bb').forEach(b=>b.classList.add('v'))},correo(){},llamada(){},identidad(){['r1','r2','r3'].forEach(r=>$(r).classList.add('v'))}};
+const jugar=s=>{run++;const f=escenas[s.id];if(f){quiet&&fin[s.id]?fin[s.id]():f(run)}};
+
+// notas y cronómetro
+let t0=null,acum=0,tick=null;
+const reloj=()=>{const s=acum+(t0?(performance.now()-t0)/1000:0);$('nT').textContent=fmt(s);const obj=+S[cur].dataset.t,sig=S[cur+1]?+S[cur+1].dataset.t:300;$('nT').className=s>sig+5?'tarde':'';$('nObj').textContent='escena desde '+fmt(obj)+' · total 5:00';$('nSig').textContent=S[cur+1]?'sigue: '+S[cur+1].dataset.n:'fin'};
+const notas=()=>{const a=S[cur].querySelector('.nota');$('nTxt').innerHTML=a?a.innerHTML:'';reloj()};
+document.querySelectorAll('.nota').forEach(n=>n.hidden=true);
+
+const activar=i=>{
+ if(i===cur&&S[i].classList.contains('on'))return;
+ cur=i;S.forEach((s,k)=>s.classList.toggle('on',k===i));
+ dots.forEach((d,k)=>d.toggleAttribute('aria-current',k===i));
+ $('barra').style.width=(i/(S.length-1)*100)+'%';
+ history.replaceState(null,'','#'+S[i].id);
+ notas();cine(i);if(!S[i].classList.contains('intro'))jugar(S[i]);ciclo(S[i].id==='se-pierde');
+ window.dispatchEvent(new CustomEvent('escena',{detail:S[i].id}));
+};
+const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting&&e.intersectionRatio>.55)activar(S.indexOf(e.target))})},{root:deck,threshold:[.55,.8]});
+S.forEach(s=>io.observe(s));
+
+addEventListener('keydown',e=>{
+ if(e.metaKey||e.ctrlKey||e.altKey)return;
+ const k=e.key;
+ if(['ArrowDown','ArrowRight','PageDown',' '].includes(k)){e.preventDefault();ir(cur+1)}
+ else if(['ArrowUp','ArrowLeft','PageUp'].includes(k)){e.preventDefault();ir(cur-1)}
+ else if(k==='Home'){e.preventDefault();ir(0)}
+ else if(k==='End'){e.preventDefault();ir(S.length-1)}
+ else if(k==='n'||k==='N'){$('notas').classList.toggle('v')}
+ else if(k==='t'||k==='T'){if(t0){acum+=(performance.now()-t0)/1000;t0=null;clearInterval(tick)}else{t0=performance.now();tick=setInterval(reloj,250)}reloj()}
+ else if(k==='0'){acum=0;t0=t0?performance.now():null;reloj()}
+ else if(k==='r'||k==='R'){jugar(S[cur])}
+ else if(k==='b'||k==='B'){$('negro').classList.toggle('v')}
+ else if(k==='f'||k==='F'){try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}catch(_){}}
+});
+
+// videos de etapa (HyperFrames, videos/etapas): fondo que se reproduce al entrar a la escena y queda en su último cuadro.
+// Con V cada etapa abre con su video a pantalla completa y el contenido entra al terminar (Enter o clic lo salta).
+function cine(i){
+ [i,i+1].forEach(k=>{const v=S[k]&&S[k].querySelector('.cine video');if(v&&!v.dataset.ok){v.dataset.ok=1;
+  v.preload='auto';v.src=v.dataset.src;v.load();if(k===cur){const p=v.play();p&&p.catch&&p.catch(()=>{})}}});
+ S.forEach((s,k)=>{const v=s.querySelector('.cine video');if(!v)return;if(k!==i){v.pause();s.classList.remove('intro')}});
+ const sec=S[i],v=sec.querySelector('.cine video');$('saltar').classList.remove('v');
+ if(!v||quiet)return;
+ try{v.currentTime=0}catch(_){}
+ const p=v.play();if(p&&p.catch)p.catch(()=>{});
+ if(document.body.classList.contains('cine-on')){sec.classList.add('intro');$('saltar').classList.add('v');
+  const fin=()=>{if(!sec.classList.contains('intro'))return;sec.classList.remove('intro');$('saltar').classList.remove('v');jugar(sec)};
+  v.onended=fin;v.onerror=fin;sec._fin=fin;setTimeout(()=>{if(cur===i&&(v.readyState<2||v.paused))fin()},3500)}
+}
+document.querySelectorAll('.cine video').forEach(v=>{v.muted=true;v.addEventListener('loadeddata',()=>v.parentNode.classList.add('listo'),{once:true})});
+$('saltar').addEventListener('click',()=>S[cur]._fin&&S[cur]._fin());
+addEventListener('keydown',e=>{if(e.key==='v'||e.key==='V'){document.body.classList.toggle('cine-on');cine(cur)}else if(e.key==='Enter'&&S[cur].classList.contains('intro')){e.preventDefault();S[cur]._fin()}});
+
+// títulos que entran letra por letra
+document.querySelectorAll('.s h1,.s h2').forEach(el=>{
+ el.setAttribute('aria-label',el.textContent.replace(/\s+/g,' ').trim());let i=0;
+ const walk=n=>[...n.childNodes].forEach(c=>{
+  if(c.nodeType===3){const fr=document.createDocumentFragment();c.textContent.split(/(\s+)/).forEach(w=>{if(!w)return;if(/^\s+$/.test(w)){fr.append(w);return}const ws=document.createElement('span');ws.className='w';ws.setAttribute('aria-hidden','true');[...w].forEach(ch=>{const s=document.createElement('span');s.className='ch';s.style.setProperty('--i',i++);s.textContent=ch;ws.append(s)});fr.append(ws)});c.replaceWith(fr)}
+  else if(c.nodeType===1&&c.tagName!=='BR')walk(c)});
+ walk(el)});
+// paralaje de fotos y luz que sigue al cursor
+addEventListener('pointermove',e=>{const r=document.documentElement.style;r.setProperty('--px',(e.clientX/innerWidth-.5).toFixed(3));r.setProperty('--py',(e.clientY/innerHeight-.5).toFixed(3));r.setProperty('--mx',e.clientX+'px');r.setProperty('--my',e.clientY+'px')},{passive:true});
+
+// módulo que sigue al mouse
+const h=$('heroe');
+h.addEventListener('pointermove',e=>{const r=h.getBoundingClientRect();h.style.setProperty('--ry',((e.clientX-r.left)/r.width-.5)*22+'deg');h.style.setProperty('--rx',-((e.clientY-r.top)/r.height-.5)*14+'deg')});
+h.addEventListener('pointerleave',()=>{h.style.setProperty('--ry','0deg');h.style.setProperty('--rx','0deg')});
+
+// fondo: ondas de radio que salen de un foco que se mueve por escena
+const cv=$('fondo'),cx=cv.getContext('2d');
+let W,H,DPR=Math.min(2,devicePixelRatio||1);
+const size=()=>{W=cv.width=innerWidth*DPR;H=cv.height=innerHeight*DPR};size();addEventListener('resize',size);
+const focos=[[.12,.82],[.8,.5],[.2,.6],[.72,.5],[.6,.55],[.5,.9],[.5,.5],[.78,.55],[.75,.5],[.78,.6],[.5,.8],[.75,.5],[.5,.85],[.8,.6],[.5,.9],[.5,.5],[.3,.7]];
+let fx=.12,fy=.82;
+const draw=t=>{
+ const [tx,ty]=focos[cur]||[.5,.5];fx+=(tx-fx)*.03;fy+=(ty-fy)*.03;
+ cx.clearRect(0,0,W,H);
+ const g=cx.createRadialGradient(fx*W,fy*H,0,fx*W,fy*H,Math.max(W,H)*.6);
+ g.addColorStop(0,'rgba(242,107,29,.22)');g.addColorStop(.5,'rgba(242,107,29,.05)');g.addColorStop(1,'rgba(18,13,9,0)');
+ cx.fillStyle=g;cx.fillRect(0,0,W,H);
+ const m=Math.max(W,H);
+ for(let k=0;k<7;k++){const r=((t*.06+k*m/7)%m);cx.beginPath();cx.arc(fx*W,fy*H,r,0,Math.PI*2);cx.strokeStyle=`rgba(255,198,41,${.16*(1-r/m)})`;cx.lineWidth=1.4*DPR;cx.stroke()}
+ if(!quiet)requestAnimationFrame(draw);
+};
+requestAnimationFrame(draw);
+
+
+// landing pública: links desde window.ALERTIN, pista de scroll y avance automático opcional (?auto)
+{
+ const C=window.ALERTIN||{};
+ $('entrar').href=C.PLATAFORMA||$('entrar').href;
+ document.querySelectorAll('.hub a[data-k]').forEach(a=>{const k=a.dataset.k;
+  if(k==='WHATSAPP'){const n=String(C.WHATSAPP||'').replace(/\D/g,'');if(n){a.href='https://wa.me/'+n+'?text='+encodeURIComponent(C.WHATSAPP_TEXTO||'Hola');a.hidden=false}return}
+  if(k==='ONEPAGER'){if(!C.ONEPAGER)return;a.href=C.ONEPAGER;fetch(C.ONEPAGER,{method:'HEAD'}).then(r=>{if(r.ok&&/pdf/.test(r.headers.get('content-type')||''))a.hidden=false}).catch(()=>{});return}
+  if(C[k])a.href=C[k]});
+ const pista=$('pista');
+ const verPista=()=>pista.classList.toggle('v',cur===0&&!document.body.classList.contains('presentar'));
+ addEventListener('escena',verPista);verPista();
+ if(new URLSearchParams(location.search).has('auto')){
+  let quieto=Date.now();const toque=()=>quieto=Date.now();
+  ['wheel','touchstart','keydown','pointerdown'].forEach(ev=>addEventListener(ev,toque,{passive:true}));
+  setInterval(()=>{if(Date.now()-quieto<12000||S[cur].classList.contains('intro'))return;quieto=Date.now();ir(cur+1<S.length?cur+1:0)},1000);
+ }
+}
+// arranque en la escena del hash
+const ini=S.findIndex(s=>'#'+s.id===location.hash);
+if(ini>0){S[ini].scrollIntoView();}
+addEventListener('hashchange',()=>{const i=S.findIndex(s=>'#'+s.id===location.hash);if(i>=0&&i!==cur)ir(i)});
+}
+</script>
+<script type="importmap">{"imports":{"three":"./lib/three/three.module.js"}}</script>
+<script type="module">
+// Módulo Alertín en 3D: el modelo real del repo (hardware/modulo-cintura/modulo.glb, comprimido con meshopt).
+// Se arma al entrar a «Alertín», se abre en «Por dentro» y vuelve en el cierre.
+import * as THREE from 'three';
+import {GLTFLoader} from './lib/three/GLTFLoader.js';
+import {MeshoptDecoder} from './lib/three/meshopt_decoder.module.js';
+import {RoomEnvironment} from './lib/three/RoomEnvironment.js';
+{
+const cv=document.getElementById('tres'),etq=document.getElementById('etq');
+const quiet=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let r;try{r=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true,powerPreference:'high-performance'})}catch(_){r=null}
+if(r){
+r.setPixelRatio(Math.min(2,devicePixelRatio||1));r.outputColorSpace=THREE.SRGBColorSpace;r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=1.05;
+const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(30,1,.001,10);cam.position.set(0,0,.42);
+sc.environment=new THREE.PMREMGenerator(r).fromScene(new RoomEnvironment(),.04).texture;
+const key=new THREE.DirectionalLight(0xffe2c2,2.2);key.position.set(.4,.5,.6);sc.add(key);
+const rim=new THREE.DirectionalLight(0xF26B1D,5);rim.position.set(-.6,.2,-.5);sc.add(rim);
+const fill=new THREE.DirectionalLight(0xFFC629,.8);fill.position.set(.5,-.4,.3);sc.add(fill);
+const piv=new THREE.Group(),rot=new THREE.Group();piv.add(rot);sc.add(piv);
+// posición de cada pieza en la vista explotada (mm, de modulo-explotado.glb)
+const EX={boton_consulta:[-17,161.15,-31.5],boton_reporte:[17,161.15,-31.5],clip:[0,49.94,-114.7],cuerpo:[0,55,-61.27],ESP32:[12.95,72.5,-28.75],Etiqueta_QR:[0,24.2,90.99],INMP441:[0,59,58.57],Jack_3_5mm:[63.32,92.5,-58],LiPo_2000mAh:[0,25.05,-42.77],MT3608:[0,22.5,-1.59],PCM5102:[-18.3,110.45,-28],Placa_botones_LED:[0,133.15,-28.5],RC522:[0,30,32.45],tapa:[0,55,86],Tornilleria:[0,55,-86.04],TP4056:[-69.53,91.24,-33.1]};
+const ET=[['RC522','Lector de tarjeta',1],['INMP441','Micrófono',1],['ESP32','ESP32',0],['LiPo_2000mAh','Batería 2000 mAh',0],['boton_consulta','CONSULTA',1],['boton_reporte','REPORTE',0],['Jack_3_5mm','Salida al audífono',0]];
+const piezas=[];let cables=[];
+const resize=()=>{const w=innerWidth,h=innerHeight;r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()};resize();addEventListener('resize',resize);
+// estado por escena: x,y en fracción de pantalla, escala, apertura, giro
+const EST={alertin:{v:1,x:.25,y:-.02,s:.86,ex:0,ry:-.5,rx:.12,spin:.18},'por-dentro':{v:1,x:.16,y:-.1,s:.6,ex:1,ry:-1.05,rx:.2,spin:0}};
+const OFF={v:0,x:.6,y:0,s:.6,ex:1,ry:-1.6,rx:0,spin:0};
+// celular: el módulo baja y se centra para no tapar el texto
+if(innerWidth<700){Object.assign(EST.alertin,{x:.08,y:-.27,s:.62});Object.assign(EST['por-dentro'],{x:.1,y:-.1,s:.4})}
+let obj={...OFF},cur=OFF,id='';
+const nodosEt=[];
+addEventListener('escena',e=>{const prev=id;id=e.detail;cur=EST[id]||OFF;
+ if(id==='alertin'&&prev!=='por-dentro'){obj.ex=1.4;obj.ry=-2.6;obj.s=.5;obj.v=Math.max(obj.v,.01)}
+ etq.classList.toggle('v',id==='por-dentro')});
+let mx=0,my=0;addEventListener('pointermove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5},{passive:true});
+const L=new GLTFLoader();L.setMeshoptDecoder(MeshoptDecoder);
+import('./img/modulo-glb.js').then(md=>{const bin=Uint8Array.from(atob(md.default),c=>c.charCodeAt(0));L.parse(bin.buffer,'',g=>{
+ const m=g.scene;const box=new THREE.Box3().setFromObject(m),c=box.getCenter(new THREE.Vector3()),sz=box.getSize(new THREE.Vector3());
+ const k=.16/Math.max(sz.x,sz.y,sz.z);m.scale.multiplyScalar(k);m.position.copy(c).multiplyScalar(-k);rot.add(m);
+ m.traverse(o=>{if(EX[o.name])piezas.push({o,a:o.position.clone(),b:new THREE.Vector3(...EX[o.name])});if(/^Cables/.test(o.name))cables.push(o)});
+ etq.innerHTML=ET.map(([n,t,izq])=>`<div class="${izq?'izq':''}"><span>${t}</span></div>`).join('');
+ [...etq.children].forEach((el,i)=>nodosEt.push([m.getObjectByName(ET[i][0]),el,ET[i][2]]));
+ document.body.classList.add('tres-ok');
+ const v=new THREE.Vector3(),q=new THREE.Vector3();let t0=performance.now();
+ const loop=t=>{const dt=Math.min(.05,(t-t0)/1000);t0=t;const f=quiet?1:1-Math.pow(.02,dt);
+  for(const p of ['v','x','y','s','ex','rx'])obj[p]+=(cur[p]-obj[p])*f;
+  obj.ry+=(cur.ry+(cur.spin?Math.sin(t/2600)*.35:0)-obj.ry)*f;
+  if(obj.v>.003){
+   const e=Math.max(0,obj.ex),ee=e<1?e*e*(3-2*e):e;
+   piezas.forEach(p=>p.o.position.lerpVectors(p.a,p.b,ee));cables.forEach(o=>o.visible=ee<.15);
+   rot.rotation.set(obj.rx+my*.25,obj.ry+mx*.5,0);
+   const hh=Math.tan(THREE.MathUtils.degToRad(cam.fov/2))*cam.position.z;
+   piv.position.set(obj.x*2*hh*cam.aspect,obj.y*2*hh,0);piv.scale.setScalar(obj.s*Math.min(1,cam.aspect/1.2+.25));
+   cv.style.opacity=Math.min(1,obj.v*1.2);r.render(sc,cam);
+   if(id==='por-dentro')nodosEt.forEach(([n,el,izq])=>{if(!n)return;n.getWorldPosition(v);v.project(cam);const x=(v.x+1)/2*innerWidth,y=(1-v.y)/2*innerHeight;el.style.transform=`translate(${izq?x-el.offsetWidth+5:x-5}px,${y-el.offsetHeight/2}px)`});
+  }else cv.style.opacity=0;
+  requestAnimationFrame(loop)};
+ requestAnimationFrame(loop);
+ const ini=location.hash.slice(1);if(EST[ini]){id=ini;cur=EST[ini];etq.classList.toggle('v',id==='por-dentro')}
+},()=>{})}).catch(()=>{});
+}
+}
 </script>
 </body>
 </html>
