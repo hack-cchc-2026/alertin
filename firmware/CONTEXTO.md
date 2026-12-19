@@ -17,7 +17,7 @@ Cada hecho lleva `[alias:línea «ancla»]` (alias: ver `ALIAS` en `ctx.py`) que
 - No existen CONSULTA 32, REPORTE 4, LED 16/17 ni PCM5102 del documento anterior [hw:42 «Botones»]. Pin de arranque GPIO 5 (CS de la SD): la SD no puede tirarlo a tierra al encender [I].
 
 ## Energía y audio
-- Módulo 18650 da 5,0 V a ESP32 VIN, UDA1334A y amplificador [plano:23 «OUT+ (5.0 V)»] [plano:25 «ESP32 5V (o VIN)»]. USB y módulo a la vez: no sin verificar la placa [I].
+- Módulo 18650 da 5,0 V a ESP32 VIN, UDA1334A y amplificador [plano:23 «OUT+ (5.0 V)»] [plano:25 «ESP32 5V (o VIN)»]. Hoy el 5 V del módulo está desconectado: la placa va solo por USB [dec:14 «5 V del módulo»]. Sin ese 5 V, UDA1334A y PAM8403 no se alimentan hasta puentearlos al VIN [I]. Con ambos fuentes, no sin verificar [I].
 - No hay divisor de batería: `bateria_mv` no se mide; el servidor tolera que falte [mod:39 «bateria_mv || '?'»].
 - Salida: UDA1334A, canal L, a PAM8403 y parlante 8 Ω 5 W, ya no audífono [plano:45 «Canal izquierdo»] [plano:48 «Parlante ZX 8Ω 5W»]. Picos del parlante pueden reiniciar la ESP32: limitar volumen y capacitor en 5 V [I].
 - I2S0 dúplex, 16 kHz, slots de 32 bits (el INMP441 entrega 24 bits) [I]. Con el parlante sonando el mic va apagado, por eco [I].

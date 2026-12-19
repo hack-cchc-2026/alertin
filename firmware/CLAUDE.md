@@ -11,4 +11,5 @@ Aplica a `firmware/`. Las reglas generales están en [`../CLAUDE.md`](../CLAUDE.
    Después de tocar pines o `CONTEXTO.md`: `python3 docs/contexto/rag/ctx.py verificar`.
 5. Nada de wifi, contraseñas ni llaves en el código: van en `.env.local` o en un archivo ignorado por git.
 6. Alcance: no se edita `software/` ni `hardware/`. Si el contrato con el servidor tiene que cambiar, se avisa a su dueño.
-7. Antes de grabar la ESP32, desconecta el módulo de batería 18650: no pueden alimentar la placa a la vez que el USB.
+7. Hoy la placa va solo por USB (el 5 V del módulo 18650 está desconectado). Cuando se conecte, desconéctalo antes de grabar:
+   no pueden alimentar la placa a la vez que el USB.
