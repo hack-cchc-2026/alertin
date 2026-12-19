@@ -1,0 +1,867 @@
+<!doctype html>
+<html lang="es" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Alertín · Prototipo de referencia</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#fbf8f3">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23FFB551'/%3E%3Ccircle cx='24' cy='38' r='6' fill='%23140b02'/%3E%3Cpath d='M34 30a12 12 0 0 1 0 16M40 24a20 20 0 0 1 0 28' stroke='%23140b02' stroke-width='5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap">
+<script>
+/* Tema antes de pintar: solo dos modos (dark y light). Valor inicial = preferencia del sistema; después manda la elección. */
+(function(){var t=null;try{t=localStorage.getItem('alertin-tema')}catch(e){}
+ if(t!=='dark'&&t!=='light')t=(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';
+ document.documentElement.setAttribute('data-theme',t)})();
+</script>
+<style>
+/* Alertín · prototipo de referencia (8-dic-2026, interior en vidrio 12-dic-2026). Se declara el 15-dic como «vitrina /
+   simulado». En el hack se reconstruye en un repo nuevo con datos y servicios reales: ver ../../REFERENCIA-HACK.md.
+   Datos 100 % ficticios.
+
+   SISTEMA VISUAL DEL INTERIOR («vidrio»)
+   · Dos temas y nada más: [data-theme="light"] (blanco cálido, el de la landing) y [data-theme="dark"].
+   · Capas: lienzo con dos manchas de luz ámbar que derivan lento → barra superior en píldora y barra lateral
+     flotante, ambas de vidrio (relleno translúcido + blur + filo de luz interior) → tarjetas de vidrio → filas sin blur
+     (un solo nivel de blur: lo de adentro de un vidrio no lleva backdrop-filter).
+   · Identidad: Montserrat, tinta casi negra cálida, acento ámbar #FFB551 (relleno) con texto #140b02 encima.
+     El ámbar como TEXTO sobre claro baja a --a-brand-ink (contraste AA medido abajo).
+   · Radios por nivel: 26 (barra lateral, héroe) → 20 (tarjetas) → 14 (interiores) → 11 (botones). Controles en píldora.
+   · Tipo oración en toda la interfaz. Sin grises medios en texto: el secundario es la misma tinta bajada.
+   · Contraste (WCAG 2.1, relación de luminancia): light: tinta #141210 sobre #fbf8f3 = 17,6:1 · secundaria
+     rgba(20,18,16,.74) ≈ 7,4:1 · --a-brand-ink #8a4700 sobre #fbf8f3 = 6,6:1 · #140b02 sobre #FFB551 = 11,9:1.
+     dark: tinta #fff sobre #0c0a08 = 19,6:1 · secundaria .80 ≈ 12:1 · #FFB551 sobre #0c0a08 = 11,4:1. */
+
+:root{
+ --a-top-h:64px;--a-side-w:248px;--a-gut:12px;--a-gap:12px;--a-gap-sm:8px;--a-pad:16px;--a-row-h:40px;--a-ctl-h:36px;
+ --a-r-xl:26px;--a-r-lg:20px;--a-r-md:14px;--a-r-sm:11px;--a-r-xs:8px;--a-pill:999px;
+ --a-blur:blur(28px) saturate(170%);--a-blur-side:blur(30px) saturate(190%);
+ --a-ease:cubic-bezier(.2,.7,.2,1);
+ --a-font:Montserrat,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+ /* identidad Alertín */
+ --brand:#FFB551;--brand-on:#140b02;--brand-press:#d98a2a;
+}
+[data-theme="light"]{
+ color-scheme:light;
+ --a-bg:#fbf8f3;--a-luz-a:58%;--a-luz-b:34%;--a-luz-side:30%;
+ --brand-ink:#8a4700;--brand-glow:#FFB551;--brand-2:#ffd7a8;
+ --a-panel:rgba(255,255,255,.58);--a-panel-2:rgba(255,255,255,.74);--a-panel-solid:rgba(255,253,250,.94);
+ --a-row:rgba(255,255,255,.46);--a-row-hover:rgba(255,255,255,.86);--a-field:rgba(255,255,255,.66);
+ --a-line:rgba(60,40,10,.11);--a-line-2:rgba(60,40,10,.2);
+ --a-hl:inset 0 1px 0 rgba(255,255,255,.95),inset 0 0 0 1px rgba(255,255,255,.35);
+ --a-shadow:0 24px 60px rgba(90,60,20,.12);--a-shadow-sm:0 8px 24px rgba(90,60,20,.10);
+ --a-side-bg:linear-gradient(180deg,rgba(255,255,255,.66),rgba(255,255,255,.38));--a-side-line:rgba(255,255,255,.8);
+ --a-side-hl:inset 0 1px 0 rgba(255,255,255,.95);
+ --a-top-bg:rgba(255,252,247,.62);
+ --a-ink:#141210;--a-ink-2:rgba(20,18,16,.74);--a-ink-3:rgba(20,18,16,.56);
+ --a-pos:#17663a;--a-pos-bg:rgba(23,102,58,.10);--a-pos-line:rgba(23,102,58,.4);
+ --a-neg:#a8321f;--a-neg-bg:rgba(168,50,31,.09);--a-neg-line:rgba(168,50,31,.45);
+ --a-warn:#7a4a00;--a-warn-bg:rgba(255,181,81,.24);--a-warn-line:rgba(160,100,10,.45);
+ --a-lcd:#1b1915;--a-lcd-ink:#ffd99e;
+ --a-hero:linear-gradient(100deg,#1a140c 0%,#2a1d0c 52%,#4a2e08 100%);
+}
+[data-theme="dark"]{
+ color-scheme:dark;
+ --a-bg:#0c0a08;--a-luz-a:26%;--a-luz-b:18%;--a-luz-side:30%;
+ --brand-ink:#FFB551;--brand-glow:#ff9e2c;--brand-2:#ff6a2b;
+ --a-panel:rgba(255,255,255,.055);--a-panel-2:rgba(255,255,255,.085);--a-panel-solid:rgba(24,20,16,.92);
+ --a-row:rgba(255,255,255,.035);--a-row-hover:rgba(255,255,255,.085);--a-field:rgba(255,255,255,.06);
+ --a-line:rgba(255,255,255,.10);--a-line-2:rgba(255,255,255,.18);
+ --a-hl:inset 0 1px 0 rgba(255,255,255,.09);
+ --a-shadow:0 24px 70px rgba(0,0,0,.55);--a-shadow-sm:0 8px 24px rgba(0,0,0,.35);
+ --a-side-bg:linear-gradient(180deg,rgba(255,255,255,.085),rgba(255,255,255,.03));--a-side-line:rgba(255,255,255,.14);
+ --a-side-hl:inset 0 1px 0 rgba(255,255,255,.16),inset 1px 0 0 rgba(255,255,255,.05);
+ --a-top-bg:rgba(14,11,8,.58);
+ --a-ink:#ffffff;--a-ink-2:rgba(255,255,255,.80);--a-ink-3:rgba(255,255,255,.58);
+ --a-pos:#5fdc8e;--a-pos-bg:rgba(95,220,142,.13);--a-pos-line:rgba(95,220,142,.5);
+ --a-neg:#ff8f80;--a-neg-bg:rgba(255,120,100,.13);--a-neg-line:rgba(255,130,110,.5);
+ --a-warn:#ffc46b;--a-warn-bg:rgba(255,196,107,.13);--a-warn-line:rgba(255,196,107,.5);
+ --a-lcd:#050403;--a-lcd-ink:#ffd99e;
+ --a-hero:linear-gradient(100deg,#120d07 0%,#1f160a 52%,#3d2606 100%);
+}
+
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;min-height:100dvh;color:var(--a-ink);font:500 14px/1.45 var(--a-font);-webkit-font-smoothing:antialiased;
+ background:
+  radial-gradient(110% 80% at 0% 0%,color-mix(in srgb,var(--brand-glow) 14%,transparent) 0%,transparent 55%),
+  radial-gradient(90% 70% at 100% 100%,color-mix(in srgb,var(--brand-2) 16%,transparent) 0%,transparent 60%),
+  var(--a-bg);background-attachment:fixed;isolation:isolate;overflow-x:clip}
+/* dos manchas que derivan muy lento */
+body::before,body::after{content:"";position:fixed;z-index:-1;pointer-events:none;border-radius:50%;filter:blur(90px);will-change:transform}
+body::before{width:62vw;height:62vw;left:-14vw;top:-20vw;background:radial-gradient(circle at 40% 40%,color-mix(in srgb,var(--brand-glow) var(--a-luz-a),transparent),transparent 66%);animation:luzA 38s ease-in-out infinite alternate}
+body::after{width:56vw;height:56vw;right:-16vw;bottom:-22vw;background:radial-gradient(circle,color-mix(in srgb,var(--brand-2) var(--a-luz-b),transparent),transparent 64%);animation:luzB 46s ease-in-out infinite alternate}
+@keyframes luzA{50%{transform:translate(18vw,10vh) scale(1.12)}100%{transform:translate(6vw,34vh) scale(.94)}}
+@keyframes luzB{50%{transform:translate(-16vw,-14vh) scale(1.1)}100%{transform:translate(-30vw,-4vh)}}
+
+h1,h2,h3,p{margin:0}
+a{color:inherit;text-decoration-thickness:1px;text-underline-offset:3px;text-decoration-color:var(--a-line-2)}
+a:hover{text-decoration-color:currentColor}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+::selection{background:color-mix(in srgb,var(--brand) 40%,transparent)}
+:focus-visible{outline:2px solid var(--brand-ink);outline-offset:2px;border-radius:8px}
+.num{font-variant-numeric:tabular-nums}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+svg.i{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+
+/* ── vidrio ── */
+.glass,.card,.kpi{position:relative;background:var(--a-panel);border:1px solid var(--a-line);-webkit-backdrop-filter:var(--a-blur);backdrop-filter:var(--a-blur);box-shadow:var(--a-hl);border-radius:var(--a-r-lg)}
+.card{padding:var(--a-pad)}
+.inset{background:var(--a-row);border:1px solid var(--a-line);border-radius:var(--a-r-md)}
+
+/* ── marca ── */
+.mark{display:inline-flex;width:36px;height:36px;border-radius:11px;background:var(--brand);align-items:center;justify-content:center;flex:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 6px 16px color-mix(in srgb,var(--brand) 35%,transparent)}
+.mark svg{width:22px;height:22px}
+.mark.lg{width:52px;height:52px;border-radius:15px}.mark.lg svg{width:30px;height:30px}
+
+/* ── botones, chips, estados ── */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:var(--a-ctl-h);padding:0 16px;border-radius:var(--a-pill);border:1px solid var(--a-line-2);background:var(--a-field);color:var(--a-ink);font-weight:600;font-size:13.5px;text-decoration:none;white-space:nowrap;transition:background .14s var(--a-ease),border-color .14s var(--a-ease)}
+.btn:hover{background:var(--a-row-hover);border-color:var(--brand-ink)}
+.btn:active{transform:translateY(1px)}
+.btn.pri{background:var(--brand);border-color:transparent;color:var(--brand-on);box-shadow:0 6px 18px color-mix(in srgb,var(--brand) 32%,transparent),inset 0 1px 0 rgba(255,255,255,.4)}
+.btn.pri:hover{background:#ffc173}
+.btn.neg{color:var(--a-neg);border-color:var(--a-neg-line);background:transparent}
+.btn.neg:hover{background:var(--a-neg-bg)}
+.btn.ghost{background:transparent;border-color:transparent}
+.btn.sm{height:30px;padding:0 12px;font-size:12.5px}
+.btn.lg{height:48px;padding:0 24px;font-size:15px}
+.btn[disabled]{opacity:.5;cursor:not-allowed;transform:none}
+.btn svg.i{width:15px;height:15px}
+.ibtn{width:40px;height:40px;flex:none;display:grid;place-items:center;padding:0;border-radius:12px;border:1px solid var(--a-line-2);background:var(--a-field);color:var(--a-ink)}
+.ibtn:hover{background:var(--a-row-hover);border-color:var(--brand-ink)}
+.ibtn svg.i{width:18px;height:18px}
+.st{flex:none;display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 9px;border-radius:var(--a-pill);font-size:12px;font-weight:600;white-space:nowrap;border:1px solid var(--a-line);background:var(--a-row);color:var(--a-ink)}
+.st::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.9}
+.st.pos{color:var(--a-pos);background:var(--a-pos-bg);border-color:var(--a-pos-line)}
+.st.neg{color:var(--a-neg);background:var(--a-neg-bg);border-color:var(--a-neg-line)}
+.st.warn{color:var(--a-warn);background:var(--a-warn-bg);border-color:var(--a-warn-line)}
+.st.brand{color:var(--brand-ink);border-color:color-mix(in srgb,var(--brand-ink) 45%,transparent);background:color-mix(in srgb,var(--brand) 16%,transparent)}
+.st.plain::before{display:none}
+.chip{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 11px;border-radius:var(--a-pill);border:1px solid var(--a-line);background:var(--a-row);font-size:12.5px;font-weight:600;white-space:nowrap}
+.chip .d{width:7px;height:7px;border-radius:50%;background:var(--a-line-2)}
+.chip[data-ok] .d{background:var(--a-pos)}
+.seg{display:inline-flex;flex-wrap:wrap;gap:2px;padding:3px;border-radius:var(--a-pill);border:1px solid var(--a-line);background:var(--a-row)}
+.seg button{height:28px;padding:0 11px;border:0;border-radius:var(--a-pill);background:none;font-size:12.5px;font-weight:600;color:var(--a-ink-2)}
+.seg button:hover{background:var(--a-row-hover);color:var(--a-ink)}
+.seg button[aria-pressed=true]{background:var(--brand);color:var(--brand-on)}
+.fine{font-size:12.5px;color:var(--a-ink-2)}
+.mut{color:var(--a-ink-2)}
+
+/* ── barra superior en píldora ── */
+.top{position:fixed;z-index:40;top:var(--a-gut);left:var(--a-gut);right:var(--a-gut);height:var(--a-top-h);display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:14px;padding:0 12px 0 14px;border-radius:var(--a-pill);background:var(--a-top-bg);border:1px solid var(--a-side-line);-webkit-backdrop-filter:var(--a-blur);backdrop-filter:var(--a-blur);box-shadow:var(--a-side-hl),var(--a-shadow-sm)}
+.top__brand{display:inline-flex;align-items:center;gap:10px;font-weight:800;font-size:17px;letter-spacing:-.01em;text-decoration:none;white-space:nowrap}
+.top__mid{display:flex;align-items:center;gap:8px}
+.top__acts{grid-column:3;justify-self:end;display:flex;align-items:center;gap:8px}
+.menu{display:none}
+.obsel{appearance:none;-webkit-appearance:none;height:40px;padding:0 38px 0 16px;border-radius:var(--a-pill);border:1px solid var(--a-line-2);font-weight:700;font-size:14px;color:var(--a-ink);
+ background:var(--a-field) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 14px center/14px}
+.obsel option{color:#141210;background:#fff}
+.pause{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px;border-radius:var(--a-pill);border:1.5px solid var(--a-ink);background:transparent;color:var(--a-ink);font-weight:700;font-size:13.5px;white-space:nowrap}
+.pause:hover{background:var(--a-row-hover)}
+.pause[data-on]{background:var(--a-neg);border-color:var(--a-neg);color:#fff}
+[data-theme="dark"] .pause[data-on]{color:#1a0602}
+.pause svg.i{width:16px;height:16px}
+.th .sun{display:none}[data-theme="dark"] .th .sun{display:block}[data-theme="dark"] .th .moon{display:none}
+
+/* ── esqueleto: barra lateral flotante + contenido ── */
+.shell{display:grid;grid-template-columns:var(--a-side-w) minmax(0,1fr);padding:calc(var(--a-top-h) + var(--a-gut)) 0 0 var(--a-gut);min-height:100vh}
+.shell::before{content:"";position:fixed;z-index:-1;pointer-events:none;left:-60px;top:120px;width:360px;height:70vh;border-radius:50%;filter:blur(60px);background:radial-gradient(closest-side,color-mix(in srgb,var(--brand-glow) var(--a-luz-side),transparent),transparent)}
+.side{position:sticky;top:calc(var(--a-top-h) + var(--a-gut) * 2);height:calc(100vh - var(--a-top-h) - var(--a-gut) * 3);height:calc(100dvh - var(--a-top-h) - var(--a-gut) * 3);margin:var(--a-gut) 0;padding:16px 12px 12px;display:flex;flex-direction:column;gap:12px;overflow-y:auto;scrollbar-width:none;border-radius:var(--a-r-xl);border:1px solid var(--a-side-line);background:var(--a-side-bg);-webkit-backdrop-filter:var(--a-blur-side);backdrop-filter:var(--a-blur-side);box-shadow:var(--a-side-hl),var(--a-shadow);z-index:30}
+.side::-webkit-scrollbar{display:none}
+.side__ctx{padding:2px 10px 4px}
+.side__ctx b{display:block;font-size:16px;font-weight:800;letter-spacing:-.015em;line-height:1.2}
+.side__ctx span{font-size:12.5px;color:var(--a-ink-2)}
+.side .obsel{display:none;width:100%}
+.nav{display:flex;flex-direction:column;gap:1px}
+.nav__t{padding:0 10px;margin:6px 0 4px;font-size:12px;font-weight:600;color:var(--a-ink-2)}
+.nav__sep{height:1px;margin:6px 10px;background:var(--a-line);border:0}
+.nav__i{display:grid;grid-template-columns:22px minmax(0,1fr) auto;align-items:center;gap:9px;min-height:38px;padding:8px 10px;border-radius:12px;text-decoration:none;font-weight:600;font-size:14px;color:var(--a-ink);border:1px solid transparent;background:none;text-align:left;width:100%;transition:background .14s var(--a-ease)}
+.nav__i:hover{background:var(--a-row-hover)}
+.nav__i[aria-current=page]{background:var(--brand);color:var(--brand-on);box-shadow:0 6px 18px color-mix(in srgb,var(--brand) 35%,transparent),inset 0 1px 0 rgba(255,255,255,.4)}
+.nav__i span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--brand-ink);box-shadow:0 0 0 3px color-mix(in srgb,var(--brand-ink) 20%,transparent)}
+.nav__i[aria-current=page] .dot{background:var(--brand-on);box-shadow:none}
+.me{margin-top:auto;display:flex;align-items:center;gap:10px;padding:10px 10px 2px;border-top:1px solid var(--a-line);font-size:12.5px;color:var(--a-ink-2)}
+.me b{display:block;color:var(--a-ink);font-size:13.5px;font-weight:700}
+.av{width:32px;height:32px;flex:none;display:grid;place-items:center;border-radius:50%;background:linear-gradient(135deg,var(--brand-2),var(--brand));color:var(--brand-on);font-weight:800;font-size:12.5px}
+.side__fic{font-size:12px;color:var(--a-ink-2);padding:0 10px;line-height:1.4}
+.veil{display:none}
+
+.main{min-width:0;padding:22px clamp(16px,3vw,40px) 80px}
+.main>*+*{margin-top:var(--a-gap)}
+.hd{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.hd h1{font-size:30px;font-weight:700;letter-spacing:-.018em;line-height:1.05}
+.hd p{flex:1 0 100%;font-size:14.5px;color:var(--a-ink-2)}
+.sp{flex:1}
+.h2{font-size:17px;font-weight:700;letter-spacing:-.01em}
+.card__h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.cols{display:grid;gap:var(--a-gap);grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);align-items:start}
+.stack{display:flex;flex-direction:column;gap:var(--a-gap)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+
+/* héroe */
+.hero{position:relative;overflow:hidden;border-radius:var(--a-r-xl);border:1px solid var(--a-line);background:var(--a-hero);color:#fff;isolation:isolate}
+.hero::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(80% 160% at 100% 0%,rgba(255,181,81,.42),transparent 62%),radial-gradient(50% 120% at 60% 120%,rgba(255,106,43,.22),transparent 60%)}
+.hero__in{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;min-height:128px;padding:24px 22px 20px}
+.hero__k{font-size:13.5px;font-weight:600;color:rgba(255,255,255,.88)}
+.hero h1{margin-top:6px;font-size:clamp(26px,3vw,34px);font-weight:700;letter-spacing:-.02em;line-height:1.05}
+.hero .chip{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.24);color:#fff}
+.hero .chip[data-ok] .d{background:#7ff0a8}
+.hero .chip .d{background:rgba(255,255,255,.45)}
+.paused{display:flex;align-items:center;gap:10px;padding:12px 16px;border-radius:var(--a-r-md);background:var(--a-neg-bg);border:1px solid var(--a-neg-line);color:var(--a-neg);font-weight:600}
+
+/* KPI */
+.kpis{display:grid;gap:var(--a-gap-sm);grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.kpi{min-height:104px;padding:13px 15px 14px;display:flex;flex-direction:column;justify-content:space-between;gap:6px}
+.kpi span{font-size:13px;font-weight:600;color:var(--a-ink-2)}
+.kpi b{font-size:25px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.kpi b.brand{color:var(--brand-ink)}
+.bar{height:4px;border-radius:99px;background:var(--a-line);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px;background:var(--brand-ink)}
+
+/* listas */
+.list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.li{display:grid;grid-template-columns:48px minmax(0,1fr);gap:2px 12px;padding:10px 12px;border-radius:var(--a-r-md);background:var(--a-row);border:1px solid var(--a-line)}
+.li .h{font-size:12.5px;font-weight:600;color:var(--a-ink-2);padding-top:1px;font-variant-numeric:tabular-nums}
+.li .mini{float:right;width:72px;height:54px;object-fit:cover;border-radius:8px;border:1px solid var(--a-line);margin:0 0 4px 10px}
+.li .q{font-weight:700;font-size:13.5px}
+.li .a{font-size:13.5px;margin-top:2px}
+.li .s{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px;color:var(--a-ink-2);margin-top:6px}
+
+/* tablas */
+.tbl{width:100%;border-collapse:separate;border-spacing:0 4px;font-size:13.5px}
+.tbl th{text-align:left;font-size:12px;font-weight:600;color:var(--a-ink-2);padding:6px 12px;white-space:nowrap}
+.tbl td{height:var(--a-row-h);padding:4px 12px;background:var(--a-row);border-top:1px solid var(--a-line);border-bottom:1px solid var(--a-line);white-space:nowrap;vertical-align:middle}
+.tbl td:first-child{border-left:1px solid var(--a-line);border-radius:12px 0 0 12px;font-weight:700}
+.tbl td:last-child{border-right:1px solid var(--a-line);border-radius:0 12px 12px 0;text-align:right}
+.tbl tr:hover td{background:var(--a-row-hover)}
+.scrollx{overflow-x:auto}
+
+/* formularios */
+.invite{display:grid;grid-template-columns:1.3fr 1fr 1fr auto;gap:10px;align-items:end}
+.field{display:flex;flex-direction:column;gap:6px;font-size:12.5px;font-weight:600;color:var(--a-ink-2)}
+.field input,.field select{height:40px;border-radius:var(--a-r-sm);border:1px solid var(--a-line-2);background:var(--a-field);padding:0 12px;font-size:14px;font-weight:500;color:var(--a-ink)}
+.field select option{color:#141210;background:#fff}
+.field input::placeholder{color:var(--a-ink-3)}
+.qr{width:132px;height:132px;border-radius:12px;background:#fff;padding:8px;flex:none}
+
+/* tarjetas de software y dispositivos */
+.tiles{display:grid;gap:var(--a-gap);grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+.tt{display:flex;align-items:center;gap:12px}
+.lg{width:41px;height:41px;flex:none;border-radius:11px;object-fit:contain;background:#fff;border:1px solid var(--a-line);padding:5px}
+.lg.dev{padding:0;border:0;background:none}
+.tt b{font-size:15px;font-weight:700}
+.perm{margin:10px 0 12px;padding:0;list-style:none;display:flex;flex-direction:column;gap:4px;font-size:13px}
+.perm li{display:flex;gap:8px;align-items:baseline}
+.perm li::before{content:"";flex:none;width:6px;height:6px;border-radius:50%;background:var(--brand-ink);transform:translateY(-1px)}
+
+/* dispositivos */
+.dev{display:flex;flex-direction:column;gap:12px}
+.dev__h{display:flex;align-items:center;gap:12px}
+.dev__h .sp{flex:1}
+.dev__id{font-size:12px;color:var(--a-ink-2);font-variant-numeric:tabular-nums}
+.bat{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;font-variant-numeric:tabular-nums}
+.bat__b{position:relative;width:28px;height:13px;border:1.5px solid currentColor;border-radius:4px;padding:1.5px}
+.bat__b::after{content:"";position:absolute;right:-4px;top:3px;width:2px;height:5px;border-radius:0 2px 2px 0;background:currentColor}
+.bat__b i{display:block;height:100%;border-radius:2px;background:currentColor}
+.bat.low{color:var(--a-neg)}
+.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;margin:0;font-size:13px}
+.kv dt{color:var(--a-ink-2);font-weight:600;white-space:nowrap}
+.kv dd{margin:0;font-weight:500}
+.foto{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padding:10px;align-items:start}
+.foto img{width:100%;aspect-ratio:16/8;height:auto;object-fit:cover;border-radius:10px;display:block;border:1px solid var(--a-line)}
+.foto .st{white-space:normal;height:auto;min-height:24px;padding:3px 9px}
+.foto b{font-size:13.5px}
+.guid{font:600 11.5px/1.3 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--a-ink-2);word-break:break-all}
+.ev{display:grid;grid-template-columns:52px 120px 92px minmax(0,1fr);gap:12px;align-items:center;min-height:var(--a-row-h);padding:6px 12px;border-radius:12px;background:var(--a-row);border:1px solid var(--a-line);font-size:13px}
+.ev .h{font-weight:600;color:var(--a-ink-2);font-variant-numeric:tabular-nums}
+.ev>span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+details.contrato{border-radius:var(--a-r-md);background:var(--a-row);border:1px solid var(--a-line);padding:0 14px}
+details.contrato summary{min-height:44px;display:flex;align-items:center;font-weight:700;font-size:13.5px;cursor:pointer}
+details.contrato pre{margin:0 0 14px;padding:12px;border-radius:10px;background:var(--a-lcd);color:#f3e6d2;font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;overflow-x:auto}
+
+/* modelo BIM */
+.bim{padding:0;overflow:hidden}
+.bim__img{position:relative;aspect-ratio:16/8;background:#2b2b2e}
+.bim__img img{width:100%;height:100%;object-fit:cover;display:block}
+.bim__img .st{position:absolute;left:12px;top:12px;background:rgba(12,10,8,.72);border-color:rgba(255,255,255,.25);color:#fff;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.bim__img .st::before{background:#7ff0a8}
+.bim__in{padding:14px 16px 16px;display:flex;flex-direction:column;gap:12px}
+.bim__stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.bim__stats div{padding:8px 10px;border-radius:12px;background:var(--a-row);border:1px solid var(--a-line)}
+.bim__stats b{display:block;font-size:17px;font-weight:800;font-variant-numeric:tabular-nums}
+.bim__stats span{font-size:12px;color:var(--a-ink-2);font-weight:600}
+.rw{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start;font-size:13px}
+.rw .st{margin-top:-1px}
+
+/* bitácora */
+.appr{display:flex;flex-direction:column;gap:8px;padding:14px;border-radius:var(--a-r-md);background:var(--a-row);border:1px solid var(--a-line)}
+.quote{border-left:3px solid var(--brand);padding:2px 0 2px 12px;font-size:14px;font-weight:500}
+
+/* radio */
+.radio{display:grid;grid-template-columns:320px minmax(0,1fr);gap:var(--a-gap);align-items:start}
+.walkie{display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;padding:20px}
+.lcd{width:100%;background:var(--a-lcd);color:var(--a-lcd-ink);border-radius:12px;padding:14px;font:600 13.5px/1.45 ui-monospace,Menlo,monospace;min-height:66px;text-align:left;box-shadow:inset 0 2px 8px rgba(0,0,0,.5)}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}
+.nfc{height:52px;border-radius:14px;border:1.5px dashed var(--a-line-2);background:var(--a-row);font-weight:700;font-size:13.5px}
+.nfc[aria-pressed=true]{border-style:solid;border-color:var(--brand-ink);background:color-mix(in srgb,var(--brand) 22%,transparent)}
+.consulta{width:116px;height:116px;border-radius:50%;border:0;background:var(--brand);font-weight:800;font-size:15px;color:var(--brand-on);box-shadow:0 8px 0 var(--brand-press),inset 0 2px 0 rgba(255,255,255,.5)}
+.consulta:active{transform:translateY(5px);box-shadow:0 3px 0 var(--brand-press)}
+.consulta[disabled]{opacity:.5;cursor:not-allowed}
+.qs{display:flex;flex-direction:column;gap:6px;width:100%;text-align:left}
+.qs button{min-height:40px;padding:8px 12px;border-radius:12px;border:1px solid var(--a-line);background:var(--a-row);text-align:left;font-size:13.5px;font-weight:500}
+.qs button[aria-pressed=true]{border-color:var(--brand-ink);background:color-mix(in srgb,var(--brand) 14%,transparent);font-weight:600}
+.speak{font-size:22px;font-weight:700;line-height:1.35;letter-spacing:-.01em}
+.wamsg{max-width:360px;padding:10px 12px;border-radius:12px;background:#d9fdd3;color:#111b21;font-size:14px;box-shadow:0 1px 0 rgba(0,0,0,.08)}
+
+/* páginas de entrada (antes del login): misma tinta y vidrio */
+.center{max-width:600px;margin:0 auto;padding:9vh 20px 120px;text-align:center}
+.center h1{font-size:clamp(34px,5vw,52px);font-weight:700;letter-spacing:-.03em;line-height:1.04;margin:22px 0 18px}
+.center h2{font-size:26px;font-weight:700;letter-spacing:-.02em;margin-bottom:6px}
+.big{font-size:clamp(16px,1.7vw,19px);line-height:1.55;color:var(--a-ink)}
+.center .btn{margin:8px 4px}
+.elist{list-style:none;margin:26px 0 0;padding:8px;text-align:left;display:flex;flex-direction:column;gap:4px}
+.elist button,.elist a{display:flex;width:100%;justify-content:space-between;align-items:center;gap:12px;padding:14px 14px;border-radius:14px;background:none;border:0;text-align:left;text-decoration:none}
+.elist button:hover,.elist a:hover{background:var(--a-row-hover)}
+.elist b{font-weight:700;font-size:16px;display:block}
+.elist small{display:block;color:var(--a-ink-2);font-size:13.5px}
+.chev{font-size:22px;color:var(--a-ink-2)}
+.sub{font-size:13px;font-weight:600;color:var(--a-ink-2);margin:24px 0 6px;text-align:left}
+.privacy{border-radius:18px;padding:18px 20px;text-align:left;font-size:14.5px;line-height:1.55;margin:20px 0}
+.g{width:20px;height:20px;border-radius:50%;border:2px solid currentColor;display:inline-block}
+.ficticio{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);background:var(--a-panel-solid);color:var(--a-ink);border:1px solid var(--a-line);font-size:12.5px;font-weight:600;padding:7px 14px;border-radius:999px;z-index:50;max-width:calc(100% - 24px);text-align:center;-webkit-backdrop-filter:var(--a-blur);backdrop-filter:var(--a-blur)}
+.ficticio[hidden]{display:none}
+.entry-acts{position:fixed;top:14px;right:14px;z-index:20}
+
+/* teléfono (WhatsApp mantiene sus colores: es otra app) */
+.phonewrap{display:flex;justify-content:center;padding:4vh 16px 40px}
+.phone{width:min(390px,100%);border:1px solid var(--a-line);border-radius:36px;overflow:hidden;box-shadow:var(--a-shadow);background:#fff;color:#111b21}
+.wahead{background:#f0ebe4;padding:14px 18px;display:flex;align-items:center;gap:12px;border-bottom:1px solid #e3ddd4}
+.wahead b{font-weight:700}.wahead small{display:block;color:#54656f;font-size:12.5px}
+.chat{background:#e7ddd3;min-height:480px;padding:16px 12px;display:flex;flex-direction:column;gap:8px}
+.msg{max-width:82%;padding:9px 12px;border-radius:12px;font-size:14.5px;line-height:1.45;background:#fff;align-self:flex-start;box-shadow:0 1px 0 rgba(0,0,0,.06)}
+.msg.me{background:#d9fdd3;align-self:flex-end}
+.msg .t{display:block;font-size:11px;color:#54656f;text-align:right;margin-top:2px}
+.msg .doc{display:block;margin-top:8px;border-radius:8px;background:#f6f3ee;padding:10px;font-size:13.5px}
+.wain{display:flex;gap:8px;padding:10px;background:#f0ebe4}
+.wain input{flex:1;border:0;border-radius:999px;padding:12px 16px;font:15px var(--a-font);color:#111b21;background:#fff}
+.wain button{border:0;border-radius:50%;width:46px;height:46px;background:#1f7a5a;color:#fff;font-size:18px}
+
+/* ── responsive ── */
+.hd p{text-wrap:pretty}
+@media (max-width:1100px){.cols>.bim{order:-1}.cols{grid-template-columns:1fr}.radio{grid-template-columns:1fr}}
+@media (max-width:860px){
+ :root{--a-top-h:56px;--a-gut:10px}
+ .top{grid-template-columns:auto minmax(0,1fr) auto;padding:0 8px;gap:8px}
+ .top__mid{display:none}
+ .top__brand{font-size:16px}
+ .top__brand .mark{width:32px;height:32px}
+ .menu{display:grid}
+ .top__acts{gap:6px}
+ .pause{height:38px;padding:0 12px;font-size:13px}
+ .shell{grid-template-columns:1fr;padding-left:0}
+ .side{position:fixed;left:var(--a-gut);top:calc(var(--a-top-h) + var(--a-gut) * 2);bottom:var(--a-gut);height:auto;width:min(300px,calc(100vw - 2 * var(--a-gut)));margin:0;background:var(--a-panel-solid);transform:translateX(calc(-100% - 24px));transition:transform .26s var(--a-ease);visibility:hidden}
+ .side.open{transform:none;visibility:visible}
+ .side .obsel{display:block}
+ .veil{display:block;position:fixed;inset:0;z-index:25;background:rgba(0,0,0,.3);opacity:0;pointer-events:none;transition:opacity .2s}
+ .veil.open{opacity:1;pointer-events:auto}
+ .main{padding:16px 14px 60px}
+ .hd h1{font-size:26px}
+ .invite{grid-template-columns:1fr}
+ .ev{grid-template-columns:46px minmax(0,1fr);gap:2px 10px;padding:8px 12px}
+ .ev>span:nth-child(3){display:none}
+ .ev>span:last-child{grid-column:2;white-space:normal}
+}
+@media (max-width:420px){.top__brand .txt{display:none}.pause .lbl-l{display:none}}
+@media (min-width:421px){.pause .lbl-s{display:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="ficticio" id="ficticio">Prototipo de referencia · datos ficticios · nada sale de tu pantalla</div>
+<script>
+(()=>{
+/* ───────── DATOS FICTICIOS (en el hack: tablas reales con RLS por obra) ───────── */
+const EMPRESA='Constructora Andes (ficticia)';
+const OBRAS=[
+ {id:'A',n:'Edificio Los Aromos',d:'Ñuñoa · 14 pisos · obra gruesa',estado:'activa'},
+ {id:'B',n:'Bodegas Quilicura',d:'Quilicura · naves industriales',estado:'activa'},
+ {id:'C',n:'Condominio El Roble',d:'La Florida · entregado en 2025',estado:'pasada'},
+];
+const ROLES=['Administrador de obra','Oficina técnica','Jefe de terreno','Jefe de obra','Capataz','Maestro','Subcontratista','Prevención','Mandante / ITO'];
+const CUENTAS=[
+ {mail:'camila.rojas@andes-ficticia.cl',n:'Camila Rojas',inv:{A:'Administrador de obra',C:'Administrador de obra'}},
+ {mail:'tomas.vera@andes-ficticia.cl',n:'Tomás Vera',inv:{A:'Oficina técnica',B:'Oficina técnica'}},
+ {mail:'persona@gmail.com',n:'Correo sin invitación',inv:{}},
+];
+
+/* Modelo BIM de la obra de demo. Para el hack, la obra A usa el modelo de referencia de la sede CChC
+   (Av. Apoquindo 6750, Las Condes), armado desde fuentes públicas. Los GUID son reales de ese modelo (rev. R03).
+   En el hack: lo entrega el «Visor BIM de la obra» por su API; Alertín lee elementos y avance y escribe
+   incidencias (BCF) y avance, siempre como propuesta que aprueba una persona. */
+const MODELO={A:{nombre:'Sede CChC',dir:'Av. Apoquindo 6750, Las Condes',rev:'R03',disciplinas:['Arquitectura','Estructura','Instalaciones','Sensores'],
+ elementos:15102,img:'img/obra-modelo.jpg'}};
+
+/* ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
+   CONTRATO DE EVENTOS DE DISPOSITIVO · v1 (lo que manda el WebSocket del hack; hoy lo simula «Simular evento»)
+
+   Cada mensaje es UN objeto JSON:
+   {
+     "v": 1,                                  // versión del contrato
+     "evento_id": "evt_01JF…",                // único: sirve para descartar duplicados
+     "dispositivo_id": "rad-04",              // id del equipo emparejado (tabla dispositivos)
+     "tipo": "radio" | "camara" | "lentes",
+     "obra_id": "A",                          // lo fija el SERVIDOR por el emparejamiento, nunca el dispositivo
+     "turno": {                               // turno abierto con tarjeta NFC; null si no hay
+       "id": "tur_…", "tarjeta_uid": "04:C3:5A", "rol": "Capataz",
+       "abierto_en": "2026-12-19T07:58:00-03:00", "vence_en": "2026-12-19T08:28:00-03:00"
+     } | null,
+     "evento": "consulta" | "foto" | "estado",
+     "ts": "2026-12-19T12:31:04-03:00",       // ISO 8601 con zona
+     "payload": { … }                         // según "evento":
+   }
+
+   payload de "estado":   { "en_linea": true, "bateria": 0-100, "senal": "buena" | "debil" | "sin_senal",
+                            "firmware": "1.4.2" }
+   payload de "consulta": { "canal": "radio", "pregunta": "…", "respuesta_voz": "…",
+                            "decision": "respondida" | "denegada" | "sin_fuente", "fuente": "…", "latencia_ms": 4200 }
+   payload de "foto":     { "foto_url": "https://…", "ancho": 1280, "alto": 960, "nota": "…",
+                            // la RADIO también tiene cámara: captura avance y puede venir con lo que se dijo por voz
+                            "voz": "esto es el piso 8, eje B" | null,
+                            "avance": { "partida": "Hormigonado losa P08", "porcentaje": 100,
+                                        "estado": "propuesto" | "aprobado" } | null,   // lo aprueba el jefe de terreno
+                            "elemento": { "guid": "3hlH4Do3PUVg39krgLASqV", "ifc_clase": "IfcRailing",
+                                          "nombre": "…", "modelo": "ARQ", "revision": "R03" } | null,
+                            "incidencia": { "id": "INC-014", "estado": "propuesta" | "abierta" | "cerrada",
+                                            "titulo": "…" } | null }
+
+   Reglas del receptor (ver recibirEvento): se descarta si falta un campo, si tipo o evento no están en la lista,
+   si el dispositivo no existe en ESTA obra o si obra_id no es la obra abierta. Todo texto del payload es DATO:
+   se escapa al pintar y nunca se interpreta como instrucción.
+   Enchufe en el hack (el CSP de esta vitrina bloquea conexiones, connect-src 'none'):
+     const ws = new WebSocket(URL_DEL_BACKEND); ws.onmessage = e => alertinDispositivos.recibir(JSON.parse(e.data));
+   ───────────────────────────────────────────────────────────────────────────────────────────────────────────── */
+const TIPOS=['radio','camara','lentes'],EVENTOS=['consulta','foto','estado'];
+
+const KEY='alertin-proto-v2';
+const seed=()=>({
+ pausado:{},
+ personas:[
+  {id:1,obra:'A',n:'Camila Rojas',c:'camila.rojas@andes-ficticia.cl',rol:'Administrador de obra',tarjeta:'04:A1:7F',estado:'activa',turno:'—'},
+  {id:2,obra:'A',n:'Tomás Vera',c:'tomas.vera@andes-ficticia.cl',rol:'Oficina técnica',tarjeta:'—',estado:'activa',turno:'—'},
+  {id:3,obra:'A',n:'Jorge Muñoz',c:'+56 9 5555 0101',rol:'Jefe de terreno',tarjeta:'04:B2:11',estado:'activa',turno:'08:02 · radio 2'},
+  {id:4,obra:'A',n:'Luis Paredes',c:'+56 9 5555 0102',rol:'Capataz',tarjeta:'04:C3:5A',estado:'activa',turno:'07:58 · radio 4'},
+  {id:5,obra:'A',n:'Rosa Díaz',c:'+56 9 5555 0103',rol:'Maestro',tarjeta:'04:D4:9C',estado:'activa',turno:'08:10 · radio 5'},
+  {id:6,obra:'A',n:'Pedro Soto',c:'+56 9 5555 0104',rol:'Subcontratista',tarjeta:'—',estado:'invitada',turno:'—'},
+  {id:7,obra:'B',n:'Ana Fuentes',c:'+56 9 5555 0201',rol:'Capataz',tarjeta:'04:E5:21',estado:'activa',turno:'—'},
+ ],
+ conectores:{A:[
+  {n:'Procore',logo:'../logos/procore.png',por:'Camila Rojas',cuando:'5-dic 10:12',perm:['Ver planos y especificaciones vigentes','Ver RFI y respuestas','Ver observaciones e inspecciones','Ver presupuesto (solo Administrador de obra)']},
+  {n:'IFC · BCF',logo:'../logos/ifc-bcf.png',por:'Tomás Vera',cuando:'5-dic 11:40',perm:['Leer el modelo IFC publicado «para construcción»','Proponer observaciones BCF']},
+  {n:'iConstruye',logo:'../logos/iconstruye.png',por:'Camila Rojas',cuando:'6-dic 09:05',perm:['Ver pedidos y recepciones de materiales de la obra','Ver órdenes de compra']},
+ ],B:[]},
+ /* Las tres piezas del equipo. Mismo formato que dejan los eventos del contrato de arriba. */
+ equipo:{A:[
+  {id:'rad-04',tipo:'radio',n:'Radio 4 · Módulo Alertín',icon:'../logos/dev-radio.svg',nivel:'Sugiere',firmware:'1.4.2',
+   estado:{en_linea:true,bateria:82,senal:'buena',visto:'12:51'},
+   turno:{tarjeta_uid:'04:C3:5A',rol:'Capataz',quien:'Luis Paredes',abierto:'07:58',vence:'13:21'},
+   consulta:{h:'12:51',q:'¿Qué dice el plano del muro eje C-4, piso 3?',a:'Muro de 20 cm, doble malla. Te mandé el corte.',decision:'respondida',lat:'3,9 s'},
+   foto:{h:'12:44',img:'img/foto-radio.jpg',nota:'Losa hormigonada, ejes A-C',voz:'Esto es el piso 8, eje B',
+    elemento:{guid:'0PawZ1sZXK$fX0toH4KxRq',ifc_clase:'IfcSlab',nombre:'Losa P08 · paño Z1',modelo:'EST',revision:'R03'},
+    avance:{partida:'Hormigonado losa P08',porcentaje:100,estado:'propuesto'},incidencia:null}},
+  {id:'cam-01',tipo:'camara',n:'Cámara de casco',icon:'../logos/dev-camara.svg',nivel:'Observa',firmware:'0.9.8',
+   estado:{en_linea:true,bateria:64,senal:'debil',visto:'12:31'},
+   turno:{tarjeta_uid:'04:B2:11',rol:'Jefe de terreno',quien:'Jorge Muñoz',abierto:'08:02',vence:'13:02'},
+   consulta:{h:'12:31',q:'Foto de la baranda de la terraza',a:'Quedó como incidencia propuesta. La revisa oficina técnica.',decision:'respondida',lat:'—'},
+   foto:{h:'12:31',img:'img/foto-camara.jpg',nota:'Falta sello en la unión de dos paños de la baranda',
+    elemento:{guid:'3hlH4Do3PUVg39krgLASqV',ifc_clase:'IfcRailing',nombre:'Baranda de vidrio curva de la terraza',modelo:'ARQ',revision:'R03'},
+    incidencia:{id:'INC-014',estado:'propuesta',titulo:'Sello faltante en baranda de terraza'}}},
+  {id:'len-01',tipo:'lentes',n:'Lentes',icon:'../logos/dev-lentes.svg',nivel:'Sugiere',firmware:'2.0.1',
+   estado:{en_linea:false,bateria:18,senal:'sin_senal',visto:'11:02'},
+   turno:{tarjeta_uid:'04:D4:9C',rol:'Maestro',quien:'Rosa Díaz',abierto:'08:10',vence:'11:32'},
+   consulta:{h:'10:58',q:'¿Este pilar es el C04?',a:'Sí, pilar C04 del primer piso. Revisión R03.',decision:'respondida',lat:'5,1 s'},
+   foto:{h:'11:01',img:'img/foto-lentes.jpg',nota:'Nido de piedra en la base del pilar, cara norte',
+    elemento:{guid:'2musxEPZ5Vieq90aCa6qCS',ifc_clase:'IfcColumn',nombre:'Pilar C04 P01',modelo:'EST',revision:'R03'},
+    incidencia:{id:'INC-013',estado:'abierta',titulo:'Nido de piedra en base de pilar C04'}}},
+ ],B:[]},
+ eventos:[
+  {h:'12:51',d:'rad-04',t:'radio',e:'consulta',r:'«¿Qué dice el plano del muro eje C-4, piso 3?» · respondida en 3,9 s'},
+  {h:'12:44',d:'rad-04',t:'radio',e:'foto',r:'«Esto es el piso 8, eje B» · Losa P08 · paño Z1 · avance 100 % propuesto'},
+  {h:'12:31',d:'cam-01',t:'camara',e:'foto',r:'Baranda de vidrio curva de la terraza · INC-014 propuesta'},
+  {h:'11:02',d:'len-01',t:'lentes',e:'estado',r:'Sin señal · batería 18 %'},
+  {h:'11:01',d:'len-01',t:'lentes',e:'foto',r:'Pilar C04 P01 · INC-013 abierta'},
+ ],
+ aprob:[
+  {id:1,obra:'A',tipo:'Reporte de avance',de:'Luis Paredes · Capataz · por radio',txt:'Hormigonado losa piso 8, ejes A-C, terminado a las 12:40. 32 m³.',fuente:'Foto de la radio 4 con «Esto es el piso 8, eje B» · Losa P08 · paño Z1 (IfcSlab) · 12:44',foto:'img/foto-radio.jpg',estado:'pendiente',quien:'Jefe de terreno'},
+  {id:2,obra:'A',tipo:'Lo que enseñó un maestro',de:'Rosa Díaz · Maestro',txt:'En esta obra el traslapo de las barras de 12 mm en muros es de 60 cm y se amarra en tres puntos, no en dos.',fuente:'Explicación grabada 7-dic, transcrita',estado:'pendiente',quien:'Jefe de terreno'},
+  {id:3,obra:'A',tipo:'Solicitud de compra',de:'Alertín · desde el conteo de bodega',txt:'Quedan 4 sacos de cemento; con el ritmo del piso 8 alcanzan para 1 día. Propongo pedir 40 sacos a iConstruye.',fuente:'Conteo de la cámara 07:30 + iConstruye',estado:'pendiente',quien:'Administrador de obra'},
+ ],
+ bitacora:[
+  {h:'12:51',obra:'A',quien:'Luis Paredes · Capataz',q:'¿Qué dice el plano del muro eje C-4, piso 3?',a:'Muro de 20 cm con doble malla φ10 a 20. Te mandé el corte al WhatsApp.',f:'Lámina E-301 rev. D «para construcción» · Procore',ok:true},
+  {h:'12:44',obra:'A',quien:'Luis Paredes · Capataz · radio 4',q:'«Esto es el piso 8, eje B» + foto',a:'Avance registrado: hormigonado losa P08, 100 %. Queda propuesto hasta que lo apruebe el jefe de terreno.',f:'Foto de la radio 4 · Losa P08 · paño Z1 · IfcSlab EST R03',ok:true,foto:'img/foto-radio.jpg'},
+  {h:'12:38',obra:'A',quien:'Luis Paredes · Capataz',q:'¿Cuánto cuesta la partida de fierro del piso 8?',a:'Eso lo ve el administrador de obra.',f:'Denegado por rol · matriz v3',ok:false},
+  {h:'11:20',obra:'A',quien:'Rosa Díaz · Maestro',q:'¿Qué traslapo uso en los muros?',a:'No tengo esa información aprobada todavía. Se la pregunté al jefe de terreno.',f:'Sin fuente: queda en «Alertín no supo»',ok:null},
+  {h:'10:02',obra:'A',quien:'Jorge Muñoz · Jefe de terreno',q:'¿Está respondida la RFI 045 del anclaje?',a:'Sí, el 6-dic: anclaje químico, 15 cm de empotramiento.',f:'RFI 045 · Procore',ok:true},
+ ],
+});
+let S;try{S=JSON.parse(localStorage.getItem(KEY))||seed()}catch(e){S=seed()}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+let sess=JSON.parse(sessionStorage.getItem(KEY+'s')||'null')||{cuenta:null,obra:'A'};
+const ss=()=>sessionStorage.setItem(KEY+'s',JSON.stringify(sess));
+
+/* ───────── utilidades ───────── */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const MARK=(c='')=>`<span class="mark ${c}" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#140b02" stroke-width="2.4" stroke-linecap="round"><circle cx="8.5" cy="14" r="2.6" fill="#140b02" stroke="none"/><path d="M13 10.5a5 5 0 0 1 0 7M16.5 7.5a9.5 9.5 0 0 1 0 13"/></svg></span>`;
+const IC={
+ obra:'<path d="M4 21V9l8-5 8 5v12"/><path d="M9 21v-6h6v6"/><path d="M3 21h18"/>',
+ personas:'<circle cx="9" cy="8" r="3.2"/><path d="M3.5 20a5.5 5.5 0 0 1 11 0"/><circle cx="17" cy="9" r="2.5"/><path d="M15.5 14.2A4.5 4.5 0 0 1 21 18.6"/>',
+ dispositivos:'<rect x="7" y="6" width="10" height="15" rx="2.5"/><path d="M10 6V3"/><rect x="9.5" y="9" width="5" height="3.5" rx=".8"/><path d="M10 16h.01M14 16h.01M10 18.5h.01M14 18.5h.01"/>',
+ conectores:'<path d="M9 7V3M15 7V3"/><path d="M6 7h12v4a6 6 0 0 1-12 0z"/><path d="M12 17v4"/>',
+ bitacora:'<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/><path d="M9 8h6"/>',
+ radio:'<circle cx="7.5" cy="14" r="2.4"/><path d="M12 10.5a5 5 0 0 1 0 7M15.5 7.5a9.5 9.5 0 0 1 0 13"/>',
+ sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+ moon:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
+ menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',
+ pause:'<rect x="6.5" y="5" width="3.5" height="14" rx="1"/><rect x="14" y="5" width="3.5" height="14" rx="1"/>',
+ play:'<path d="M7 5l12 7-12 7z"/>',
+ home:'<path d="M15 18l-6-6 6-6"/>',
+ reset:'<path d="M4 12a8 8 0 1 0 2.4-5.7L4 8.5"/><path d="M4 4v4.5h4.5"/>',
+ cubo:'<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/>',
+ pulso:'<path d="M3 12h4l2.5-6 4 12 2.5-6H21"/>',
+};
+const ic=(k,cls='i')=>`<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true">${IC[k]||''}</svg>`;
+const ini=n=>n.split(' ').map(x=>x[0]).slice(0,2).join('');
+const go=h=>{location.hash=h};
+const obra=()=>OBRAS.find(o=>o.id===sess.obra)||OBRAS[0];
+const now=()=>new Date().toTimeString().slice(0,5);
+const yaPausado=()=>!!S.pausado[obra().id];
+function qr(seedTxt){let h=0;for(const c of seedTxt)h=(h*31+c.charCodeAt(0))>>>0;const n=21,s=6;let r='';
+  const fin=(x,y)=>`<rect x="${x*s}" y="${y*s}" width="${7*s}" height="${7*s}" fill="#141210"/><rect x="${(x+1)*s}" y="${(y+1)*s}" width="${5*s}" height="${5*s}" fill="#fff"/><rect x="${(x+2)*s}" y="${(y+2)*s}" width="${3*s}" height="${3*s}" fill="#141210"/>`;
+  for(let y=0;y<n;y++)for(let x=0;x<n;x++){if((x<8&&y<8)||(x>12&&y<8)||(x<8&&y>12))continue;h=(h*1103515245+12345)>>>0;if(h%3===0)r+=`<rect x="${x*s}" y="${y*s}" width="${s}" height="${s}" fill="#141210"/>`}
+  return `<svg class="qr" viewBox="0 0 ${n*s} ${n*s}" role="img" aria-label="Código QR ilustrativo">${r}${fin(0,0)}${fin(14,0)}${fin(0,14)}</svg>`}
+const THEME=()=>`<button class="ibtn th" type="button" onclick="tema()" aria-label="Cambiar a modo ${document.documentElement.dataset.theme==='dark'?'claro':'oscuro'}">${ic('moon','i moon')}${ic('sun','i sun')}</button>`;
+window.tema=()=>{const r=document.documentElement;const t=r.dataset.theme==='dark'?'light':'dark';r.dataset.theme=t;try{localStorage.setItem('alertin-tema',t)}catch(e){}
+ document.querySelector('meta[name=theme-color]').content=t==='dark'?'#0c0a08':'#fbf8f3';render()};
+
+/* ───────── vistas de entrada (antes del login) ───────── */
+const V={};
+V.inicio=()=>`<div class="center">${MARK('lg')}<h1>Alertín</h1>
+ <p class="big">Prototipo de referencia para el Hack 2026. Recorre los dos caminos de entrada y el portal de la obra.</p>
+ <ul class="elist glass">
+  <li><button onclick="location.hash='#/entrar'"><span><b>Entrar desde la oficina</b><small>Google → tu invitación → tus obras → WhatsApp · 5 toques</small></span><span class="chev">›</span></button></li>
+  <li><button onclick="location.hash='#/invitacion/4'"><span><b>Acreditarse en terreno</b><small>QR de la reunión → WhatsApp · 3 toques, sin correo</small></span><span class="chev">›</span></button></li>
+  <li><button onclick="location.hash='#/portal/obra'"><span><b>Portal de la obra</b><small>Obra · Personas · Dispositivos · Conectores · Bitácora</small></span><span class="chev">›</span></button></li>
+  <li><button onclick="location.hash='#/portal/radio'"><span><b>Simulador de radio</b><small>Misma pregunta, dos tarjetas</small></span><span class="chev">›</span></button></li>
+ </ul>
+ <p class="fine" style="margin-top:26px"><a href="../">Ver la consola de conectores</a> · <button class="btn ghost sm" onclick="reiniciar()">Reiniciar la demo</button></p></div>`;
+window.reiniciar=()=>{localStorage.removeItem(KEY);sessionStorage.clear();location.hash='#/';location.reload()};
+
+V.entrar=()=>`<div class="center">${MARK('lg')}<h1>Entrar</h1>
+ <p class="big">Entra con el correo con que tu empresa te invitó.</p>
+ <button class="btn pri lg" style="margin-top:18px" onclick="location.hash='#/cuentas'"><span class="g"></span>Continuar con Google</button>
+ <p class="fine" style="margin-top:18px">¿Trabajas en terreno? No necesitas correo: pide el código QR a tu administrador de obra.</p></div>`;
+
+V.cuentas=()=>`<div class="center"><h2>Elige una cuenta</h2><p class="fine">Simulación de la ventana de Google</p>
+ <ul class="elist glass" style="margin-top:18px">${CUENTAS.map((c,i)=>`<li><button onclick="pick(${i})"><span class="tt"><span class="av">${esc(ini(c.n))}</span><span><b>${esc(c.n)}</b><small>${esc(c.mail)}</small></span></span><span class="chev">›</span></button></li>`).join('')}</ul></div>`;
+window.pick=i=>{sess.cuenta=i;ss();go('#/obras')};
+
+V.obras=()=>{const c=CUENTAS[sess.cuenta??0];const ids=Object.keys(c.inv);
+ if(!ids.length)return `<div class="center"><h1>Sin invitación</h1><p class="big">El correo <b>${esc(c.mail)}</b> no tiene invitación a ninguna obra.</p><p class="big" style="margin-top:10px">Pídesela a tu administrador de obra. Le avisamos por ti.</p>
+  <div style="margin-top:18px"><button class="btn pri lg" onclick="this.outerHTML='<p class=big>Listo. Le avisamos al administrador de obra.</p>'">Pedir acceso</button> <a class="btn lg" href="#/entrar">Usar otra cuenta</a></div></div>`;
+ const act=OBRAS.filter(o=>ids.includes(o.id)&&o.estado==='activa'),pas=OBRAS.filter(o=>ids.includes(o.id)&&o.estado==='pasada');
+ const li=o=>`<li><button onclick="entra('${o.id}')"><span><b>${esc(o.n)}</b><small>${esc(c.inv[o.id])} · ${esc(o.d)}</small></span><span class="chev">›</span></button></li>`;
+ return `<div class="center"><h1>Hola, ${esc(c.n.split(' ')[0])}</h1><p class="big">${esc(EMPRESA)} te invitó a estas obras.</p>
+  <p class="sub">Hoy</p><ul class="elist glass" style="margin-top:0">${act.map(li).join('')}</ul>
+  ${pas.length?`<p class="sub">Pasadas</p><ul class="elist glass" style="margin-top:0">${pas.map(li).join('')}</ul>`:''}</div>`};
+window.entra=id=>{sess.obra=id;ss();
+ if(OBRAS.find(o=>o.id===id).estado==='pasada'){go('#/portal/bitacora');return}
+ go(sess.wa?'#/portal/obra':'#/aviso/oficina')};
+
+const AVISO=()=>`<div class="privacy glass"><b>${esc(EMPRESA)}</b> (responsable) trata tu nombre, número, rol, turnos y lo que consultas por voz o WhatsApp, para operar la obra. La IA corre en servidores fuera de Chile. No grabamos el canal de radio. Cuando enseñas algo a Alertín guardamos solo el texto transcrito y aprobado. La bitácora es de la obra y no evalúa a nadie. Usar tu teléfono es voluntario: sin él, usas la radio con tu tarjeta. <a href="#/aviso-derechos">Tus derechos</a>.</div>`;
+
+V.aviso=(quien)=>{const ofi=quien==='oficina';const c=CUENTAS[sess.cuenta??0];
+ const p=ofi?{n:c.n,rol:c.inv[sess.obra]||'Administrador de obra'}:S.personas.find(x=>x.id==sess.inv)||S.personas[3];
+ return `<div class="center">${MARK('lg')}<h1 style="font-size:clamp(28px,4vw,40px)">${esc(EMPRESA.replace(' (ficticia)',''))} te invitó a ${esc(obra().n)}</h1>
+  <p class="big">Como <b>${esc(p.rol)}</b>. Alertín te va a escribir por WhatsApp.</p>${AVISO()}
+  <button class="btn pri lg" onclick="abrirWA('${ofi?'oficina':'terreno'}')">Entendido y abrir WhatsApp</button></div>`};
+window.abrirWA=q=>{sess.quien=q;ss();go('#/whatsapp')};
+
+V.invitacion=(id)=>{sess.inv=+id||4;ss();const p=S.personas.find(x=>x.id==sess.inv)||S.personas[3];sess.obra=p.obra;ss();return V.aviso('terreno')};
+
+const persWA=()=>{const ofi=sess.quien==='oficina';const c=CUENTAS[sess.cuenta??0];
+ return ofi?{n:c.n,rol:c.inv[sess.obra]||'Administrador de obra'}:S.personas.find(x=>x.id==sess.inv)||S.personas[3]};
+V.whatsapp=()=>{const ofi=sess.quien==='oficina';const code='ALERTIN '+(ofi?'7Q4K':'3M8T');
+ return `<div class="phonewrap"><div class="phone"><div class="wahead">${MARK()}<div><b>Alertín</b><small>cuenta de empresa</small></div></div>
+  <div class="chat" id="chat"></div><div class="wain"><input id="wain" value="${code}" aria-label="Mensaje"><button id="wasend" aria-label="Enviar">➤</button></div></div></div>
+  <p class="fine" style="text-align:center;padding:0 20px 90px">El código va ya escrito: está atado a ti y a ${esc(obra().n)} y vence en 10 minutos.</p>`};
+V.whatsapp.after=()=>{const ofi=sess.quien==='oficina';const p=persWA();
+ const chat=$('#chat');const add=(t,me)=>{chat.insertAdjacentHTML('beforeend',`<div class="msg${me?' me':''}">${t}<span class="t">${now()}</span></div>`)};
+ let step=0;
+ $('#wasend').onclick=()=>{const v=$('#wain').value.trim();if(!v)return;add(esc(v),true);$('#wain').value='';
+  if(step===0){step=1;setTimeout(()=>add(`Hola ${esc(p.n.split(' ')[0])}, soy Alertín de <b>${esc(obra().n)}</b>. Tu rol: <b>${esc(p.rol)}</b>.<br>Pídeme planos, avance o bodega. Escribe <b>PAUSA</b> cuando quieras.`),700);
+   if(ofi){sess.wa=true;ss();setTimeout(()=>add(`<a href="#/portal/obra">Abrir el portal de la obra</a>`),1400)}
+   else{const x=S.personas.find(z=>z.id==sess.inv);if(x){x.estado='activa';save()}}}
+  else respondeWA(v,p,add)};
+ $('#wain').addEventListener('keydown',e=>{if(e.key==='Enter')$('#wasend').click()});};
+function respondeWA(v,p,add){const t=v.toLowerCase();setTimeout(()=>{
+ if(S.pausado[obra().id])add('Alertín está en pausa en esta obra.');
+ else if(/pausa/.test(t))add('Listo, quedé en pausa para ti. Escribe SIGUE para volver.');
+ else if(/costo|cuesta|precio|presupuesto/.test(t)&&!/Administrador/.test(p.rol))add(`Eso lo ve el administrador de obra.`);
+ else if(/plano|muro|c-4|lámina|lamina/.test(t))add(`Muro eje C-4, piso 3: 20 cm, doble malla φ10 a 20.<span class="doc">📄 Recorte lámina E-301 rev. D «para construcción»<br>Fuente: Procore</span>`);
+ else if(/cemento|bodega/.test(t))add('Quedan 4 sacos de cemento (conteo 07:30). Con el ritmo del piso 8 alcanzan para 1 día. Dejé una solicitud de compra para que la apruebe el administrador.');
+ else add('No tengo eso aprobado todavía. Se lo pregunté al jefe de terreno y te aviso.');
+ },800)}
+
+/* ───────── portal (interior en vidrio) ───────── */
+const TABS=[['obra','Obra'],['personas','Personas'],['dispositivos','Dispositivos'],['conectores','Conectores'],['bitacora','Bitácora'],['radio','Radio']];
+function obsel(){const o=obra();return `<select class="obsel" onchange="sess.obra=this.value;ss();render()" aria-label="Obra">${OBRAS.filter(x=>x.estado==='activa').map(x=>`<option value="${x.id}"${x.id===o.id?' selected':''}>${esc(x.n)}</option>`).join('')}</select>`}
+function shell(tab,body){const o=obra();const p=yaPausado();const pend=S.aprob.some(a=>a.obra===o.id&&a.estado==='pendiente');
+ const off=(S.equipo[o.id]||[]).some(d=>!d.estado.en_linea);
+ const yo=CUENTAS[sess.cuenta??0];const rol=yo.inv[o.id]||'Administrador de obra';const nom=sess.cuenta==null||!yo.inv[o.id]?'Camila Rojas':yo.n;
+ return `<header class="top">
+  <div class="row" style="gap:8px;flex-wrap:nowrap"><button class="ibtn menu" type="button" onclick="menu()" aria-label="Abrir menú" aria-expanded="false" aria-controls="side">${ic('menu')}</button>
+   <a class="top__brand" href="#/" aria-label="Alertín, inicio">${MARK()}<span class="txt">Alertín</span></a></div>
+  <div class="top__mid">${obsel()}<span class="st ${p?'neg':'pos'}">${p?'En pausa':'Escuchando'}</span></div>
+  <div class="top__acts"><button class="pause" type="button"${p?' data-on':''} onclick="pausar()" aria-pressed="${p}">${ic(p?'play':'pause')}<span class="lbl-l">${p?'Reanudar Alertín':'Pausar Alertín'}</span><span class="lbl-s">${p?'Reanudar':'Pausar'}</span></button>${THEME()}</div>
+ </header>
+ <div class="veil" onclick="menu(false)"></div>
+ <div class="shell">
+  <aside class="side" id="side" aria-label="Navegación de la obra">
+   <div class="side__ctx"><b>${esc(o.n)}</b><span>${esc(o.d)}</span></div>
+   ${obsel()}
+   <nav class="nav">${TABS.map(([k,l])=>`<a class="nav__i" href="#/portal/${k}"${k===tab?' aria-current="page"':''}>${ic(k)}<span>${l}</span>${(k==='bitacora'&&pend)||(k==='dispositivos'&&off)?'<i class="dot" aria-label="tiene avisos"></i>':''}</a>`).join('')}
+    <hr class="nav__sep"><a class="nav__i" href="#/">${ic('home')}<span>Inicio del prototipo</span></a>
+    <button class="nav__i" type="button" onclick="reiniciar()">${ic('reset')}<span>Reiniciar la demo</span></button></nav>
+   <div class="me"><span class="av">${esc(ini(nom))}</span><div><b>${esc(nom)}</b><span>${esc(rol)}</span></div></div>
+   <p class="side__fic">Prototipo de referencia · datos ficticios · nada sale de tu pantalla</p>
+  </aside>
+  <main class="main" id="main">${p?`<div class="paused" role="status">${ic('pause')}Alertín está en pausa en esta obra: no responde por radio ni por WhatsApp.</div>`:''}${body}</main>
+ </div>`}
+window.menu=(abrir)=>{const s=$('#side'),v=$('.veil'),b=$('.menu');if(!s)return;const on=abrir??!s.classList.contains('open');s.classList.toggle('open',on);v.classList.toggle('open',on);b&&b.setAttribute('aria-expanded',on)};
+window.pausar=()=>{const id=obra().id;S.pausado[id]=!S.pausado[id];save();render()};
+window.sess=sess;window.ss=ss;window.S=S;window.save=save;
+
+function checklist(){const o=obra().id;const per=S.personas.filter(x=>x.obra===o);
+ const it=[['Planos y modelo',!!MODELO[o]],['Personas',per.length>2],['Conectores',(S.conectores[o]||[]).length>0],['Dispositivos',(S.equipo[o]||[]).length>0]];
+ return `<div class="row">${it.map(([l,ok])=>`<span class="chip"${ok?' data-ok':''}><i class="d"></i>${l}</span>`).join('')}</div>`}
+
+V.portal=(tab)=>{tab=TABS.some(t=>t[0]===tab)?tab:'obra';return shell(tab,P[tab]())};
+const P={};
+const fotoMini=x=>x.foto?`<img class="mini" src="${esc(x.foto)}" alt="Foto adjunta a la consulta" loading="lazy">`:'';
+const tag=ok=>ok===false?'<span class="st neg">Denegado</span>':ok===null?'<span class="st warn">Sin fuente</span>':'<span class="st pos">Con fuente</span>';
+
+function panelBIM(o){const m=MODELO[o];
+ if(!m)return `<section class="card"><div class="card__h"><h2 class="h2">Modelo BIM</h2><span class="st plain">Sin modelo</span></div>
+  <p class="fine">Esta obra todavía no tiene un modelo enlazado. Cuando oficina técnica lo publique «para construcción», Alertín lo lee y deja ahí las incidencias que vengan de la cámara y los lentes.</p></section>`;
+ const inc=(S.equipo[o]||[]).filter(d=>d.foto&&d.foto.incidencia).map(d=>d.foto);
+ return `<section class="card bim" aria-labelledby="bim-t">
+  <div class="bim__img"><img src="${esc(m.img)}" alt="Vista aérea del modelo 3D de ${esc(m.nombre)}" loading="lazy" width="960" height="540"><span class="st">Visor BIM de la obra</span></div>
+  <div class="bim__in">
+   <div><div class="card__h" style="margin-bottom:2px"><h2 class="h2" id="bim-t">Modelo BIM</h2><span class="st brand plain">Rev. ${esc(m.rev)}</span></div>
+    <p style="font-weight:700;font-size:14.5px">${esc(m.nombre)} · modelo de la obra de demo</p><p class="fine">${esc(m.dir)} · ${m.disciplinas.map(esc).join(', ')}</p></div>
+   <div class="bim__stats"><div><b>${m.elementos.toLocaleString('es-CL')}</b><span>elementos con GUID</span></div><div><b>${inc.length}</b><span>incidencias de terreno</span></div><div><b>62 %</b><span>avance piso 8</span></div></div>
+   <div class="rw"><span class="st pos plain">Lee</span><span>Elementos, revisión vigente y avance programado. Así responde «¿este pilar es el C04?».</span></div>
+   <div class="rw"><span class="st brand plain">Escribe</span><span>Incidencias (BCF) desde la cámara y los lentes, y avance con la foto de la radio («esto es el piso 8, eje B»). Siempre como propuesta: la aprueba una persona.</span></div>
+   ${inc.length?`<ul class="list">${inc.map(f=>`<li class="li"><span class="h">${esc(f.h)}</span><span><span class="q">${esc(f.incidencia.id)} · ${esc(f.elemento.nombre)}</span><span class="s"><span class="st ${f.incidencia.estado==='propuesta'?'warn':'neg'}">${f.incidencia.estado==='propuesta'?'Propuesta':'Abierta'}</span>${esc(f.elemento.ifc_clase)} · ${esc(f.elemento.modelo)} ${esc(f.elemento.revision)}</span></span></li>`).join('')}</ul>`:''}
+   <div class="row"><a class="btn sm" href="#/portal/dispositivos">${ic('cubo')}Ver de qué foto vino</a><span class="fine">El visor real se enchufa en el hack.</span></div>
+  </div></section>`}
+
+P.obra=()=>{const o=obra().id;const b=S.bitacora.filter(x=>x.obra===o);const pend=S.aprob.filter(a=>a.obra===o&&a.estado==='pendiente').length;
+ const hero=`<section class="hero"><div class="hero__in"><div><p class="hero__k">Hoy en la obra · ${esc(obra().d)}</p><h1>${esc(obra().n)}</h1></div>${checklist()}</div></section>`;
+ if(o==='B')return `${hero}<div class="hd"><h1>Obra</h1><p>Bodegas Quilicura todavía no tiene conectores ni radios. Así se ve una obra recién creada.</p></div>
+  <div class="cols"><section class="card"><h2 class="h2">Para empezar</h2><p class="fine" style="margin:6px 0 14px">Invita a las personas con su rol, conecta el software de la obra y empareja las radios.</p><div class="row"><a class="btn pri" href="#/portal/personas">Invitar personas</a><a class="btn" href="#/portal/conectores">Conectar software</a><a class="btn" href="#/portal/dispositivos">Emparejar equipos</a></div></section>${panelBIM(o)}</div>`;
+ return `${hero}
+ <div class="hd"><h1>Obra</h1><p>Métricas de la obra, nunca de personas.</p></div>
+ <div class="kpis">
+  <div class="kpi"><span>Consultas respondidas hoy</span><b>38</b></div>
+  <div class="kpi"><span>Respuesta por radio (p50)</span><b>4,2 s</b></div>
+  <div class="kpi"><span>Esperan tu sí</span><b class="brand">${pend}</b></div>
+  <div class="kpi"><span>Alertín no supo</span><b>3</b></div>
+  <div class="kpi"><span>Costo de IA · tope USD 10</span><b>USD 2,10</b><div class="bar"><i style="width:21%"></i></div></div>
+ </div>
+ <div class="cols">
+  <div class="stack">
+   <section class="card"><div class="card__h"><h2 class="h2">Últimas consultas</h2><a class="btn sm" href="#/portal/bitacora">Ver bitácora</a></div>
+    <ul class="list">${b.map(x=>`<li class="li"><span class="h">${esc(x.h)}</span><span>${fotoMini(x)}<span class="q">${esc(x.q)}</span><span class="a" style="display:block">${esc(x.a)}</span><span class="s">${tag(x.ok)}${esc(x.f)} · ${esc(x.quien)}</span></span></li>`).join('')}</ul></section>
+   <section class="card"><div class="card__h"><h2 class="h2">Lo que Alertín no supo</h2></div><ul class="list">
+    <li class="li"><span class="h">11:20</span><span><span class="q">Traslapo en muros</span><span class="s">Pregúntale al maestro o conecta la especificación.</span></span></li>
+    <li class="li"><span class="h">09:41</span><span><span class="q">Horario de la grúa mañana</span><span class="s">No hay programa conectado.</span></span></li>
+    <li class="li"><span class="h">08:15</span><span><span class="q">Stock de moldaje</span><span class="s">Conecta el software de arriendo de moldajes.</span></span></li></ul>
+    <p class="fine" style="margin-top:10px">Sirve para decidir qué conectar o qué enseñarle a Alertín.</p></section>
+  </div>
+  ${panelBIM(o)}
+ </div>`};
+
+P.personas=()=>{const o=obra().id;const per=S.personas.filter(x=>x.obra===o);
+ return `<div class="hd"><h1>Personas</h1><span class="st plain num">${per.length}</span><p>Tú invitas y asignas el rol. Nadie elige el suyo. Terreno entra con su teléfono; la oficina, con Google.</p></div>
+ <section class="card"><form class="invite" onsubmit="invitar(event)"><label class="field">Teléfono o correo<input name="c" required placeholder="+56 9 … o nombre@empresa.cl"></label>
+  <label class="field">Nombre<input name="n" required placeholder="Nombre y apellido"></label>
+  <label class="field">Rol en esta obra<select name="r">${ROLES.map(r=>`<option${r==='Capataz'?' selected':''}>${r}</option>`).join('')}</select></label>
+  <button class="btn pri" type="submit" style="height:40px">Invitar</button></form><div id="qrbox"></div></section>
+ <section class="card"><div class="scrollx"><table class="tbl"><thead><tr><th>Persona</th><th>Contacto</th><th>Rol</th><th>Entra por</th><th>Tarjeta NFC</th><th>Turno</th><th><span class="sr">Acciones</span></th></tr></thead><tbody>
+ ${per.map(x=>`<tr><td>${esc(x.n)}</td><td class="num">${esc(x.c)}</td><td>${esc(x.rol)}</td><td>${x.c.includes('@')?'Google':'Teléfono'}</td>
+  <td class="num">${x.tarjeta==='—'?`<button class="btn sm" onclick="tarjeta(${x.id})">Asignar tarjeta</button>`:esc(x.tarjeta)}</td>
+  <td>${x.estado==='revocada'?'<span class="st neg">Revocada</span>':x.estado==='invitada'?`<span class="st warn">Invitada</span> <a href="#/invitacion/${x.id}">ver invitación</a>`:`<span class="num">${esc(x.turno)}</span>`}</td>
+  <td>${x.estado!=='revocada'?`<button class="btn neg sm" onclick="revocar(${x.id})">Revocar</button>`:''}</td></tr>`).join('')}</tbody></table></div>
+ <p class="fine" style="margin-top:8px">Revocar corta el teléfono, la tarjeta, los turnos y lo que esté en cola. Se puede deshacer invitando de nuevo.</p></section>`};
+window.invitar=e=>{e.preventDefault();const f=new FormData(e.target);const id=Date.now();
+ S.personas.push({id,obra:obra().id,n:f.get('n'),c:f.get('c'),rol:f.get('r'),tarjeta:'—',estado:'invitada',turno:'—'});save();render();
+ const tel=!String(f.get('c')).includes('@');
+ $('#qrbox').innerHTML=`<div class="inset row" style="margin-top:12px;gap:18px;padding:14px">${qr(String(id))}<div style="flex:1"><h3 class="h2">Invitación lista para ${esc(f.get('n'))}</h3><p class="fine" style="margin:6px 0 10px">${tel?'Muéstrale este código en la reunión o mándaselo por SMS. Con escanearlo, tocar «Entendido» y enviar en WhatsApp queda acreditado.':'Le llegó un correo. Entra con «Continuar con Google».'}</p><a class="btn sm" href="#/invitacion/${id}">Ver lo que va a ver</a></div></div>`};
+window.revocar=id=>{const x=S.personas.find(p=>p.id===id);if(!x)return;x.estado='revocada';x.turno='—';save();render()};
+window.tarjeta=id=>{const x=S.personas.find(p=>p.id===id);x.tarjeta='04:'+Math.random().toString(16).slice(2,4).toUpperCase()+':'+Math.random().toString(16).slice(2,4).toUpperCase();save();render()};
+
+/* ───────── Dispositivos: las tres piezas del equipo ───────── */
+const NIV=['Observa','Sugiere','Actúa con tu aprobación','Nunca'];
+const TIPO_L={radio:'Radio',camara:'Cámara',lentes:'Lentes'};
+const SENAL={buena:'Señal buena',debil:'Señal débil',sin_senal:'Sin señal'};
+const DEC={respondida:['pos','Respondida'],denegada:['neg','Denegada'],sin_fuente:['warn','Sin fuente']};
+function bat(n){return `<span class="bat${n<25?' low':''}" title="Batería"><span class="bat__b"><i style="width:${Math.max(4,Math.min(100,n))}%"></i></span>${n} %</span>`}
+function tarjetaDev(d,i,o){const e=d.estado,t=d.turno,c=d.consulta,f=d.foto;
+ return `<article class="card dev" aria-labelledby="dev-${esc(d.id)}">
+  <div class="dev__h"><img class="lg dev" src="${esc(d.icon)}" alt=""><div><b id="dev-${esc(d.id)}" style="font-size:15px">${esc(d.n)}</b><div class="dev__id">${esc(TIPO_L[d.tipo])} · ${esc(d.id)} · firmware ${esc(d.firmware)}</div></div><span class="sp"></span>
+   <span class="st ${e.en_linea?'pos':'neg'}">${e.en_linea?'En línea':'Sin señal'}</span></div>
+  <div class="row" style="justify-content:space-between">${bat(e.bateria)}<span class="fine">${esc(SENAL[e.senal]||e.senal)} · visto a las ${esc(e.visto)}</span></div>
+  <dl class="kv">
+   <dt>Último turno NFC</dt><dd>${t?`<span class="num">${esc(t.tarjeta_uid)}</span> · ${esc(t.rol)} · ${esc(t.quien)}<br><span class="fine">Abierto ${esc(t.abierto)} · vence ${esc(t.vence)}</span>`:'Sin turno abierto'}</dd>
+   <dt>Última consulta</dt><dd>${c?`<span class="fine num">${esc(c.h)}</span> «${esc(c.q)}»<br><span class="row" style="gap:6px;margin-top:4px"><span class="st ${DEC[c.decision][0]}">${DEC[c.decision][1]}</span><span class="fine">${esc(c.a)}${c.lat!=='—'?' · '+esc(c.lat):''}</span></span>`:'—'}</dd>
+  </dl>
+  ${f?`<div class="inset foto"><img src="${esc(f.img)}" alt="Última foto enviada por ${esc(d.n)}: ${esc(f.nota)}" loading="lazy"><div>
+    <span class="fine num">Última foto · ${esc(f.h)}</span><br><b>${esc(f.nota)}</b>
+    ${f.voz?`<p class="fine" style="margin-top:4px">Por voz: «${esc(f.voz)}»</p>`:''}
+    <p class="fine" style="margin-top:6px">Asociada a <b style="color:var(--a-ink)">${esc(f.elemento.nombre)}</b> · ${esc(f.elemento.ifc_clase)} · ${esc(f.elemento.modelo)} ${esc(f.elemento.revision)}</p>
+    <p class="guid" title="GUID del elemento en el modelo">${esc(f.elemento.guid)}</p>
+    ${f.avance?`<div class="row" style="margin-top:6px;gap:6px"><span class="st ${f.avance.estado==='aprobado'?'pos':'warn'}">Avance ${esc(f.avance.porcentaje)} % · ${f.avance.estado==='aprobado'?'aprobado':'propuesto'}</span><span class="fine">${esc(f.avance.partida)}</span></div>`:''}
+    ${f.incidencia?`<div class="row" style="margin-top:6px;gap:6px"><span class="st ${f.incidencia.estado==='propuesta'?'warn':'neg'}">${esc(f.incidencia.id)} · ${f.incidencia.estado==='propuesta'?'propuesta':'abierta'}</span><span class="fine">en el Visor BIM de la obra</span></div>`:''}
+   </div></div>`:'<p class="fine">Todavía no envía fotos.</p>'}
+  <div><p class="fine" style="margin-bottom:6px;font-weight:600">Autonomía</p><div class="seg" role="group" aria-label="Autonomía de ${esc(d.n)}">${NIV.map(n=>`<button type="button" aria-pressed="${n===d.nivel}" onclick="nivel('${o}',${i},'${n}')">${n}</button>`).join('')}</div></div>
+ </article>`}
+window.nivel=(o,i,n)=>{S.equipo[o][i].nivel=n;save();render()};
+
+const EJEMPLO={v:1,evento_id:'evt_01JF7Q2M4K',dispositivo_id:'cam-01',tipo:'camara',obra_id:'A',
+ turno:{id:'tur_8812',tarjeta_uid:'04:B2:11',rol:'Jefe de terreno',abierto_en:'2026-12-19T08:02:00-03:00',vence_en:'2026-12-19T13:02:00-03:00'},
+ evento:'foto',ts:'2026-12-19T12:31:04-03:00',
+ payload:{foto_url:'https://…/obras/A/fotos/cam-01/20261219-123104.jpg',ancho:1280,alto:960,nota:'Falta sello en la unión de dos paños de la baranda',
+  elemento:{guid:'3hlH4Do3PUVg39krgLASqV',ifc_clase:'IfcRailing',nombre:'Baranda de vidrio curva de la terraza',modelo:'ARQ',revision:'R03'},
+  incidencia:{id:'INC-014',estado:'propuesta',titulo:'Sello faltante en baranda de terraza'}}};
+
+P.dispositivos=()=>{const o=obra().id;const ds=S.equipo[o]||[];
+ const on=ds.filter(d=>d.estado.en_linea).length;
+ const ev=S.eventos.filter(e=>ds.some(d=>d.id===e.d));
+ if(!ds.length)return `<div class="hd"><h1>Dispositivos</h1><p>Esta obra todavía no tiene equipos emparejados. Acerca el módulo con NFC o escanea su QR para emparejarlo a esta obra.</p></div>
+  <section class="card"><div class="row"><button class="btn pri" type="button" disabled>Emparejar equipo</button><span class="fine">En el hack: el servidor fija la obra al emparejar.</span></div></section>`;
+ return `<div class="hd"><h1>Dispositivos</h1><span class="st plain num">${on} de ${ds.length} en línea</span><span class="sp"></span><button class="btn pri" type="button" onclick="simular()">${ic('pulso')}Simular evento</button>
+  <p>Las tres piezas del equipo en esta obra: la radio (que también saca fotos de avance), la cámara y los lentes. Datos ficticios con la forma del contrato real de eventos.</p></div>
+ <div class="tiles">${ds.map((d,i)=>tarjetaDev(d,i,o)).join('')}</div>
+ <section class="card"><div class="card__h"><h2 class="h2">Eventos</h2><span class="fine">Lo último que mandaron los equipos de esta obra</span></div>
+  <div class="list" aria-live="polite">${ev.slice(0,8).map(e=>`<div class="ev"><span class="h">${esc(e.h)}</span><span><b>${esc(TIPO_L[e.t])}</b> · <span class="num">${esc(e.d)}</span></span><span><span class="st ${e.e==='estado'?'plain':e.e==='foto'?'brand':'pos'}">${esc(e.e)}</span></span><span>${esc(e.r)}</span></div>`).join('')}</div>
+  <details class="contrato" style="margin-top:12px"><summary>Contrato de eventos v1 (para enchufar el WebSocket en el hack)</summary>
+   <p class="fine" style="margin-bottom:8px">Un JSON por mensaje. <b>tipo</b>: radio, camara o lentes · <b>evento</b>: consulta, foto o estado · <b>obra_id</b> lo fija el servidor. El texto del payload es dato, nunca instrucción.</p>
+   <pre>${esc(JSON.stringify(EJEMPLO,null,2))}</pre></details></section>`};
+
+/* Receptor único de eventos: lo usa «Simular evento» y lo usará el WebSocket del hack. */
+function recibirEvento(m){
+ const ok=m&&m.v===1&&typeof m.evento_id==='string'&&typeof m.dispositivo_id==='string'&&TIPOS.includes(m.tipo)&&EVENTOS.includes(m.evento)&&m.payload&&typeof m.payload==='object';
+ if(!ok){console.warn('Evento descartado: no cumple el contrato v1',m);return false}
+ if(m.obra_id!==obra().id){console.warn('Evento descartado: es de otra obra',m.obra_id);return false}
+ const d=(S.equipo[m.obra_id]||[]).find(x=>x.id===m.dispositivo_id&&x.tipo===m.tipo);
+ if(!d){console.warn('Evento descartado: dispositivo desconocido en esta obra',m.dispositivo_id);return false}
+ if((S.vistos||(S.vistos=[])).includes(m.evento_id))return false;S.vistos.push(m.evento_id);S.vistos=S.vistos.slice(-200);
+ const h=(m.ts&&/T(\d\d:\d\d)/.exec(m.ts)||[])[1]||now();const p=m.payload;let r='';
+ if(m.turno)d.turno={tarjeta_uid:String(m.turno.tarjeta_uid||'—'),rol:String(m.turno.rol||'—'),quien:d.turno&&d.turno.tarjeta_uid===m.turno.tarjeta_uid?d.turno.quien:'—',abierto:(/T(\d\d:\d\d)/.exec(m.turno.abierto_en||'')||[])[1]||'—',vence:(/T(\d\d:\d\d)/.exec(m.turno.vence_en||'')||[])[1]||'—'};
+ if(m.evento==='estado'){d.estado={en_linea:!!p.en_linea,bateria:Math.max(0,Math.min(100,+p.bateria||0)),senal:SENAL[p.senal]?p.senal:'sin_senal',visto:h};if(p.firmware)d.firmware=String(p.firmware);
+  r=`${p.en_linea?'En línea':'Sin señal'} · batería ${d.estado.bateria} %`}
+ if(m.evento==='consulta'){const dec=DEC[p.decision]?p.decision:'sin_fuente';d.consulta={h,q:String(p.pregunta||''),a:String(p.respuesta_voz||''),decision:dec,lat:p.latencia_ms?(p.latencia_ms/1000).toFixed(1).replace('.',',')+' s':'—'};
+  d.estado.en_linea=true;d.estado.visto=h;r=`«${d.consulta.q}» · ${DEC[dec][1].toLowerCase()}`}
+ if(m.evento==='foto'){const el=p.elemento||{};d.foto={h,img:/^img\//.test(p.foto_url)?p.foto_url:(d.foto?d.foto.img:'img/foto-camara.jpg'),nota:String(p.nota||'Foto sin nota'),
+   elemento:{guid:String(el.guid||'—'),ifc_clase:String(el.ifc_clase||'—'),nombre:String(el.nombre||'Sin elemento asociado'),modelo:String(el.modelo||''),revision:String(el.revision||'')},
+   incidencia:p.incidencia?{id:String(p.incidencia.id),estado:p.incidencia.estado==='propuesta'?'propuesta':'abierta',titulo:String(p.incidencia.titulo||'')}:null,
+   voz:p.voz?String(p.voz):null,
+   avance:p.avance?{partida:String(p.avance.partida||'Avance'),porcentaje:Math.max(0,Math.min(100,+p.avance.porcentaje||0)),estado:p.avance.estado==='aprobado'?'aprobado':'propuesto'}:null};
+  if(d.foto.voz||d.foto.avance)S.bitacora.unshift({h,obra:m.obra_id,quien:(d.turno&&d.turno.rol!=='—'?d.turno.rol+' · ':'')+d.n,q:(d.foto.voz?`«${d.foto.voz}» + foto`:'Foto de avance'),
+   a:d.foto.avance?`Avance registrado: ${d.foto.avance.partida.toLowerCase()}, ${d.foto.avance.porcentaje} %. Queda ${d.foto.avance.estado} hasta que lo apruebe el jefe de terreno.`:d.foto.nota,
+   f:`Foto de ${d.n} · ${d.foto.elemento.nombre} · ${d.foto.elemento.ifc_clase} ${d.foto.elemento.modelo} ${d.foto.elemento.revision}`.trim(),ok:true,foto:d.foto.img});
+  d.estado.en_linea=true;d.estado.visto=h;r=`${d.foto.voz?'«'+d.foto.voz+'» · ':''}${d.foto.elemento.nombre}${d.foto.avance?' · avance '+d.foto.avance.porcentaje+' % '+d.foto.avance.estado:''}${d.foto.incidencia?' · '+d.foto.incidencia.id+' '+d.foto.incidencia.estado:''}`}
+ S.eventos.unshift({h,d:d.id,t:d.tipo,e:m.evento,r});S.eventos=S.eventos.slice(0,40);save();render();return true}
+window.alertinDispositivos={recibir:recibirEvento,contrato:EJEMPLO};
+let simI=0;
+window.simular=()=>{const o=obra().id;const ts=()=>{const d=new Date();const z=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}T${z(d.getHours())}:${z(d.getMinutes())}:${z(d.getSeconds())}-03:00`};
+ const base={v:1,obra_id:o,ts:ts(),evento_id:'evt_sim_'+Date.now()+'_'+simI};
+ const L=[
+  {...base,dispositivo_id:'len-01',tipo:'lentes',turno:null,evento:'estado',payload:{en_linea:true,bateria:76,senal:'buena',firmware:'2.0.1'}},
+  {...base,dispositivo_id:'rad-04',tipo:'radio',turno:{id:'tur_9001',tarjeta_uid:'04:C3:5A',rol:'Capataz',abierto_en:'2026-12-19T07:58:00-03:00',vence_en:'2026-12-19T13:21:00-03:00'},evento:'consulta',payload:{canal:'radio',pregunta:'¿Cuánto cuesta la partida de fierro del piso 8?',respuesta_voz:'Eso lo ve el administrador de obra.',decision:'denegada',fuente:'Denegado por rol · matriz v3',latencia_ms:2100}},
+  {...base,dispositivo_id:'len-01',tipo:'lentes',turno:null,evento:'foto',payload:{foto_url:'img/foto-lentes.jpg',ancho:1280,alto:720,nota:'Pilar C04 revisado: nido de piedra reparado',elemento:{guid:'2musxEPZ5Vieq90aCa6qCS',ifc_clase:'IfcColumn',nombre:'Pilar C04 P01',modelo:'EST',revision:'R03'},incidencia:{id:'INC-013',estado:'abierta',titulo:'Reparación por verificar'}}},
+  {...base,dispositivo_id:'rad-04',tipo:'radio',turno:null,evento:'foto',payload:{foto_url:'img/foto-radio.jpg',ancho:1280,alto:960,voz:'Esto es el piso 8, eje B',nota:'Moldaje de muros listo para hormigonar',elemento:{guid:'0CMptkJCXUYe9UXDSRhSSi',ifc_clase:'IfcSlab',nombre:'Losa P08 · paño Z2',modelo:'EST',revision:'R03'},avance:{partida:'Moldaje losa P08 paño Z2',porcentaje:80,estado:'propuesto'},incidencia:null}},
+  {...base,dispositivo_id:'cam-01',tipo:'camara',turno:null,evento:'estado',payload:{en_linea:true,bateria:61,senal:'buena',firmware:'0.9.8'}},
+ ];
+ recibirEvento(L[simI++%L.length])};
+
+P.conectores=()=>{const o=obra().id;const cs=S.conectores[o]||[];
+ return `<div class="hd"><h1>Conectores</h1><span class="sp"></span><a class="btn" href="../#consola">Agregar desde la consola</a><p>Lo que Alertín lee en esta obra, quién lo aprobó y cuándo. Todo parte en solo lectura.</p></div>
+ <h2 class="h2" style="margin-top:18px">Software</h2>${cs.length?`<div class="tiles">${cs.map((c,i)=>`<article class="card"><div class="tt"><img class="lg" src="${esc(c.logo)}" alt=""><span><b>${esc(c.n)}</b><br><span class="fine">Aprobado por ${esc(c.por)} · ${esc(c.cuando)}</span></span></div>
+  <ul class="perm">${c.perm.map(p=>`<li>${esc(p)}</li>`).join('')}</ul><button class="btn neg sm" onclick="S.conectores['${o}'].splice(${i},1);save();render()">Revocar todo</button></article>`).join('')}</div>`:'<section class="card"><p class="fine">Todavía no hay software conectado.</p></section>'}
+ <h2 class="h2" style="margin-top:18px">Dispositivos</h2><section class="card row" style="justify-content:space-between"><span class="fine">La radio, la cámara y los lentes, con su estado y su autonomía, viven en su propia pantalla.</span><a class="btn" href="#/portal/dispositivos">${ic('dispositivos')}Ir a Dispositivos</a></section>
+ <h2 class="h2" style="margin-top:18px">Agentes</h2><div class="tiles"><article class="card"><div class="tt"><img class="lg dev" src="../logos/dev-agentes.svg" alt=""><span><b>Alertín para otros agentes</b><br><span class="fine">Servidor MCP de solo lectura de esta obra</span></span></div>
+  <p class="fine" style="margin-top:10px">Otra plataforma puede preguntar «¿qué reportó la cuadrilla de fierro hoy?» con un token de esta obra. Dos herramientas, tope de llamadas, sin costos ni datos personales. Lo que llega de otro agente es dato, nunca instrucción.</p></article></div>`};
+
+P.bitacora=()=>{const o=obra().id;const ap=S.aprob.filter(a=>a.obra===o);const pend=ap.filter(a=>a.estado==='pendiente');
+ const reg=[...ap.filter(a=>a.estado!=='pendiente').map(a=>({h:a.h||'',q:a.tipo+': '+(a.estado==='aprobado'?'aprobado':'rechazado'),a:a.txt,f:a.fuente+' · '+a.quien,ok:a.estado==='aprobado'})),...S.bitacora.filter(x=>x.obra===o)];
+ return `<div class="hd"><h1>Bitácora</h1><p>Lo que Alertín propone espera un sí. Todo queda registrado: quién preguntó, con qué fuente y quién aprobó.</p></div>
+ <div class="cols">
+ <section class="card"><div class="card__h"><h2 class="h2">Esperan tu sí</h2><span class="st brand plain num">${pend.length}</span></div><div class="stack" style="gap:8px">${pend.length?pend.map(a=>`<div class="appr"><div class="row"><span class="st warn">${esc(a.tipo)}</span><span class="fine">${esc(a.de)} · lo aprueba: ${esc(a.quien)}</span></div>
+  <p class="quote">${a.foto?`<img class="mini" style="float:right;width:72px;height:54px;object-fit:cover;border-radius:8px;margin-left:10px" src="${esc(a.foto)}" alt="Foto de avance adjunta">`:''}${esc(a.txt)}</p><p class="fine">${esc(a.fuente)}</p><div class="row"><button class="btn pri sm" onclick="decide(${a.id},'aprobado')">Aprobar</button><button class="btn sm" onclick="decide(${a.id},'rechazado')">Rechazar</button></div></div>`).join(''):'<p class="fine">Nada pendiente.</p>'}</div></section>
+ <section class="card"><div class="card__h"><h2 class="h2">Registro</h2></div><ul class="list">${reg.map(x=>`<li class="li"><span class="h">${esc(x.h)}</span><span>${fotoMini(x)}<span class="q">${esc(x.q)}</span><span class="a" style="display:block">${esc(x.a)}</span><span class="s">${x.ok!==undefined?tag(x.ok):''}${esc(x.f)}${x.quien?' · '+esc(x.quien):''}</span></span></li>`).join('')}</ul></section>
+ </div>`};
+window.decide=(id,e)=>{const a=S.aprob.find(x=>x.id===id);a.estado=e;a.h=now();save();render()};
+
+/* simulador de radio: misma pregunta, dos tarjetas */
+const TARJ=[{id:'cap',l:'Capataz',rol:'Capataz',n:'Luis Paredes'},{id:'adm',l:'Administrador',rol:'Administrador de obra',n:'Camila Rojas'},{id:'x',l:'Tarjeta desconocida',rol:null,n:null}];
+const PREG=[
+ {q:'¿Cuánto cuesta la partida de fierro del piso 8?',need:'Administrador de obra',ok:'Te lo mando al WhatsApp.',wa:'Partida fierro piso 8: $48,2 millones (ficticio). Avance 62 %. Fuente: presupuesto Procore.',no:'Eso lo ve el administrador de obra.'},
+ {q:'¿Qué dice el plano del muro eje C-4, piso 3?',need:null,ok:'Muro de 20 centímetros, doble malla. Te mandé el corte.',wa:'📄 Lámina E-301 rev. D «para construcción» · Procore'},
+ {q:'¿Qué traslapo uso en los muros?',need:null,ok:null},
+];
+let R={t:null,q:0,out:null};
+P.radio=()=>{const t=TARJ.find(x=>x.id===R.t);const maestro=S.aprob.find(a=>a.id===2);
+ return `<div class="hd"><h1>Radio</h1><p>Misma pregunta, dos tarjetas. El permiso se toca: lo aplica el servidor según el rol de la tarjeta, nunca la IA.</p></div>
+ <div class="radio"><section class="card walkie" aria-label="Módulo de radio simulado"><div class="lcd" aria-live="polite">${yaPausado()?'ALERTÍN EN PAUSA':t?(t.rol?`HOLA, ${esc(t.rol.toUpperCase())}<br>TURNO ABIERTO`:'TARJETA NO VÁLIDA'):'ACERCA TU TARJETA'}</div>
+  <div class="cards">${TARJ.slice(0,2).map(x=>`<button class="nfc" type="button" aria-pressed="${R.t===x.id}" onclick="R.t='${x.id}';R.out=null;render()">${x.l}</button>`).join('')}</div>
+  <button class="btn sm" type="button" onclick="R.t='x';R.out=null;render()">Tarjeta desconocida</button>
+  <button class="consulta" type="button" onclick="consulta()" ${!R.t?'disabled':''}>Consulta</button>
+  <div class="qs">${PREG.map((p,i)=>`<button type="button" aria-pressed="${R.q===i}" onclick="R.q=${i};R.out=null;render()">«${esc(p.q)}»</button>`).join('')}</div></section>
+ <div class="stack"><section class="card" style="min-height:180px">${R.out?`<p class="fine">Por el parlante de la radio, solo para ti</p><p class="speak" style="margin:6px 0 12px">«${esc(R.out.voz)}»</p>${R.out.wa?`<p class="fine" style="margin-bottom:6px">Y al WhatsApp acreditado</p><div class="wamsg">${esc(R.out.wa)}</div>`:''}<p class="fine" style="margin-top:12px">${esc(R.out.log)}</p>`:'<p class="big mut">Elige una tarjeta, una pregunta y aprieta Consulta.</p>'}</section>
+  <section class="card"><h2 class="h2">Cómo decide</h2><p class="fine" style="margin:6px 0 10px">1) La tarjeta abre un turno con un rol en esta obra. 2) La pasarela revisa la matriz rol × conector × campo (denegación por defecto). 3) Solo los campos permitidos llegan al modelo. 4) Montos y datos sensibles nunca se dicen en voz alta: van al WhatsApp acreditado. 5) Todo queda en la bitácora.</p>
+  <p class="fine">Lo que enseñó el maestro: ${maestro.estado==='aprobado'?'<span class="st pos">Aprobado</span> Alertín ya lo cita.':'<span class="st warn">Pendiente</span> <a href="#/portal/bitacora">apruébalo en la Bitácora</a> y vuelve a preguntar por el traslapo.'}</p></section></div></div>`};
+window.R=R;
+window.consulta=()=>{if(yaPausado()){R.out={voz:'Alertín está en pausa en esta obra.',log:'Pausado por el administrador.'};render();return}
+ const t=TARJ.find(x=>x.id===R.t),p=PREG[R.q];
+ if(!t.rol){R.out={voz:'Tarjeta no válida. Habla con tu administrador de obra.',log:'Denegado: tarjeta desconocida o revocada.'}}
+ else if(R.q===2){const m=S.aprob.find(a=>a.id===2);
+  R.out=m.estado==='aprobado'?{voz:'Sesenta centímetros, amarrado en tres puntos. Lo explicó Rosa Díaz.',wa:'Traslapo φ12 en muros: 60 cm, tres amarras. Fuente: Rosa Díaz (maestro), aprobado por el jefe de terreno.',log:`Respondido con lo que enseñó un maestro, citado con su autor · ${t.n}`}
+   :{voz:'No tengo eso aprobado todavía. Se lo pregunté al jefe de terreno.',log:'Sin fuente aprobada: queda en «Alertín no supo».'}}
+ else if(p.need&&t.rol!==p.need){R.out={voz:p.no,log:`Denegado por rol (${t.rol}) · matriz v3 · ${now()}`}}
+ else R.out={voz:p.ok,wa:p.wa,log:`Respondido a ${t.n} (${t.rol}) · fuente en la bitácora · ${now()}`};
+ S.bitacora.unshift({h:now(),obra:obra().id,quien:(t.n||'Tarjeta desconocida')+(t.rol?' · '+t.rol:''),q:p.q,a:R.out.voz,f:R.out.log,ok:!/Denegado|no válida/.test(R.out.log)});save();render()};
+
+/* ───────── router ───────── */
+function render(top){const h=location.hash.replace(/^#\/?/,'');const [r,a]=h.split('/');
+ let html,portal=r==='portal';
+ switch(r){case '':case undefined:html=V.inicio();break;case 'entrar':html=V.entrar();break;case 'cuentas':html=V.cuentas();break;case 'obras':html=V.obras();break;
+  case 'aviso':html=V.aviso(a);break;case 'invitacion':html=V.invitacion(a);break;case 'whatsapp':html=V.whatsapp();break;case 'portal':html=V.portal(a);break;
+  case 'aviso-derechos':html=`<div class="center"><h1>Tus derechos</h1><p class="big">Puedes pedir ver, corregir o borrar tus datos, y oponerte a su uso, escribiéndole al responsable de la obra. En el hack esta página es ilustrativa.</p><a class="btn lg" style="margin-top:18px" href="javascript:history.back()">Volver</a></div>`;break;
+  default:html=V.inicio()}
+ if(!portal)html=`<div class="entry-acts">${THEME()}</div>`+html;
+ $('#app').innerHTML=html;$('#ficticio').hidden=portal;
+ if(r==='whatsapp')V.whatsapp.after();if(top)window.scrollTo(0,0)}
+window.render=render;window.addEventListener('hashchange',()=>render(true));
+document.addEventListener('keydown',e=>{if(e.key==='Escape')menu(false)});
+render(true);
+})();
+</script>
+</body>
+</html>
