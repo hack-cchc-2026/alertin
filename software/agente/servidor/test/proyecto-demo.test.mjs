@@ -24,7 +24,7 @@ const textos = (r) => r.acciones.map((a) => a.texto || '').join('\n');
 const palabras = (s) => s.trim().split(/\s+/).length;
 let llamadas = [];
 const respuestas = {
-  laminas: { ok: true, consulta: 'laminas', decision: 'respondida', voz: 'La S01 está en la revisión R03, del 12 de diciembre. Hay una anotación de terreno por validar, la última R03-A1.', detalle: 'Lámina S01 rev. R03 (plataforma).', datos: {} },
+  laminas: { ok: true, consulta: 'laminas', decision: 'respondida', voz: 'La S01 está en la revisión R03, del 12 de diciembre. R04 en revisión. R03-A1 por validar.', detalle: 'Lámina S01 rev. R03 (plataforma).', datos: {} },
   incidencias: { ok: true, consulta: 'incidencias', decision: 'respondida', voz: 'Subterráneo 1: 4 incidencias abiertas, una alta: humedad en el muro perimetral poniente. 1 cerrada.', detalle: 'INC-019… (plataforma)', datos: {} },
 };
 function fetchPlataforma() {
@@ -36,12 +36,14 @@ function fetchPlataforma() {
 }
 beforeEach(() => { llamadas = []; bim._usarFetch(fetchPlataforma()); asis._usarFetch(null); });
 
-test('¿qué revisión es la S01? → la plataforma responde, la voz cabe en 15 palabras o va al WhatsApp', async () => {
+test('¿qué revisión es la S01? → la plataforma responde y la voz (con revisión en curso y anotación) se dice entera', async () => {
   const r = await responder(ctx(JT), '¿Qué revisión es la S01?', { canal: 'whatsapp' });
   assert.equal(r.decision, 'respondida');
   assert.equal(r.modo_conector, 'plataforma');
   assert.ok(llamadas.some((u) => u.pathname.endsWith('/laminas/') && u.searchParams.get('codigo') === 'S01' && u.searchParams.get('obra') === 'cchc'));
   assert.ok(palabras(r.voz) <= 15);
+  // La voz de la plataforma cabe: no se reemplaza por «te lo mando al WhatsApp».
+  assert.equal(r.voz, 'La S01 está en la revisión R03, del 12 de diciembre. R04 en revisión. R03-A1 por validar.');
   assert.match(textos(r), /S01 rev\. R03/);
 });
 
