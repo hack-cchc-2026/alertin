@@ -39,6 +39,7 @@ FICHA = {
     ],
     'avance_fisico': {'real_pct': 36, 'programado_pct': 38, 'corte': '2026-12-19'},
     'dotacion_contratada': 142,
+    'fecha_demo': '2026-12-20',  # día del pitch: si una fecha no tiene datos, se responde con esta jornada y se dice
     'semana': [
         {'dia': '2026-12-14', 'hito': 'Hormigonado de muros de núcleo P08'},
         {'dia': '2026-12-15', 'hito': 'Protocolo de moldaje de losa P08'},
@@ -212,7 +213,7 @@ AUSENTES = {
 }
 # Domingo 20: jornada extraordinaria de hormigonado (solo quien se necesita).
 DOMINGO = {'Administración y profesionales': 7, 'Inspección técnica': 1, 'Capataces': 3, 'Enfierradores': 6,
-           'Cuadrilla de hormigón': 12, 'Moldaje': 4, 'Grúa (operador y rigger)': 1, 'Jornales': 8}
+           'Cuadrilla de hormigón': 10, 'Moldaje': 4, 'Grúa (operador y rigger)': 1, 'Jornales': 10}
 
 def dia(fecha, jornada, presentes, antes_8=None):
     por_cargo = [{'cargo': c, 'empresa': e, 'contratada': n, 'presentes': presentes.get(c, 0)} for c, e, n in CONTRATADA]
@@ -248,7 +249,10 @@ for f in ['2026-12-14', '2026-12-15', '2026-12-16', '2026-12-17', '2026-12-18']:
 ASISTENCIA.append({'fecha': '2026-12-19', 'marcas': [{'nodo': n, 'presente': False, 'hora_entrada': None, 'nota': 'Sábado sin faena'} for n in ORG]})
 ASISTENCIA.append({'fecha': '2026-12-20', 'marcas': [{'nodo': n, 'presente': HOY[n] is not None, 'hora_entrada': HOY[n], **({'nota': NOTAS_HOY[n]} if n in NOTAS_HOY else {})} for n in ORG]})
 
-# Coherencia: con nombre presentes ≤ conteo del día.
+# Coherencia: nadie más presente que contratado; con nombre presentes ≤ conteo del día.
+for d in DOTACION:
+    for c in d['por_cargo']:
+        assert c['presentes'] <= c['contratada'], (d['fecha'], c['cargo'])
 for d, a in zip(DOTACION, ASISTENCIA):
     assert d['fecha'] == a['fecha']
     assert sum(m['presente'] for m in a['marcas']) <= d['total'], d['fecha']

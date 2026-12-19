@@ -40,6 +40,7 @@
    "corte": "2026-12-19"
   },
   "dotacion_contratada": 142,
+  "fecha_demo": "2026-12-20",
   "semana": [
    {
     "dia": "2026-12-14",
@@ -1450,7 +1451,7 @@
      "cargo": "Cuadrilla de hormigón",
      "empresa": "constructora",
      "contratada": 10,
-     "presentes": 12
+     "presentes": 10
     },
     {
      "cargo": "Moldaje",
@@ -1474,7 +1475,7 @@
      "cargo": "Jornales",
      "empresa": "constructora",
      "contratada": 22,
-     "presentes": 8
+     "presentes": 10
     },
     {
      "cargo": "Tabiquería y cielos S-1",
