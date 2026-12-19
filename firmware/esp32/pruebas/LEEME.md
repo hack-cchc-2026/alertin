@@ -7,6 +7,7 @@ Programas sueltos para probar las piezas, sin el protocolo ni el servidor. El ca
 |---|---|---|
 | `grabar_reproducir` | `prueba_grabar_reproducir.cpp` | Grabar 4 s con el micrófono y reproducirlos por el parlante. Comandos por el monitor serie |
 | `prueba_audio` | `prueba_audio.cpp` | Mide ruido del micrófono, un tono y el nivel al hablar. Salida en JSON |
+| `prueba_enlace` | `prueba_enlace.cpp` | Mide si el USB a 921.600 baudios pierde o daña tramas del protocolo v1. Solo la placa por USB |
 | `esp32dev` | `../src/main.cpp` | Firmware principal: LED, botón y UID de la tarjeta |
 
 ## Correr la prueba de grabar y reproducir
@@ -35,6 +36,20 @@ segundo el ruido del micrófono (`reposo: … dBFS`): en una sala callada deber�
 
 **Si el parlante suena a ruido, chirrido o «descompuesto», desconéctalo al tiro** y sigue
 [`DIAGNOSTICO-PARLANTE.md`](DIAGNOSTICO-PARLANTE.md).
+
+## Probar el enlace USB (protocolo v1)
+
+Sin micrófono, parlante, botón ni LED: solo la placa por USB. El programa y el script se hablan con tramas binarias y cuentan
+lo que se pierde (el script necesita `sudo apt install python3-serial`).
+
+```bash
+cd firmware/esp32 && pio run -e prueba_enlace -t upload      # grabar la placa
+cd ../.. && python3 -I firmware/puente/probar_enlace.py        # 60 s a la velocidad real del audio (32 KB/s en cada sentido)
+python3 -I firmware/puente/probar_enlace.py --factor 3         # exigirle el triple
+```
+
+Cierra el monitor serie antes: el puerto solo lo puede abrir un programa. Termina con `ENLACE OK` y código 0, o lista qué falló.
+Sin placa se puede comprobar el script mismo con `python3 -I firmware/puente/test_enlace_simulado.py`.
 
 ### Requisitos
 
