@@ -1,0 +1,14 @@
+# Nunca a Vercel: llaves, personas, planos fuera del repo, registros y pesados que la función no usa.
+**/.env
+**/.env.*
+!**/.env.example
+**/personas.local.json
+**/planos-bim
+**/registro
+**/salida
+**/node_modules
+datos/ifc
+conocimiento/evals
+servidor/test
+whatsapp/*.py
+whatsapp/perfil

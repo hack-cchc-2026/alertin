@@ -6,8 +6,16 @@ import crypto from 'node:crypto';
 import { api } from '../../../whatsapp/twilio.mjs';
 import { cfg, esTelefonoFicticio } from '../config.mjs';
 import { log, guardarJsonl } from '../bitacora.mjs';
+import { almacen, tipoAlmacen } from '../almacen.mjs';
+import { vozLista, llamarConAlerta } from '../voz.mjs';
 
 export const dirAudio = () => path.join(cfg.dirSalida, 'audio');
+/** mp3 de una llamada por id: del disco de esta instancia o, en la nube, del almacén. */
+export async function leerAudio(id) {
+  const f = path.join(dirAudio(), `${id}.mp3`);
+  if (fs.existsSync(f)) return fs.readFileSync(f);
+  return tipoAlmacen() === 'nube' ? almacen.leerBinario(`audio/${id}.mp3`).catch(() => null) : null;
+}
 const xml = (s) => String(s).replace(/[<>&'"]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', "'": '&apos;', '"': '&quot;' }[c]));
 
 /** Genera mp3 con ElevenLabs. Devuelve { id, archivo } o null si no está configurado o falla (timeout 4 s). */
@@ -24,7 +32,9 @@ export async function generarVoz(texto) {
     const id = crypto.randomBytes(8).toString('hex');
     fs.mkdirSync(dirAudio(), { recursive: true });
     const archivo = path.join(dirAudio(), `${id}.mp3`);
-    fs.writeFileSync(archivo, Buffer.from(await r.arrayBuffer()));
+    const buf = Buffer.from(await r.arrayBuffer());
+    fs.writeFileSync(archivo, buf);
+    if (tipoAlmacen() === 'nube') await almacen.escribirBinario(`audio/${id}.mp3`, buf, { tipo: 'audio/mpeg', ttlDias: 1 }).catch(() => {});
     return { id, archivo };
   } catch (e) {
     log('aviso', `ElevenLabs no respondió (${e.message}): la llamada usa la voz de Twilio`, { servicio: 'voz' });
@@ -59,6 +69,18 @@ async function intentarConversacional({ destino, alerta, canal, hora }) {
 export async function llamadaHacer({ para, nombre, mensaje, alerta = null, canal = null, hora = null }) {
   const t0 = Date.now();
   const destino = cfg.llamadaDestino || para;
+  // 1.º la voz conversacional de la cuenta principal (la que usa hoy el número de la obra), 2.º la de software/telefono,
+  // 3.º la llamada con mensaje fijo. Cualquiera que falle cae a la siguiente: la alerta siempre sale.
+  if (vozLista() && destino && !esTelefonoFicticio(destino)) {
+    try {
+      const r = await llamarConAlerta({ destino, alerta: alerta || mensaje, canal, hora });
+      const registro = { herramienta: 'llamada.hacer', modo: 'real', voz: 'conversacional', para: destino, nombre, mensaje, alerta, canal, call_sid: r.call_sid };
+      log('ok', `Llamada conversacional a ${nombre} (${r.estado}) en ${Date.now() - t0} ms`, { servicio: 'llamada', modo: 'real' });
+      return { ok: true, ...registro, ms: Date.now() - t0 };
+    } catch (e) {
+      log('aviso', `Voz conversacional falló (${e.message}): sigo con la llamada de respaldo`, { servicio: 'llamada' });
+    }
+  }
   if (cfg.modo('llamada') === 'real' && destino && !esTelefonoFicticio(destino)) {
     const conv = await intentarConversacional({ destino, alerta: alerta || mensaje, canal, hora });
     if (conv) {

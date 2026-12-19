@@ -60,7 +60,7 @@ test('lámina: GET lamina/ con Bearer, obra y piso; la imagen firmada va TAL CUA
   assert.ok(!url.toString().includes(TOKEN), 'el token nunca va en la URL');
   assert.doesNotMatch(url.searchParams.get('quien'), /Rosa|\+56/, 'quien = cargo, sin nombre ni teléfono');
   assert.equal(r.acciones[0].media, IMG1);
-  assert.equal(ultimaLamina(ctx(MAESTRO)).codigo, 'S01');
+  assert.equal((await ultimaLamina(ctx(MAESTRO))).codigo, 'S01');
 });
 
 test('lámina: si la plataforma no responde, cae a la lámina local S01 rev. R03 (plan B)', async () => {
@@ -89,7 +89,7 @@ test('anotación: usa la última lámina enviada, POST anotacion/ con Idempotenc
   assert.equal(r.voz, 'Anotado en S01, eje C-4. Queda pendiente de validar.');
   const wa = r.acciones.find((a) => a.herramienta === 'whatsapp.enviar');
   assert.equal(wa.media, IMG2); assert.match(wa.texto, /R04/); assert.match(wa.texto, /pendiente de validar/);
-  assert.equal(ultimaLamina(c).revision, 'R04');
+  assert.equal((await ultimaLamina(c)).revision, 'R04');
 });
 
 test('anotación con un eje que no existe en la grilla → aclara y NO escribe', async () => {

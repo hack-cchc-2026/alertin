@@ -42,6 +42,25 @@ npm start          # → http://localhost:8790/demo
 | `whatsapp/` | Kit de Twilio (trabajo previo). El servidor reusa su `twilio.mjs` para firmar, enviar y llamar |
 | `conocimiento/` | Prompts v0 y evals (trabajo previo) |
 
+## En la nube (19-dic): un solo cerebro que responde siempre
+
+El mismo servidor corre en **Vercel** (proyecto `alertin-agente`, región São Paulo) y atiende WhatsApp y voz aunque el PC
+esté apagado. `api/index.mjs` usa el mismo router que `npm start`; el estado (memoria, lo aprendido, bitácora,
+idempotencia, alertas de voz, imágenes) va al **Vercel Blob privado** del proyecto (`servidor/src/almacen.mjs`). Cómo
+funciona todo, qué recuerda y cómo se protege: [`docs/arquitectura/AGENTE.md`](../../docs/arquitectura/AGENTE.md).
+
+| Comando | Qué hace |
+|---|---|
+| `cd software/agente && vercel deploy` | Preview (no toca producción) |
+| `npm run conocimiento` (en `servidor/`) | Regenera `conocimiento/indice.json` desde los documentos del repo |
+| `PLANOS_BIM_DIR=… BLOB_READ_WRITE_TOKEN=… npm run subir-planos-bim` | Sube las 31 plantas del modelo de la sede al almacén privado (nunca al repo) |
+
+Rutas nuevas: `POST /voz/entrante` y `POST /voz/saliente` (secreto `?k=`), `GET /plano/<id>.png` (enlace de 15 min),
+`GET /memoria` y `POST /memoria/borrar`, `POST /alerta`, `GET /conocimiento` (las cuatro últimas con `DEMO_TOKEN`).
+Variables nuevas: `OPENROUTER_API_KEY` (conversación libre), `TWILIO_PARENT_SID`, `TWILIO_VOZ_KEY_SID`,
+`TWILIO_VOZ_KEY_SECRET`, `VOZ_SECRETO` (voz), `RETENCION_DIAS` (30), `ALMACEN_SAL`, `PLANOS_BIM_DIR` (solo PC),
+`WHATSAPP_VISITANTES=conversar` (opcional).
+
 ## Las rutas del servidor
 
 | Ruta | Quién la usa | Acceso |

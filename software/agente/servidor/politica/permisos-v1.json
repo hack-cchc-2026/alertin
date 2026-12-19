@@ -111,6 +111,12 @@
       ],
       "propuesta": true,
       "_nota": "Propuesta del equipo (19-dic): borrador formal a un contacto del directorio de la obra. Queda en BORRADOR (regla 6); lo envía una persona."
+    },
+    "memoria_confirmar": {
+      "clase": "C2",
+      "herramientas": [],
+      "propuesta": false,
+      "_nota": "Confirmar u olvidar «lo aprendido» por Alertín (memoria de obra, 19-dic). Un hecho reportado queda como propuesta hasta que lo confirma uno de estos cargos (regla 7). No es una herramienta del modelo: es un comando de WhatsApp que pasa por la pasarela."
     }
   },
   "cargos": {
@@ -124,7 +130,8 @@
         "avance_fisico": "V",
         "anotacion_plano": "E",
         "documentos_obra": "V",
-        "correo_contacto": "E"
+        "correo_contacto": "E",
+        "memoria_confirmar": "E"
       }
     },
     "oficina_tecnica": {
@@ -137,7 +144,8 @@
         "avance_fisico": "E",
         "anotacion_plano": "E",
         "documentos_obra": "E",
-        "correo_contacto": "E"
+        "correo_contacto": "E",
+        "memoria_confirmar": "E"
       }
     },
     "jefe_terreno": {
@@ -149,7 +157,8 @@
         "avance_fisico": "E",
         "anotacion_plano": "E",
         "documentos_obra": "V",
-        "correo_contacto": "E"
+        "correo_contacto": "E",
+        "memoria_confirmar": "E"
       }
     },
     "prevencionista": {
@@ -158,7 +167,8 @@
         "planos_vigentes": "V",
         "avance_fisico": "V",
         "documentos_obra": "V",
-        "correo_contacto": "E"
+        "correo_contacto": "E",
+        "memoria_confirmar": "E"
       }
     },
     "bodeguero": {
@@ -206,7 +216,8 @@
     "avance_fisico": "el jefe de terreno",
     "anotacion_plano": "oficina técnica",
     "documentos_obra": "el jefe de terreno",
-    "correo_contacto": "el jefe de terreno"
+    "correo_contacto": "el jefe de terreno",
+    "memoria_confirmar": "el jefe de terreno"
   },
   "_alcance": "Las celdas P (parcial por frente) se aplican a nivel de obra en la demo: los datos ficticios aún no traen frente_id. Pendiente para después del hack."
 }
