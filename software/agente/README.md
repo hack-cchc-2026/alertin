@@ -73,6 +73,7 @@ Variables nuevas: `OPENROUTER_API_KEY` (conversación libre), `TWILIO_PARENT_SID
 | `POST /canal/transcripcion` | Oyente de canal | Ídem |
 | `POST /demo/caso/<1\|2\|3\|4\|fumando>` y `POST /demo/tarjeta` | Botones del panel | Ídem |
 | `GET /planos/<lámina>.png`, `GET /anotaciones/<id>.png`, `GET /audio/<id>.mp3`, `GET /salud` | Twilio descarga la imagen y el audio | **Públicas** (por el túnel) |
+| `GET /portal` y `/portal/…` | Portal: cada persona entra con Google y conecta su Gmail, Drive y WhatsApp ([docs/arquitectura/PORTAL.md](../../docs/arquitectura/PORTAL.md)) | **Públicas con su propia sesión** (Google + `PORTAL_PERMITIDOS`, CSRF en los POST) |
 | `POST /whatsapp/entrante`, `POST /whatsapp/estado` | Webhook de Twilio (mensaje que llega y su estado) | **Públicas solo con firma** `X-Twilio-Signature` válida (`TWILIO_AUTH_TOKEN` + `URL_PUBLICA`); sin eso, 403 |
 
 Lo que llega por el túnel (con `x-forwarded-for` u otra cabecera de proxy) solo ve las rutas públicas: nadie de
