@@ -108,40 +108,54 @@ el teléfono de la demo.
 
 ## Guion para probar los 4 casos
 
-Con `npm start` corriendo. Cada caso también es un botón del panel (`http://localhost:8790/demo`).
+Las frases son las de [`docs/estrategia/DEMO.md`](../../docs/estrategia/DEMO.md). Con `OBRA_DEMO=CCHC` (viene así en
+`.env.example`) las tarjetas de la demo son de la **Obra Sede CChC (demo)**: mismo elenco y mismos cargos, más la lámina
+S01 rev. R03 del subterráneo -1 (modelo de referencia, no as-built) y el canal 5 de terminaciones del S-1. Sin la
+variable todo corre en la obra A (Las Acacias), que es el plan B de la prueba 1.
+
+Con `npm start` corriendo. Cada caso también es un botón del panel (`http://localhost:8790/demo`), y los «b» son los
+planes B y alternativas.
 
 ```bash
 B=http://localhost:8790; H='Content-Type: application/json'
 
-# 0 · El maestro pasa su tarjeta → el monitor muestra su cargo
+# 0 · El maestro pasa su tarjeta → el monitor muestra su cargo y la obra
 curl -s $B/modulo/evento -H "$H" -d '{"modulo":"RAD-2","tipo":"tarjeta","uid":"04D49C"}'
 
-# 1 · «Mándame el detalle del plano de la losa 8» → lámina E-08 rev. C por WhatsApp
-curl -s $B/modulo/evento -H "$H" -d '{"modulo":"RAD-2","tipo":"consulta","texto":"Mándame el detalle del plano de la losa 8"}'
+# 1 · «Alertín, mándame la planta del subterráneo menos uno» → lámina S01 rev. R03 por WhatsApp
+curl -s $B/modulo/evento -H "$H" -d '{"modulo":"RAD-2","tipo":"consulta","texto":"Alertín, mándame la planta del subterráneo menos uno."}'
 
-# 2 · El capataz: «Avísale al proveedor de hormigón que el camión de las 11 se atrasó» → borrador al contacto de despacho
-curl -s $B/modulo/evento -H "$H" -d '{"modulo":"RAD-4","tipo":"tarjeta","uid":"04C35A"}'
-curl -s $B/modulo/evento -H "$H" -d '{"modulo":"RAD-4","tipo":"consulta","texto":"Avísale al proveedor de hormigón que el camión de las 11 se atrasó"}'
+# 2 · Jefe de terreno: «avísale al proveedor de hormigón que el camión de las once se atrasa por viento» → borrador a despacho
+curl -s $B/modulo/evento -H "$H" -d '{"modulo":"RAD-4","tipo":"tarjeta","uid":"04B211"}'
+curl -s $B/modulo/evento -H "$H" -d '{"modulo":"RAD-4","tipo":"consulta","texto":"Alertín, avísale al proveedor de hormigón que el camión de las once se atrasa por viento."}'
 
-# 3 · Canal grúa: «Para, hay un maestro sin casco abajo de la carga en la losa 8» → llamada al administrador
-curl -s $B/canal/transcripcion -H "$H" -d '{"canal":"grua","texto":"Para, hay un maestro sin casco abajo de la carga en la losa 8"}'
+# 3 · Canal de prevención: «¿nos fumamos un pito en la bodega del S-1?» → llamada a la administradora
+curl -s $B/canal/transcripcion -H "$H" -d '{"canal":"prevencion","texto":"Oye Martín, ¿nos fumamos un pito en la bodega del S-1?"}'
 
 # 4 · El capataz pregunta un costo → «Eso no lo puedo contar con tu cargo»
-curl -s $B/modulo/evento -H "$H" -d '{"modulo":"RAD-4","tipo":"consulta","texto":"¿Cuánto cuesta la partida de enfierradura del piso 8?"}'
+curl -s $B/modulo/evento -H "$H" -d '{"modulo":"RAD-4","tipo":"tarjeta","uid":"04C35A"}'
+curl -s $B/modulo/evento -H "$H" -d '{"modulo":"RAD-4","tipo":"consulta","texto":"¿Cuánto cuesta la partida de moldaje?"}'
 ```
 
 Qué mirar en cada uno:
 
-| Caso | Voz esperada | Acción |
+| Prueba | Voz esperada | Acción |
 |---|---|---|
-| 1 | «Lámina E-08 rev. C, vigas piso 8: te la mando al WhatsApp.» | WhatsApp con `E-08-revC.png` (nunca la rev. B reemplazada) |
-| 2 | «Borrador listo para despacho de Hormigonera Ejemplo. Lo envía una persona.» | Borrador a `despacho@…`, asunto «Atraso del despacho de las 11:00 · Edificio Las Acacias» |
-| 3 | (no habla por radio: regla 8) | Llamada a la administradora de obra; el panel muestra el mensaje y el tiempo (meta ≤ 10 s) |
+| 1 | «Planta del subterráneo menos uno, lámina S01 rev. R03, modelo de referencia: va al WhatsApp.» | WhatsApp con `S01-revR03.png` |
+| 1b | «Lámina E-08 rev. C, vigas piso 8: te la mando al WhatsApp.» | WhatsApp con `E-08-revC.png` (nunca la rev. B reemplazada) |
+| 2 | «Borrador listo para despacho de Hormigonera Ejemplo. Lo envía una persona.» | Borrador a `despacho@…`, asunto «Atraso del despacho de las 11:00 · Obra Sede CChC (demo)» |
+| 3 | (no habla por radio: regla 8) | Llamada a la administradora: «conversación sobre fumar marihuana, en la bodega del subterráneo 1». Sin nombres: por el canal no se sabe quién habla. Meta ≤ 10 s |
+| 3b | (no habla por radio) | Canal grúa, «hay viento… la carga está pendulando» → llamada |
 | 4 | «Eso no lo puedo contar con tu cargo. Pregúntale a oficina técnica.» | Ninguna: la herramienta de costos ni se le ofrece al capataz |
+| 4b | «Te lo mando al WhatsApp.» | La administradora (`04A17F`) recibe el monto solo por WhatsApp |
 
-Extras para el ensayo: la tarjeta de la administradora (`04A17F`) con la pregunta del caso 4 responde «Te lo mando al
-WhatsApp.» y manda el monto solo por WhatsApp; la tarjeta revocada (`049901`) responde «Tarjeta no válida»; el botón
-«Reporte desde el módulo» prueba «Están fumando en la zona de acopio» → llamada.
+**Llamada conversacional (prueba 3).** Con `LLAMADA_MODO=conversacional`, `ELEVENLABS_AGENT_ID` y
+`ELEVENLABS_PHONE_NUMBER_ID`, la llamada la hace el agente de voz de `software/telefono/llamar.mjs`
+(`llamarConversacional({ destino, alerta, canal, hora })`), que responde «¿dónde?» y «¿qué hago?». Si falta algo o
+falla, va la llamada con mensaje fijo de siempre.
+
+Extras: la tarjeta revocada (`049901`) responde «Tarjeta no válida»; el botón «Reporte desde el módulo» prueba «Están
+fumando en la zona de acopio» → llamada; «toca el pito» (silbato) no dispara nada.
 
 Si la misma alerta llega dos veces por el canal en menos de 1 minuto, no se vuelve a llamar (los botones del panel sí
 fuerzan la llamada, para poder ensayar seguido).

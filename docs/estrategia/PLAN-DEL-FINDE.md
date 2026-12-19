@@ -31,9 +31,6 @@ Acordado en la reunión del equipo del viernes 18-dic en la noche.
 Escalar, seguridad para miles de usuarios y arquitectura final: se cuentan en el pitch como visión, no se construyen
 este fin de semana.
 
-## Pitch (5 minutos con demo)
+## Pitch
 
-- Problema: lo que se dice por radio en una obra se pierde, y ahí se juega plata y seguridad (grúa, hormigonado, prevención).
-- Demo: los cuatro casos.
-- Seguridad en 30 segundos: cada tarjeta es un cargo y cada cargo ve solo lo suyo; se demuestra con el caso 4.
-- Cierre: piloto de 30 días en una obra.
+Guion completo en [`PITCH.md`](PITCH.md); pruebas y ensayos en [`DEMO.md`](DEMO.md).

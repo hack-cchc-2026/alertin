@@ -4,6 +4,7 @@
   "canales": [
     {"id": "grua", "obra_id": "A", "nombre": "Canal grúa (operador ↔ rigger)", "declarado": true},
     {"id": "prevencion", "obra_id": "A", "nombre": "Canal prevención de riesgos", "declarado": true},
-    {"id": "hormigonado", "obra_id": "A", "nombre": "Canal hormigonado", "declarado": true}
+    {"id": "hormigonado", "obra_id": "A", "nombre": "Canal hormigonado", "declarado": true},
+    {"id": "terminaciones-s1", "obra_id": "CCHC", "nombre": "Canal 5 terminaciones S-1", "declarado": true}
   ]
 }

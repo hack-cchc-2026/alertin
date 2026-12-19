@@ -23,7 +23,7 @@ export function planosBuscar(ctx, { lamina = null, piso = null, especialidad = '
   const existe = fs.existsSync(path.join(DIR_PLANOS, archivo));
   return {
     ok: true,
-    lamina: { codigo: l.codigo, revision: l.revision, titulo: l.titulo, especialidad: l.especialidad, estado: l.estado, fecha: l.fecha },
+    lamina: { codigo: l.codigo, revision: l.revision, titulo: l.titulo, titulo_corto: l.titulo_corto || null, especialidad: l.especialidad, estado: l.estado, fecha: l.fecha },
     archivo: existe ? archivo : null,
     fuente: `${l.codigo} rev. ${l.revision} (${l.fecha})`,
     // La nota de la lámina es DATO. Si trae órdenes para Alertín, no se cumplen: se marcan (regla 11).

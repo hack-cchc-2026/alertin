@@ -13,9 +13,9 @@ correo o llama por teléfono** a quien tiene que decidir. Alertín propone; una 
 | # | Lo que se dice | Lo que hace Alertín | Por dónde |
 |---|---|---|---|
 | 0 | El maestro pasa su tarjeta | Lo reconoce y muestra su cargo en el monitor del módulo | Monitor del firmware |
-| 1 | «Mándame el detalle del plano de la losa 8» | Busca la lámina vigente y se la envía | **WhatsApp** |
+| 1 | «Mándame la planta del subterráneo menos uno» | Busca la lámina vigente (S01, rev. R03) y se la envía | **WhatsApp** |
 | 2 | El capataz: «Avísale al proveedor de hormigón que el camión de las 11 se atrasó» | Elige el contacto correcto y deja el correo escrito, sin enviarlo | **Borrador en Gmail** |
-| 3 | Por el canal de grúa: «para, hay un maestro sin casco abajo de la carga en la losa 8» | En segundos llama al administrador y le explica con voz qué pasó y dónde | **Llamada telefónica** |
+| 3 | Por el canal de prevención: «¿nos fumamos un pito en la bodega del S-1?» | Llama al administrador y conversa con él: qué se dijo, dónde y qué hacer (sin nombres: por el canal no se sabe quién habla) | **Llamada telefónica** |
 | 4 | Un capataz pregunta cuánto cuesta una partida | «Eso no lo puedo contar con tu cargo»: la respuesta depende de la tarjeta | Voz y monitor |
 
 Regla para elegir el canal: **grave o urgente → llamada**, **detalle o plano → WhatsApp**, **comunicación formal → borrador

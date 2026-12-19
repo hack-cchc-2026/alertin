@@ -1,6 +1,6 @@
 // Oyente de canal (regla 8): solo canales DECLARADOS en la obra, solo genera alertas, guarda solo la transcripción
 // del tramo que disparó la alerta (nunca audio; los tramos sin alerta no se guardan).
-import { datos } from './datos.mjs';
+import { datos, obraDemo } from './datos.mjs';
 import { clasificarGravedad } from './clasificar.mjs';
 import { alertarAdministrador } from './agente.mjs';
 import { log, guardarJsonl } from './bitacora.mjs';
@@ -12,7 +12,8 @@ export async function transcripcionCanal({ canal, texto, forzar = false } = {}) 
   const t0 = Date.now();
   const def = datos().canales.canales.find((c) => c.id === canal && c.declarado);
   if (!def) { log('aviso', `Canal «${canal}» no declarado en la obra: no se escucha`); return { ok: false, status: 403, error: 'canal no declarado' }; }
-  const obra = datos().personas.obras.find((o) => o.id === def.obra_id);
+  const obraId = def.obra_id === 'A' && obraDemo() ? obraDemo() : def.obra_id;
+  const obra = datos().personas.obras.find((o) => o.id === obraId);
   const tramo = String(texto || '').slice(0, 500).trim();
   const g = clasificarGravedad(tramo);
   if (!g.grave) { log('info', `${def.nombre}: tramo sin alerta (no se guarda)`); return { ok: true, grave: false, ms: Date.now() - t0 }; }
