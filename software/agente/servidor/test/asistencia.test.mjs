@@ -130,9 +130,15 @@ test('ambigua: pide aclarar con nombre y cargo de los candidatos, SIN horas', as
 });
 
 test('ambigua también en el respaldo local («Soto» → dos personas)', async () => {
-  const r = await responder(ctx(ADMIN), 'asistencia de Soto', { canal: 'whatsapp' });
-  assert.equal(r.decision, 'aclarar');
-  assert.doesNotMatch(textos(r), /\d{1,2}:\d{2}/);
+  // El respaldo de la obra demo ya no tiene dos «Soto» (20-dic, elenco del organigrama): se prueba con uno de juguete.
+  asis._usarRespaldo({ obra: 'CCHC', fuente: 'prueba', registros: [
+    { persona: 'Pedro Soto', cargo: 'capataz', presente: true, hora_entrada: '07:42' },
+    { persona: 'Ana Soto', cargo: 'maestra', presente: true, hora_entrada: '07:50' }] });
+  try {
+    const r = await responder(ctx(ADMIN), 'asistencia de Soto', { canal: 'whatsapp' });
+    assert.equal(r.decision, 'aclarar');
+    assert.doesNotMatch(textos(r), /\d{1,2}:\d{2}/);
+  } finally { asis._usarRespaldo(null); }
 });
 
 test('404: «No encontré a … en el control de acceso de hoy»', async () => {
@@ -239,7 +245,16 @@ test('S3-1: frases nuevas pasan por la pasarela: capataz denegado, administrador
     assert.equal(a.decision, 'whatsapp', f);
     assert.match(textos(a), /Pedro Soto .*07:42/, f);
   }
-  for (const f of ['dime quién vino hoy', '¿quién llegó tarde?', '¿cuántos vinieron hoy?']) {
+  // «¿cuántos vinieron hoy?» es un CONTEO por cargo (dotacion_conteo, proyecto demo 19-dic): mismos cargos, sin nombres.
+  {
+    const f = '¿cuántos vinieron hoy?';
+    const c = await responder(ctx(CAPATAZ), f, { canal: 'whatsapp' });
+    assert.equal(c.decision, 'denegada', f);
+    const a = await responder(ctx(ADMIN), f, { canal: 'whatsapp' });
+    assert.equal(a.tipo, 'dotacion_conteo', f);
+    assert.doesNotMatch(`${textos(a)} ${a.voz}`, NOMBRES_DEMO, f);
+  }
+  for (const f of ['dime quién vino hoy', '¿quién llegó tarde?']) {
     const c = await responder(ctx(CAPATAZ), f, { canal: 'whatsapp' });
     assert.equal(c.decision, 'denegada', f);
     const a = await responder(ctx(ADMIN), f, { canal: 'whatsapp' });

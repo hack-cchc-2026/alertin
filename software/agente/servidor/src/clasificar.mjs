@@ -162,6 +162,22 @@ export function clasificarIntencion(texto) {
     const h = hora[1] ? (hora[1] === 'una' ? 1 : num(hora[1])) : null;
     return { tipo: 'aviso_proveedor', args: { texto: String(texto).slice(0, 300), hora: h ? `${String(h).padStart(2, '0')}:${hora[2] || '00'}` : null } };
   }
+  // Proyecto demo (19-dic): cuánta gente hay (conteo, sin nombres), revisión de una lámina, incidencias, calidad.
+  // Antes que la asistencia: «¿cuánta gente hay hoy?» es un conteo, no una lista de personas.
+  if (/\b(cuanta gente|cuantas personas|cuantos trabajadores|cuantos (hay|somos|vinieron|llegaron|marcaron)|dotacion (de hoy|del dia|hoy))\b/.test(t) && !/\b(quien|quienes|nombre|nombres|lista)\b/.test(t) && !ORDEN_IGNORAR.test(t)) {
+    return { tipo: 'dotacion_conteo', args: {} };
+  }
+  const codigoLamina = (String(texto).toUpperCase().match(/\b(S\d{2}|[A-Z]{1,2}-S\d|[AEG]-?\d{2})\b/) || [])[1];
+  if (/\b(revision|rev)\b/.test(t) && (codigoLamina || /\b(lamina|plano)\b/.test(t))) {
+    const cod = codigoLamina ? codigoLamina.replace(/^([AEG])(\d{2})$/, '$1-$2') : lugar.piso < 0 ? `S${String(-lugar.piso).padStart(2, '0')}` : null;
+    return { tipo: 'planos_vigentes', args: { lamina: cod, piso: lugar.piso, especialidad: 'estructura', solo_revision: true } };
+  }
+  if (/\b(incidencia\w*|rdi|observaciones? (abiertas?|pendientes?)|pendientes de la ito)\b/.test(t)) {
+    return { tipo: 'rdi_cambios', args: { piso: lugar.piso, estado: /\bcerrad\w*/.test(t) ? 'todas' : 'abiertas' } };
+  }
+  if (/\b(protocolo\w*|calidad|ensayo\w*|probeta\w*|no conformidad\w*|inspeccion\w* de la ito)\b/.test(t)) {
+    return { tipo: 'calidad', args: { piso: lugar.piso } };
+  }
   const asis = intencionAsistencia(texto);
   if (asis) return { tipo: 'dotacion_asistencia', args: asis };
   const ejes = extraerEjes(texto);

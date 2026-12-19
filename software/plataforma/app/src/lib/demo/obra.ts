@@ -65,7 +65,7 @@ export const ORGANIGRAMA: NodoObra[] = [
     interacciones: [
       { hora: '14:00', tipo: 'whatsapp', texto: 'Recibió el resumen de 12:00 a 14:00' },
       { hora: '11:47', tipo: 'llamada', texto: 'Llamada de alerta: fumando en bodega S-1 (contestada)' },
-      { hora: '10:05', tipo: 'whatsapp', texto: 'Costo partida 3.2 losa S-1 (monto por WhatsApp)' },
+      { hora: '10:05', tipo: 'whatsapp', texto: 'Costo partida 3.2 losa piso 8 (monto por WhatsApp)' },
     ],
   },
   {
@@ -75,7 +75,7 @@ export const ORGANIGRAMA: NodoObra[] = [
     rol: 'Inspección técnica de la constructora',
     puede: ['Planos vigentes y anotaciones', 'Protocolos de calidad', 'Avisar a capataces de observaciones'],
     noPuede: ['Costos y presupuesto'],
-    interacciones: [{ hora: '09:55', tipo: 'radio', texto: 'Visto bueno a enfierradura losa S-1 eje C' }],
+    interacciones: [{ hora: '09:55', tipo: 'radio', texto: 'Visto bueno a enfierradura losa piso 8 eje C' }],
   },
   {
     id: 'JT', nombre: 'Martín', cargo: 'Jefe de terreno', foto: '/equipo/martin.webp', equipo: true, sigla: 'JT', area: 'terreno', depende: 'AO',
@@ -85,7 +85,7 @@ export const ORGANIGRAMA: NodoObra[] = [
     puede: ['Comunicaciones de todos los canales', 'Asistencia de la obra', 'Planos y anotaciones', 'Programa de hormigonado (Calendar)'],
     noPuede: ['Montos del presupuesto (los ve el administrador)'],
     interacciones: [
-      { hora: '12:20', tipo: 'plano', texto: 'Recibió lámina E-S1-04 rev R03' },
+      { hora: '12:20', tipo: 'plano', texto: 'Recibió lámina E-08 rev C' },
       { hora: '08:15', tipo: 'radio', texto: 'Confirmó camión de hormigón para las 10:30' },
     ],
   },
@@ -96,7 +96,7 @@ export const ORGANIGRAMA: NodoObra[] = [
     rol: 'Protocolos y no conformidades',
     puede: ['Planos vigentes y anotaciones', 'Protocolos de calidad (Drive)'],
     noPuede: ['Costos', 'Asistencia de personas'],
-    interacciones: [{ hora: '10:12', tipo: 'whatsapp', texto: 'Protocolo de hormigonado losa S-1 enviado' }],
+    interacciones: [{ hora: '10:12', tipo: 'whatsapp', texto: 'Protocolo de hormigonado losa piso 8 enviado' }],
   },
   {
     id: 'OT', nombre: 'Tomás Vera', cargo: 'Oficina técnica', sigla: 'OT', area: 'tecnica', depende: 'AO',
@@ -106,7 +106,7 @@ export const ORGANIGRAMA: NodoObra[] = [
     puede: ['Subir planos y anotaciones a la plataforma de planos', 'Borradores de correo a proveedores', 'Cubicaciones'],
     noPuede: ['Enviar correos sin revisión humana'],
     interacciones: [
-      { hora: '12:18', tipo: 'plano', texto: 'Publicó lámina E-S1-04 rev R03 (losa S-1)' },
+      { hora: '12:18', tipo: 'plano', texto: 'Publicó lámina E-08 rev C (losa piso 8)' },
       { hora: '08:50', tipo: 'correo', texto: 'Borrador al proveedor de fierro: entrega 13:00' },
     ],
   },
@@ -129,7 +129,7 @@ export const ORGANIGRAMA: NodoObra[] = [
     rol: 'Coordina partidas y cuadrillas',
     puede: ['Planos vigentes', 'Programa del día', 'Avisos a capataces'],
     noPuede: ['Costos', 'Asistencia de otras áreas'],
-    interacciones: [{ hora: '10:28', tipo: 'radio', texto: '«Bomba en posición, partimos hormigonado S-1»' }],
+    interacciones: [{ hora: '10:28', tipo: 'radio', texto: '«Bomba en posición, partimos hormigonado losa piso 8»' }],
   },
   {
     id: 'BOD', nombre: 'Jorge Muñoz', cargo: 'Bodeguero', sigla: 'BOD', area: 'bodega', depende: 'JT',
@@ -148,8 +148,8 @@ export const ORGANIGRAMA: NodoObra[] = [
     puede: ['Detalle de planos de su partida', 'Recibir plano nuevo por WhatsApp'],
     noPuede: ['Costos', 'Asistencia de otras personas', 'Comunicaciones de otros canales'],
     interacciones: [
-      { hora: '12:21', tipo: 'plano', texto: 'Recibió lámina E-S1-04 rev R03 por WhatsApp' },
-      { hora: '09:12', tipo: 'radio', texto: '«¿Qué diámetro va en la viga V-S1-08?»' },
+      { hora: '12:21', tipo: 'plano', texto: 'Recibió lámina E-08 rev C por WhatsApp' },
+      { hora: '09:12', tipo: 'radio', texto: '«¿Qué diámetro va en la viga V-B8?»' },
     ],
   },
   {
@@ -168,7 +168,7 @@ export const ORGANIGRAMA: NodoObra[] = [
     rol: 'Su partida · programa de hormigonado',
     puede: ['Programa de hormigonado', 'Detalle de planos de su partida'],
     noPuede: ['Costos', 'Asistencia de otras personas'],
-    interacciones: [{ hora: '10:31', tipo: 'radio', texto: '«Primer camión descargando, losa S-1 eje A»' }],
+    interacciones: [{ hora: '10:31', tipo: 'radio', texto: '«Primer camión descargando, losa piso 8 eje A»' }],
   },
   {
     id: 'GRU', nombre: 'Vicente', cargo: 'Operador de grúa', foto: '/equipo/vicente.webp', equipo: true, sigla: 'GRU', area: 'grua', depende: 'JO',
@@ -204,7 +204,7 @@ export const ORGANIGRAMA: NodoObra[] = [
     rol: 'Apoyo a oficina técnica',
     puede: ['Planos vigentes', 'Protocolos (Drive)'],
     noPuede: ['Costos', 'Asistencia de personas'],
-    interacciones: [{ hora: '12:30', tipo: 'plano', texto: 'Revisó anotaciones de la lámina E-S1-04 rev R03' }],
+    interacciones: [{ hora: '12:30', tipo: 'plano', texto: 'Revisó anotaciones de la lámina E-08 rev C' }],
   },
 ];
 
@@ -225,17 +225,17 @@ export const DISPOSITIVOS: Dispositivo[] = [
 export type Comunicacion = { id: string; hora: string; tipo: 'radio' | 'whatsapp' | 'llamada' | 'correo' | 'plano'; canal: string; de: string; para?: string; texto: string };
 
 export const COMUNICACIONES: Comunicacion[] = [
-  { id: 'k1', hora: '08:05', tipo: 'radio', canal: CANALES.terreno, de: 'JT', texto: 'Hormigonado losa S-1 confirmado para las 10:30, 42 m³.' },
+  { id: 'k1', hora: '08:05', tipo: 'radio', canal: CANALES.terreno, de: 'JT', texto: 'Hormigonado losa piso 8 confirmado para las 10:30, 42 m³.' },
   { id: 'k2', hora: '08:15', tipo: 'radio', canal: CANALES.mando, de: 'JT', texto: 'Camión de hormigón confirmado con el proveedor.' },
   { id: 'k3', hora: '08:50', tipo: 'correo', canal: 'Gmail · obra', de: 'OT', para: 'Proveedor de fierro', texto: 'Borrador: entrega de fierro Ø16 a las 13:00 (revisado y enviado por oficina técnica).' },
-  { id: 'k4', hora: '09:12', tipo: 'radio', canal: CANALES.terreno, de: 'CAP1', texto: '¿Qué diámetro va en la viga V-S1-08? → Alertín: Ø22, lámina E-S1-04 rev R02.' },
-  { id: 'k5', hora: '09:55', tipo: 'radio', canal: CANALES.terreno, de: 'ITOI', texto: 'Visto bueno a enfierradura losa S-1 eje C.' },
-  { id: 'k6', hora: '10:28', tipo: 'radio', canal: CANALES.terreno, de: 'JO', texto: 'Bomba en posición, partimos hormigonado S-1.' },
-  { id: 'k7', hora: '10:31', tipo: 'radio', canal: CANALES.terreno, de: 'CAP3', texto: 'Primer camión descargando, losa S-1 eje A.' },
+  { id: 'k4', hora: '09:12', tipo: 'radio', canal: CANALES.terreno, de: 'CAP1', texto: '¿Qué diámetro va en la viga V-B8? → Alertín: Ø22, lámina E-08 rev B.' },
+  { id: 'k5', hora: '09:55', tipo: 'radio', canal: CANALES.terreno, de: 'ITOI', texto: 'Visto bueno a enfierradura losa piso 8 eje C.' },
+  { id: 'k6', hora: '10:28', tipo: 'radio', canal: CANALES.terreno, de: 'JO', texto: 'Bomba en posición, partimos hormigonado losa piso 8.' },
+  { id: 'k7', hora: '10:31', tipo: 'radio', canal: CANALES.terreno, de: 'CAP3', texto: 'Primer camión descargando, losa piso 8 eje A.' },
   { id: 'k8', hora: '11:46', tipo: 'radio', canal: CANALES.prevencion, de: 'MAE', texto: 'Hay gente fumando en la bodega S-1, al lado de los solventes.' },
   { id: 'k9', hora: '11:47', tipo: 'llamada', canal: 'Llamada de Alertín', de: 'Alertín', para: 'AO', texto: 'Llamada de alerta: fumando en bodega S-1. Contestada, 38 s.' },
-  { id: 'k10', hora: '12:18', tipo: 'plano', canal: 'Plataforma de planos de la obra', de: 'OT', texto: 'Lámina E-S1-04 rev R03 publicada con 2 anotaciones (traslapo eje B).' },
-  { id: 'k11', hora: '12:21', tipo: 'whatsapp', canal: 'WhatsApp', de: 'Alertín', para: 'CAP1', texto: 'Plano nuevo de tu partida: E-S1-04 rev R03. Cambió el traslapo del eje B.' },
+  { id: 'k10', hora: '12:18', tipo: 'plano', canal: 'Plataforma de planos de la obra', de: 'OT', texto: 'Lámina E-08 rev C publicada con 2 anotaciones (traslapo eje B).' },
+  { id: 'k11', hora: '12:21', tipo: 'whatsapp', canal: 'WhatsApp', de: 'Alertín', para: 'CAP1', texto: 'Plano nuevo de tu partida: E-08 rev C. Cambió el traslapo del eje B.' },
   { id: 'k12', hora: '13:02', tipo: 'radio', canal: CANALES.terreno, de: 'JO', texto: 'Llegó el fierro Ø16, 4,2 t, descargando en acopio norte.' },
   { id: 'k13', hora: '13:05', tipo: 'radio', canal: CANALES.grua, de: 'Alertín', texto: 'Viento 42 km/h en la torre: sobre el umbral de 40. Detener izaje.' },
   { id: 'k14', hora: '13:06', tipo: 'radio', canal: CANALES.grua, de: 'RIG', texto: 'Carga en piso, detenemos izaje.' },
@@ -244,9 +244,9 @@ export const COMUNICACIONES: Comunicacion[] = [
 
 export const RESUMENES = [
   { hora: '08:00', rango: '06:00 a 08:00', puntos: ['Ingreso normal de cuadrillas: 38 personas por torniquete.', 'Bodeguero sin marca de entrada: recepción de materiales la cubre el jefe de obra.', 'Sin alertas de seguridad.'] },
-  { hora: '10:00', rango: '08:00 a 10:00', puntos: ['Hormigonado losa S-1 confirmado para 10:30 (42 m³).', 'ITO interno da visto bueno a enfierradura eje C.', 'Oficina técnica coordinó entrega de fierro para las 13:00.'] },
-  { hora: '12:00', rango: '10:00 a 12:00', puntos: ['Hormigonado S-1 en curso: eje A completo, eje B en proceso.', '⚠ 11:46 reportan fumando en bodega S-1: llamada a el administrador, prevención acudió y detuvo la situación.', 'Sin atrasos de camiones.'] },
-  { hora: '14:00', rango: '12:00 a 14:00', puntos: ['Nueva revisión R03 de lámina E-S1-04, enviada al capataz de enfierradura.', 'Recepción de 4,2 t de fierro Ø16.', '⚠ 13:05 viento 42 km/h: izaje detenido 35 min, se retomó a las 13:40.'] },
+  { hora: '10:00', rango: '08:00 a 10:00', puntos: ['Hormigonado losa piso 8 confirmado para 10:30 (42 m³).', 'ITO interno da visto bueno a enfierradura eje C.', 'Oficina técnica coordinó entrega de fierro para las 13:00.'] },
+  { hora: '12:00', rango: '10:00 a 12:00', puntos: ['Hormigonado losa piso 8 en curso: eje A completo, eje B en proceso.', '⚠ 11:46 reportan fumando en bodega S-1: llamada al administrador, prevención acudió y detuvo la situación.', 'Sin atrasos de camiones.'] },
+  { hora: '14:00', rango: '12:00 a 14:00', puntos: ['Nueva revisión C de lámina E-08, enviada al capataz de enfierradura.', 'Recepción de 4,2 t de fierro Ø16.', '⚠ 13:05 viento 42 km/h: izaje detenido 35 min, se retomó a las 13:40.'] },
 ];
 
 // ── Registro de acciones del agente ──
@@ -261,13 +261,13 @@ export const REGISTRO: Registro[] = [
   { id: 'r14', hora: '14:00', tipo: 'resumen', detalle: 'Resumen 12:00-14:00 por WhatsApp', destino: 'Administrador de obra', fuente: 'Radio y mensajes del tramo', estado: 'enviado' },
   { id: 'r13', hora: '13:22', tipo: 'asistencia', detalle: '«¿Llegó el capataz de moldaje?» → sí, 07:42', destino: 'Jefe de terreno', fuente: 'Control de acceso (datos de ejemplo)', estado: 'respondida' },
   { id: 'r12', hora: '13:05', tipo: 'alerta', detalle: 'Viento 42 km/h sobre umbral 40 km/h', destino: 'Canal de grúa + prevención', fuente: 'Anemómetro de la torre (ejemplo)', estado: 'avisada' },
-  { id: 'r11', hora: '12:21', tipo: 'plano', detalle: 'Lámina E-S1-04 rev R03 por WhatsApp', destino: 'Capataz de enfierradura', fuente: 'Plataforma de planos de la obra', estado: 'entregado' },
+  { id: 'r11', hora: '12:21', tipo: 'plano', detalle: 'Lámina E-08 rev C por WhatsApp', destino: 'Capataz de enfierradura', fuente: 'Plataforma de planos de la obra', estado: 'entregado' },
   { id: 'r10', hora: '12:00', tipo: 'resumen', detalle: 'Resumen 10:00-12:00 por WhatsApp', destino: 'Administrador de obra', fuente: 'Radio y mensajes del tramo', estado: 'enviado' },
   { id: 'r9', hora: '11:47', tipo: 'llamada', detalle: 'Llamada de alerta «fumando en bodega S-1»', destino: 'Administrador de obra', fuente: 'Oyente del canal 4', estado: 'contestada' },
   { id: 'r8', hora: '11:46', tipo: 'alerta', detalle: 'Palabra clave «fumando» en canal de prevención', destino: 'Prevención de riesgos', fuente: 'Oyente del canal 4', estado: 'avisada' },
-  { id: 'r7', hora: '10:05', tipo: 'mensaje', detalle: 'Costo partida 3.2 losa S-1 (monto solo por WhatsApp)', destino: 'Administrador de obra', fuente: 'Presupuesto rev 4 (ejemplo)', estado: 'enviado' },
+  { id: 'r7', hora: '10:05', tipo: 'mensaje', detalle: 'Costo partida 3.2 losa piso 8 (monto solo por WhatsApp)', destino: 'Administrador de obra', fuente: 'Presupuesto rev 4 (ejemplo)', estado: 'enviado' },
   { id: 'r6', hora: '10:00', tipo: 'resumen', detalle: 'Resumen 08:00-10:00 por WhatsApp', destino: 'Administrador de obra', fuente: 'Radio y mensajes del tramo', estado: 'enviado' },
-  { id: 'r5', hora: '09:12', tipo: 'mensaje', detalle: 'Viga V-S1-08: Ø22 (respuesta por radio)', destino: 'Capataz de enfierradura', fuente: 'Lámina E-S1-04 rev R02', estado: 'respondida' },
+  { id: 'r5', hora: '09:12', tipo: 'mensaje', detalle: 'Viga V-B8: Ø22 (respuesta por radio)', destino: 'Capataz de enfierradura', fuente: 'Lámina E-08 rev B', estado: 'respondida' },
   { id: 'r4', hora: '08:50', tipo: 'correo', detalle: 'Borrador al proveedor de fierro (lo envía una persona)', destino: 'Oficina técnica', fuente: 'Programa de obra (ejemplo)', estado: 'borrador listo' },
   { id: 'r3', hora: '08:00', tipo: 'resumen', detalle: 'Resumen 06:00-08:00 por WhatsApp', destino: 'Administrador de obra', fuente: 'Radio y mensajes del tramo', estado: 'enviado' },
 ];
@@ -277,7 +277,7 @@ export type Automatizacion = { id: string; nombre: string; cuando: string; hace:
 
 export const AUTOMATIZACIONES: Automatizacion[] = [
   { id: 'au1', nombre: 'Resumen cada 2 horas', cuando: 'A las 08, 10, 12, 14, 16 y 18 h', hace: 'Resume radio, WhatsApp, llamadas y planos del tramo', destino: 'Administrador de obra por WhatsApp', activa: true, ultima: '14:00', veces: 4, roles: ['AO', 'JT'] },
-  { id: 'au2', nombre: 'Alerta de seguridad por palabra clave', cuando: '«fumando», «caída», «accidente», «sin arnés» en el canal de prevención', hace: 'Avisa a prevención y llama a el administrador', destino: 'Prevención + llamada a el administrador', activa: true, ultima: '11:46', veces: 1, roles: ['AO', 'JT', 'PR'] },
+  { id: 'au2', nombre: 'Alerta de seguridad por palabra clave', cuando: '«fumando», «caída», «accidente», «sin arnés» en el canal de prevención', hace: 'Avisa a prevención y llama a el administrador', destino: 'Prevención + llamada al administrador', activa: true, ultima: '11:46', veces: 1, roles: ['AO', 'JT', 'PR'] },
   { id: 'au3', nombre: 'Viento sobre el umbral', cuando: 'Viento en la torre > 40 km/h', hace: 'Aviso por radio al canal de grúa y a prevención', destino: 'Operador de grúa, rigger y prevención', activa: true, ultima: '13:05', veces: 1, roles: ['AO', 'JT', 'PR', 'GRU'] },
   { id: 'au4', nombre: 'Plano nuevo a la partida', cuando: 'Revisión nueva de una lámina en la plataforma de planos', hace: 'Envía la lámina y qué cambió al capataz de la partida', destino: 'Capataz de la partida por WhatsApp', activa: true, ultima: '12:21', veces: 2, roles: ['AO', 'JT', 'CAP'] },
   { id: 'au5', nombre: 'Atraso de camión de hormigón', cuando: 'Camión 20 min atrasado según el programa', hace: 'Deja un borrador de correo al proveedor', destino: 'Oficina técnica (borrador, lo envía una persona)', activa: false, ultima: 'ayer 11:10', veces: 0, roles: ['AO', 'JT'] },

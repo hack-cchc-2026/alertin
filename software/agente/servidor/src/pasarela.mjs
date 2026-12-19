@@ -4,6 +4,10 @@ import { datos, obraDemo } from './datos.mjs';
 
 export const normalizarUid = (uid) => String(uid || '').toUpperCase().replace(/[^0-9A-F]/g, '');
 const TARJETA_NO_VALIDA = 'Tarjeta no válida. Habla con tu administrador de obra.';
+// Con OBRA_DEMO (demo del Hack: CCHC) Alertín atiende SOLO esa obra: una tarjeta o un WhatsApp de otra obra no entra,
+// para que nada se mezcle con la obra demo. Sin la variable, cada identidad entra a su obra (pruebas y plan B).
+const FUERA_DE_OBRA_DEMO = Object.freeze({ ok: false, motivo: 'fuera_de_obra_demo', texto: 'Alertín está activo solo en la obra demo. Habla con tu administrador de obra.' });
+const fueraDeObraDemo = (obra) => { const demo = obraDemo(); return Boolean(demo && obra.id !== demo); };
 
 /** Tarjeta UID → contexto inmutable (persona, cargo, obra). Lo fija el servidor, nunca el mensaje. */
 export function resolverTarjeta(uid, d = datos()) {
@@ -17,13 +21,14 @@ export function resolverTarjeta(uid, d = datos()) {
   const obra = d.personas.obras.find((o) => o.id === m.obra_id);
   if (!obra || obra.estado !== 'activa') return { ok: false, motivo: 'obra_no_activa', texto: 'Esta obra no está activa en Alertín.' };
   if (obra.pausada) return { ok: false, motivo: 'obra_pausada', texto: 'Alertín está en pausa en esta obra.' };
+  if (fueraDeObraDemo(obra)) return FUERA_DE_OBRA_DEMO;
   const p = d.personas.personas.find((x) => x.id === m.persona_id);
   const cargo = d.politica.cargos[m.rol];
   if (!p || !cargo) return { ok: false, motivo: 'cargo_sin_politica', texto: TARJETA_NO_VALIDA };
   return {
     ok: true,
     ctx: Object.freeze({
-      uid: u, persona_id: p.id, nombre: p.nombre, telefono: p.telefono, correo: p.correo,
+      uid: u, persona_id: p.id, nombre: m.nombre_en_obra || p.nombre, telefono: p.telefono, correo: p.correo,
       membresia_id: m.id, cargo: m.rol, cargo_nombre: cargo.nombre,
       obra_id: obra.id, obra_nombre: obra.nombre, version_politica: d.politica.version,
       pide_codigo_turno: Boolean(t.pide_codigo_turno),
@@ -63,12 +68,13 @@ export function resolverTelefono(from, d = datos(), { pid: pidPortal = null } = 
   const obra = d.personas.obras.find((o) => o.id === m.obra_id);
   if (!obra || obra.estado !== 'activa') return { ok: false, motivo: 'obra_no_activa', texto: 'Esta obra no está activa en Alertín.' };
   if (obra.pausada) return { ok: false, motivo: 'obra_pausada', texto: 'Alertín está en pausa en esta obra.' };
+  if (fueraDeObraDemo(obra)) return FUERA_DE_OBRA_DEMO;
   const cargo = d.politica.cargos[m.rol];
   if (!cargo) return { ok: false, motivo: 'cargo_sin_politica', texto: NO_REGISTRADO };
   return {
     ok: true,
     ctx: Object.freeze({
-      uid: null, persona_id: p.id, nombre: p.nombre, telefono: `+${dig}`, correo: p.correo,
+      uid: null, persona_id: p.id, nombre: m.nombre_en_obra || p.nombre, telefono: `+${dig}`, correo: p.correo,
       membresia_id: m.id, cargo: m.rol, cargo_nombre: cargo.nombre,
       obra_id: obra.id, obra_nombre: obra.nombre, version_politica: d.politica.version,
       pide_codigo_turno: false, entra_por: 'whatsapp',
@@ -119,5 +125,5 @@ export function administradorDeObra(obraId, d = datos()) {
   const m = d.personas.membresias.find((x) => x.obra_id === obraId && x.rol === 'administrador_obra' && x.estado === 'activa');
   if (!m) return null;
   const p = d.personas.personas.find((x) => x.id === m.persona_id);
-  return p ? { ...p, cargo: 'administrador_obra', cargo_nombre: 'Administrador de obra' } : null;
+  return p ? { ...p, nombre: m.nombre_en_obra || p.nombre, cargo: 'administrador_obra', cargo_nombre: 'Administrador de obra' } : null;
 }
