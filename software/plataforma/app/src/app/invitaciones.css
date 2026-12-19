@@ -1,0 +1,150 @@
+/* Onboarding: invitar (enlace + QR), carga masiva y flujo de cada persona. Prefijo inv-. Tokens de al-vidrio.css. */
+
+.inv-pagina { min-height: 100vh; min-height: 100dvh; padding: 18px clamp(14px, 3vw, 36px) 48px; display: grid; gap: 18px; align-content: start;
+  max-width: 1240px; margin: 0 auto }
+.inv-cab { display: flex; align-items: center; gap: 14px; flex-wrap: wrap }
+.inv-cab .marca { display: inline-flex; align-items: center; gap: 9px; text-decoration: none; font-weight: 800; font-size: 18px }
+.inv-titulo { font: 700 24px/1 var(--g-font-display); letter-spacing: var(--g-track); color: var(--g-ink); margin: 0 4px 0 6px }
+.inv-seg > button { height: 34px; font: 600 13.5px/1 var(--g-font); color: var(--g-ink); background: none; cursor: pointer }
+.inv-demo { font: 700 11.5px/1 var(--g-font); padding: 6px 10px; border-radius: var(--g-r-pill); background: var(--g-warn-bg);
+  color: var(--g-warn); border: 1px solid var(--g-warn-line) }
+
+.inv-h { font: 700 13px/1 var(--g-font); color: var(--g-ink-2); text-transform: none; letter-spacing: 0; margin: 0 }
+.inv-nota { font: 500 12px/1.3 var(--g-font); color: var(--g-ink-2) }
+
+/* ── Invitar a una persona ── */
+.inv-una { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(320px, 1fr); gap: 16px; align-items: stretch }
+.inv-elegir { padding: 18px; display: grid; gap: 14px; align-content: start }
+.inv-cargos { display: grid; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: 8px }
+.inv-cargo { display: grid; justify-items: center; gap: 7px; padding: 12px 8px 10px; border-radius: var(--g-r-md); border: 1px solid var(--g-line);
+  background: var(--g-row); color: var(--g-ink); font: 600 12.5px/1.2 var(--g-font); text-align: center; cursor: pointer;
+  transition: border-color var(--g-dur-1) var(--g-ease), background var(--g-dur-1) var(--g-ease), transform var(--g-dur-1) var(--g-ease) }
+.inv-cargo:hover { background: var(--g-row-hover); transform: translateY(-1px) }
+.inv-cargo[aria-checked="true"] { border-color: var(--brand); background: color-mix(in srgb, var(--brand) 16%, transparent);
+  box-shadow: 0 0 0 1px var(--brand) inset }
+.inv-campo { display: grid; gap: 6px; font: 700 13px/1 var(--g-font); color: var(--g-ink-2) }
+.inv-campo em { font-style: normal; font-weight: 500 }
+.inv-campo input { height: 44px; padding: 0 14px; border-radius: var(--g-r-sm); border: 1px solid var(--g-line-2); background: var(--g-field);
+  color: var(--g-ink); font: 500 15px/1 var(--g-font) }
+.inv-campo input:focus { outline: none; border-color: var(--brand) }
+
+.inv-tarjeta { padding: 22px; display: grid; gap: 14px; justify-items: center; align-content: center; position: relative; overflow: hidden }
+.inv-tarjeta::before { content: ""; position: absolute; inset: -30% -30% auto auto; width: 70%; aspect-ratio: 1; border-radius: 50%;
+  background: var(--brand-glow); filter: blur(70px); opacity: .5; pointer-events: none; z-index: 0 }
+.inv-tarjeta > * { position: relative; z-index: 1 }
+.inv-tarjeta-persona { display: flex; align-items: center; gap: 12px; justify-self: stretch }
+.inv-tarjeta-persona b { display: block; font: 700 17px/1.2 var(--g-font); color: var(--g-ink) }
+.inv-tarjeta-persona span { font: 500 13px/1.3 var(--g-font); color: var(--g-ink-2) }
+.inv-qr-marco { padding: 12px; border-radius: 22px; background: #fff; box-shadow: 0 14px 40px rgba(0, 0, 0, .28) }
+.inv-qr-marco .qr { display: block }
+.inv-enlace { max-width: 100%; font: 600 12.5px/1.3 ui-monospace, Menlo, monospace; color: var(--g-ink-2); overflow: hidden; white-space: nowrap; text-overflow: ellipsis }
+.inv-acciones { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center }
+.inv-acciones .g-btn { text-decoration: none }
+.inv-wa img, .inv-gen-acc img { display: block }
+
+/* ── Carga masiva ── */
+.inv-masiva-inicio { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px; align-items: stretch }
+.inv-soltar { display: grid; justify-items: center; align-content: center; gap: 12px; min-height: 340px; padding: 28px; cursor: pointer;
+  border: 2px dashed var(--g-line-2); text-align: center; transition: border-color var(--g-dur-1) var(--g-ease) }
+.inv-soltar:hover, .inv-soltar.is-sobre { border-color: var(--brand) }
+.inv-soltar b { font: 700 22px/1.1 var(--g-font-display); color: var(--g-ink) }
+.inv-sub { font: 500 14px/1.3 var(--g-font); color: var(--g-ink-2) }
+.inv-flujo { display: flex; align-items: center; gap: 12px; color: var(--g-ink-2); margin-bottom: 6px }
+.inv-flujo-i { width: 68px; height: 68px; display: grid; place-items: center; border-radius: 20px; background: color-mix(in srgb, var(--brand) 16%, transparent);
+  color: var(--brand-ink); border: 1px solid color-mix(in srgb, var(--brand) 40%, transparent) }
+.inv-flujo-wa { background: #fff }
+.inv-flujo-wa img { width: 34px; height: 34px }
+.inv-masiva-lado { display: grid; gap: 10px; align-content: start }
+
+.inv-revision { padding: 16px; display: grid; gap: 14px }
+.inv-revision-cab { display: flex; align-items: center; gap: 10px; flex-wrap: wrap }
+.inv-revision-cab b { font: 700 15px/1.2 var(--g-font) }
+.inv-cuenta { display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 9px; border-radius: var(--g-r-pill); font: 700 12.5px/1 var(--g-font) }
+.inv-cuenta.is-ok { color: var(--g-pos); background: var(--g-pos-bg) }
+.inv-cuenta.is-mal { color: var(--g-neg); background: var(--g-neg-bg) }
+.inv-tabla td { max-width: none }
+.inv-tabla tr.is-mal td { background: color-mix(in srgb, var(--g-neg-bg) 60%, transparent) }
+.inv-persona { display: inline-flex; align-items: center; gap: 9px }
+.inv-ok, .inv-error { display: inline-flex; align-items: center; gap: 6px; font-weight: 600 }
+.inv-ok { color: var(--g-pos) }
+.inv-error { color: var(--g-neg); white-space: normal }
+.inv-generadas { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)) }
+.inv-gen { display: flex; gap: 12px; align-items: center; padding: 10px; border-radius: var(--g-r-md); background: var(--g-row); border: 1px solid var(--g-line) }
+.inv-gen .qr { flex: none; border-radius: 8px }
+.inv-gen-txt { display: grid; gap: 4px; min-width: 0 }
+.inv-gen-txt b { font: 700 14px/1.2 var(--g-font); overflow: hidden; white-space: nowrap; text-overflow: ellipsis }
+.inv-gen-txt > span { font: 500 12.5px/1.2 var(--g-font); color: var(--g-ink-2) }
+.inv-gen-acc { display: flex; gap: 6px; margin-top: 4px }
+.inv-gen-acc .g-btn { text-decoration: none }
+.inv-revision-pie { display: flex; align-items: center; gap: 12px; flex-wrap: wrap }
+
+.inv-cuenta-envoltura { display: grid; justify-items: center }
+.onb-caja-embebida { background: var(--g-panel); border-color: var(--g-line-2) }
+
+/* ── Flujo de una persona ── */
+.inv-persona-pag { min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; padding: 20px 14px }
+.inv-caja { width: min(520px, 100%); padding: 18px 22px 16px; display: grid; gap: 10px }
+.inv-caja-cab { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 14px }
+.inv-caja-cab .marca { display: inline-flex; align-items: center; gap: 8px; font-weight: 800 }
+.inv-progreso { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px }
+.inv-progreso li { height: 5px; border-radius: 99px; background: var(--g-line-2); transition: background var(--g-dur-2) var(--g-ease) }
+.inv-progreso li.is-hecho { background: var(--brand-2) }
+.inv-progreso li.is-actual { background: var(--brand) }
+.inv-paso { display: grid; justify-items: center; text-align: center; gap: 14px; padding: 18px 0 6px; animation: inv-entra var(--g-dur-3) var(--g-ease) }
+@keyframes inv-entra { from { opacity: 0; transform: translateY(8px) } to { opacity: 1; transform: none } }
+.inv-paso h1 { font: 800 27px/1.12 var(--g-font-display); letter-spacing: var(--g-track); color: var(--g-ink); max-width: 420px }
+.inv-linea { font: 500 15.5px/1.4 var(--g-font); color: var(--g-ink-2) }
+.inv-arte { display: grid; place-items: center; padding: 14px; border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--brand) 30%, transparent), transparent) }
+.inv-arte .avatar { border-radius: 50%; box-shadow: 0 0 0 5px color-mix(in srgb, var(--brand) 45%, transparent), 0 18px 40px rgba(0, 0, 0, .3) }
+.inv-arte-perfil { border-radius: 26px; gap: 8px; padding: 18px 26px; background: var(--g-row); border: 1px solid var(--g-line) }
+.inv-arte-perfil b { font: 700 19px/1.2 var(--g-font); color: var(--g-ink) }
+.inv-pildora { font: 700 13px/1 var(--g-font); padding: 7px 12px; border-radius: var(--g-r-pill); background: var(--brand); color: var(--brand-on) }
+.inv-pildora.is-obra { background: var(--g-panel-2); color: var(--g-ink); border: 1px solid var(--g-line-2) }
+.inv-google { display: inline-flex; align-items: center; gap: 12px; height: 52px; padding: 0 24px; border-radius: var(--g-r-pill);
+  border: 1px solid #dadce0; background: #fff; color: #1f1f1f; font: 600 16px/1 var(--g-font); cursor: pointer; box-shadow: 0 6px 20px rgba(0, 0, 0, .18) }
+.inv-google:hover { background: #f8f9fa }
+.inv-botones { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center }
+.inv-botones .g-btn { text-decoration: none; min-width: 130px }
+.inv-reglas { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; width: 100% }
+.inv-reglas li { display: flex; align-items: center; gap: 14px; padding: 10px 14px; border-radius: var(--g-r-md); background: var(--g-row);
+  border: 1px solid var(--g-line); text-align: left }
+.inv-reglas b { font: 700 15px/1.3 var(--g-font); color: var(--g-ink) }
+.inv-regla-i { flex: none; width: 54px; height: 54px; display: grid; place-items: center; border-radius: 16px; background: var(--brand); color: var(--brand-on) }
+.inv-casilla { display: flex; gap: 10px; align-items: center; justify-self: start; font: 600 14px/1.3 var(--g-font); color: var(--g-ink); cursor: pointer; text-align: left }
+.inv-casilla input { width: 20px; height: 20px; accent-color: var(--brand); flex: none }
+.inv-casilla a { color: var(--brand-ink) }
+.inv-arte-radio { position: relative; width: 100% }
+.inv-radio3d { min-height: 260px; border-radius: 22px }
+.inv-nfc { position: absolute; right: 16px; top: 16px; width: 52px; height: 52px; display: grid; place-items: center; border-radius: 14px;
+  background: var(--brand-2); color: #070a1c; box-shadow: 0 8px 22px rgba(0, 0, 0, .3); animation: inv-pulso 1.6s var(--g-ease) infinite }
+.inv-nfc.is-ok { background: var(--g-pos); animation: none }
+@keyframes inv-pulso { 0%, 100% { transform: scale(1) } 50% { transform: scale(1.08) } }
+@media (prefers-reduced-motion: reduce) { .inv-nfc, .inv-paso { animation: none } }
+.inv-listo { width: 104px; height: 104px; display: grid; place-items: center; border-radius: 50%; background: var(--g-pos); color: #04130a;
+  box-shadow: 0 0 0 10px var(--g-pos-bg), 0 18px 40px rgba(0, 0, 0, .25) }
+.inv-listo.is-mal { background: var(--g-neg); box-shadow: 0 0 0 10px var(--g-neg-bg) }
+.inv-chat { width: 100%; display: grid; gap: 10px; padding: 14px; border-radius: 16px; background: #efeae2; text-align: left }
+.inv-chat-cab { display: inline-flex; align-items: center; gap: 8px; font: 800 14px/1 var(--g-font); color: #111b21 }
+.inv-burbuja { justify-self: start; max-width: 92%; padding: 10px 13px; border-radius: 12px 12px 12px 3px; background: #fff; color: #111b21;
+  font: 500 14.5px/1.45 var(--g-font); box-shadow: 0 1px 1px rgba(0, 0, 0, .08) }
+.inv-nota-pie { text-align: center; padding-top: 6px; border-top: 1px solid var(--g-line) }
+
+@media (max-width: 900px) {
+  .inv-una, .inv-masiva-inicio { grid-template-columns: 1fr }
+  .inv-masiva-lado { grid-auto-flow: column; justify-content: start }
+}
+@media (max-width: 640px) {
+  .inv-titulo { display: none }
+  .inv-cab { gap: 10px }
+  .inv-cab .g-sp { display: none }
+  .inv-seg { order: 5; width: 100%; overflow-x: auto }
+  .inv-seg > button { flex: 1 0 auto; justify-content: center }
+  .inv-cargos { grid-template-columns: repeat(3, minmax(0, 1fr)) }
+  .inv-cargo { font-size: 11.5px; padding: 10px 4px 8px }
+  .inv-soltar { min-height: 280px; padding: 20px }
+  .inv-flujo-i { width: 54px; height: 54px }
+  .inv-masiva-lado { grid-auto-flow: row }
+  .inv-caja { padding: 14px 16px 12px }
+  .inv-paso h1 { font-size: 23px }
+}

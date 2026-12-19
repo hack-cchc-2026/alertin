@@ -5,7 +5,7 @@ import { BotonTema } from './Cromo';
 import { Avatar } from './Avatar';
 import type { Area } from '@/lib/demo/obra';
 
-type Props = { numeroAlertin: string | null; ejemplo: boolean };
+type Props = { numeroAlertin: string | null; ejemplo: boolean; embebido?: boolean };
 
 // Cargos de oficina: el retrato ilustrado va sin casco.
 const OFICINA = ['Administrador de obra', 'Oficina técnica', 'Calidad', 'ITO'];
@@ -44,7 +44,7 @@ const CONSENTIMIENTO: { titulo: string; texto: string }[] = [
   },
 ];
 
-export function Onboarding({ numeroAlertin, ejemplo }: Props) {
+export function Onboarding({ numeroAlertin, ejemplo, embebido = false }: Props) {
   const [paso, setPaso] = useState(0);
   const [nombre, setNombre] = useState('');
   const [telefono, setTelefono] = useState('');
@@ -70,31 +70,29 @@ export function Onboarding({ numeroAlertin, ejemplo }: Props) {
   );
 
   return (
-    <main className="onb">
-      <div className="onb-caja">
-        <header className="onb-cabeza">
+    <Marco embebido={embebido}>
+        {embebido ? null : <header className="onb-cabeza">
           <div className="marca"><span className="marca-punto" aria-hidden /><span className="marca-nombre">Alertín</span></div>
           <span className="onb-cabeza-der">
             <span className="onb-ejemplo">Demo: no se crea ninguna cuenta ni se envía nada</span>
             <BotonTema />
           </span>
-        </header>
+        </header>}
         <ol className="onb-pasos" aria-label="Pasos">
           {pasos.map((p, i) => <li key={p} className={i === paso ? 'onb-paso-actual' : i < paso ? 'onb-paso-hecho' : undefined}><span>{i + 1}</span>{p}</li>)}
         </ol>
 
         {paso === 0 ? (
           <section className="onb-cuerpo">
-            <p className="sobretitulo">Tu obra, por WhatsApp</p>
             <h1>Crea tu cuenta en Alertín</h1>
-            <p>Alertín es el agente de tu obra: le preguntas por radio o por WhatsApp y te responde con la fuente. Entra con tu cuenta de Google y en dos minutos queda listo.</p>
+            <p>Pregunta por radio o WhatsApp. Te responde con la fuente.</p>
             <button type="button" className="boton boton-grande onb-google" onClick={() => setPaso(1)}>
               <span className="onb-google-icono" aria-hidden>
                 <svg width="20" height="20" viewBox="0 0 20 20"><circle cx="10" cy="10" r="9" fill="none" stroke="currentColor" strokeWidth="2" /><path d="M6 10h8M10 6v8" stroke="currentColor" strokeWidth="2" /></svg>
               </span>
               Continuar con Google
             </button>
-            <p className="meta">{ejemplo ? 'En esta demo el botón avanza sin iniciar sesión.' : 'En esta demo el botón avanza sin iniciar sesión. Pediremos tu nombre, correo, WhatsApp y cargo.'} ¿Ya tienes cuenta? <a href="/entrar">Entrar</a></p>
+            <p className="meta">¿Ya tienes cuenta? <a href="/entrar">Entrar</a></p>
           </section>
         ) : null}
 
@@ -131,11 +129,11 @@ export function Onboarding({ numeroAlertin, ejemplo }: Props) {
                   <span>Autorizo que mi foto aparezca en el organigrama de la obra. Puedo quitarla cuando quiera.</span>
                 </label>
               ) : null}
-              <span className="meta">Sin foto apareces con un retrato ilustrado. En esta demo la foto no sale de tu navegador.</span>
+              <span className="meta">Sin foto: retrato ilustrado. La foto no sale de tu navegador.</span>
             </div>
             <label className="campo">Obra
               <select defaultValue="CCHC"><option value="CCHC">Obra Sede CChC (demo)</option></select>
-              <span className="meta">Tu cargo y tus permisos los confirma la administración de la obra.</span>
+              <span className="meta">La administración confirma tu cargo.</span>
             </label>
             <div className="onb-botones">
               <button type="button" className="boton" onClick={() => setPaso(0)}>Atrás</button>
@@ -147,7 +145,7 @@ export function Onboarding({ numeroAlertin, ejemplo }: Props) {
         {paso === 2 ? (
           <section className="onb-cuerpo">
             <h1>Tus datos, claros</h1>
-            <p className="meta">Diseñado con base en la Ley 21.719 de protección de datos personales. Abre cada punto para leerlo.</p>
+            <p className="meta">Ley 21.719. Abre cada punto si quieres el detalle.</p>
             <div className="consentimiento">
               {CONSENTIMIENTO.map((c, i) => (
                 <details key={c.titulo}>
@@ -187,7 +185,7 @@ export function Onboarding({ numeroAlertin, ejemplo }: Props) {
                   </p>
                   <p className="chat-hora">ahora</p>
                 </div>
-                <p className="meta">Es una muestra: no se envió ningún mensaje ni se creó una cuenta.</p>
+
                 {numeroAlertin ? (
                   <a className="boton boton-primario boton-grande" href={`https://wa.me/${numeroAlertin}?text=${encodeURIComponent('Hola Alertín')}`} target="_blank" rel="noopener noreferrer">Abrir WhatsApp</a>
                 ) : null}
@@ -196,7 +194,7 @@ export function Onboarding({ numeroAlertin, ejemplo }: Props) {
               <>
                 <p className="sobretitulo">Demo</p>
                 <h1>Sin WhatsApp por ahora</h1>
-                <p>Así quedarías: con Alertín por radio y en la plataforma, sin mensajes por WhatsApp. Es una muestra: no se creó ninguna cuenta.</p>
+                <p>Con Alertín por radio y en la plataforma.</p>
               </>
             )}
             <p className="sobretitulo">Así apareces en el organigrama</p>
@@ -204,7 +202,12 @@ export function Onboarding({ numeroAlertin, ejemplo }: Props) {
             <a className="boton" href="/">Ir a la plataforma</a>
           </section>
         ) : null}
-      </div>
-    </main>
+    </Marco>
   );
+}
+
+// Suelta (pantalla propia) o dentro de la página de onboarding con pestañas.
+function Marco({ embebido, children }: { embebido: boolean; children: React.ReactNode }) {
+  if (embebido) return <div className="onb-caja onb-caja-embebida">{children}</div>;
+  return <main className="onb"><div className="onb-caja">{children}</div></main>;
 }
