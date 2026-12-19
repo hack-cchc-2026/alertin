@@ -124,10 +124,9 @@
     },
     {
       "ruta": "firmware/PROTOCOLO.md",
-      "estado": "parcial",
-      "autoridad": 0.7,
-      "motivo": "v0: transporte y formato de audio siguen; dos botones, LED azul y naranjo y audífono ya no. v1 pendiente",
-      "reemplazado_por": "firmware/CONTEXTO.md"
+      "estado": "vigente",
+      "autoridad": 0.95,
+      "motivo": "v1 (19-dic): trama binaria con CRC16, igual por USB y WebSocket; tipos, payloads y reglas del módulo"
     },
     {
       "ruta": "firmware/README.md",

@@ -1,46 +1,94 @@
-# Protocolo ESP32 ↔ PC (v0, 18-dic)
+# Protocolo módulo ↔ PC (v1, 19-dic)
 
-Propuesta inicial para que firmware y software partan con el mismo contrato. Vicente la ajusta; si cambia, se actualiza
-aquí y en `software/agente`.
+Reemplaza a v0 (líneas JSON y bloques `0xA1/0xA2`). Una sola trama binaria, con CRC, igual por **USB serie** (921.600 baudios,
+8N1) y por **WebSocket** (un mensaje binario = una trama). Código de referencia: `firmware/puente/protocolo.py` (Python) y
+`firmware/esp32/lib/protocolo/` (C++). Los dos pasan los mismos vectores de [`vectores-protocolo.txt`](vectores-protocolo.txt).
 
-## Transporte
+El servidor de la obra no ve este protocolo. El puente del PC traduce las tramas a los eventos de `POST /modulo/evento`
+(`software/agente/servidor/src/modulo.mjs`) y las respuestas del servidor a tramas.
 
-- **Principal: USB serie** a 921.600 baudios. No depende del wifi del evento, que va a estar saturado.
-- **Alternativa: wifi** con WebSocket al PC (`ws://<ip-del-pc>:8787/modulo`), mismos mensajes.
-- Cada mensaje de control es **una línea JSON** terminada en `\n`.
-- El audio va en bloques binarios aparte (ver abajo), para no inflar el JSON.
+## Trama
 
-## Del ESP32 al PC
-
-| `tipo` | Campos | Cuándo |
-|---|---|---|
-| `hola` | `modulo`, `version`, `bateria_mv` | Al encender y cada vez que se reconecta |
-| `tarjeta` | `uid` (hex) | Al pasar una tarjeta por el RC522 |
-| `boton` | `boton` (`consulta`\|`reporte`), `estado` (`apretado`\|`suelto`) | Al apretar y al soltar |
-| `estado` | `bateria_mv`, `wifi_rssi`, `heap`, `uptime_s` | Cada 5 s |
-| `error` | `pieza` (`nfc`\|`mic`\|`dac`\|`wifi`), `detalle` | Cuando algo falla |
-
-```json
-{"tipo":"tarjeta","uid":"04A2B91C"}
-{"tipo":"boton","boton":"consulta","estado":"apretado"}
+```
+0      1      2      3 4        5 … 5+LEN-1     5+LEN 6+LEN
+SYNC   TIPO   SEQ    LEN (u16   PAYLOAD         CRC16 (u16
+0xA5                  little-    (LEN bytes)     little-endian)
+                      endian)
 ```
 
-## Del PC al ESP32
+- `LEN` ≤ 1024. `SEQ` sube de a uno por emisor y da la vuelta en 255; sirve para detectar tramas perdidas, no se reintenta.
+- `CRC16` = CRC-16/CCITT-FALSE (polinomio 0x1021, valor inicial 0xFFFF, sin reflejar) sobre `TIPO SEQ LEN PAYLOAD`.
+  Comprobación: `crc16("123456789") = 0x29B1`. En Python: `binascii.crc_hqx(datos, 0xFFFF)`.
+- **Resincronización:** el receptor acepta basura entre tramas (por ejemplo el texto de arranque de la ROM del ESP32). Si el CRC o el
+  largo no cuadran, descarta el `SYNC` y busca el siguiente `0xA5` dentro de lo ya recibido, sin perder una trama válida que venga detrás.
+- El firmware **no imprime texto** por el puerto del protocolo. Los diagnósticos van en tramas `ERROR`.
+- Enteros multibyte en little-endian. Textos en ASCII/UTF-8 sin terminador.
 
-| `tipo` | Campos | Qué hace el módulo |
-|---|---|---|
-| `rol` | `cargo`, `nombre`, `permitido` (bool) | LED azul fijo si está habilitado; naranjo si no |
-| `led` | `color` (`azul`\|`naranjo`), `modo` (`fijo`\|`parpadeo`\|`apagado`) | Cambia el LED |
-| `acuse` | — | Pitido corto: «te escuché» (en menos de 1 s) |
-| `ping` | — | Responde `estado` |
+## Módulo → PC (`TIPO` 0x01 a 0x0F)
 
-## Audio
+| Tipo | Nombre | Payload | Cuándo |
+|---|---|---|---|
+| 0x01 | `HOLA` | `proto u8` · `ver_mayor u8` · `ver_menor u8` · `ver_parche u8` · `bateria_mv u16` (0xFFFF = sin medir) · `modulo` (ASCII, resto) | Al encender y en el primer `PING` tras encender (el HOLA de arranque pudo perderse) |
+| 0x02 | `TARJETA` | UID crudo (4, 7 o 10 bytes) | Al pasar una tarjeta (misma tarjeta: no antes de 1,5 s) |
+| 0x03 | `BOTON` | `boton u8` (1 = CONSULTA) · `estado u8` (1 = apretado, 0 = suelto) | Al apretar y al soltar, con antirrebote |
+| 0x04 | `ESTADO` | `maquina u8` · `heap u32` · `uptime_s u32` · `wifi_rssi i8` (0 = sin wifi) | Cada 5 s y en respuesta a `PING` |
+| 0x05 | `ERROR` | `pieza u8` · `codigo u8` · `detalle` (ASCII, resto) | Cuando algo falla |
+| 0x06 | `AUDIO` | PCM s16 little-endian, 16 kHz, mono; 2 a 960 bytes (≤ 30 ms), número par | Solo mientras el botón está apretado |
+| 0x07 | `AUDIO_FIN` | `motivo u8` (0 = soltó, 1 = tope de duración, 2 = error) · `duracion_ms u16` | Al terminar una captura |
 
-- Micrófono: PCM 16 bits, 16 kHz, mono. Mientras el botón está apretado el ESP32 manda bloques
-  `0xA1 <largo uint16> <bytes>`; al soltar manda la línea `{"tipo":"audio_fin"}`.
-- Respuesta: el PC manda bloques `0xA2 <largo uint16> <bytes>` con el mismo formato y el ESP32 los reproduce por el DAC.
+`pieza`: 1 `nfc`, 2 `mic`, 3 `dac`, 4 `wifi`, 5 `sd`, 6 `enlace`, 7 `bateria`.
+`maquina`: 0 arranque, 1 reposo, 2 con tarjeta, 3 captando, 4 esperando respuesta, 5 hablando, 6 error.
+`codigo` de `ERROR`: lo define el firmware por pieza; `detalle` es para el monitor, no para decidir.
 
-## Lo que muestra el monitor
+## PC → módulo (`TIPO` 0x81 a 0x8F)
 
-Una línea por mensaje con hora, tipo y datos; un indicador de conexión; la última tarjeta y su cargo; y botones para
-simular `tarjeta`, `boton` y una alerta del oyente de canal (plan B de la demo).
+| Tipo | Nombre | Payload | Qué hace |
+|---|---|---|---|
+| 0x81 | `ROL` | `permitido u8` · `n_cargo u8` · `cargo` · `n_nombre u8` · `nombre` | Confirma la tarjeta (pitido de aceptada) o la rechaza (pitido, vuelve a reposo). El módulo no guarda cargo ni nombre |
+| 0x82 | `LED` | `patron u8`: 0 apagado, 1 fijo, 2 parpadeo lento, 3 parpadeo rápido, 4 doble destello | Cambia el LED único |
+| 0x83 | `ACUSE` | `sonido u8`: 0 «te escuché», 1 error, 2 tarjeta aceptada, 3 tarjeta rechazada | Pitido local, sin depender de la red |
+| 0x84 | `PING` | — | Responde `ESTADO` |
+| 0x85 | `AUDIO` | PCM s16 little-endian, 16 kHz, mono; 2 a 960 bytes | Va al parlante |
+| 0x86 | `AUDIO_FIN` | — | Fin de la respuesta hablada |
+| 0x87 | `FRASE` | `id u8` | Reproduce una frase pregrabada de la SD (hito de la SD) |
+| 0x88 | `VOLUMEN` | `pct u8` (0 a 100) | Volumen del parlante, con tope de amplitud en el firmware |
+
+El PC manda `AUDIO` a la velocidad del audio (un bloque de 30 ms cada ~30 ms), con un adelanto de unos 200 ms. El módulo guarda
+hasta 1 s; si se vacía, reproduce silencio y manda `ERROR` pieza `dac`.
+
+## Reglas del módulo
+
+- **Solo capta con el botón apretado.** Sin `BOTON apretado` no se envía ni una trama `AUDIO` (regla 8 del repo). La captura corta a los 15 s.
+- **Acuse local en menos de 1 s:** al apretar el botón suena `ACUSE 0` sin esperar al PC.
+- **Sin tarjeta no capta.** El botón sin tarjeta vigente solo manda `BOTON` y suena el pitido de error. La tarjeta vale 30 min
+  (el turno del servidor, `TURNO_MS`) o hasta que `ROL` la rechace.
+- **Si el PC calla** más de 8 s tras `AUDIO_FIN`, el módulo manda `ERROR` pieza `enlace`, avisa con un pitido y vuelve a «con tarjeta»
+  (o a reposo si el turno venció). Una respuesta sin voz se cierra con `AUDIO_FIN` (0x86) sin `AUDIO` antes. Si empezó la voz y el PC deja
+  de mandar 3 s, el módulo avisa con `ERROR` y vuelve igual.
+- **Captura vacía:** un toque que no alcanza a pasar el pitido de acuse (≈ 120 ms) manda `AUDIO_FIN` con 0 ms y no espera respuesta.
+  El micrófono no se manda durante el pitido, para que no se oiga a sí mismo.
+- **LED:** un `LED` del PC dura 5 s o hasta el próximo cambio de estado; sin él, el módulo muestra el de su estado
+  (arranque y error: rápido · reposo: lento · con tarjeta, captando y hablando: fijo · esperando: doble destello).
+- **Si el enlace no responde a `HOLA`** (sin `PING` ni nada del PC en 30 s), sigue funcionando en modo local: lee tarjeta, capta y guarda en la SD (hito de la cola).
+- El módulo **nunca** transmite por radio ni toca el PTT (regla 9).
+
+## Traducción del puente (referencia)
+
+| Servidor (`modulo.mjs`) | Trama |
+|---|---|
+| `{mensajes:[{tipo:'rol',…}]}` | `ROL` |
+| `{tipo:'led',color,modo}` | `LED` (el módulo tiene un LED: `fijo` → 1, `parpadeo` azul → 2, `parpadeo` naranjo → 3) |
+| `{tipo:'acuse'}` | no se reenvía: el módulo ya sonó al apretar el botón (un segundo pitido molesta). `ACUSE` solo sale a mano desde el monitor |
+| `voz: "…"` | texto → ElevenLabs → PCM 16 kHz → `AUDIO` × n + `AUDIO_FIN` |
+| `tarjeta` ← `TARJETA` | `{tipo:'tarjeta', uid:'<hex mayúscula>', modulo}` con el UID **ficticio** del archivo de alias del PC (fuera de git). Sin alias sale `SIN-ALIAS` y el servidor la rechaza: el UID real no sale del PC |
+| `boton` ← `BOTON` | `{tipo:'boton', boton:'consulta', estado:'apretado'|'suelto'}` |
+| `consulta` ← `AUDIO…AUDIO_FIN` | PCM → ElevenLabs voz a texto → `{tipo:'consulta', texto}` |
+
+## Versiones
+
+| Versión | Qué cambia |
+|---|---|
+| v0 (18-dic) | Propuesta con líneas JSON. Reemplazada |
+| v1 (19-dic) | Trama binaria con CRC16, igual por USB y WebSocket |
+
+Si cambia un tipo o un campo, sube `proto` en `HOLA` y se actualizan los vectores el mismo día.

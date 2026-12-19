@@ -33,3 +33,6 @@ __pycache__/
 *.local.json
 software/agente/whatsapp/planos-bim/
 software/agente/whatsapp/registro/
+
+# Voz propia grabada por el módulo en las pruebas (no se sube)
+firmware/puente/capturas/
