@@ -140,7 +140,9 @@ Es el firmware de verdad (`src/main.cpp`), no una prueba: lector, botón, LED y 
 4. **Qué mirar.** En el navegador, `http://localhost:8790/firmware`: el módulo `RAD-2` aparece con su versión, en línea, con wifi, memoria y estado. En la placa amarilla (D32 → IO27, GND con GND): `WIFI OK <ip> <dBm>` y `SERVIDOR OK rtt <ms> ms  v0.1.0`.
 5. **Reinicio automático.** Cierra el servidor con Ctrl+C: a los 60 s la amarilla dice «reiniciando: sin servidor», la placa se reinicia y muestra `R1`. Ábrelo de nuevo y en segundos vuelve a `OK` y `R1` desaparece.
 
+6. **Control desde la web.** En `/firmware`, sección Control: sube el volumen a 40 y «Aplicar»: en la siguiente telemetría la amarilla pasa a `CONFIG OK v1 vol 40 plazo 60` y el panel dice «aplicada». «led» con `parpadeo_rapido` hace parpadear el LED 5 s; «sonido» con `aceptada` pita; «ping» adelanta el reporte; «reiniciar» reinicia la placa en reposo (la amarilla avisa «reinicio pedido por la web»). Apaga y enciende la placa: el volumen queda.
+
 Lo que todavía **no** hace por wifi: la consulta por voz (el audio se manda en el hito de voz) y la cola en la SD.
-Con una tarjeta real el servidor la rechaza (solo conoce UID ficticios): hace falta el alias de UID en el servidor.
+Con una tarjeta real, el servidor necesita el alias de UID (`MODULOS_TARJETAS=RAD-2=<UID real>><UID ficticio>`, ver `.env.example` del servidor).
 
 **Sin placa:** `bash firmware/pruebas-pc.sh` incluye `contrato_servidor.py`, que arranca el servidor real en tu PC y le manda lo que armaría la placa.

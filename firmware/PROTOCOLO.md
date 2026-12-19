@@ -106,6 +106,10 @@ Que el servidor conteste cualquier cosa menor a 500 cuenta como «el servidor es
 sola, solo si está en reposo (nunca captando, esperando o hablando). Tras 5 reinicios seguidos el plazo sube a 5 min. En la placa amarilla
 se ve como `R1`, `R2`… en la línea WIFI. Un 401 (token malo) no reinicia: reiniciar no lo arregla, y se avisa en la línea SERVIDOR.
 
+**Control remoto:** el panel web puede cambiar el volumen (0 a 60) y el plazo del reinicio (30 a 600 s) y mandar `ping`, `led`, `sonido` o
+`reiniciar` (solo en reposo). Llega en la respuesta a la telemetría y la placa lo valida de nuevo; la configuración queda en memoria no volátil
+y se confirma con `config_version`. Detalle en [`FIRMWARE-SERVIDOR.md`](../docs/arquitectura/FIRMWARE-SERVIDOR.md).
+
 **Seguridad:** el token va en `Authorization: Bearer`, nunca en la URL. `https` solo con el certificado raíz del servidor cargado
 (`SERVIDOR_CA`); `http` solo contra la red local de pruebas (la placa se niega a mandar el token en claro a otra dirección).
 

@@ -107,6 +107,32 @@ curl -sS -X POST http://<servidor>/modulo/telemetria \
        "latencias":{"tarjeta_cargo_ms":420},"contadores":{"reconexiones_wifi":1}}'
 ```
 
+#### Control remoto: configuración y órdenes (en la misma respuesta)
+
+El panel `/firmware` (sección Control) puede cambiar parámetros y mandar órdenes puntuales. **No hay canal nuevo ni puerto abierto en la placa:**
+todo viaja en la respuesta a la telemetría, que el módulo ya pide cada `intervalo_s`. Código: `software/agente/servidor/src/firmware/control.mjs`.
+
+| Dirección | Campo | Qué es |
+|---|---|---|
+| módulo → servidor | `config_version` | versión de la configuración que tiene guardada (entero ≥ 0) |
+| módulo → servidor | `resultados[]` | hasta 4 `{id, ok, motivo?}` de órdenes ya cumplidas (`motivo` ASCII ≤ 24) |
+| servidor → módulo | `config` | `{version, volumen_pct, plazo_reinicio_s}`; solo si `config_version` difiere de la última |
+| servidor → módulo | `comandos[]` | hasta 3 `{id, tipo, param?}` pendientes |
+
+- **Configuración (con rangos, el módulo los vuelve a validar y es todo o nada):** `volumen_pct` 0 a 60 (el parlante es de 5 W y va pegado al cuerpo),
+  `plazo_reinicio_s` 30 a 600. Cada cambio sube `version`. El módulo la guarda en su memoria no volátil y la confirma con `config_version`; el panel
+  la muestra «pendiente» hasta entonces.
+- **Órdenes (lista cerrada):** `ping` (adelanta la telemetría), `led` (`apagado|fijo|parpadeo_lento|parpadeo_rapido|doble_destello`), `sonido`
+  (`escuche|error|aceptada|rechazada`) y `reiniciar` (solo en reposo; si no, `ok:false, motivo:"ocupado"`). Nada transmite por radio ni mete audio
+  al canal (reglas 8 y 9), ni cambia la obra.
+- **Se entregan una vez** y vencen a los 30 s: si la respuesta se pierde queda `sin_resultado`. Así un `reiniciar` viejo no se ejecuta después. La
+  placa además recuerda los últimos 8 ids y no repite uno.
+- Topes por módulo: 6 órdenes por minuto, 4 sin terminar. Todo pedido y su resultado quedan en los `eventos` del módulo.
+- Panel: `POST /firmware/api/config` `{modulo, volumen_pct?, plazo_reinicio_s?}` y `POST /firmware/api/comando` `{modulo, tipo, param?}`, con el mismo acceso
+  que el resto de `/firmware` (loopback o `DEMO_TOKEN`). **El token del módulo no sirve ahí.** `GET /firmware/api/estado` trae el esquema (`control`)
+  y, por módulo, `control.config`, `control.aplicada_version` y `control.comandos`.
+- Pendiente de decidir: permisos por cargo para quien puede configurar (hoy basta el acceso al panel), cambio remoto de credenciales wifi y OTA.
+
 ### `POST /modulo/evento`
 
 El mismo contrato que usa el puente hoy (`hola`, `tarjeta`, `boton`, `estado`, `error`, `consulta`), con el token del
