@@ -31,3 +31,4 @@ __pycache__/
 
 # Teléfonos reales de la demo (WhatsApp)
 *.local.json
+software/agente/whatsapp/planos-bim/
