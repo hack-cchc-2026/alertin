@@ -8,6 +8,7 @@ import { normalizar } from '../clasificar.mjs';
 import { cfg } from '../config.mjs';
 import { log } from '../bitacora.mjs';
 import { tokenGoogle } from '../conectores/google.mjs';
+import { tokenDeUsuario, borradorEnGmail, LINK_BORRADORES } from '../portal/google.mjs';
 
 export function elegirContacto(texto) {
   const t = normalizar(texto);
@@ -69,11 +70,27 @@ export async function correoBorrador(ctx, { texto, hora = null }) {
   const para = cfg.correoDestino || eleccion.contacto.correo;
   const raw = eml({ de: process.env.GMAIL_REMITENTE, para, asunto, cuerpo });
   const base = { herramienta: 'correo.borrador', empresa: eleccion.empresa.nombre, contacto_rol: eleccion.contacto.rol, contacto: eleccion.contacto.nombre, para, asunto, motivo: eleccion.motivo };
-  return guardarBorrador(raw, base, `${eleccion.contacto.rol} de ${eleccion.empresa.nombre}`, asunto);
+  return guardarBorrador(raw, base, `${eleccion.contacto.rol} de ${eleccion.empresa.nombre}`, asunto, { ctx, para, cuerpo });
 }
 
-/** Deja el borrador: Gmail (real) o .eml en salida/correos/ (simulado). Nunca envía. */
-async function guardarBorrador(raw, base, aQuien, asunto) {
+/**
+ * Deja el borrador. Nunca envía. Orden: 1) el Gmail de QUIEN HABLA si vinculó su WhatsApp y conectó Gmail en el portal;
+ * 2) el Gmail global de la obra (GOOGLE_REFRESH_TOKEN); 3) .eml en salida/correos/ (simulado o respaldo).
+ */
+async function guardarBorrador(raw, base, aQuien, asunto, { ctx = null, para = null, cuerpo = null } = {}) {
+  if (ctx?.usuario_portal) {
+    try {
+      const token = await tokenDeUsuario(ctx.usuario_portal, 'gmail');
+      if (token) {
+        const propio = eml({ de: ctx.correo_portal, para, asunto, cuerpo: cuerpo.replace(`${ctx.nombre} · ${ctx.cargo_nombre}`, `${ctx.nombre_portal || ctx.nombre} · ${ctx.cargo_nombre}`) });
+        const d = await borradorEnGmail(token, propio);
+        log('ok', `Borrador creado en el Gmail de la persona (portal) para ${aQuien} (no se envió)`, { servicio: 'correo', modo: 'real', cuenta: 'usuario' });
+        return { ok: true, modo: 'real', cuenta: 'usuario', link: LINK_BORRADORES, ...base, draft_id: d.id };
+      }
+    } catch (e) {
+      log('aviso', `Gmail de la persona no respondió (${e.message}): sigue con el Gmail de la obra o el respaldo`, { servicio: 'correo' });
+    }
+  }
   const local = (modo) => {
     const dir = path.join(cfg.dirSalida, 'correos');
     fs.mkdirSync(dir, { recursive: true });
@@ -156,5 +173,5 @@ export async function correoContacto(ctx, { texto }) {
   const para = cfg.correoDestino || contacto.correo;
   const raw = eml({ de: process.env.GMAIL_REMITENTE, para, asunto, cuerpo });
   const base = { herramienta: 'correo.contacto', contacto: contacto.nombre, llamar: contacto.llamar, contacto_rol: contacto.rol, empresa: contacto.empresa, para, asunto, motivo };
-  return guardarBorrador(raw, base, `${contacto.llamar} (${contacto.rol})`, asunto);
+  return guardarBorrador(raw, base, `${contacto.llamar} (${contacto.rol})`, asunto, { ctx, para, cuerpo });
 }
