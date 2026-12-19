@@ -229,7 +229,7 @@ test('descarga: demasiadas redirecciones y timeout', async () => {
 const params = (tipo, extra = {}) => ({ From: 'whatsapp:+56911112222', Body: '', NumMedia: '1', MediaUrl0: URL_MEDIO, MediaContentType0: tipo, MessageSid: 'SMx', ...extra });
 function sttFalso(texto, vistos = []) {
   return async (url, init) => {
-    vistos.push({ url, campos: [...init.body.keys()], idioma: init.body.get('language_code'), modelo: init.body.get('model_id'), llave: init.headers['xi-api-key'] });
+    vistos.push({ url, campos: [...init.body.keys()], idioma: init.body.get('language_code'), terminos: init.body.getAll('keyterms'), modelo: init.body.get('model_id'), llave: init.headers['xi-api-key'] });
     return new Response(JSON.stringify({ text: texto, language_code: 'spa', audio_duration_secs: 2.1 }), { status: 200, headers: { 'content-type': 'application/json' } });
   };
 }
@@ -241,7 +241,7 @@ test('nota de voz → Scribe en español → misma pasarela que el texto: «Escu
   const vistos = [];
   const a = await atenderEntrante(params('audio/ogg'), { fetchImpl: fetchTwilio(ogg()), fetchSTT: sttFalso('Mándame la planta del subterráneo menos uno', vistos) });
   assert.equal(vistos[0].url, 'https://api.elevenlabs.io/v1/speech-to-text');
-  assert.equal(vistos[0].idioma, 'es'); assert.equal(vistos[0].modelo, 'scribe_v2'); assert.ok(vistos[0].campos.includes('file'));
+  assert.equal(vistos[0].idioma, 'es'); assert.ok(vistos[0].terminos.includes('Alertín')); assert.equal(vistos[0].modelo, 'scribe_v2'); assert.ok(vistos[0].campos.includes('file'));
   assert.match(a.mensajes[0].texto, /^Escuché: «Mándame la planta del subterráneo menos uno»/);
   assert.match(a.mensajes[0].texto, /S01 rev\. R03/);
   assert.match(a.mensajes[0].media, /S01-revR03\.png$/);

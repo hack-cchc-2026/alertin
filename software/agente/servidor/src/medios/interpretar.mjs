@@ -9,6 +9,8 @@ import { log, guardarJsonl } from '../bitacora.mjs';
 import { sanearDato, pareceInyeccion, textoPdf, textoOffice, limpiarImagen } from './seguridad.mjs';
 
 export const URL_STT = 'https://api.elevenlabs.io/v1/speech-to-text';
+/** Palabras de obra que Scribe tiene que reconocer (sin esto, «Alertín» sale «Alerty»). */
+export const TERMINOS_STT = ['Alertín', 'subterráneo', 'lámina', 'moldaje', 'enfierradura', 'hormigonado', 'capataz', 'prevencionista', 'arnés', 'eje'];
 
 // ───────── Audio ─────────
 /**
@@ -23,6 +25,7 @@ export async function transcribirAudio(buffer, mime, { fetchImpl = globalThis.fe
   form.append('language_code', 'es');
   form.append('tag_audio_events', 'false');
   form.append('diarize', 'false');
+  for (const k of TERMINOS_STT) form.append('keyterms', k);
   const ext = { 'audio/ogg': 'ogg', 'audio/mpeg': 'mp3', 'audio/mp4': 'm4a', 'audio/aac': 'aac', 'audio/amr': 'amr', 'audio/wav': 'wav' }[mime] || 'bin';
   form.append('file', new Blob([buffer], { type: mime }), `audio.${ext}`);
   try {
