@@ -1,0 +1,9 @@
+{
+  "_rotulo": "FICTICIO · Drive de demo de la Obra Sede CChC (demo). Documentos inventados para el Hack 2026 CChC. Lo usa el conector Drive en modo simulado.",
+  "documentos": [
+    { "id": "DOC-ACTA-1210", "nombre": "Acta reunión de coordinación 10-12-2026", "fecha": "2026-12-10", "archivo": "acta-coordinacion-2026-12-10.md", "link": "ficticio://drive-demo/acta-coordinacion-2026-12-10" },
+    { "id": "DOC-ACTA-1217", "nombre": "Acta reunión de coordinación 17-12-2026", "fecha": "2026-12-17", "archivo": "acta-coordinacion-2026-12-17.md", "link": "ficticio://drive-demo/acta-coordinacion-2026-12-17" },
+    { "id": "DOC-ESP-IMP", "nombre": "Especificación técnica · impermeabilización subterráneos", "fecha": "2026-11-28", "archivo": "especificacion-impermeabilizacion.md", "link": "ficticio://drive-demo/especificacion-impermeabilizacion" },
+    { "id": "DOC-PTS-ALT", "nombre": "Procedimiento de trabajo seguro · trabajo en altura", "fecha": "2026-11-15", "archivo": "procedimiento-trabajo-en-altura.md", "link": "ficticio://drive-demo/procedimiento-trabajo-en-altura" }
+  ]
+}
