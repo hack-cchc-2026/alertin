@@ -322,6 +322,48 @@ select.field{flex:none;padding-right:12px}
 @keyframes verIn{from{opacity:0;transform:translateY(14px);filter:blur(8px)}}
 @keyframes toastIn{from{opacity:0;transform:translateY(-10px) scale(.97)}}
 
+
+/* control remoto (20-dic): plan B de la demo. Una fila de botones grandes (número, ícono, nombre corto, estado) y una
+   sola franja abajo con lo que se dijo y lo que respondió Alertín en la última escena. Nada más en pantalla. */
+.control{padding:22px 24px 20px;display:flex;flex-direction:column;gap:18px}
+.c-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.c-top h2{font:650 20px/1.2 var(--display);letter-spacing:-.01em}
+.c-top .c-sub{font-size:14px;color:var(--ink-3)}
+.c-acciones{display:flex;align-items:center;gap:8px}
+.c-seg{display:inline-flex;padding:3px;border-radius:999px;background:var(--fill)}
+.c-seg button{appearance:none;border:0;background:none;cursor:pointer;padding:6px 12px;border-radius:999px;font:600 12.5px var(--font);color:var(--ink-3)}
+.c-seg button[aria-checked="true"]{background:var(--tile);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.c-seg button:disabled{cursor:not-allowed;opacity:.5}
+.c-ghost{appearance:none;border:0;background:none;cursor:pointer;padding:7px 10px;border-radius:999px;font:600 12.5px var(--font);color:var(--ink-3)}
+.c-ghost:hover{background:var(--fill);color:var(--ink)}
+.c-escenas{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.c-esc{position:relative;appearance:none;border:0;cursor:pointer;text-align:left;display:flex;flex-direction:column;justify-content:space-between;gap:18px;min-height:150px;padding:16px;border-radius:20px;background:var(--tile);color:var(--ink);box-shadow:inset 0 0 0 .5px rgba(0,0,0,.08);transition:transform .14s var(--ease),box-shadow .2s,background .2s}
+.c-esc:hover{background:color-mix(in srgb,var(--tile) 70%,var(--acc-soft))}
+.c-esc:active{transform:scale(.98)}
+.c-esc .cab{display:flex;align-items:center;justify-content:space-between}
+.c-esc .n{font:700 34px/1 var(--display);letter-spacing:-.02em;color:var(--acc)}
+.c-esc .ic{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;color:#fff;background:linear-gradient(160deg,#ff9a5c 0%,#F26B1D 55%,#d9540c 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 4px 10px -3px rgba(230,100,20,.5)}
+.c-esc .ic svg{width:20px;height:20px}
+.c-esc .pie{display:flex;flex-direction:column;align-items:flex-start}
+.c-esc .t{font:620 16px/1.25 var(--display);letter-spacing:-.01em}
+.c-esc .st{display:inline-flex;align-items:center;gap:6px;margin-top:6px;font:600 12px var(--font);color:var(--ink-3)}
+.c-esc .st i{width:7px;height:7px;border-radius:50%;background:var(--ink-4)}
+.c-esc[data-estado="corriendo"] .st{color:var(--amber-ink)}.c-esc[data-estado="corriendo"] .st i{background:var(--amber);animation:c-lat 1s infinite}
+.c-esc[data-estado="ok"] .st{color:var(--green-ink)}.c-esc[data-estado="ok"] .st i{background:var(--green)}
+.c-esc[data-estado="fallo"]{box-shadow:inset 0 0 0 1.5px var(--red)}.c-esc[data-estado="fallo"] .st{color:var(--red-ink)}.c-esc[data-estado="fallo"] .st i{background:var(--red)}
+.c-esc[data-estado="pendiente"]{cursor:not-allowed;opacity:.45}.c-esc[data-estado="pendiente"] .ic{background:var(--fill);color:var(--ink-3);box-shadow:none}.c-esc[data-estado="pendiente"] .n{color:var(--ink-3)}
+.c-esc.ult{box-shadow:inset 0 0 0 1.5px var(--acc)}
+@keyframes c-lat{50%{opacity:.35}}
+.c-franja{display:grid;grid-template-columns:auto 1fr 1fr auto;align-items:center;gap:16px;padding:14px 16px;border-radius:16px;background:var(--fill);min-height:62px}
+.c-franja .k{font:700 12px var(--font);text-transform:uppercase;letter-spacing:.04em;color:var(--acc)}
+.c-franja .q,.c-franja .a{font-size:14px;line-height:1.35;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.c-franja .q{color:var(--ink-3)}.c-franja .a{color:var(--ink);font-weight:550}
+.c-franja .q small,.c-franja .a small{display:block;font:600 11px var(--font);color:var(--ink-4);text-transform:uppercase;letter-spacing:.04em;margin-bottom:2px}
+.c-franja .vacio{grid-column:1/-1;font-size:13.5px;color:var(--ink-3)}
+.c-play{appearance:none;border:0;cursor:pointer;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--acc);color:#fff}
+.c-play svg{width:16px;height:16px}
+@media (max-width:700px){.c-franja{grid-template-columns:1fr}.c-escenas{grid-template-columns:1fr 1fr}}
+
 /* ───────────── oscuro (por defecto) ───────────── */
 html[data-tema="oscuro"]{color-scheme:dark;--ink:#F5F5F7;--ink-2:#B9B8C0;--ink-3:rgba(235,235,245,.58);--ink-4:rgba(235,235,245,.3);--hair:rgba(255,255,255,.1);--fill:rgba(255,255,255,.08);
   --acc-ink:#FF8A4C;--acc-soft:rgba(242,107,29,.2);--amber-ink:#FFC567;--amber-soft:rgba(255,181,61,.16);--green-ink:#30D158;--red-ink:#FF6B61;--tile:rgba(255,255,255,.055)}
@@ -366,9 +408,35 @@ html[data-tema="oscuro"] .rel-dot{background:#1E1D26;box-shadow:inset 0 0 0 1.5p
 html[data-tema="oscuro"] .rel[data-latest] .rel-dot{box-shadow:inset 0 0 0 2.5px var(--acc)}
 html[data-tema="oscuro"] .rel[data-current] .rel-dot{background:var(--amber);box-shadow:0 0 0 4px rgba(255,181,61,.22)}
 html[data-tema="oscuro"] .voz-item{background:var(--tile)}
+html[data-tema="oscuro"] .c-esc{box-shadow:inset 0 0 0 .5px rgba(255,255,255,.1)}
+html[data-tema="oscuro"] .c-esc.ult{box-shadow:inset 0 0 0 1.5px var(--acc)}html[data-tema="oscuro"] .c-esc[data-estado="fallo"]{box-shadow:inset 0 0 0 1.5px var(--red)}
+html[data-tema="oscuro"] .c-seg{background:rgba(255,255,255,.07)}html[data-tema="oscuro"] .c-seg button[aria-checked="true"]{background:rgba(255,255,255,.14)}html[data-tema="oscuro"] .c-franja{background:rgba(255,255,255,.05)}
 html[data-tema="oscuro"] .bloque{background:var(--tile);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.08)}
 html[data-tema="oscuro"] .field{background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.16)}
 html[data-tema="oscuro"] .toast-ic{color:#0F0E15}
+
+/* vista de monitor (?vista=monitor o MONITOR_TOKEN): incrustada en la plataforma, solo lectura.
+   Sin barra lateral: la navegación pasa a pestañas compactas en la barra superior; nada que escriba. */
+html[data-vista="monitor"] .window{grid-template-columns:minmax(0,1fr)}
+html[data-vista="monitor"] .sidebar{display:none}
+html[data-vista="monitor"] .main{padding:0 24px 24px}
+html[data-vista="monitor"] .toolbar{height:72px;margin:0 -24px 6px;padding:0 24px}
+html[data-vista="monitor"] .tb-title{display:flex;align-items:center;gap:12px}
+html[data-vista="monitor"] .tb-title h1{font-size:20px}
+html[data-vista="monitor"] .mon-dot{flex:none;width:10px;height:10px;border-radius:50%;background:#aeaeb2;box-shadow:0 0 0 3px rgba(142,142,147,.16)}
+html[data-vista="monitor"][data-conn="on"] .mon-dot{background:var(--green);box-shadow:0 0 0 3px rgba(52,199,89,.2)}
+html[data-vista="monitor"][data-conn="sim"] .mon-dot{background:var(--amber);box-shadow:0 0 0 3px rgba(255,181,61,.22)}
+html[data-vista="monitor"] .toolbar .nav{flex-direction:row;gap:2px;padding:3px;border-radius:999px;background:var(--fill)}
+html[data-vista="monitor"] .toolbar .nav-label,html[data-vista="monitor"] .toolbar .nav-aside{display:none}
+html[data-vista="monitor"] .toolbar .nav a{height:30px;padding:0 13px;border-radius:999px;gap:7px;font-size:12.5px}
+html[data-vista="monitor"] .toolbar .nav a svg{width:15px;height:15px}
+html[data-vista="monitor"] .toolbar .nav-badge{margin-left:2px;width:7px;height:7px}
+html[data-vista="monitor"] .hero{padding:24px 26px 20px}
+html[data-vista="monitor"] .version{font-size:88px;margin:12px 0 8px}
+html[data-vista="monitor"] .split{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
+html[data-vista="monitor"] .por-mod{display:none} /* un solo dispositivo: la lista por módulo sobra */
+html[data-vista="monitor"][data-tema="oscuro"] .toolbar .nav{background:rgba(255,255,255,.07)}
+@media (max-width:900px){html[data-vista="monitor"] .toolbar .nav a span{display:none}html[data-vista="monitor"] .toolbar .nav a{padding:0 10px}}
 
 /* adaptable */
 @media (max-width:1180px){
@@ -427,6 +495,7 @@ html[data-tema="oscuro"] .toast-ic{color:#0F0E15}
 
   <nav class="nav" aria-label="Secciones">
    <p class="nav-label">Módulo</p>
+   <a href="#control" data-i="c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="3"/><circle cx="12" cy="15.5" r="2.2"/><path d="M9.5 7h5M9.5 10h5"/></svg><span>Control remoto</span></a>
    <a href="#firmware" data-i="0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="6.5" width="11" height="11" rx="2.2"/><path d="M10 3v3.5M14 3v3.5M10 17.5V21M14 17.5V21M3 10h3.5M3 14h3.5M17.5 10H21M17.5 14H21"/></svg><span>Firmware</span><i class="nav-badge" id="nav-badge" hidden title="Módulo atrasado"></i></a>
    <a href="#sensores" data-i="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h3l2.2-6 3.8 12 3-9 2 3H21"/></svg><span>Sensores</span><small class="nav-aside" id="nav-hz">0.0 Hz</small></a>
    <a href="#voz" data-i="2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg><span>Voz</span></a>
@@ -447,13 +516,30 @@ html[data-tema="oscuro"] .toast-ic{color:#0F0E15}
  <main class="main" id="main">
   <div class="main-inner">
    <header class="toolbar">
-    <div class="tb-title"><h1 id="tb-h1">Firmware</h1><p id="tb-sub">Alertín · módulo de cintura</p></div>
+    <div class="tb-title"><span class="mon-dot" id="mon-dot" aria-hidden="true" hidden></span><div><h1 id="tb-h1">Firmware</h1><p id="tb-sub">Alertín · módulo de cintura</p></div></div>
     <div class="tb-actions">
      <span class="capsule" id="cuota" title="Tope global diario de llamadas a ElevenLabs (voz a texto + texto a voz)">ElevenLabs hoy <b>—</b></span>
      <span class="capsule" title="Hora del servidor">Servidor <b id="reloj">—</b></span>
     </div>
    </header>
    <p class="notice" id="aviso" hidden></p>
+
+   <section class="sec" id="control" aria-label="Control remoto">
+    <article class="card glass control">
+     <header class="c-top">
+      <p class="c-sub">Plan B: si falla la radio, toca la escena y Alertín hace lo mismo que por radio.</p>
+      <div class="c-acciones">
+       <div class="c-seg" role="radiogroup" aria-label="Qué falló">
+        <button type="button" role="radio" aria-checked="true" data-modo="todo" title="La respuesta suena por el parlante de este computador">Radio caída</button>
+        <button type="button" role="radio" aria-checked="false" data-modo="entrada" disabled title="Pendiente: el firmware aún no recibe frases del servidor">Solo entrada</button>
+       </div>
+       <button type="button" class="c-ghost" id="c-reiniciar" title="Borra lo pendiente de aprobar y deja las escenas en «listo»">↺ Reiniciar</button>
+      </div>
+     </header>
+     <div class="c-escenas" id="c-escenas"><p class="hint">Cargando escenas…</p></div>
+     <div class="c-franja" id="c-franja" aria-live="polite"><span class="vacio">Toca una escena: aquí aparece lo que se dijo y lo que respondió Alertín.</span></div>
+    </article>
+   </section>
 
    <section class="sec" id="firmware" aria-label="Firmware">
     <div class="fw-grid">
@@ -547,10 +633,27 @@ html[data-tema="oscuro"] .toast-ic{color:#0F0E15}
 <script>
 'use strict';
 // ── acceso: igual que /demo (?token= solo para abrir; después va en la cabecera) ──
-const TOKEN = (() => { const q = new URLSearchParams(location.search).get('token'); if (q) { sessionStorage.setItem('alertin-token', q); history.replaceState(null, '', location.pathname + location.hash); } return sessionStorage.getItem('alertin-token') || ''; })();
+const PARAMS = new URLSearchParams(location.search);
+const TOKEN = (() => { const q = PARAMS.get('token'); if (q) { sessionStorage.setItem('alertin-token', q); const sin = new URLSearchParams(PARAMS); sin.delete('token'); history.replaceState(null, '', location.pathname + (sin.size ? '?' + sin : '') + location.hash); } return sessionStorage.getItem('alertin-token') || ''; })();
 for (const a of document.querySelectorAll('.nav-ext')) if (TOKEN) a.href = a.getAttribute('href') + '?token=' + encodeURIComponent(TOKEN);
 const api = (u, o = {}) => fetch(u, { ...o, headers: { ...(o.headers || {}), ...(TOKEN ? { 'x-alertin-token': TOKEN } : {}) } });
 const $ = (s) => document.querySelector(s);
+// ── vista de monitor: un dispositivo, solo lectura, para incrustar en la plataforma ──
+// La marca el servidor (data-vista en <html>) con MONITOR_TOKEN o ?vista=monitor; ?modulo=RAD-2 fija el dispositivo.
+const MONITOR = document.documentElement.dataset.vista === 'monitor' || PARAMS.get('vista') === 'monitor';
+const MOD_FIJO = (() => { const m = (document.documentElement.dataset.modulo || PARAMS.get('modulo') || '').toUpperCase(); return /^[A-Z0-9][A-Z0-9-]{0,19}$/.test(m) ? m : null; })();
+if (MONITOR) {
+  document.documentElement.dataset.vista = 'monitor';
+  const tema = PARAMS.get('tema'); if (tema === 'claro' || tema === 'oscuro') localStorage.setItem('alertin-tema', tema);
+  // Fuera todo lo que escribe o no es del dispositivo: control remoto, probar, contrato, simular, frecuencia, selector, cuota.
+  // (Se esconden, no se borran, para que el resto del script no cambie; el servidor igual rechaza toda escritura con 403.)
+  for (const s of ['#control', '#probar', '#contrato', '#simular', '#frecuencia', '#mods', '#cuota']) document.querySelector(s).hidden = true;
+  for (const s of ['.nav-ext', '.nav a[href="#control"]', '.nav a[href="#probar"]', '.nav a[href="#contrato"]']) document.querySelector(s).remove();
+  document.querySelector('.tb-actions').before(document.querySelector('.nav'));   // pestañas compactas arriba
+  document.querySelectorAll('.split .col')[1].append(document.querySelector('#eventos')); // Voz | Eventos lado a lado
+  $('#mon-dot').hidden = false;
+  document.title = `Alertín · Monitor${MOD_FIJO ? ' · ' + MOD_FIJO : ''}`;
+}
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const root = document.documentElement;
 const hora = (iso) => new Date(iso).toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
@@ -592,7 +695,7 @@ function spy() {
   const fin = main.scrollHeight > main.clientHeight + 1 && getComputedStyle(main).overflowY !== 'visible' ? main.scrollTop + main.clientHeight >= main.scrollHeight - 4 : innerHeight + scrollY >= document.documentElement.scrollHeight - 4;
   if (fin && SECS[cur]?.getBoundingClientRect().top > 140) cur = SECS.length - 1;
   NAV.forEach((a, i) => (i === cur ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
-  $('#tb-h1').textContent = NAV[cur].querySelector('span').textContent;
+  if (!MONITOR) $('#tb-h1').textContent = NAV[cur].querySelector('span').textContent;
 }
 main.addEventListener('scroll', spy, { passive: true }); addEventListener('scroll', spy, { passive: true }); addEventListener('resize', () => { spy(); pintarSensores(); });
 
@@ -602,6 +705,7 @@ const sigM = () => estado?.modulos.find((m) => m.modulo === sel) || null;
 
 function elegirModulo() {
   const mods = estado.modulos;
+  if (MONITOR) { sel = MOD_FIJO || sel || (mods.find((m) => m.en_linea && m.fuente !== 'simulado') || mods.find((m) => m.en_linea) || mods[0])?.modulo || null; return; }
   if (!sel || !mods.some((m) => m.modulo === sel)) sel = (mods.find((m) => m.en_linea && m.fuente !== 'simulado') || mods.find((m) => m.en_linea) || mods.filter((m) => m.modulo !== 'PANEL').sort((x, y) => new Date(y.ultima) - new Date(x.ultima))[0] || mods[0])?.modulo || null;
   const seg = $('#mods');
   seg.hidden = mods.length < 2;
@@ -619,6 +723,12 @@ function pintarCabecera(m) {
   root.dataset.conn = conn;
   $('#conn-title').textContent = !m ? 'Sin módulos' : m.en_linea ? `${m.modulo} en línea` : `${m.modulo} sin señal`;
   $('#conn-host').textContent = !m ? 'Esperando telemetría' : m.fuente === 'simulado' ? 'Datos simulados' : m.fuente === 'wifi' ? `por wifi · ${hace(m.ultima)}` : `por el puente USB · ${hace(m.ultima)}`;
+  if (MONITOR) {
+    $('#tb-h1').textContent = `Monitor · ${m?.modulo || sel || 'sin módulo'}`;
+    $('#tb-sub').textContent = !m ? 'Aún no se conecta: aparece cuando el módulo mande su primera señal'
+      : `${m.en_linea ? 'En línea' : 'Sin señal'} · ${m.fuente === 'wifi' ? 'wifi' : m.fuente === 'simulado' ? 'simulado' : 'puente USB'}${m.wifi_rssi != null ? ` ${m.wifi_rssi} dBm` : ''} · ${hace(m.ultima)}`;
+    return;
+  }
   $('#tb-sub').textContent = m ? `${m.modulo} · ESP32 · ${m.fuente === 'wifi' ? 'wifi' : m.fuente === 'simulado' ? 'simulado' : 'puente USB'}${m.wifi_rssi != null ? ` ${m.wifi_rssi} dBm` : ''}` : 'Alertín · módulo de cintura';
   $('#simular').hidden = !estado.laboratorio?.local;
 }
@@ -756,7 +866,7 @@ function pintarVoz(m) {
     <div class="voz-lado"><button type="button" class="play" data-id="${esc(c.salida || '')}" ${c.salida ? '' : 'disabled'} title="${c.salida ? 'Escuchar la respuesta (el mismo WAV de la ESP)' : 'Sin audio de respuesta'}" aria-label="Escuchar respuesta">${ICON.play}</button>
       <h3>TEXTO A VOZ · ${ms(c.ms_tts)}</h3><p class="${c.texto_respuesta ? '' : 'nd'}">${esc(c.texto_respuesta || 'Sin respuesta')}</p></div>
     <div class="voz-pie"><span>${hora(c.t)}</span><span>audio <b>${ms(c.ms_audio)}</b></span><span>agente <b>${ms(c.ms_agente)}</b></span><span>total <b>${ms(c.ms_total)}</b></span>${c.respaldo ? '<span>respaldo</span>' : ''}<span class="dec">${esc(c.decision || '')}</span></div></li>`).join('')
-    : `<li class="empty"><p class="empty-t">Todavía no hay consultas</p><p class="empty-s">Pasa una tarjeta y manda audio a <code>POST /modulo/audio</code>, o usa «Probar».</p></li>`;
+    : `<li class="empty"><p class="empty-t">Todavía no hay consultas</p><p class="empty-s">${MONITOR ? 'Aparecen aquí cuando alguien consulte por voz desde este módulo.' : 'Pasa una tarjeta y manda audio a <code>POST /modulo/audio</code>, o usa «Probar».'}</p></li>`;
   $('#voz-lista').querySelectorAll('.play:not([disabled])').forEach((b) => (b.onclick = () => reproducir(b, b.dataset.id)));
 }
 
@@ -792,7 +902,7 @@ function pintar() {
 let versionesVistas = null;
 async function refrescar() {
   try {
-    const r = await api('/firmware/api/estado');
+    const r = await api('/firmware/api/estado' + (MONITOR && MOD_FIJO ? '?modulo=' + encodeURIComponent(MOD_FIJO) : ''));
     if (r.status === 403) { $('#aviso').hidden = false; $('#aviso').innerHTML = `${ICON.alert}<span>Sin acceso: abre /firmware?token=…</span>`; return; }
     if (!r.ok) return;
     estado = await r.json();
@@ -892,7 +1002,70 @@ $('#b-ping').onclick = async () => {
   const v = []; for (let i = 0; i < 5; i++) { const t0 = performance.now(); await api('/firmware/api/ping'); v.push(Math.round(performance.now() - t0)); }
   v.sort((a, b) => a - b); $('#m-ping').innerHTML = `mediana <b>${ms(v[2])}</b> · mín ${ms(v[0])} · máx ${ms(v[4])}`;
 };
-api('/estado').then((r) => r.json()).then((e) => { $('#q-tarjeta').innerHTML = Object.values(e.tarjetas || {}).map((t) => `<option value="${esc(t.uid)}">${esc(t.etiqueta)}</option>`).join(''); }).catch(() => {});
+if (!MONITOR) api('/estado').then((r) => r.json()).then((e) => { $('#q-tarjeta').innerHTML = Object.values(e.tarjetas || {}).map((t) => `<option value="${esc(t.uid)}">${esc(t.etiqueta)}</option>`).join(''); }).catch(() => {});
+
+// ── control remoto: escenas de la demo (POST /demo/escena/:n) ──
+// Nombre corto e ícono por escena (el servidor manda el título largo; aquí se muestra el corto).
+const C_ICO = {
+  wa: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1.3-4A8 8 0 1 1 8 18.7Z"/><path d="M9 9.5c.3 2.2 2.3 4.2 4.5 4.5l1-1.2 1.8.8"/></svg>',
+  tel: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h3l1.5 4-2 1.3a11 11 0 0 0 7.2 7.2l1.3-2 4 1.5v3a2 2 0 0 1-2.2 2A16 16 0 0 1 3 6.2 2 2 0 0 1 5 4Z"/></svg>',
+  mail: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7 8 6 8-6"/></svg>',
+  trad: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h9M8.5 3v2M6 5c.5 3 2.5 5.5 5 7M11 5c-.8 3.5-3 6.5-6.5 8"/><path d="m13 21 4-9 4 9M14.5 18h5"/></svg>',
+  parte: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3.5" width="14" height="17" rx="2.5"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>',
+  reloj: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
+};
+const C_CORTO = { 1: ['Plano por WhatsApp', 'wa'], 2: ['Alerta y llamada', 'tel'], 3: ['Correo aprobado', 'mail'], 4: ['Traducción', 'trad'], 5: ['Parte diario', 'parte'] };
+const C_ETQ = { listo: 'Listo', corriendo: 'Corriendo…', ok: 'Hecho', fallo: 'Falló', pendiente: 'Pronto' };
+let cModo = 'todo', cUlt = null, cEscenas = {};
+const cCorto = (n, e) => (e.extra ? [e.titulo.replace(/\s*\(extra\)/i, ''), 'reloj'] : C_CORTO[n] || [e.titulo, 'parte']);
+function cTile(n, e) {
+  const [nombre, ico] = cCorto(n, e);
+  const est = `${C_ETQ[e.estado] || esc(e.estado)}${e.estado === 'ok' && e.ms != null ? ` · ${esc(e.ms)} ms` : ''}`;
+  return `<button type="button" class="c-esc${cUlt === n ? ' ult' : ''}" data-escena="${esc(n)}" data-estado="${esc(e.estado)}" ${e.estado === 'pendiente' ? 'aria-disabled="true"' : ''} title="${esc(e.titulo)}">
+    <span class="cab"><span class="n">${e.extra ? '+' : esc(n)}</span><span class="ic">${C_ICO[ico]}</span></span>
+    <span class="pie"><span class="t">${esc(nombre)}</span><span class="st"><i></i>${est}</span></span></button>`;
+}
+function cFranja() {
+  const n = cUlt, e = n && cEscenas[n];
+  if (!e) return;
+  const frase = (e.frases || []).at(-1) || '';
+  const quien = frase.includes(':') ? frase.split(':')[0] : 'Dicho por radio';
+  const dicho = frase.includes(':') ? frase.slice(frase.indexOf(':') + 1).trim() : frase;
+  const ult = (e.pasos || []).at(-1);
+  const resp = ult ? (ult.voz || ult.decision) : e.estado === 'corriendo' ? 'Pensando…' : '—';
+  $('#c-franja').innerHTML = `<span class="k">Escena ${e.extra ? '+' : esc(n)}</span>
+    <span class="q"><small>${esc(quien)}</small>${esc(dicho)}</span>
+    <span class="a"><small>Alertín</small>${esc(resp)}</span>
+    ${ult?.voz ? `<button type="button" class="c-play" id="c-play" aria-label="Escuchar la respuesta"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l10-6.5Z"/></svg></button>` : '<span></span>'}`;
+  const pl = $('#c-play'); if (pl) pl.onclick = () => cDecir(ult.voz, true);
+}
+async function cCargar() {
+  const r = await api('/demo/escenas'); if (!r.ok) { $('#c-escenas').innerHTML = `<p class="hint">No pude leer las escenas (${r.status}).</p>`; return; }
+  cEscenas = (await r.json()).escenas;
+  const ent = Object.entries(cEscenas);
+  $('#c-escenas').innerHTML = [...ent.filter(([, e]) => !e.extra), ...ent.filter(([, e]) => e.extra)].map(([n, e]) => cTile(n, e)).join('');
+  for (const b of document.querySelectorAll('.c-esc')) b.onclick = () => cCorrer(b.dataset.escena);
+  cFranja();
+}
+async function cDecir(texto, siempre = false) {
+  if ((!siempre && cModo !== 'todo') || !texto) return;
+  const r = await api('/firmware/api/tts', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ texto }) });
+  if (r.ok) new Audio(URL.createObjectURL(await r.blob())).play().catch(() => {});
+}
+async function cCorrer(n) {
+  const b = document.querySelector(`.c-esc[data-escena="${CSS.escape(n)}"]`);
+  if (!b || ['corriendo', 'pendiente'].includes(b.dataset.estado)) return;
+  cUlt = n; cEscenas[n] = { ...cEscenas[n], estado: 'corriendo', pasos: [] };
+  b.dataset.estado = 'corriendo'; b.querySelector('.st').innerHTML = `<i></i>${C_ETQ.corriendo}`; cFranja();
+  try {
+    const r = await api('/demo/escena/' + encodeURIComponent(n), { method: 'POST' });
+    const j = await r.json().catch(() => ({}));
+    cDecir((j.pasos || []).map((p) => p.voz).filter(Boolean).at(-1));
+  } finally { cCargar(); }
+}
+for (const m of document.querySelectorAll('.c-seg button')) m.onclick = () => { if (m.disabled) return; cModo = m.dataset.modo; document.querySelectorAll('.c-seg button').forEach((x) => x.setAttribute('aria-checked', String(x === m))); };
+$('#c-reiniciar').onclick = async () => { await api('/demo/reiniciar', { method: 'POST' }); cUlt = null; $('#c-franja').innerHTML = '<span class="vacio">Datos reiniciados. Toca una escena para empezar.</span>'; cCargar(); };
+if (!MONITOR) { cCargar(); setInterval(cCargar, 5000); } // el monitor no lee ni dispara escenas
 refrescar();
 </script>
 </body>

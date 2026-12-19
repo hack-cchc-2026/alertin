@@ -70,6 +70,8 @@ Cotas y niveles: modelo de referencia de la sede (cchc-bim-2026-12, `parametros.
 | canal_radio | Canal 5 terminaciones S-1 | Frente de terminaciones del subterráneo 1 | Declarado (nuevo, propuesta 18-dic): requiere letrero en el S01 |
 
 ## Organigrama
+> **Demo del 20-dic:** en la obra CCHC el administrador de obra es **Rodrigo Requena** y el jefe de terreno es **Martín** (integrantes del equipo, igual que el organigrama de la plataforma). Las filas P01 y P03 quedan como identidad ficticia de respaldo: mismo teléfono ficticio y misma acreditación; el agente dice el nombre del organigrama (`nombre_en_obra` en `personas.json`).
+
 
 | persona_id | cargo | codigo_cargo | nivel | nombre | empresa | reporta_a | telefono | correo | turno | frente | cuadrilla | tarjeta_nfc | estado_tarjeta | canal_radio | nota |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|

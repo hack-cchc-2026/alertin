@@ -11,6 +11,9 @@ const TURNO_MS = 30 * 60 * 1000; // 30 min sin uso (personas.json, turnos_ejempl
 const turnos = new Map();         // modulo → { ctx, abierto, ultimo }
 const modulos = new Map();        // modulo → último hola/estado
 
+/** Panel «Reiniciar datos»: cierra los turnos en memoria (las tarjetas hay que volver a pasarlas). */
+export function reiniciarTurnos() { turnos.clear(); }
+
 export const estadoModulos = () => ({
   modulos: Object.fromEntries(modulos),
   turnos: Object.fromEntries([...turnos].map(([m, t]) => [m, { nombre: t.ctx.nombre, cargo: t.ctx.cargo_nombre, obra: t.ctx.obra_nombre, desde: new Date(t.abierto).toISOString() }])),

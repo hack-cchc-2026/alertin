@@ -24,6 +24,8 @@ import { conversar, respuestaSinModelo } from './conversacion.mjs';
 import { aprender, confirmarHecho, pendientesPara, olvidarUltimo } from './memoria/obra.mjs';
 import { MONTO } from './montos.mjs';
 import { claveSegura } from './almacen.mjs';
+import { COMANDO_APROBAR_VOZ, registrarPropuesta, aprobarUltima } from './propuestas.mjs';
+import { COMANDO_PARTE, parteDiario } from './parte.mjs';
 
 export const MAX_PALABRAS_VOZ = 15;
 /** Lo único que la bitácora y el panel guardan de una respuesta de asistencia. */
@@ -168,7 +170,54 @@ const NUBE = /\[NUBE:([A-Z0-9]{1,4})\|([A-Z0-9]{1,5})\|([^\]]{1,80})\]/g;
  * idEvento: id del mensaje (MessageSid de WhatsApp o id del evento de radio) → Idempotency-Key de lo que se propone.
  * → { voz, decision, tipo, motor, fuente, acciones[] }
  */
-export async function responder(ctx, texto, { canal = 'radio', motor, idEvento = null } = {}) {
+export async function responder(ctx, texto, opciones = {}) {
+  const canal = opciones.canal || 'radio';
+  // Aprobación por voz (20-dic): solo por radio y solo la última propuesta de la MISMA tarjeta (propuestas.mjs).
+  if (canal === 'radio' && COMANDO_APROBAR_VOZ.test(texto)) return aprobarPorVoz(ctx, Date.now());
+  if (COMANDO_PARTE.test(texto)) return comandoParte(ctx, canal, Date.now());
+  const r = await responderConsulta(ctx, texto, opciones);
+  if (canal === 'radio' && r.decision === 'propuesta') {
+    const p = await registrarPropuesta(ctx, r, texto).catch(() => null);
+    if (p) log('info', `Propuesta ${p.id} de ${ctx.cargo_nombre} (tarjeta): queda pendiente hasta «sí, confirma lo último» con la misma tarjeta`, { servicio: 'propuestas', cargo: ctx.cargo, propuesta: p.id, estado: 'pendiente' });
+  }
+  return r;
+}
+
+/** «Sí, confirma lo último» por radio. No escribe en el software de obra ni envía nada (regla 6): deja constancia y avisa. */
+async function aprobarPorVoz(ctx, t0) {
+  const fin = (o) => {
+    const r = { tipo: 'aprobar_propuesta', motor: 'reglas', acciones: [], ...o, voz: vozSegura(o.voz), ms: Date.now() - t0 };
+    log('voz', `🔊 «${r.voz}»`, { decision: r.decision, cargo: ctx.cargo, tipo: r.tipo, regla: r.regla || null });
+    guardarJsonl('bitacora.jsonl', { evento: 'aprobacion', cargo: ctx.cargo, obra: ctx.obra_id, tipo: r.tipo, decision: r.decision, regla: r.regla || null, propuesta: r.propuesta || null, ms: r.ms, version_politica: ctx.version_politica });
+    return r;
+  };
+  const a = await aprobarUltima(ctx).catch(() => ({ decision: 'sin_pendiente' }));
+  if (a.decision === 'sin_pendiente') return fin({ decision: 'sin_fuente', voz: 'No hay nada pendiente de confirmar.' });
+  if (a.decision === 'denegada') {
+    log('aviso', `Pasarela: aprobación de la propuesta ${a.p.id} con otra tarjeta (${ctx.cargo_nombre}) → denegada. La confirma quien la pidió (${a.p.cargo_nombre}).`, { servicio: 'pasarela', cargo: ctx.cargo, decision: 'denegada', regla: 'misma_tarjeta' });
+    return fin({ decision: 'denegada', regla: 'misma_tarjeta', propuesta: a.p.id, voz: `Eso lo pidió otra tarjeta. Lo confirma ${a.p.cargo_nombre.toLowerCase()}.` });
+  }
+  const w = await whatsappEnviar({ para: ctx.telefono, texto: `Alertín · Aprobado por ${ctx.cargo_nombre} con su tarjeta: ${a.p.resumen}${a.p.fuente ? ` (fuente: ${a.p.fuente})` : ''}. Queda registrado; Alertín no envía correos ni publica en la plataforma de planos: eso lo hace una persona.`.slice(0, 1500) });
+  log('accion', `✔ Propuesta ${a.p.id} aprobada por voz por ${ctx.cargo_nombre} (misma tarjeta)`, { servicio: 'propuestas', cargo: ctx.cargo, propuesta: a.p.id, estado: 'aprobada' });
+  return fin({ decision: 'aprobada', propuesta: a.p.id, fuente: a.p.fuente, acciones: [w], voz: 'Confirmado. Queda registrado y te llega al WhatsApp.' });
+}
+
+/** «Parte diario» (radio o WhatsApp). Pasa por la pasarela; por radio solo cifras, el detalle al WhatsApp. */
+async function comandoParte(ctx, canal, t0) {
+  const d = decidir(ctx, 'parte_diario', canal);
+  const fin = (o) => {
+    const r = { tipo: 'parte_diario', motor: 'reglas', acciones: [], ...o, voz: vozSegura(o.voz), ms: Date.now() - t0 };
+    log('voz', `🔊 «${r.voz}»`, { decision: r.decision, cargo: ctx.cargo, tipo: r.tipo });
+    guardarJsonl('bitacora.jsonl', { evento: 'consulta', cargo: ctx.cargo, obra: ctx.obra_id, tipo: r.tipo, decision: r.decision, motor: r.motor, fuente: r.fuente || null, voz: r.voz, ms: r.ms, version_politica: ctx.version_politica });
+    return r;
+  };
+  if (d.decision === 'denegada') return fin({ decision: 'denegada', regla: d.regla, voz: d.texto });
+  const p = await parteDiario(ctx);
+  const w = await whatsappEnviar({ para: ctx.telefono, texto: p.texto });
+  return fin({ decision: 'whatsapp', voz: p.voz, cifras: p.cifras, parte: p.texto, fuente: 'bitácora de Alertín de hoy', acciones: [w] });
+}
+
+async function responderConsulta(ctx, texto, { canal = 'radio', motor, idEvento = null } = {}) {
   const t0 = Date.now();
   if (canal === 'whatsapp' && (COMANDO_CONFIRMAR.test(texto) || COMANDO_OLVIDAR.test(texto))) return comandoMemoria(ctx, texto, t0);
   const plan = await planificar(ctx, texto, motor);

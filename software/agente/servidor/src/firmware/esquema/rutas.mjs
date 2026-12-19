@@ -15,6 +15,9 @@ const CSV_REPO = path.resolve(AQUI, '..', '..', '..', '..', '..', '..', 'firmwar
 const CSV_COPIA = path.join(AQUI, 'plano-conexiones.csv');
 const CSP = "default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'";
 
+// Quién puede incrustar la vista de monitor (lo usa también firmware/rutas.mjs).
+export const ANCESTROS_MONITOR = 'frame-ancestors https://app.alertin.cl http://localhost:3420 http://localhost:3430';
+
 let cache = null;
 /** Modelo del esquema: CSV (del repo si está, si no la copia) + layout. Se rehace si cambia el CSV. */
 export function modeloEsquema() {
@@ -41,10 +44,12 @@ export function paginaEsquema() {
 }
 
 /** ¿Es una ruta del esquema? (ya autorizada por firmware/rutas.mjs). Devuelve true si la atendió. */
-export function rutaEsquema(req, res, p) {
+// incrustable: vista de monitor (MONITOR_TOKEN o ?vista=monitor): frame-ancestors con la plataforma en vez de 'none'.
+export function rutaEsquema(req, res, p, { incrustable = false } = {}) {
   if (req.method !== 'GET') return false;
   if (p === '/firmware/esquema' || p === '/firmware/esquema/') {
-    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'Content-Security-Policy': CSP, 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer' });
+    const csp = incrustable ? CSP.replace("frame-ancestors 'none'", ANCESTROS_MONITOR) : CSP;
+    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'Content-Security-Policy': csp, 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer' });
     res.end(paginaEsquema());
     return true;
   }
