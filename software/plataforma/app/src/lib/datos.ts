@@ -13,7 +13,10 @@ export type Contexto =
   | { modo: 'real'; obras: Obra[]; obra: Obra; correo: string | null };
 
 export async function contexto(obraPedida?: string): Promise<Contexto> {
-  if (!supabaseConfigurado) return { modo: 'ejemplo', obras: ej.obrasEjemplo, obra: ej.obrasEjemplo[0], correo: null };
+  if (!supabaseConfigurado) {
+    const obra = ej.obrasEjemplo.find((o) => o.id === obraPedida) ?? ej.obrasEjemplo[0];
+    return { modo: 'ejemplo', obras: ej.obrasEjemplo, obra, correo: null };
+  }
   const sb = await supabaseServidor();
   const { data: u } = await sb.auth.getUser();
   if (!u.user) return { modo: 'sin_sesion' };
