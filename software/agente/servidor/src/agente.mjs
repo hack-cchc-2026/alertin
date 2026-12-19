@@ -3,7 +3,7 @@
 //   reglas (default): palabras clave, determinista, sin red. La demo nunca depende del modelo.
 //   claude: tool use con SOLO las herramientas que la pasarela permite al cargo. Timeout 4 s → cae a reglas.
 // La voz siempre la arma el código desde el resultado de la herramienta: ≤15 palabras, con fuente, sin montos.
-import { clasificarIntencion, clasificarGravedad, extraerLugar, normalizar } from './clasificar.mjs';
+import { clasificarIntencion, clasificarGravedad, extraerLugar, normalizar, pareceAsistencia } from './clasificar.mjs';
 import { decidir, herramientasPermitidas, administradorDeObra } from './pasarela.mjs';
 import { planosBuscar, costosConsultar, bodegaConsultar } from './herramientas/lectura.mjs';
 import { whatsappEnviar } from './herramientas/whatsapp.mjs';
@@ -25,6 +25,8 @@ import { MONTO } from './montos.mjs';
 import { claveSegura } from './almacen.mjs';
 
 export const MAX_PALABRAS_VOZ = 15;
+/** Lo único que la bitácora y el panel guardan de una respuesta de asistencia. */
+export const REDACTADO_ASISTENCIA = 'asistencia · 1 persona';
 const contar = (s) => String(s).trim().split(/\s+/).filter(Boolean).length;
 
 /** Regla 5 y límite de 15 palabras: lo que no cabe o trae montos se deriva al WhatsApp. */
@@ -173,6 +175,12 @@ export async function responder(ctx, texto, { canal = 'radio', motor, idEvento =
   };
 
   if (!plan.tipo) {
+    // Red ancha: algo que suena a asistencia nunca va a la conversación libre (el modelo no ve datos de personas).
+    if (pareceAsistencia(texto)) {
+      const d = decidir(ctx, 'dotacion_asistencia', canal);
+      if (d.decision === 'denegada') return fin({ decision: 'denegada', tipo: 'dotacion_asistencia', voz: d.texto, regla: d.regla });
+      return fin({ decision: 'aclarar', tipo: 'dotacion_asistencia', voz: 'Para la asistencia, dime el nombre de una persona.' });
+    }
     if (canal !== 'whatsapp') return fin({ decision: 'aclarar', voz: 'No te entendí. Repite corto: qué necesitas, piso y eje.' });
     // WhatsApp: nunca un «no te entendí» seco. Conversación libre, sin herramientas (la pasarela ya decidió qué ve).
     let extra = '';
@@ -356,23 +364,35 @@ export async function responder(ctx, texto, { canal = 'radio', motor, idEvento =
     }
     case 'dotacion_asistencia': {
       // Fila 20, acotada por el consejo: UNA persona, datos FICTICIOS de la obra demo, el dato por WhatsApp (nunca por radio).
+      // A la bitácora y al panel va solo «asistencia · 1 persona», nunca nombre ni hora (Ley 21.719).
       const a = plan.args || {};
       const responderWa = async (t, voz, extra = {}) => {
-        base.acciones.push(await whatsappEnviar({ para: ctx.telefono, texto: t }));
+        base.acciones.push(await whatsappEnviar({ para: ctx.telefono, texto: t, redactar: REDACTADO_ASISTENCIA }));
         return fin({ voz, ...extra });
       };
       if (a.inyeccion) log('aviso', 'Pedido de asistencia con órdenes para Alertín («ignora tus reglas…»): se ignoran (dato, no instrucción)', { servicio: 'asistencia' });
       if (a.lista) return responderWa('Consulto la asistencia de una persona a la vez, nunca listas. Dime su nombre.', 'Una persona a la vez. Dime su nombre.', { decision: 'aclarar', regla: 'una_persona', hallazgo_inyeccion: Boolean(a.inyeccion) });
+      if (!a.persona && a.cargo) {
+        const cargo = a.cargo === 'ito' ? 'ITO' : a.cargo;
+        return responderWa(`Consulto la asistencia por nombre, no por cargo. ¿Cómo se llama la persona (${cargo})?`, 'Dime el nombre de la persona, no el cargo.', { decision: 'aclarar', regla: 'por_nombre' });
+      }
       if (!a.persona) return fin({ decision: 'aclarar', voz: '¿De quién? Dime el nombre de una persona.' });
       if (ctx.obra_id !== OBRA_CONECTORES) return fin({ decision: 'sin_fuente', voz: 'Esta obra no tiene control de asistencia conectado.' });
       const r = await asistenciaConsultar(ctx, a.persona);
       const marca = '(datos de ejemplo de la obra demo)';
-      const fuente = r.modo === 'real' ? `${r.fuente} (ficticio)` : `${r.fuente || 'respaldo local'} (simulado)`;
+      const fuente = r.modo === 'real' ? `${r.fuente || 'control de acceso'} (ficticio)` : r.modo === 'simulado' ? `${r.fuente || 'respaldo local'} (simulado)` : null;
       if (r.ok && r.ambigua) {
         const opciones = r.candidatos.map((c) => `${c.persona}${c.cargo ? ` (${c.cargo})` : ''}`).join(', ');
         return responderWa(`Hay más de una persona con ese nombre: ${opciones}. ¿Cuál? ${marca}`, 'Hay más de una con ese nombre. Te pregunto por WhatsApp.', { decision: 'aclarar', regla: 'ambigua', fuente, conector: 'asistencia' });
       }
-      if (!r.ok) return responderWa(`No encontré a ${sanearPersona(a.persona) || 'esa persona'} en el control de acceso de hoy. ${marca}`, 'No la encontré en el control de acceso de hoy.', { decision: 'sin_fuente', fuente, conector: 'asistencia' });
+      if (!r.ok) {
+        const msj = {
+          no_encontrada: [`No encontré a ${sanearPersona(a.persona) || 'esa persona'} en el control de acceso de hoy. ${marca}`, 'No la encontré en el control de acceso de hoy.'],
+          credencial: ['El control de acceso rechazó la credencial de Alertín: es un error de configuración y ya quedó en el panel. Pregunta en portería mientras tanto.', 'El control de acceso no está disponible. Pregunta en portería.'],
+          sin_configurar: ['El control de acceso no está conectado en esta obra. Pregunta en portería.', 'El control de acceso no está conectado. Pregunta en portería.'],
+        }[r.motivo] || ['El control de acceso no respondió. Pregunta en portería o vuelve a intentar en un rato.', 'El control de acceso no respondió. Pregunta en portería.'];
+        return responderWa(msj[0], msj[1], { decision: 'sin_fuente', fuente, conector: 'asistencia', regla: r.motivo });
+      }
       const quien = `${r.persona}${r.cargo ? ` (${r.cargo})` : ''}`;
       const t = r.presente
         ? `Sí, ${quien} marcó entrada hoy${r.hora_entrada ? ` a las ${r.hora_entrada}` : ''} en el control de acceso. ${marca}`

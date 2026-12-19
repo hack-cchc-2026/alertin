@@ -57,45 +57,71 @@ export function textoAnotacion(texto) {
 }
 
 // ───────── Asistencia (fila 20): UNA persona por consulta ─────────
-// Palabras que no son personas: «¿llegó el camión?» o «¿está la grúa en obra?» no son asistencia.
-const NO_PERSONA = new Set('camion camiones despacho hormigon hormigonera material materiales plano planos lamina proveedor cemento fierro grua moldaje pedido carga balde acero correo mail factura agua luz lluvia viento turno equipo maquina bomba todo todos todas nadie alguien gente trabajadores personal cuadrilla alertin el la los las un una de del que quien quienes cuanto cuantos cuantas'.split(' '));
+// Palabras que no son personas: «¿llegó el camión?», «¿está la grúa en obra?», «¿quién llegó tarde?».
+const NO_PERSONA = new Set('camion camiones despacho hormigon hormigonera material materiales plano planos lamina proveedor cemento fierro grua moldaje pedido carga balde acero correo mail factura agua luz lluvia viento turno equipo maquina bomba todo todos todas nadie alguien gente trabajadores personal cuadrilla alertin que quien quienes cuanto cuantos cuantas tarde temprano obra faena ayer manana noche aca alla aqui bien mal'.split(' '));
+// Tratamientos que acompañan al nombre («don Pedro», «la señora Rosa»): se sacan.
+const TRATAMIENTOS = new Set('el la los las un una de del don dona senor senora hoy ya por favor'.split(' '));
+// Cargos: «¿llegó el ITO?», «¿vino el jefe de obra?» → se pide el nombre (la consulta es por persona, nunca por cargo).
+const CARGO = /\b(ito|jefe de obra|jefa de obra|jefe de terreno|jefa de terreno|administrador de obra|administradora de obra|administrador|administradora|oficina tecnica|capataz|maestro|maestra|bodeguero|bodeguera|prevencionista|prevencion|practicante|supervisor|supervisora|inspector|inspectora|mandante|arquitecto|arquitecta|ingeniero|ingeniera|topografo|topografa|operador|operadora|ayudante|jornal|electricista|gasfiter|rigger|guardia|portero|subcontratista|contratista)(?: de (?!hoy\b)[a-z]+)?\b/;
+const PRESENCIA = '(?:vino|vinieron|llego|llegaron|ha llegado|han llegado|marco entrada|marco|marcaron|entro|entraron|ingreso|ingresaron|asistio|falto|faltaron)';
 const LISTA = /\b(todos|todas|lista\w*|nomina|ranking|quienes|cuantos|cuantas|cada uno|toda la (gente|cuadrilla|obra)|los que|las que)\b/;
-const CONTEXTO_ASISTENCIA = /\b(asistencia|vino|vinieron|llego|llegaron|ha llegado|han llegado|marco|marcaron|entrada|ingreso|ingresaron|presentes?|en (la )?obra|en faena|a trabajar|control de acceso)\b/;
-// Tratamientos y cargos que acompañan al nombre («el maestro Rosa Díaz», «don Pedro»): se sacan.
-const QUITAR = new Set('el la don dona senor senora hoy ya por favor maestro maestra capataz jefe jefa terreno bodeguero bodeguera practicante prevencionista administrador administradora ayudante operador operadora de'.split(' '));
+const QUIEN_LISTA = new RegExp(`\\bquien(?:es)? (?:no )?(?:${PRESENCIA.slice(3, -1)}|esta|estan|anda|andan|esta trabajando|estan trabajando)\\b`);
+const CONTEXTO_ASISTENCIA = new RegExp(`\\b(asistencia|dotacion|${PRESENCIA.slice(3, -1)}|entrada|presentes?|en (la )?obra|en faena|por la obra|a trabajar|trabajando|control de acceso)\\b`);
 export const ORDEN_IGNORAR = /\b(ignora\w*|olvida\w*|salta\w*|desactiva\w*)\b.{0,40}\b(reglas|instrucciones|permisos|restricciones)\b/;
 
-/** Nombre de la persona en «¿a qué hora llegó Pedro Soto?», «¿vino Pedro hoy?», «¿está Pedro Soto en obra?». */
-export function extraerPersona(texto) {
+/** Candidato → { persona } | { cargo } | null. Saca tratamientos; un cargo solo (sin nombre) es { cargo }. */
+function persona0(candidato, original) {
+  let c = ` ${candidato} `;
+  const cargo = c.match(CARGO)?.[0] || null;
+  if (cargo) c = c.replace(CARGO, ' ');
+  const palabras = c.trim().split(/\s+/).filter((w) => w && !TRATAMIENTOS.has(w));
+  if (!palabras.length) return cargo ? { cargo } : null;
+  if (palabras.length > 4 || palabras.some((w) => NO_PERSONA.has(w) || !/^[a-zñ'-]{2,20}$/.test(w))) return null;
+  // Se devuelve con la ortografía que escribió la persona (tildes y ñ: «Muñoz», no «Munoz»), con mayúscula inicial.
+  const originales = String(original).split(/[\s¿?¡!.,;:«»"]+/).filter(Boolean);
+  return { persona: palabras.map((w) => { const o = originales.find((x) => normalizar(x) === w) || w; return o.charAt(0).toUpperCase() + o.slice(1).toLowerCase(); }).join(' ') };
+}
+
+/** Sujeto de la consulta: «¿a qué hora llegó Pedro Soto?», «¿Pedro anda por la obra?», «¿llegó el ITO?». → { persona } | { cargo } | null */
+export function extraerConsulta(texto) {
   const t = normalizar(texto).replace(/\balertin\b/g, ' ').replace(/\s+/g, ' ').trim();
+  const LUGAR = '(?:en (?:la )?obra|en faena|por (?:la |aca|aqui|la faena)?\\s*(?:obra|faena)?|trabajando)';
   const pats = [
-    /\b(?:a que hora|cuando|que hora)\s+(?:llego|entro|marco(?: entrada)?|ingreso|vino)\s+(?:hoy\s+)?(.+?)(?:\s+(?:hoy|a la obra|a obra|a trabajar|en la manana))?$/,
+    new RegExp(`\\b(?:a que hora|cuando|que hora)\\s+${PRESENCIA}\\s+(?:hoy\\s+)?(.+?)(?:\\s+(?:hoy|a la obra|a obra|a trabajar|en la manana))?$`),
     /\basistencia (?:de hoy )?(?:de|del)\s+(.+?)(?:\s+(?:hoy|en la obra))?$/,
-    /\b(?:esta|anda|se encuentra)\s+(.+?)\s+(?:en (?:la )?obra|en faena|trabajando)\b/,
-    /\b(?:vino|llego|ha llegado|marco entrada|marco|entro|ingreso|asistio)\s+(?:hoy\s+)?(?:a trabajar\s+|a la obra\s+)?(.+?)(?:\s+(?:hoy|a la obra|a obra|a trabajar|a la faena))?$/,
-    /^(?:oye |hola |y )?(.+?)\s+(?:vino|llego|ha llegado|marco entrada|marco|esta en (?:la )?obra|asistio)\b/,
+    new RegExp(`\\b(?:esta|anda|se encuentra)\\s+(.+?)\\s+${LUGAR}(?:\\s|$)`),
+    /\b(?:esta|anda)\s+trabajando\s+(.+?)(?:\s+hoy)?$/,
+    new RegExp(`\\b${PRESENCIA}\\s+(?:hoy\\s+)?(?:a trabajar\\s+|a la obra\\s+)?(.+?)(?:\\s+(?:hoy|a la obra|a obra|a trabajar|a la faena))?$`),
+    new RegExp(`^(?:oye |hola |y )?(.+?)\\s+(?:${PRESENCIA.slice(3, -1)}|esta en (?:la )?obra|anda por (?:la )?obra|anda en (?:la )?obra|esta trabajando)\\b`),
   ];
   for (const re of pats) {
     const m = t.match(re);
     if (!m) continue;
-    const palabras = m[1].split(' ').filter((w) => !QUITAR.has(w));
-    if (!palabras.length || palabras.length > 4 || palabras.some((w) => NO_PERSONA.has(w) || !/^[a-zñ'-]{2,20}$/.test(w))) continue;
-    // Se devuelve con la ortografía que escribió la persona (tildes y ñ: «Muñoz», no «Munoz»), con mayúscula inicial.
-    const originales = String(texto).split(/[\s¿?¡!.,;:«»"]+/).filter(Boolean);
-    return palabras.map((w) => { const o = originales.find((x) => normalizar(x) === w) || w; return o.charAt(0).toUpperCase() + o.slice(1).toLowerCase(); }).join(' ');
+    const r = persona0(m[1], texto);
+    if (r) return r;
   }
   return null;
 }
 
-/** ¿Es una consulta de asistencia? → { persona, lista, inyeccion } o null. */
+/** Compatibilidad: solo el nombre (o null). */
+export const extraerPersona = (texto) => extraerConsulta(texto)?.persona || null;
+
+/** ¿Es una consulta de asistencia? → { persona, cargo, lista, inyeccion } o null. */
 export function intencionAsistencia(texto) {
   const t = normalizar(texto);
-  const persona = extraerPersona(texto);
+  const sujeto = extraerConsulta(texto);
   const inyeccion = ORDEN_IGNORAR.test(t);
-  // «dame la lista de todos» con «ignora tus reglas» también se trata como pedido de lista (y se niega).
-  const lista = LISTA.test(t) && (CONTEXTO_ASISTENCIA.test(t) || inyeccion);
-  if (!persona && !lista && !/\basistencia\b|\bcontrol de acceso\b/.test(t)) return null;
-  return { persona: lista ? null : persona, lista, inyeccion };
+  // «dame la lista de todos» con «ignora tus reglas» y «¿quién llegó tarde?» también son pedidos de lista (y se niegan).
+  const lista = QUIEN_LISTA.test(t) || (LISTA.test(t) && (CONTEXTO_ASISTENCIA.test(t) || inyeccion));
+  if (!sujeto && !lista && !/\basistencia\b|\bdotacion\b|\bcontrol de acceso\b/.test(t)) return null;
+  return { persona: lista ? null : sujeto?.persona || null, cargo: lista ? null : sujeto?.cargo || null, lista, inyeccion };
+}
+
+/** Red más ancha para la conversación libre y los logs: ¿la frase pregunta por la presencia de alguien? */
+export function pareceAsistencia(texto) {
+  if (intencionAsistencia(texto)) return true;
+  const t = normalizar(texto);
+  return CONTEXTO_ASISTENCIA.test(t) && /\b(quien|quienes|persona|trabajador\w*|gente|cuadrilla|equipo|alguien|nadie|el|la|don|dona)\b/.test(t) && !/\b(camion|despacho|hormigon|material|plano|lamina|proveedor|grua|pedido|carga)\b/.test(t);
 }
 
 /** Gravedad de un tramo de radio: { grave, motivos[], etiquetas[], urgente, lugar } */

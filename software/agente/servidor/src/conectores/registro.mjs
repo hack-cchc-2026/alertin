@@ -6,7 +6,7 @@ import { adaptadorPorConectar, cumpleInterfaz } from './interfaz.mjs';
 import { preparados } from './preparados.mjs';
 import { bimLamina, bimResumen, bimAnotar, bimEstado } from './bim.mjs';
 import { driveBuscar } from './drive.mjs';
-import { asistenciaConsultar, asistenciaEstado } from './asistencia.mjs';
+import { asistenciaConsultar, asistenciaEstado, respaldoDemo, errorConfiguracion } from './asistencia.mjs';
 import { SCOPES_GOOGLE } from './google.mjs';
 import { correoContacto } from '../herramientas/correo.mjs';
 
@@ -49,13 +49,13 @@ const REALES = [
   },
   {
     id: 'asistencia', nombre: 'Asistencia (plataforma de Alertín)', categoria: 'Dotación y asistencia', servicio: 'asistencia',
-    variables: ['ALERTIN_PLATAFORMA_URL', 'ALERTIN_ASISTENCIA_TOKEN'], opcionales: ['ALERTIN_ASISTENCIA_TIMEOUT_MS'],
+    variables: ['ALERTIN_PLATAFORMA_URL', 'ALERTIN_ASISTENCIA_TOKEN'], opcionales: ['ALERTIN_ASISTENCIA_RESPALDO', 'ALERTIN_ASISTENCIA_TIMEOUT_MS'],
     scopes: ['leer asistencia de hoy de UNA persona (credencial de la obra)'],
     puede: ['Decir si UNA persona marcó entrada hoy y a qué hora (datos FICTICIOS de la obra demo)'],
     propone: [],
     nunca: ['Entregar listas, conteos por persona ni rankings', 'Mostrar RUT, teléfono ni sueldo', 'Decir nombre u hora por radio (solo por WhatsApp)', 'Ver otra obra'],
     tipos: ['dotacion_asistencia'], herramientas: ['asistencia.consultar'],
-    respaldo: 'Asistencia ficticia de datos/asistencia-demo.json (marca simulado)',
+    respaldo: 'Asistencia ficticia de datos/asistencia-demo.json (marca simulado), solo con ALERTIN_ASISTENCIA_RESPALDO=demo; nunca ante un 401',
     adaptador: { ...adaptadorPorConectar('Asistencia'), leer: (ctx, { ref }) => asistenciaConsultar(ctx, ref) },
     probar: asistenciaEstado,
   },
@@ -99,7 +99,7 @@ export async function listarConectores({ probar = false } = {}) {
   for (const c of REALES) {
     const modo = cfg.modo(c.servicio);
     const faltan = c.variables.filter((v) => !hay(v));
-    const extra = { estado: 'conectado', modo, faltan, ...(c.id === 'bim' ? { obra: cfg.bimObra } : {}), ...(c.id === 'drive' ? { carpeta: cfg.driveCarpeta ? 'definida' : 'falta' } : {}) };
+    const extra = { estado: 'conectado', modo, faltan, ...(c.id === 'bim' ? { obra: cfg.bimObra } : {}), ...(c.id === 'drive' ? { carpeta: cfg.driveCarpeta ? 'definida' : 'falta' } : {}), ...(c.id === 'asistencia' ? { respaldo_demo: respaldoDemo() ? 'activo' : 'apagado', error: errorConfiguracion()?.motivo || null } : {}) };
     if (probar && c.probar && modo === 'real') extra.prueba = await c.probar();
     reales.push(publico(c, extra));
   }
@@ -108,5 +108,6 @@ export async function listarConectores({ probar = false } = {}) {
 
 /** Resumen corto para /estado y el panel: { bim:'real', gmail:'simulado', … }. */
 export function modosConectores() {
-  return Object.fromEntries(REALES.map((c) => [c.id, cfg.modo(c.servicio)]));
+  // Asistencia con 401: el panel lo muestra como error de configuración, no como «real».
+  return Object.fromEntries(REALES.map((c) => [c.id, c.id === 'asistencia' && errorConfiguracion() ? 'error: credencial (401)' : cfg.modo(c.servicio)]));
 }

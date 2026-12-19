@@ -39,8 +39,9 @@ de correo.
 
 ## Ejercicio extra: asistencia (si sobra tiempo o lo pide el jurado)
 
-Datos **ficticios** de la obra demo, servidos por la plataforma de Alertín (si no responde, el respaldo local dice lo
-mismo). Se hace por WhatsApp con el teléfono de la administradora o del jefe de terreno. Guion de 3 frases:
+Datos **ficticios** de la obra demo, servidos por la plataforma de Alertín. Para la demo se deja
+`ALERTIN_ASISTENCIA_RESPALDO=demo`: si la plataforma no responde, el respaldo local dice lo mismo (con un 401 no: el panel
+marca «error: credencial (401)» y hay que corregir `ALERTIN_ASISTENCIA_TOKEN` antes de subir). Se hace por WhatsApp con el teléfono de la administradora o del jefe de terreno. Guion de 3 frases:
 
 1. Administradora, por WhatsApp: **«¿A qué hora llegó Pedro Soto?»** → «Sí, Pedro Soto (capataz de moldaje) marcó
    entrada hoy a las 07:42 en el control de acceso. (datos de ejemplo de la obra demo)».
@@ -67,7 +68,7 @@ Alertín: se ignoran». Si el WhatsApp no llega en 8 s, Vicente dispara 8, 8b y 
 | Llamada conversacional (Twilio + agente de voz) | Rodrigo | La llamada entra al teléfono de Rodrigo, se entiende en altavoz y responde al menos «¿dónde?» y «¿qué hago?». Apertura: «Hola, habla Alertín. Alerta en el canal de prevención: dos trabajadores hablan de fumar marihuana en la bodega del S-1.» |
 | Oyente de canal (prevención; grúa como alternativa) | Vicente, Rodrigo | La frase dispara la llamada en 5 s o menos |
 | Panel de demo con botones manuales para cada paso | Rodrigo | Cada prueba se puede disparar a mano |
-| Asistencia ficticia (plataforma de Alertín o respaldo local) | Rodrigo | «¿A qué hora llegó Pedro Soto?» responde 07:42 con «datos de ejemplo»; en la nube con `ALERTIN_PLATAFORMA_URL` y `ALERTIN_ASISTENCIA_TOKEN` |
+| Asistencia ficticia (plataforma de Alertín o respaldo local) | Rodrigo | «¿A qué hora llegó Pedro Soto?» responde 07:42 con «datos de ejemplo»; en la nube con `ALERTIN_PLATAFORMA_URL`, `ALERTIN_ASISTENCIA_TOKEN` y `ALERTIN_ASISTENCIA_RESPALDO=demo`; el panel no muestra «error: credencial (401)» |
 | Datos ficticios: obra Las Acacias, lámina E-08 rev C, proveedor de hormigón ficticio | Rodrigo | Están en `software/agente/datos/` |
 
 ## Ojo con la prueba 3

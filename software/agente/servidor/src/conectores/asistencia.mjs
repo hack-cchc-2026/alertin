@@ -8,9 +8,12 @@
 //   401 token malo · 503 sin configurar · 404 no encontrada
 //
 // Reglas: UNA persona por consulta (nada de listas), la obra sale de ctx (nunca del mensaje), timeout ≤ 3 s, token solo
-// en la cabecera (nunca en la URL ni en el log), lo que vuelve es DATO y se recorta campo por campo. Si la plataforma no
-// responde o no está configurada → respaldo local ficticio (datos/asistencia-demo.json) con la marca `simulado`.
-// Nunca lanza: el agente no se queda callado (regla 13). La bitácora no guarda el nombre consultado (Ley 21.719).
+// en la cabecera (nunca en la URL ni en el log), lo que vuelve es DATO y se recorta campo por campo, y toda respuesta 200
+// tiene que traer `obra` igual a la del servidor (también la ambigua).
+// Respaldo local ficticio (datos/asistencia-demo.json, marca `simulado`) SOLO si ALERTIN_ASISTENCIA_RESPALDO=demo: con un
+// control de acceso real, una caída no puede inventar una asistencia. Un 401 nunca cae al respaldo: es un error de
+// configuración y se muestra en el panel. Nunca lanza: el agente no se queda callado (regla 13). La bitácora no guarda el
+// nombre consultado (Ley 21.719).
 import fs from 'node:fs';
 import path from 'node:path';
 import { cfg } from '../config.mjs';
@@ -44,6 +47,13 @@ export function horaCorta(v) {
 }
 
 // ───────── respaldo local (simulado) ─────────
+/** ¿Se permite el respaldo local ficticio? Solo con ALERTIN_ASISTENCIA_RESPALDO=demo (la demo del Hack lo usa). */
+export const respaldoDemo = () => (process.env.ALERTIN_ASISTENCIA_RESPALDO || '').trim().toLowerCase() === 'demo';
+
+/** Último error de configuración (401) para el panel y GET /conectores. Sin valores de credenciales. */
+let ultimoError = null;
+export const errorConfiguracion = () => ultimoError;
+
 let respaldo;
 function registrosRespaldo() {
   if (!respaldo) respaldo = JSON.parse(fs.readFileSync(ARCHIVO_RESPALDO, 'utf8'));
@@ -63,10 +73,12 @@ export function buscarRespaldo(persona) {
 }
 
 // ───────── plataforma (real) ─────────
-/** Interpreta la respuesta de la plataforma. → resultado normalizado, o null si no sirve (→ respaldo). */
-export function leerRespuesta(status, j) {
+/** Interpreta la respuesta de la plataforma. → resultado normalizado, o null si no sirve (→ respaldo o «no respondió»). */
+export function leerRespuesta(status, j, obra) {
   if (status === 404) return { ok: false, motivo: 'no_encontrada', modo: 'real' };
   if (status !== 200 || !j || typeof j !== 'object') return null;
+  // Toda respuesta 200 (dato o ambigua) trae la obra y es la del servidor: si no, no se muestra nada.
+  if (!j.obra || String(j.obra).toUpperCase() !== String(obra || '').toUpperCase()) return null;
   if (j.ambigua === true) {
     const candidatos = [].concat(j.candidatos || []).slice(0, MAX_CANDIDATOS)
       .map((c) => ({ persona: sanearPersona(recorta(c?.persona, 60)), cargo: recorta(c?.cargo, 60) }))
@@ -94,6 +106,7 @@ export async function asistenciaConsultar(ctx, persona) {
   if (!nombre) return { ok: false, motivo: 'sin_persona' };
   const obra = ctx?.obra_id;
   const t0 = Date.now();
+  const registrar = (modo, extra) => guardarJsonl('asistencia.jsonl', { modo, ms: Date.now() - t0, cargo: ctx?.cargo, ...extra });
   let motivo = 'sin_configurar';
   if (cfg.modo('asistencia') === 'real') {
     const url = new URL(`${cfg.plataformaUrl}/api/asistencia`);
@@ -101,21 +114,32 @@ export async function asistenciaConsultar(ctx, persona) {
     url.searchParams.set('persona', nombre);
     try {
       const r = await fetchImpl(url, { headers: { Authorization: `Bearer ${(process.env.ALERTIN_ASISTENCIA_TOKEN || '').trim()}`, Accept: 'application/json' }, signal: AbortSignal.timeout(cfg.asistenciaTimeoutMs), redirect: 'error' });
+      if (r.status === 401) {
+        // Error de configuración: se ve en el panel y en /conectores. Nunca se tapa con el respaldo.
+        ultimoError = { motivo: 'credencial rechazada (401): revisar ALERTIN_ASISTENCIA_TOKEN en el agente y en la plataforma', t: new Date().toISOString() };
+        log('error', `Asistencia: la plataforma rechazó la credencial (401). Revisa ALERTIN_ASISTENCIA_TOKEN`, { servicio: 'asistencia' });
+        registrar('real', { status: 401, resultado: 'credencial' });
+        return { ok: false, motivo: 'credencial', modo: 'real', ms: Date.now() - t0 };
+      }
       const j = await r.json().catch(() => null);
-      const out = leerRespuesta(r.status, j);
-      const otraObra = out?.ok && !out.ambigua && j?.obra && String(j.obra).toUpperCase() !== String(obra).toUpperCase();
-      if (out && !otraObra) {
-        guardarJsonl('asistencia.jsonl', { modo: 'real', status: r.status, ms: Date.now() - t0, cargo: ctx?.cargo, resultado: out.ambigua ? 'ambigua' : out.ok ? 'dato' : out.motivo });
+      const out = leerRespuesta(r.status, j, obra);
+      if (out) {
+        ultimoError = null;
+        registrar('real', { status: r.status, resultado: out.ambigua ? 'ambigua' : out.ok ? 'dato' : out.motivo });
         return { ...out, ms: Date.now() - t0 };
       }
-      motivo = otraObra ? 'otra_obra' : r.status === 200 ? 'respuesta_invalida' : `http_${r.status}`;
+      motivo = r.status === 200 ? 'respuesta_invalida' : `http_${r.status}`;
     } catch (e) {
       motivo = e.name === 'TimeoutError' || /abort|timeout/i.test(e.message) ? `sin respuesta en ${cfg.asistenciaTimeoutMs} ms` : 'sin_red';
     }
-    log('aviso', `Plataforma de asistencia no respondió (${motivo}): uso el respaldo local de la obra demo`, { servicio: 'asistencia' });
+    log('aviso', `Plataforma de asistencia no respondió (${motivo})${respaldoDemo() ? ': uso el respaldo local de la obra demo' : ''}`, { servicio: 'asistencia' });
+  }
+  if (!respaldoDemo()) {
+    registrar('sin_dato', { motivo, resultado: motivo === 'sin_configurar' ? 'sin_configurar' : 'sin_respuesta' });
+    return { ok: false, motivo: motivo === 'sin_configurar' ? 'sin_configurar' : 'sin_respuesta', detalle: motivo, ms: Date.now() - t0 };
   }
   const out = { ...buscarRespaldo(nombre), respaldo: motivo, ms: Date.now() - t0 };
-  guardarJsonl('asistencia.jsonl', { modo: 'simulado', motivo, ms: out.ms, cargo: ctx?.cargo, resultado: out.ambigua ? 'ambigua' : out.ok ? 'dato' : out.motivo });
+  registrar('simulado', { motivo, resultado: out.ambigua ? 'ambigua' : out.ok ? 'dato' : out.motivo });
   return out;
 }
 
@@ -123,5 +147,5 @@ export async function asistenciaConsultar(ctx, persona) {
 export async function asistenciaEstado() {
   if (cfg.modo('asistencia') !== 'real') return { ok: false, motivo: 'simulado' };
   const r = await asistenciaConsultar({ obra_id: 'CCHC', cargo: 'prueba' }, 'Prueba Conector');
-  return { ok: r.modo === 'real', modo: r.modo, motivo: r.respaldo || null };
+  return { ok: r.modo === 'real' && r.motivo !== 'credencial', modo: r.modo || 'sin_dato', motivo: r.respaldo || r.motivo || null };
 }
