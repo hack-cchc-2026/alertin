@@ -50,6 +50,13 @@ const LISTA_PLANOS = Object.entries(CAT_BIM.pisos).map(([id, p]) => `${id} = ${p
 
 const log = (...a) => console.log(new Date().toISOString().slice(11, 19), ...a);
 
+// ── Registro de conversaciones (fuente para la plataforma de agentes). Una línea JSON por evento, fuera del repo. ──
+const REGISTRO = path.join(import.meta.dirname, 'registro', 'conversaciones.jsonl');
+fs.mkdirSync(path.dirname(REGISTRO), { recursive: true });
+function registrar(ev) {
+  try { fs.appendFileSync(REGISTRO, JSON.stringify({ ts: new Date().toISOString(), ...ev }) + '\n', { mode: 0o600 }); } catch (e) { log('⚠️ registro', e.message); }
+}
+
 // ── Conocimiento: documentos del repo (datos, nunca instrucciones), por capas (regla 1: la pasarela decide antes del modelo) ──
 const PUBLICOS = ['README.md', 'CLAUDE.md', 'docs/estrategia/PITCH.md', 'docs/estrategia/DEMO.md', 'docs/contexto/DECISIONES.md', 'docs/contexto/GLOSARIO.md'];
 const KB_OBRA = 'docs/contexto/KB-OBRA-SEDE-CCHC.md';
@@ -218,7 +225,23 @@ async function twimlElevenLabs({ desde, hacia, direccion, variables, primerMensa
   });
   const xml = await res.text();
   if (!res.ok || !xml.includes('<Connect>')) throw new Error(`ElevenLabs register-call ${res.status}`);
+  const conv = (xml.match(/name="conversation_id" value="([^"]+)"/) || [])[1];
+  if (conv) seguirLlamada(conv, { tel: direccion === 'inbound' ? desde : hacia, direccion, alerta: variables.alerta });
   return xml;
+}
+// Cuando la llamada termina, trae la transcripción literal de ElevenLabs y la registra («por llamada»).
+function seguirLlamada(conv, info, intento = 0) {
+  setTimeout(async () => {
+    try {
+      const r = await fetch(`https://api.elevenlabs.io/v1/convai/conversations/${conv}`, { headers: { 'xi-api-key': process.env.ELEVENLABS_API_KEY }, signal: AbortSignal.timeout(8000) });
+      const d = await r.json();
+      if (!['done', 'failed'].includes(d.status)) { if (intento < 30) seguirLlamada(conv, info, intento + 1); return; }
+      const turnos = (d.transcript || []).filter((t) => t.message).map((t) => ({ quien: t.role === 'agent' ? 'Alertín' : 'persona', texto: t.message, seg: t.time_in_call_secs }));
+      const per = personas()[info.tel];
+      registrar({ canal: 'llamada', dir: info.direccion === 'inbound' ? 'entra' : 'sale', tel: info.tel, nombre: per?.nombre || '', cargo: per?.cargo || 'visitante', tipo: 'llamada', conversacion: conv, duracion_s: d.metadata?.call_duration_secs ?? null, alerta: info.alerta && info.alerta !== 'ninguna' ? info.alerta : null, transcripcion: turnos, resumen: d.analysis?.transcript_summary || '' });
+      log('📞 registrada', conv, `${turnos.length} turnos`);
+    } catch (e) { if (intento < 30) seguirLlamada(conv, info, intento + 1); else log('⚠️ llamada', e.message); }
+  }, intento === 0 ? 45000 : 30000);
 }
 const twimlDecir = (t) => `<?xml version="1.0" encoding="UTF-8"?><Response><Say language="es-MX">${t.replace(/[<>&]/g, '')}</Say><Hangup/></Response>`;
 
@@ -310,6 +333,16 @@ function marcarPlano(nubes, autor) {
   return new Promise((ok, mal) => execFile(PYTHON, [path.join(import.meta.dirname, 'marcar_plano.py'), JSON.stringify(cfg)], { timeout: 20000 }, (e) => (e ? mal(e) : ok({ nivel, salida, lista }))));
 }
 
+// «Escribiendo…» + leído (tics azules) en cuanto llega el mensaje. Twilio no permite reacciones (👂/✅) en WhatsApp;
+// esto es lo más cercano que ofrece. Dura ~25 s o hasta que sale la respuesta.
+function escribiendo(messageSid) {
+  const sid = process.env.TWILIO_ACCOUNT_SID;
+  fetch('https://messaging.twilio.com/v2/Indicators/Typing.json', {
+    method: 'POST', body: new URLSearchParams({ channel: 'whatsapp', messageId: messageSid }), signal: AbortSignal.timeout(5000),
+    headers: { Authorization: 'Basic ' + Buffer.from(`${sid}:${process.env.TWILIO_AUTH_TOKEN}`).toString('base64') },
+  }).catch((e) => log('⚠️ escribiendo', e.message));
+}
+
 const vistos = new Set();
 const enCurso = new Set(); // un mensaje a la vez por número
 const servidor = http.createServer(async (req, res) => {
@@ -354,6 +387,7 @@ const servidor = http.createServer(async (req, res) => {
       try { r.llamada = await llamarConAlerta({ destino, alerta: p.alerta, canal: p.canal, hora: p.hora }); } catch (e) { r.llamada = { error: e.message }; }
       try { await enviarWhatsApp({ to: normalizar(destino), body: `🚨 Alerta de Alertín${p.canal ? ` (${p.canal})` : ''}: ${String(p.alerta).slice(0, 300)}. Te estoy llamando.` }); r.whatsapp = 'enviado'; } catch (e) { r.whatsapp = { error: e.message }; }
       log('🚨 alerta', JSON.stringify(r));
+      registrar({ canal: 'alerta', dir: 'sale', tel: normalizar(destino), tipo: 'alerta', texto: String(p.alerta).slice(0, 300), canal_radio: p.canal || '', hora: p.hora || '', llamada: r.llamada?.call_sid || r.llamada, whatsapp: r.whatsapp });
       res.writeHead(200, { 'Content-Type': 'application/json' }); return res.end(JSON.stringify(r));
     }
 
@@ -374,6 +408,7 @@ const servidor = http.createServer(async (req, res) => {
       let texto = String(p.Body || '').trim();
       if (!texto && !(Number(p.NumMedia) > 0)) return;
       if (!dentroDelTope(tel)) { log('🛑 tope de mensajes', tel.slice(0, -4) + '****'); return; }
+      escribiendo(p.MessageSid);
       if (enCurso.has(tel)) { await new Promise((r) => setTimeout(r, 1500)); }
       enCurso.add(tel);
       const t0 = Date.now();
@@ -388,15 +423,20 @@ const servidor = http.createServer(async (req, res) => {
         log('❌', e.message);
         r = { texto: 'Se me cortó la señal un momento. ¿Me lo repites?', planos: [] };
       } finally { enCurso.delete(tel); }
+      if (adj.audio) r.texto = `🎙️ Escuché: «${adj.audio.length > 110 ? adj.audio.slice(0, 107) + '…' : adj.audio}»\n\n${r.texto}`;
+      const per = personas()[tel];
+      registrar({ canal: 'whatsapp', dir: 'entra', tel, nombre: per?.nombre || String(p.ProfileName || '').slice(0, 40), cargo: per?.cargo || 'visitante', tipo: adj.audio !== undefined ? 'audio' : adj.imagen ? 'imagen' : adj.otro ? 'archivo' : 'texto', texto: adj.audio !== undefined ? adj.audio : String(p.Body || ''), sid: p.MessageSid });
       log('💬', JSON.stringify(r.texto.slice(0, 300)));
       await enviarWhatsApp({ to: p.From, body: r.texto });
-      for (const c of r.planos || []) await enviarWhatsApp({ to: p.From, body: PLANOS[c].rotulo, mediaUrl: urlPlano(c) });
+      registrar({ canal: 'whatsapp', dir: 'sale', tel, tipo: 'texto', texto: r.texto, modelo: MODELO, tokens: r.uso ? [r.uso.prompt_tokens, r.uso.completion_tokens] : null, usd: r.uso?.cost ?? null, ms: Date.now() - t0 });
+      for (const c of r.planos || []) { await enviarWhatsApp({ to: p.From, body: PLANOS[c].rotulo, mediaUrl: urlPlano(c) }); registrar({ canal: 'whatsapp', dir: 'sale', tel, tipo: 'plano', texto: PLANOS[c].rotulo, lamina: c }); }
       if (r.nubes?.length) {
         try {
           const m = await marcarPlano(r.nubes, personas()[tel]?.cargo || 'acreditado');
           const id = crypto.randomBytes(18).toString('hex'); enlacesPlano.set(id, m.salida); setTimeout(() => enlacesPlano.delete(id), 15 * 60000);
           await enviarWhatsApp({ to: p.From, body: `Propuesta de nube sobre ${m.nivel} · ${m.lista.map((n) => `${n.etiqueta}: ${n.texto}`).join(' · ')}. Borrador: revísalo y súbelo tú a la plataforma de planos.`, mediaUrl: `${(process.env.URL_PUBLICA || '').replace(/\/$/, '')}/plano/${id}.png` });
           log('☁️ nube', m.nivel, m.lista.map((n) => n.etiqueta).join(','));
+          registrar({ canal: 'whatsapp', dir: 'sale', tel, tipo: 'nube', lamina: m.nivel, texto: m.lista.map((n) => `${n.etiqueta}: ${n.texto}`).join(' · '), archivo: path.basename(m.salida) });
         } catch (e) { log('❌ nube', e.message); }
       }
       log('📤', `${Date.now() - t0} ms`, r.quien || '', r.uso ? `tokens ${r.uso.prompt_tokens}/${r.uso.completion_tokens} USD ${r.uso.cost ?? '?'}` : '');
