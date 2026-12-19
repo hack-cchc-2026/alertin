@@ -1,0 +1,1938 @@
+[
+ {
+  "id": 54,
+  "n": "OnStageObra",
+  "web": "https://onstageobra.cl/",
+  "que_hace": "Control de calidad, recepciones (R0/R1/RF), avance y seguridad de la obra sobre el modelo BIM; un bot lee el WhatsApp de la obra y la IA clasifica cada mensaje como observación con partida, recinto, gravedad y subcontrato.",
+  "usuarios_obra": [
+   "oficina técnica",
+   "jefe de terreno",
+   "calidad",
+   "prevencionista",
+   "supervisores",
+   "subcontratos",
+   "postventa"
+  ],
+  "acceso": {
+   "tipo": "api_publica",
+   "auth": "OAuth 2.0",
+   "doc_url": "https://onstageobra.cl/.well-known/oauth-authorization-server",
+   "mcp": "https://onstageobra.cl/mcp",
+   "conf": "V"
+  },
+  "roles_plataforma": [
+   {
+    "rol": "Administración de la constructora (configura categorías, obras y conexión MCP)",
+    "puede": "Definir categorías a la medida, obras y modelos; conectar IA (inferido de la landing, no se vio pantalla de roles)"
+   },
+   {
+    "rol": "Supervisor",
+    "puede": "Revisar y liberar elementos del modelo, cerrar protocolos (landing: 'Queda listo para el supervisor')"
+   },
+   {
+    "rol": "Personal de terreno / jefe de terreno",
+    "puede": "Registrar avance, protocolos con checklist, fotos y firmas desde la app; escribir al grupo de WhatsApp"
+   },
+   {
+    "rol": "Prevencionista",
+    "puede": "Reportar hallazgos de seguridad por WhatsApp"
+   }
+  ],
+  "quien_autoriza": "Cada usuario con cuenta OnStage autoriza por OAuth (flujo authorization_code + PKCE con registro dinámico de cliente); el alcance real depende de las obras a las que ese usuario tenga acceso (I)",
+  "por_obra": true,
+  "permisos": [
+   {
+    "id": "leer_hallazgos",
+    "etiqueta": "Ver observaciones y hallazgos de calidad y seguridad",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Qué observaciones abiertas tiene el subcontrato sanitario en la torre B?",
+    "scope_tecnico": "onstage:hallazgos",
+    "conf": "V"
+   },
+   {
+    "id": "leer_datos_obra",
+    "etiqueta": "Ver avance, protocolos y estado de cada elemento del modelo",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Se liberó la losa del piso 5? ¿Cuánto vamos contra lo programado?",
+    "scope_tecnico": "onstage:datos-obra",
+    "conf": "V"
+   },
+   {
+    "id": "leer_dashboards",
+    "etiqueta": "Ver indicadores (curva S, SPI, índice de fallas, cumplimiento de plazos)",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Vamos atrasados en terminaciones esta semana?",
+    "scope_tecnico": "onstage:dashboards",
+    "conf": "V"
+   },
+   {
+    "id": "leer_general",
+    "etiqueta": "Lectura general de la cuenta (obras, documentos de la obra)",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Qué obras tengo y qué planos están vigentes?",
+    "scope_tecnico": "onstage:read",
+    "conf": "V"
+   },
+   {
+    "id": "leer_plantillas",
+    "etiqueta": "Ver plantillas de protocolos y checklists",
+    "nivel": "lectura",
+    "alcance": "por empresa",
+    "sensible": false,
+    "para_que": "¿Qué pide el protocolo de recepción de tabiques?",
+    "scope_tecnico": "onstage:plantillas",
+    "conf": "V"
+   },
+   {
+    "id": "proponer_observacion",
+    "etiqueta": "Proponer una observación nueva (la aprueba una persona)",
+    "nivel": "propuesta",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "Cuando un capataz reporta por radio una fisura, dejarla como borrador de observación",
+    "scope_tecnico": null,
+    "conf": "I"
+   }
+  ],
+  "datos_personales": {
+   "hay": true,
+   "tipo": [
+    "nombres y mensajes de trabajadores en grupos de WhatsApp",
+    "fotos y audios de terreno",
+    "firmas"
+   ],
+   "nota": "El bot procesa mensajes del grupo de WhatsApp de la obra: contienen nombre/teléfono de quien escribe y fotos que pueden mostrar personas. Bajo Ley 19.628 (y 21.719 desde el 15-oct-2027) la constructora es responsable; Alertín solo debería leer el dato estructurado (hallazgo), no el mensaje crudo ni el teléfono."
+  },
+  "pantallas": [
+   {
+    "fuente": "https://onstageobra.cl/",
+    "que_se_ve": "Landing con maqueta de tabla de 131 observaciones (descripción, partida, estado), modelo BIM con estados por color (Cerrado, A revisar, En proceso, Con observaciones, No liberado), módulo de recepción con dictado clasificado por IA y bloque 'Datos conectados vía MCP' con Claude, ChatGPT y Gemini conectados"
+   },
+   {
+    "fuente": "https://www.youtube.com/watch?v=nKys7KvjpEY",
+    "que_se_ve": "Visor 3D de edificio con panel 'Mostrar progreso / Estado de protocolos / Línea de tiempo', app móvil con actividades por instalación (losas) y estados, gráfico 'KPI de aprendizaje' 3D y carta Gantt de la obra"
+   }
+  ],
+  "videos": [
+   {
+    "url": "https://youtu.be/1pyrMMaOBWo",
+    "titulo": "(video de la ficha)",
+    "canal": null,
+    "visto": false
+   },
+   {
+    "url": "https://www.youtube.com/watch?v=nKys7KvjpEY",
+    "titulo": "OnStageObra - Reduce costos de la Calidad en Obra",
+    "canal": "OnStageObra",
+    "visto": true
+   },
+   {
+    "url": "https://www.youtube.com/watch?v=9JOnwT5a_ug",
+    "titulo": "On Stage Obra - Reduciendo el Costo de la Calidad con Tecnología",
+    "canal": "Congreso Construyendo Chile",
+    "visto": false
+   }
+  ],
+  "fuentes": [
+   {
+    "url": "https://onstageobra.cl/",
+    "tipo": "web",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://onstageobra.cl/.well-known/oauth-authorization-server",
+    "tipo": "api",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://onstageobra.cl/.well-known/oauth-protected-resource/mcp",
+    "tipo": "api",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://www.youtube.com/watch?v=nKys7KvjpEY",
+    "tipo": "youtube",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://www.linkedin.com/company/onstageobra/",
+    "tipo": "linkedin",
+    "fecha": "2026-12-08"
+   }
+  ],
+  "conf_global": "alta",
+  "notas": "HALLAZGO: servidor MCP oficial en producción en https://onstageobra.cl/mcp (POST sin token responde 401 con WWW-Authenticate y resource_metadata). OAuth 2.1: authorize /oauth/authorize, token /oauth/token, registro dinámico /oauth/register, PKCE S256, clientes públicos (token_endpoint_auth none). Scopes publicados: onstage:read, onstage:dashboards, onstage:hallazgos, onstage:datos-obra, onstage:plantillas (todos de lectura por nombre; no se publica scope de escritura). Clientes citados: Ingevec, Grupo Flesan Perú (con EPLA). Video de la ficha ya no está disponible. No se vio la pantalla de roles: roles marcados como inferidos."
+ },
+ {
+  "id": 55,
+  "n": "Paperlux Touch",
+  "web": "https://paperlux.cl/",
+  "que_hace": "Sensor y lápiz que vuelven táctil una TV o proyector; en obra sirve para revisar planos y presentar en la sala de reuniones de la instalación de faena. No guarda datos de la obra.",
+  "usuarios_obra": [
+   "oficina técnica",
+   "jefe de terreno (reunión de coordinación)"
+  ],
+  "acceso": {
+   "tipo": "acuerdo",
+   "auth": null,
+   "doc_url": "https://paperlux.cl/soporte/",
+   "mcp": null,
+   "conf": "V"
+  },
+  "roles_plataforma": [
+   {
+    "rol": "Usuario del dispositivo",
+    "puede": "Calibrar (4 esquinas) y usar el lápiz como mouse en cualquier programa"
+   },
+   {
+    "rol": "Cuenta Mi Paperlux",
+    "puede": "Portal de cliente en mi.paperlux.cl (descargas/soporte; no se vio interior)"
+   }
+  ],
+  "quien_autoriza": "No aplica: no hay datos de obra que conectar",
+  "por_obra": false,
+  "permisos": [
+   {
+    "id": "ninguno",
+    "etiqueta": "Sin permisos: es hardware de pantalla, no tiene datos de la obra",
+    "nivel": "lectura",
+    "alcance": "personal",
+    "sensible": false,
+    "para_que": "Alertín no necesita conectarse; los planos se leen desde la plataforma documental",
+    "scope_tecnico": null,
+    "conf": "V"
+   }
+  ],
+  "datos_personales": {
+   "hay": false,
+   "tipo": [],
+   "nota": "El dispositivo no almacena información de la obra; la cuenta Mi Paperlux maneja datos de compra del cliente."
+  },
+  "pantallas": [
+   {
+    "fuente": "https://www.youtube.com/watch?v=kPGbqexlrbU",
+    "que_se_ve": "Sensor portable amarillo apuntado a la superficie, calibración tocando las cuatro esquinas, uso sobre TV con dashboard y sobre pizarra proyectada; versión Hub fija con placa inteligente plug and play"
+   }
+  ],
+  "videos": [
+   {
+    "url": "https://www.youtube.com/watch?v=kPGbqexlrbU",
+    "titulo": "Paperlux en sus dos versiones: Portable y Hub",
+    "canal": "PaperLux",
+    "visto": true
+   }
+  ],
+  "fuentes": [
+   {
+    "url": "https://paperlux.cl/",
+    "tipo": "web",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://www.youtube.com/watch?v=kPGbqexlrbU",
+    "tipo": "youtube",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://www.linkedin.com/company/paperluxtouch/",
+    "tipo": "linkedin",
+    "fecha": "2026-12-08"
+   }
+  ],
+  "conf_global": "alta",
+  "notas": "Producto orientado hoy a educación (precios educación, testimonios de profesores). Recomendación: mostrarlo en la consola como 'sin conexión necesaria'."
+ },
+ {
+  "id": 56,
+  "n": "Pignus Rehaviour",
+  "web": "https://www.pignus.cl/",
+  "que_hace": "Evalúa la conducta de seguridad de operarios, supervisores y conductores con simulaciones en realidad virtual y entrega informes individuales y grupales de brechas conductuales.",
+  "usuarios_obra": [
+   "prevencionista",
+   "RR.HH.",
+   "gerencia de obra"
+  ],
+  "acceso": {
+   "tipo": "acuerdo",
+   "auth": null,
+   "doc_url": null,
+   "mcp": null,
+   "conf": "I"
+  },
+  "roles_plataforma": [
+   {
+    "rol": "Administrador de la plataforma (cliente)",
+    "puede": "Autoadministrar áreas, cargos y trabajadores; crear, modificar y eliminar (V, página Plataforma)"
+   },
+   {
+    "rol": "Usuario de reportabilidad",
+    "puede": "Ver informes individuales y grupales filtrados por cargo, turno, área y edad (V)"
+   },
+   {
+    "rol": "Trabajador evaluado",
+    "puede": "Rinde los módulos de RV; no accede a la plataforma (I)"
+   }
+  ],
+  "quien_autoriza": "Administrador de la empresa en Rehaviour, por acuerdo con Pignus (no hay API publicada)",
+  "por_obra": false,
+  "permisos": [
+   {
+    "id": "leer_informe_grupal",
+    "etiqueta": "Ver informes grupales de brechas conductuales (sin nombres)",
+    "nivel": "lectura",
+    "alcance": "por empresa",
+    "sensible": true,
+    "para_que": "¿Qué competencias de seguridad están más débiles en la cuadrilla de montaje?",
+    "scope_tecnico": null,
+    "conf": "I"
+   },
+   {
+    "id": "leer_avance_evaluaciones",
+    "etiqueta": "Ver cuántos trabajadores rindieron la evaluación",
+    "nivel": "lectura",
+    "alcance": "por empresa",
+    "sensible": false,
+    "para_que": "¿Cuántos de la obra ya pasaron por Rehaviour este mes?",
+    "scope_tecnico": null,
+    "conf": "I"
+   },
+   {
+    "id": "leer_informe_individual",
+    "etiqueta": "Ver informe de un trabajador",
+    "nivel": "lectura",
+    "alcance": "por empresa",
+    "sensible": true,
+    "para_que": "Solo para el prevencionista, con consentimiento del trabajador; Alertín no debería pedirlo",
+    "scope_tecnico": null,
+    "conf": "I"
+   }
+  ],
+  "datos_personales": {
+   "hay": true,
+   "tipo": [
+    "evaluación psicológica/conductual de trabajadores",
+    "cargo, turno, área, edad"
+   ],
+   "nota": "Son datos de evaluación psicológica de trabajadores: sensibles. Alertín solo debería ver agregados; los informes individuales requieren rol de prevención/RR.HH. y consentimiento informado del trabajador."
+  },
+  "pantallas": [
+   {
+    "fuente": "https://www.youtube.com/watch?v=IyxGNPgYZcM",
+    "que_se_ve": "Stand en Expomin 2023 con lámina 'Rehaviour: módulos para operarios (Operando en terreno) y supervisores (Liderando en terreno)', trabajador con visor de RV y tablet con la escena simulada"
+   }
+  ],
+  "videos": [
+   {
+    "url": "https://www.youtube.com/watch?v=IyxGNPgYZcM",
+    "titulo": "Entrevista a Pignus en Expomin Chile 2023",
+    "canal": "epol cl",
+    "visto": true
+   },
+   {
+    "url": "https://www.youtube.com/watch?v=XNjTF3-OlmA",
+    "titulo": "Innovación para la seguridad en minería | Pignus | Entre Minas EP. 01",
+    "canal": "CowebCl",
+    "visto": false
+   }
+  ],
+  "fuentes": [
+   {
+    "url": "https://www.pignus.cl/",
+    "tipo": "web",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://www.pignus.cl/plataforma/",
+    "tipo": "web",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://www.pignus.cl/2026/02/16/altonorte-glencore-y-besalco-montajes-confian-en-rehaviour-para-fortalecer-la-seguridad-conductual/",
+    "tipo": "noticia",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://www.youtube.com/watch?v=IyxGNPgYZcM",
+    "tipo": "youtube",
+    "fecha": "2026-12-08"
+   }
+  ],
+  "conf_global": "media",
+  "notas": "Sin API ni integraciones publicadas. Clientes: Glencore Altonorte, Besalco Montajes (feb-2026). Foco minero."
+ },
+ {
+  "id": 57,
+  "n": "Plan Go · GO360",
+  "web": "https://plango.digital/",
+  "que_hace": "Según la ficha, SellGO/GO360 era un CRM de venta inmobiliaria; hoy plango.digital y plango.cl (redirige a plango360.com) muestran solo un estudio de renders 3D y tours virtuales 360.",
+  "usuarios_obra": [
+   "área comercial de la inmobiliaria"
+  ],
+  "acceso": {
+   "tipo": "acuerdo",
+   "auth": null,
+   "doc_url": null,
+   "mcp": null,
+   "conf": "I"
+  },
+  "roles_plataforma": [],
+  "quien_autoriza": "No determinado: no se encontró la plataforma SellGO activa",
+  "por_obra": false,
+  "permisos": [
+   {
+    "id": "leer_renders",
+    "etiqueta": "Ver renders y tour 360 del proyecto",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Cómo se verá el hall del edificio terminado?",
+    "scope_tecnico": null,
+    "conf": "I"
+   }
+  ],
+  "datos_personales": {
+   "hay": false,
+   "tipo": [],
+   "nota": "Si SellGO existiera manejaría leads de compradores (datos personales); no se encontró evidencia de que siga operando."
+  },
+  "pantallas": [
+   {
+    "fuente": "https://plango.digital/",
+    "que_se_ve": "Sitio de agencia: renders exteriores, interiores, plantas, tour virtual 360 y oficina virtual"
+   }
+  ],
+  "videos": [
+   {
+    "url": "https://www.youtube.com/watch?v=0QkyQAnCdy4",
+    "titulo": "(video de la ficha)",
+    "canal": null,
+    "visto": false
+   }
+  ],
+  "fuentes": [
+   {
+    "url": "https://plango.digital/",
+    "tipo": "web",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://plango.cl/",
+    "tipo": "web",
+    "fecha": "2026-12-08"
+   }
+  ],
+  "conf_global": "baja",
+  "notas": "Producto de la ficha (SellGO) aparentemente discontinuado o pivotado a servicios de visualización; video de la ficha 'not available'. Búsquedas web y YouTube de SellGO/GO360 sin resultados. Sugerencia: marcarlo como 'sin conexión disponible'."
+ },
+ {
+  "id": 58,
+  "n": "Pop Estate",
+  "web": "https://popestate.com/",
+  "que_hace": "Software de administración de arriendos (cobranza, contratos, liquidaciones, propiedades y unidades) para corredoras y multifamily; en el ciclo de obra aparece después de la entrega, en renta residencial.",
+  "usuarios_obra": [
+   "inmobiliaria (renta)",
+   "administración de edificios",
+   "finanzas"
+  ],
+  "acceso": {
+   "tipo": "api_publica",
+   "auth": "OAuth 2.0",
+   "doc_url": "https://api.beta.pop.estate/docs/estadisticas",
+   "mcp": null,
+   "conf": "V"
+  },
+  "roles_plataforma": [
+   {
+    "rol": "Administrador de la corredora / empresa",
+    "puede": "Gestionar propiedades, contratos, cobranza e integraciones (I)"
+   },
+   {
+    "rol": "Propietario",
+    "puede": "Ver liquidaciones y documentos (I, por 'visibilidad para administradores y propietarios')"
+   },
+   {
+    "rol": "Arrendatario",
+    "puede": "Pagar arriendo y gastos comunes, comunicarse (I)"
+   }
+  ],
+  "quien_autoriza": "Usuario de la empresa en Pop Estate vía OAuth 2.1 de la API Estadísticas (la API Integración pide credenciales: responde 401)",
+  "por_obra": false,
+  "permisos": [
+   {
+    "id": "leer_unidades",
+    "etiqueta": "Ver unidades, tipos y estado (disponible, arrendada)",
+    "nivel": "lectura",
+    "alcance": "por empresa",
+    "sensible": false,
+    "para_que": "¿Cuántas unidades del edificio entregado están arrendadas?",
+    "scope_tecnico": "GET /api/estadisticas/unidades",
+    "conf": "V"
+   },
+   {
+    "id": "leer_propiedades",
+    "etiqueta": "Ver propiedades de la empresa",
+    "nivel": "lectura",
+    "alcance": "por empresa",
+    "sensible": false,
+    "para_que": "¿Qué propiedades administra la corredora en este proyecto?",
+    "scope_tecnico": "GET /api/estadisticas/propiedades",
+    "conf": "V"
+   },
+   {
+    "id": "leer_contratos",
+    "etiqueta": "Ver contratos y su estado",
+    "nivel": "lectura",
+    "alcance": "por empresa",
+    "sensible": true,
+    "para_que": "¿Cuántos contratos vencen este mes?",
+    "scope_tecnico": "GET /api/estadisticas/contratos",
+    "conf": "V"
+   },
+   {
+    "id": "leer_reservas",
+    "etiqueta": "Ver reservas y su estado",
+    "nivel": "lectura",
+    "alcance": "por empresa",
+    "sensible": false,
+    "para_que": "¿Cuántas reservas hubo esta semana?",
+    "scope_tecnico": "GET /api/estadisticas/reserva",
+    "conf": "V"
+   },
+   {
+    "id": "leer_movimientos",
+    "etiqueta": "Ver movimientos y liquidaciones",
+    "nivel": "lectura",
+    "alcance": "por empresa",
+    "sensible": true,
+    "para_que": "¿Cuánto se recaudó este mes?",
+    "scope_tecnico": "GET /api/estadisticas/movimientos · /liquidaciones",
+    "conf": "V"
+   },
+   {
+    "id": "leer_contactos",
+    "etiqueta": "Ver contactos (arrendatarios, propietarios)",
+    "nivel": "lectura",
+    "alcance": "por empresa",
+    "sensible": true,
+    "para_que": "No recomendado para Alertín; solo si se justifica",
+    "scope_tecnico": "GET /api/estadisticas/contactos",
+    "conf": "V"
+   }
+  ],
+  "datos_personales": {
+   "hay": true,
+   "tipo": [
+    "datos de arrendatarios y propietarios",
+    "pagos y deudas",
+    "contratos"
+   ],
+   "nota": "Maneja datos personales y financieros de terceros; Alertín debería limitarse a unidades/propiedades/agregados."
+  },
+  "pantallas": [
+   {
+    "fuente": "https://api.beta.pop.estate/docs/estadisticas",
+    "que_se_ve": "Referencia OpenAPI (Scalar) 'PopEstate API RESTFul Estadisticas' v2.0.0 con OAuth2 authorization code + PKCE, registro dinámico RFC 7591, revocación RFC 7009, JWKS y endpoints GET de contactos, contratos, cotizaciones, liquidaciones, propiedades, reservas, movimientos, unidades"
+   },
+   {
+    "fuente": "https://www.youtube.com/watch?v=1vFfAgJdjgE",
+    "que_se_ve": "Testimonio en video vertical (entrevista en jardín) de TriCapitals Rent; no muestra la plataforma"
+   }
+  ],
+  "videos": [
+   {
+    "url": "https://www.youtube.com/watch?v=1vFfAgJdjgE",
+    "titulo": "De 350 a 900 propiedades: el salto de TriCapitals Rent con Pop Estate",
+    "canal": "Pop Estate",
+    "visto": true
+   }
+  ],
+  "fuentes": [
+   {
+    "url": "https://popestate.com/developers",
+    "tipo": "docs",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://api.beta.pop.estate/docs/estadisticas",
+    "tipo": "api",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://popestate.com/partners-integraciones",
+    "tipo": "web",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://www.df.cl/df-lab/innovacion-y-startups/pop-estate-alista-arribo-a-panama-y-costa-rica-en-2024",
+    "tipo": "noticia",
+    "fecha": "2026-12-08"
+   }
+  ],
+  "conf_global": "alta",
+  "notas": "API Estadísticas lista para un conector tipo MCP (OAuth 2.1 + PKCE + DCR), pero su metadata /.well-known/oauth-authorization-server publica issuer http://localhost:8001: está mal configurada y un cliente MCP estándar fallaría hasta que la corrijan. API 'Integración' protegida (401). +20 integraciones (Servipag, Fintoc, Softland, Defontana, Firmex). Relevancia de obra baja."
+ },
+ {
+  "id": 59,
+  "n": "PortalTerreno",
+  "web": "https://www.portalterreno.com/cl/",
+  "que_hace": "Portal de avisos de terrenos y parcelas en venta y arriendo; sirve en la etapa previa a la obra (búsqueda de terreno), no durante la construcción.",
+  "usuarios_obra": [
+   "desarrollo inmobiliario",
+   "gerencia"
+  ],
+  "acceso": {
+   "tipo": "acuerdo",
+   "auth": null,
+   "doc_url": null,
+   "mcp": null,
+   "conf": "I"
+  },
+  "roles_plataforma": [
+   {
+    "rol": "Usuario publicador (persona o corredora)",
+    "puede": "Crear cuenta, publicar avisos según plan (V: 'Planes', 'Crear cuenta', 'Publicar')"
+   },
+   {
+    "rol": "Visitante",
+    "puede": "Buscar terrenos sin cuenta"
+   }
+  ],
+  "quien_autoriza": "Cada usuario publicador sobre sus avisos (no hay API publicada)",
+  "por_obra": false,
+  "permisos": [
+   {
+    "id": "leer_avisos_publicos",
+    "etiqueta": "Buscar terrenos publicados (información pública)",
+    "nivel": "lectura",
+    "alcance": "personal",
+    "sensible": false,
+    "para_que": "¿Qué terrenos industriales hay en venta en Lampa?",
+    "scope_tecnico": null,
+    "conf": "I"
+   },
+   {
+    "id": "leer_mis_avisos",
+    "etiqueta": "Ver mis avisos y sus contactos recibidos",
+    "nivel": "lectura",
+    "alcance": "personal",
+    "sensible": true,
+    "para_que": "¿Cuántos interesados tuvo el aviso del lote?",
+    "scope_tecnico": null,
+    "conf": "I"
+   }
+  ],
+  "datos_personales": {
+   "hay": true,
+   "tipo": [
+    "datos de contacto de interesados"
+   ],
+   "nota": "Los leads de avisos son datos personales de terceros."
+  },
+  "pantallas": [
+   {
+    "fuente": "https://www.portalterreno.com/cl/",
+    "que_se_ve": "Buscador por tipo de terreno y operación, proyectos destacados de parcelas con precio en UF y m2"
+   }
+  ],
+  "videos": [
+   {
+    "url": "https://www.youtube.com/watch?v=D3GwsjCiVV8",
+    "titulo": "Masterclass gratuita “Financiamiento en terrenos” - PortalTerreno",
+    "canal": "PortalTerreno Chile",
+    "visto": false
+   }
+  ],
+  "fuentes": [
+   {
+    "url": "https://www.portalterreno.com/cl/",
+    "tipo": "web",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://www.linkedin.com/company/portalterreno/",
+    "tipo": "linkedin",
+    "fecha": "2026-12-08"
+   }
+  ],
+  "conf_global": "media",
+  "notas": "Sin API ni integraciones publicadas. Relevancia baja para un agente de obra."
+ },
+ {
+  "id": 60,
+  "n": "PlanOK Postventa",
+  "web": "https://www.planok.com/planok-postventa",
+  "que_hace": "Gestiona la postventa inmobiliaria: entregas con app offline y firma del propietario, solicitudes 24/7 desde portal del propietario, inspecciones con agenda única, órdenes de trabajo a contratistas y alertas de atraso.",
+  "usuarios_obra": [
+   "postventa",
+   "inspectores",
+   "contratistas de postventa",
+   "jefe de terreno (entrega)",
+   "inmobiliaria"
+  ],
+  "acceso": {
+   "tipo": "api_partner",
+   "auth": "SSO",
+   "doc_url": "https://www.planok.com/es-cl/planok-integraciones",
+   "mcp": null,
+   "conf": "I"
+  },
+  "roles_plataforma": [
+   {
+    "rol": "Administrador / KAM del cliente",
+    "puede": "Configurar pautas, perfiles e integraciones (se piden al Key Account Manager)"
+   },
+   {
+    "rol": "Inspector",
+    "puede": "Diagnosticar en terreno con fotos, proponer fechas y firmar"
+   },
+   {
+    "rol": "Contratista",
+    "puede": "Ejecutar trabajos asignados en la agenda"
+   },
+   {
+    "rol": "Propietario",
+    "puede": "Registrar solicitudes, autoagendar visitas y descargar documentos en el portal"
+   }
+  ],
+  "quien_autoriza": "La inmobiliaria a través de su Key Account Manager en PlanOK (integraciones por acuerdo, algunas pagadas)",
+  "por_obra": true,
+  "permisos": [
+   {
+    "id": "leer_solicitudes",
+    "etiqueta": "Ver solicitudes de postventa por proyecto y su estado",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Cuántas solicitudes abiertas tiene la torre A y cuáles están atrasadas?",
+    "scope_tecnico": null,
+    "conf": "I"
+   },
+   {
+    "id": "leer_inspecciones",
+    "etiqueta": "Ver inspecciones y diagnósticos con fotos",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Qué encontró el inspector en el depto 1204?",
+    "scope_tecnico": null,
+    "conf": "I"
+   },
+   {
+    "id": "leer_trabajos",
+    "etiqueta": "Ver órdenes de trabajo a contratistas y plazos",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Qué trabajos de postventa tiene el subcontrato de pintura esta semana?",
+    "scope_tecnico": null,
+    "conf": "I"
+   },
+   {
+    "id": "leer_actas_entrega",
+    "etiqueta": "Ver actas de entrega e informe fotográfico",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": true,
+    "para_que": "¿Qué observaciones quedaron en el acta de entrega del depto 305?",
+    "scope_tecnico": null,
+    "conf": "I"
+   },
+   {
+    "id": "proponer_solicitud",
+    "etiqueta": "Proponer una solicitud o nota en un caso (la aprueba una persona)",
+    "nivel": "propuesta",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "Dejar registrado lo que reportó el capataz por radio",
+    "scope_tecnico": null,
+    "conf": "I"
+   }
+  ],
+  "datos_personales": {
+   "hay": true,
+   "tipo": [
+    "nombre y contacto de propietarios",
+    "firmas",
+    "fotos dentro de viviendas"
+   ],
+   "nota": "Maneja datos de propietarios y firmas; Alertín debería ver casos sin datos de contacto."
+  },
+  "pantallas": [
+   {
+    "fuente": "https://www.youtube.com/watch?v=D8pBggzAnjA",
+    "que_se_ve": "Evolución de la interfaz: menú lateral, 'Cargador de Solicitudes Históricas', buscador global de solicitudes, ingreso guiado en 3 pasos, tabla 'Correo por validar' con tarjetas de conteo de estados; el video menciona integración con WhatsApp e inicio de sesión único"
+   },
+   {
+    "fuente": "https://www.planok.com/planok-postventa",
+    "que_se_ve": "Maqueta 'Nueva solicitud · Depto 1204 · Filtración en baño' y las cinco etapas Entrega, Solicitudes, Inspección, Trabajos, Satisfacción"
+   }
+  ],
+  "videos": [
+   {
+    "url": "https://www.youtube.com/watch?v=D8pBggzAnjA",
+    "titulo": "Postventa Inmobiliaria: Cómo Optimizar y Automatizar la Gestión de Clientes | PlanOK",
+    "canal": "PlanOK Latam Oficial",
+    "visto": true
+   },
+   {
+    "url": "https://www.youtube.com/watch?v=fr2JQz-0G0k",
+    "titulo": "Webinar: Postventa inmobiliaria: factor de experiencia y rentabilidad",
+    "canal": "PlanOK Latam Oficial",
+    "visto": false
+   }
+  ],
+  "fuentes": [
+   {
+    "url": "https://www.planok.com/planok-postventa",
+    "tipo": "web",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://www.planok.com/es-cl/planok-integraciones",
+    "tipo": "web",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://www.youtube.com/watch?v=D8pBggzAnjA",
+    "tipo": "youtube",
+    "fecha": "2026-12-08"
+   }
+  ],
+  "conf_global": "media",
+  "notas": "URL de la ficha da 404; la vigente es /planok-postventa. Integraciones vía KAM, sin API pública documentada. +90 clientes. Chile, Perú y Colombia. SSO mencionado en el video (V), tipo no especificado."
+ },
+ {
+  "id": 61,
+  "n": "Proactiveoffice",
+  "web": "https://proactiveoffice.com",
+  "que_hace": "Suite web y app para gestionar iniciativas, proyectos y contratos: avance, presupuesto, riesgos, documentos, checklists y solicitudes de cambio que actualizan contratistas; importa cronogramas de MS Project/Primavera P6 y estructuras de costo de ERP.",
+  "usuarios_obra": [
+   "oficina técnica",
+   "control de proyectos",
+   "administrador de contrato",
+   "mandante/ITO",
+   "contratistas"
+  ],
+  "acceso": {
+   "tipo": "api_partner",
+   "auth": null,
+   "doc_url": "https://proactiveoffice.com/caracteristicas/",
+   "mcp": null,
+   "conf": "I"
+  },
+  "roles_plataforma": [
+   {
+    "rol": "Administrador de la organización",
+    "puede": "Configurar portafolios, carteras, columnas KPI y usuarios (I)"
+   },
+   {
+    "rol": "Jefe de proyecto",
+    "puede": "Planificar, asignar tareas, configurar alertas (V, video)"
+   },
+   {
+    "rol": "Contratista / colaborador",
+    "puede": "Actualizar avances, partidas, checklists, solicitudes de cambio y riesgos (V, página Características)"
+   }
+  ],
+  "quien_autoriza": "Administrador de la organización en ProactiveOffice, con integración acordada con el proveedor (funciona como middleware; no hay API pública)",
+  "por_obra": true,
+  "permisos": [
+   {
+    "id": "leer_avance",
+    "etiqueta": "Ver avance físico y estado de proyectos y contratos",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿En qué porcentaje va el contrato de obras civiles?",
+    "scope_tecnico": null,
+    "conf": "I"
+   },
+   {
+    "id": "leer_presupuesto",
+    "etiqueta": "Ver ejecución presupuestaria",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": true,
+    "para_que": "¿Cuánto llevamos gastado contra lo presupuestado en la partida?",
+    "scope_tecnico": null,
+    "conf": "I"
+   },
+   {
+    "id": "leer_cronograma",
+    "etiqueta": "Ver tareas y cronograma importado (MS Project / P6)",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Qué tareas vencen esta semana?",
+    "scope_tecnico": null,
+    "conf": "I"
+   },
+   {
+    "id": "leer_riesgos_cambios",
+    "etiqueta": "Ver riesgos y solicitudes de cambio",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Hay solicitudes de cambio pendientes de aprobación?",
+    "scope_tecnico": null,
+    "conf": "I"
+   },
+   {
+    "id": "leer_documentos",
+    "etiqueta": "Ver documentos y entregables del proyecto",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Se subió el informe mensual del contratista?",
+    "scope_tecnico": null,
+    "conf": "I"
+   },
+   {
+    "id": "proponer_avance",
+    "etiqueta": "Proponer una actualización de avance o checklist (la aprueba una persona)",
+    "nivel": "propuesta",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "Registrar lo que reportó el jefe de terreno por radio",
+    "scope_tecnico": null,
+    "conf": "I"
+   }
+  ],
+  "datos_personales": {
+   "hay": true,
+   "tipo": [
+    "usuarios y horas de personas"
+   ],
+   "nota": "Gestiona recursos y horas de personas; Alertín no necesita esos datos."
+  },
+  "pantallas": [
+   {
+    "fuente": "https://youtu.be/Zg1pkEP_VxY",
+    "que_se_ve": "Portafolio de Proyectos con árbol de proyectos por vicepresidencia y menú lateral (Escritorio, Proyecto, Contratos, Portafolio, Dashboard, Ingresar Avance, Ingresar Costos, Documentos, Reportes), tabla de ajuste de presupuesto, ventana de comentarios de avance, widget curva S y app móvil con íconos Proyectos, Contratos, No conformidades, Control de cambios, Formularios"
+   }
+  ],
+  "videos": [
+   {
+    "url": "https://youtu.be/Zg1pkEP_VxY",
+    "titulo": "Proactiveoffice.com y sus Atributos Consolidados",
+    "canal": "ProactiveOffice",
+    "visto": true
+   }
+  ],
+  "fuentes": [
+   {
+    "url": "https://proactiveoffice.com",
+    "tipo": "web",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://proactiveoffice.com/caracteristicas/",
+    "tipo": "web",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://proactiveoffice.com/seguridad/",
+    "tipo": "web",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://itunes.apple.com/es/app/proactiveoffice-enterprise/id961270285",
+    "tipo": "tienda",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://youtu.be/Zg1pkEP_VxY",
+    "tipo": "youtube",
+    "fecha": "2026-12-08"
+   }
+  ],
+  "conf_global": "media",
+  "notas": "Dice que los datos son 'accesibles desde sistemas de Business Intelligence externos' y que importa P6/MS Project/SAP/Softland: hay mecanismo de integración pero sin documentación pública. Ediciones Standard, Professional y Enterprise. En el video se ve un cliente minero (Codelco/Minerals) en la URL."
+ },
+ {
+  "id": 62,
+  "n": "PROFIS Engineering",
+  "web": "https://www.hilti.cl/c/CLS_CUSTOMER_SOFTWARE/CLS_FASTENING_DESIGN_SOFTWARE/r6502279",
+  "que_hace": "Software de Hilti para calcular anclajes y placas base (acero-hormigón, hormigón-hormigón, losa colaborante) y generar la memoria de cálculo en PDF.",
+  "usuarios_obra": [
+   "ingeniero estructural",
+   "oficina técnica",
+   "instalador de anclajes (lee la memoria)"
+  ],
+  "acceso": {
+   "tipo": "export",
+   "auth": "SSO",
+   "doc_url": "https://www.hilti.com/engineering/tutorial/hilti-profis-engineering-integration-with-revit/4zv1dz",
+   "mcp": null,
+   "conf": "V"
+  },
+  "roles_plataforma": [
+   {
+    "rol": "Titular de cuenta Hilti (licencia Standard/Premium o prueba de 30 días)",
+    "puede": "Crear y calcular diseños, exportar informe y a Revit"
+   },
+   {
+    "rol": "Colega con proyecto compartido",
+    "puede": "Ver/editar diseños compartidos (I)"
+   }
+  ],
+  "quien_autoriza": "Cada usuario con su cuenta Hilti; no hay API de terceros publicada",
+  "por_obra": false,
+  "permisos": [
+   {
+    "id": "leer_memoria_calculo",
+    "etiqueta": "Ver memorias de cálculo de anclajes (PDF exportado)",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Qué anclaje y qué torque pide la placa base del pilar C-4?",
+    "scope_tecnico": null,
+    "conf": "I"
+   },
+   {
+    "id": "leer_modelo_revit",
+    "etiqueta": "Ver placas y anclajes exportados al modelo Revit",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Dónde van los anclajes de la estructura metálica del nivel 2?",
+    "scope_tecnico": null,
+    "conf": "I"
+   }
+  ],
+  "datos_personales": {
+   "hay": false,
+   "tipo": [],
+   "nota": "Solo datos técnicos de diseño y la cuenta del ingeniero."
+  },
+  "pantallas": [
+   {
+    "fuente": "https://www.youtube.com/watch?v=9bUEHuxLj9A",
+    "que_se_ve": "Interfaz web con modelo 3D de placa base sobre dado de hormigón y panel de cargas, mapas de tensiones del hormigón y vista previa del informe PDF"
+   },
+   {
+    "fuente": "https://www.youtube.com/watch?v=XN4BttIoXks",
+    "que_se_ve": "Pantalla de inicio con aplicaciones (Anclaje al concreto, Láminas de acero, Concreto a concreto, Fachada, Diseño del conector a cortante) y modelado de placa; se mencionan licencia de prueba de 30 días, Smart Design premium y Checkbot para importar desde SAP2000/Robot"
+   }
+  ],
+  "videos": [
+   {
+    "url": "https://www.youtube.com/watch?v=9bUEHuxLj9A",
+    "titulo": "HILTI Profis Engineering - Cálculo avanzado de la placa base",
+    "canal": "Hilti España",
+    "visto": true
+   },
+   {
+    "url": "https://www.youtube.com/watch?v=XN4BttIoXks",
+    "titulo": "Hilti Latam - Introducción a PROFIS Engineering",
+    "canal": "Hilti Latin America",
+    "visto": true
+   }
+  ],
+  "fuentes": [
+   {
+    "url": "https://www.hilti.cl/c/CLS_CUSTOMER_SOFTWARE/CLS_FASTENING_DESIGN_SOFTWARE/r6502279",
+    "tipo": "web",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://www.hilti.com/engineering/tutorial/hilti-profis-engineering-integration-with-revit/4zv1dz",
+    "tipo": "docs",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://www.hilti.co.uk/engineering/articles/profis-engineering-checkbot",
+    "tipo": "docs",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://www.youtube.com/watch?v=XN4BttIoXks",
+    "tipo": "youtube",
+    "fecha": "2026-12-08"
+   }
+  ],
+  "conf_global": "media",
+  "notas": "Sin API pública (developer.hilti.com no responde). Acceso real para Alertín: leer el PDF de la memoria desde el gestor documental de la obra. El tipo de inicio de sesión de la cuenta Hilti se infiere (SSO de Hilti)."
+ },
+ {
+  "id": 63,
+  "n": "ReBuilding",
+  "web": "https://www.rebuilding.cl",
+  "que_hace": "App con IA donde la obra fotografía sus residuos (RCD), la IA los identifica y cubica, se valorizan para mejoras en la obra o el barrio y se traza el destino con métricas ESG.",
+  "usuarios_obra": [
+   "jefe de terreno",
+   "encargado de medio ambiente",
+   "prevencionista",
+   "municipio"
+  ],
+  "acceso": {
+   "tipo": "acuerdo",
+   "auth": null,
+   "doc_url": null,
+   "mcp": null,
+   "conf": "I"
+  },
+  "roles_plataforma": [
+   {
+    "rol": "Constructora",
+    "puede": "Reportar RCD con fotos y ver trazabilidad (V, landing)"
+   },
+   {
+    "rol": "Municipio",
+    "puede": "Reportar mejoras y recibir material (V, landing)"
+   }
+  ],
+  "quien_autoriza": "Por acuerdo con ReBuilding (sin API publicada)",
+  "por_obra": true,
+  "permisos": [
+   {
+    "id": "leer_reportes_rcd",
+    "etiqueta": "Ver residuos reportados y su clasificación",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Cuántas toneladas de escombros reportó la obra este mes?",
+    "scope_tecnico": null,
+    "conf": "I"
+   },
+   {
+    "id": "leer_trazabilidad",
+    "etiqueta": "Ver destino del material y certificados",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿A dónde fue el hormigón chancado?",
+    "scope_tecnico": null,
+    "conf": "I"
+   },
+   {
+    "id": "leer_indicadores_esg",
+    "etiqueta": "Ver indicadores de impacto y ESG",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Cuánto CO2 evitamos?",
+    "scope_tecnico": null,
+    "conf": "I"
+   }
+  ],
+  "datos_personales": {
+   "hay": false,
+   "tipo": [],
+   "nota": "Fotos de residuos; podrían captar personas incidentalmente."
+  },
+  "pantallas": [
+   {
+    "fuente": "https://www.rebuilding.cl",
+    "que_se_ve": "Flujo en 6 pasos: Reporte de RCD, Valorización, Mejoras por realizar, Match inteligente, Nueva construcción, Trazabilidad y ESG"
+   }
+  ],
+  "videos": [],
+  "fuentes": [
+   {
+    "url": "https://www.rebuilding.cl",
+    "tipo": "web",
+    "fecha": "2026-12-08"
+   }
+  ],
+  "conf_global": "baja",
+  "notas": "Sin videos encontrados en YouTube ni LinkedIn en la ficha. Startup temprana."
+ },
+ {
+  "id": 64,
+  "n": "Recylink",
+  "web": "https://www.recylink.com/",
+  "que_hace": "Plataforma para registrar y trazar los retiros de residuos de la obra: solicitudes a transportistas, certificados, costos, toneladas por tipo y declaraciones SINADER/REP.",
+  "usuarios_obra": [
+   "encargado de medio ambiente",
+   "administrador de obra",
+   "bodeguero",
+   "jefe de terreno"
+  ],
+  "acceso": {
+   "tipo": "acuerdo",
+   "auth": null,
+   "doc_url": null,
+   "mcp": null,
+   "conf": "I"
+  },
+  "roles_plataforma": [
+   {
+    "rol": "Generador (empresa / obra)",
+    "puede": "Registrar gestión, ver dashboard, pedir retiros en el Marketplace, invitar transportistas (V, video)"
+   },
+   {
+    "rol": "Transportista / gestor",
+    "puede": "Recibir solicitudes y cargar retiros (V, sitio 'Transportistas')"
+   }
+  ],
+  "quien_autoriza": "Administrador de la empresa generadora en Recylink, por acuerdo (sin API pública)",
+  "por_obra": true,
+  "permisos": [
+   {
+    "id": "leer_retiros",
+    "etiqueta": "Ver retiros de residuos y su trazabilidad",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Cuándo pasó el último camión de escombros y a qué destino fue?",
+    "scope_tecnico": null,
+    "conf": "I"
+   },
+   {
+    "id": "leer_indicadores",
+    "etiqueta": "Ver toneladas por tipo de residuo, valorización y costos",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Cuántas toneladas de madera reciclamos este mes?",
+    "scope_tecnico": null,
+    "conf": "I"
+   },
+   {
+    "id": "leer_certificados",
+    "etiqueta": "Ver certificados de disposición y declaraciones SINADER",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Tenemos el certificado del retiro del 3 de diciembre?",
+    "scope_tecnico": null,
+    "conf": "I"
+   },
+   {
+    "id": "proponer_retiro",
+    "etiqueta": "Proponer una solicitud de retiro (la aprueba una persona)",
+    "nivel": "propuesta",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "El bodeguero avisa que el contenedor está lleno: dejar la solicitud lista",
+    "scope_tecnico": null,
+    "conf": "I"
+   }
+  ],
+  "datos_personales": {
+   "hay": false,
+   "tipo": [],
+   "nota": "Datos de empresas, camiones y patentes; conductores podrían figurar en guías."
+  },
+  "pantallas": [
+   {
+    "fuente": "https://www.youtube.com/watch?v=J-GzJsNAin0",
+    "que_se_ve": "Dashboard con filtros de período, operaciones y tipo de residuo; barras de toneladas mensuales, torta por residuo, 'Resumen de Gestión' (% valorización), 'Tu aporte al planeta', gráfico 'Valorización e Impacto Ambiental' y formulario 'Invitar Empresa Transportista' (residuo, volumen mínimo, tipo de camión, resolución sanitaria)"
+   },
+   {
+    "fuente": "https://www.youtube.com/watch?v=F1EsdJU-Afg",
+    "que_se_ve": "Pitch del cofundador: SaaS B2B/B2G con suscripción mensual a generadores, Chile, Perú y Costa Rica"
+   }
+  ],
+  "videos": [
+   {
+    "url": "https://www.youtube.com/watch?v=F1EsdJU-Afg",
+    "titulo": "Waste management & circular economy",
+    "canal": "RECYLINK",
+    "visto": true
+   },
+   {
+    "url": "https://www.youtube.com/watch?v=J-GzJsNAin0",
+    "titulo": "Plataforma de gestión",
+    "canal": "RECYLINK",
+    "visto": true
+   }
+  ],
+  "fuentes": [
+   {
+    "url": "https://www.recylink.com/",
+    "tipo": "web",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://plataforma.recylink.com/login",
+    "tipo": "web",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://www.cdt.cl/wp-content/uploads/2022/06/Brochure-Recylink-1.pdf",
+    "tipo": "web",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://www.youtube.com/watch?v=J-GzJsNAin0",
+    "tipo": "youtube",
+    "fecha": "2026-12-08"
+   }
+  ],
+  "conf_global": "media",
+  "notas": "+150 empresas, 3 países, +150 transportistas. Botón 'Descargar copia' en el dashboard sugiere exportación (I)."
+ },
+ {
+  "id": 65,
+  "n": "Rendalomaq",
+  "web": "https://www.rendalomaq.cl/",
+  "que_hace": "Corredora digital de arriendo y venta de maquinaria pesada (elevadores, grúas, movimiento de tierra): cotización, licitación y portal de clientes para seguir arriendos.",
+  "usuarios_obra": [
+   "administrador de obra",
+   "jefe de terreno",
+   "adquisiciones"
+  ],
+  "acceso": {
+   "tipo": "acuerdo",
+   "auth": null,
+   "doc_url": null,
+   "mcp": null,
+   "conf": "I"
+  },
+  "roles_plataforma": [
+   {
+    "rol": "Cliente (constructora)",
+    "puede": "Cotizar, licitar y ver sus arriendos en el Portal Clientes (rcm.rendalomaq.com)"
+   },
+   {
+    "rol": "Proveedor",
+    "puede": "Afiliarse y publicar sus máquinas (V, entrevista)"
+   }
+  ],
+  "quien_autoriza": "Usuario cliente en el portal de RendaloMaq, por acuerdo (sin API pública)",
+  "por_obra": true,
+  "permisos": [
+   {
+    "id": "leer_arriendos",
+    "etiqueta": "Ver máquinas arrendadas para la obra, fechas y estado",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Hasta cuándo tenemos la plataforma articulada?",
+    "scope_tecnico": null,
+    "conf": "I"
+   },
+   {
+    "id": "leer_cotizaciones",
+    "etiqueta": "Ver cotizaciones y licitaciones",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Llegaron ofertas para la retroexcavadora?",
+    "scope_tecnico": null,
+    "conf": "I"
+   },
+   {
+    "id": "proponer_cotizacion",
+    "etiqueta": "Proponer una solicitud de cotización (la aprueba una persona)",
+    "nivel": "propuesta",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "El jefe de terreno pide un alza hombres por radio",
+    "scope_tecnico": null,
+    "conf": "I"
+   }
+  ],
+  "datos_personales": {
+   "hay": false,
+   "tipo": [],
+   "nota": "Datos comerciales de empresas."
+  },
+  "pantallas": [
+   {
+    "fuente": "https://www.rendalomaq.cl/",
+    "que_se_ve": "Buscador arrendar/comprar, catálogo por categoría, menú Marketplace, Licitar, Portal Clientes, Soporte"
+   },
+   {
+    "fuente": "https://www.youtube.com/watch?v=I2Nnn-XAe9I",
+    "que_se_ve": "Entrevista al cofundador en evento; no muestra la plataforma"
+   }
+  ],
+  "videos": [
+   {
+    "url": "https://www.youtube.com/watch?v=I2Nnn-XAe9I",
+    "titulo": "#E14 | #InnovaciónTV | #Rendalomaq",
+    "canal": "Innovación El Mercurio",
+    "visto": true
+   }
+  ],
+  "fuentes": [
+   {
+    "url": "https://www.rendalomaq.cl/",
+    "tipo": "web",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://rcm.rendalomaq.com/",
+    "tipo": "web",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://www.youtube.com/watch?v=I2Nnn-XAe9I",
+    "tipo": "youtube",
+    "fecha": "2026-12-08"
+   }
+  ],
+  "conf_global": "media",
+  "notas": "Portal de clientes 'RCM - RendaloMaq' en rcm.rendalomaq.com (solo login)."
+ },
+ {
+  "id": 66,
+  "n": "Replikes",
+  "web": "https://www.replikes.com/",
+  "que_hace": "Servicio de BIMSUR que arma gemelos digitales de ciudades y edificios (nubes de puntos con dron, modelo topográfico, BIM de arquitectura y especialidades, seguimiento de obra) publicados en un visor en la nube.",
+  "usuarios_obra": [
+   "oficina técnica",
+   "mandante/ITO",
+   "topografía",
+   "municipio"
+  ],
+  "acceso": {
+   "tipo": "export",
+   "auth": null,
+   "doc_url": null,
+   "mcp": null,
+   "conf": "I"
+  },
+  "roles_plataforma": [
+   {
+    "rol": "Cliente del servicio",
+    "puede": "Ver el visor y descargar modelos y documentos entregados (I)"
+   }
+  ],
+  "quien_autoriza": "BIMSUR entrega los archivos o el acceso al visor por contrato",
+  "por_obra": true,
+  "permisos": [
+   {
+    "id": "leer_modelos",
+    "etiqueta": "Ver modelos BIM y nubes de puntos entregados",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Qué cota tiene el terreno en el sector norte?",
+    "scope_tecnico": null,
+    "conf": "I"
+   },
+   {
+    "id": "leer_seguimiento",
+    "etiqueta": "Ver capturas de seguimiento de obra",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Cómo se veía la obra en el último vuelo de dron?",
+    "scope_tecnico": null,
+    "conf": "I"
+   },
+   {
+    "id": "leer_planos",
+    "etiqueta": "Ver planos topográficos y perfiles",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Qué dice el perfil del eje 3?",
+    "scope_tecnico": null,
+    "conf": "I"
+   }
+  ],
+  "datos_personales": {
+   "hay": false,
+   "tipo": [],
+   "nota": "Imágenes de dron podrían captar personas; no es su propósito."
+  },
+  "pantallas": [
+   {
+    "fuente": "https://replikes.com/replikes-buildings/",
+    "que_se_ve": "Lista de entregables: nube de puntos fotogramétricos, modelo de sitio, plano topográfico y perfiles, diseño BIM, coordinación de especialidades, seguimiento de obra con BIM"
+   }
+  ],
+  "videos": [],
+  "fuentes": [
+   {
+    "url": "https://www.replikes.com/",
+    "tipo": "web",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://replikes.com/replikes-buildings/",
+    "tipo": "web",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://laprensaaustral.cl/2023/09/07/gemelo-digital-punta-arenas-el-visor-territorial-integrado-que-apoya-la-generacion-de-politicas-publicas",
+    "tipo": "noticia",
+    "fecha": "2026-12-08"
+   }
+  ],
+  "conf_global": "baja",
+  "notas": "Es más servicio que software. Clientes: DSC, Aitue, EBCO. Gemelo Digital Punta Arenas (2023). Sin videos en YouTube."
+ },
+ {
+  "id": 67,
+  "n": "Revaloriza",
+  "web": "https://www.revaloriza.cl/",
+  "que_hace": "Planta (fija y móvil) que recibe residuos de construcción y demolición y los convierte en áridos reciclados, con certificado y trazabilidad del residuo recibido.",
+  "usuarios_obra": [
+   "administrador de obra",
+   "encargado de medio ambiente"
+  ],
+  "acceso": {
+   "tipo": "export",
+   "auth": null,
+   "doc_url": null,
+   "mcp": null,
+   "conf": "I"
+  },
+  "roles_plataforma": [],
+  "quien_autoriza": "Por acuerdo comercial; no se encontró una plataforma con login público",
+  "por_obra": true,
+  "permisos": [
+   {
+    "id": "leer_certificados",
+    "etiqueta": "Ver certificados de recepción y valorización de RCD (PDF)",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Tenemos el certificado de los escombros que llevamos a Revaloriza?",
+    "scope_tecnico": null,
+    "conf": "I"
+   },
+   {
+    "id": "leer_guias",
+    "etiqueta": "Ver guías de despacho y toneladas recibidas",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Cuántas toneladas entregamos este mes?",
+    "scope_tecnico": null,
+    "conf": "I"
+   }
+  ],
+  "datos_personales": {
+   "hay": false,
+   "tipo": [],
+   "nota": "Datos de empresas y camiones."
+  },
+  "pantallas": [],
+  "videos": [
+   {
+    "url": "https://www.youtube.com/watch?v=GqLLiGtaUTA",
+    "titulo": "(video de la ficha, privado)",
+    "canal": null,
+    "visto": false
+   },
+   {
+    "url": "https://www.youtube.com/watch?v=JtTCoiZdb14",
+    "titulo": "Revaloriza, pionera en Latinoamérica transformando residuos en recursos",
+    "canal": "¿Cuál es tu huella? por TVN y Canal 24 Horas",
+    "visto": true
+   }
+  ],
+  "fuentes": [
+   {
+    "url": "https://www.revaloriza.cl/",
+    "tipo": "web",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://www.df.cl/df-lab/sostenibilidad/inauguran-la-primera-planta-de-valorizacion-de-residuos-de-la",
+    "tipo": "noticia",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://g5noticias.cl/2024/09/23/revaloriza-la-primera-planta-movil-de-tratamiento-y-valorizacion-de-residuos-de-construccion-y-demolicion-del-pais/",
+    "tipo": "noticia",
+    "fecha": "2026-12-08"
+   }
+  ],
+  "conf_global": "baja",
+  "notas": "El sitio es una SPA sin contenido indexable. La 'plataforma de trazabilidad' de la ficha no se encontró. El video de TVN muestra la planta en Viña del Mar y el transporte de vuelta con árido reciclado; no muestra software. Planta móvil con apoyo Corfo (2024)."
+ },
+ {
+  "id": 68,
+  "n": "SafetyMind",
+  "web": "https://safetymind.ai/",
+  "que_hace": "Videoanalítica con IA sobre las cámaras existentes (mínimo 4 MP) que detecta conductas y condiciones de riesgo (persona bajo carga suspendida, cerca de horno) y avisa por SMS y correo; dashboard de incidentes.",
+  "usuarios_obra": [
+   "prevencionista",
+   "jefe de terreno",
+   "supervisores",
+   "gerencia"
+  ],
+  "acceso": {
+   "tipo": "acuerdo",
+   "auth": null,
+   "doc_url": null,
+   "mcp": null,
+   "conf": "I"
+  },
+  "roles_plataforma": [
+   {
+    "rol": "Cliente / administrador",
+    "puede": "Definir factores de riesgo, zonas y destinatarios de alertas con SafetyMind (V, '3 pasos')"
+   },
+   {
+    "rol": "Supervisor / responsable",
+    "puede": "Recibir alertas por SMS y correo (V)"
+   }
+  ],
+  "quien_autoriza": "La empresa con SafetyMind, por implementación a medida (nube o servidor en planta)",
+  "por_obra": true,
+  "permisos": [
+   {
+    "id": "leer_alertas",
+    "etiqueta": "Ver alertas de riesgo detectadas (tipo, zona, hora)",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": true,
+    "para_que": "¿Hubo alertas de personas bajo carga suspendida hoy en la grúa 2?",
+    "scope_tecnico": null,
+    "conf": "I"
+   },
+   {
+    "id": "leer_indicadores",
+    "etiqueta": "Ver estadísticas de desvíos por zona y tipo",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Qué zona de la obra acumula más desvíos esta semana?",
+    "scope_tecnico": null,
+    "conf": "I"
+   },
+   {
+    "id": "recibir_alertas",
+    "etiqueta": "Recibir las alertas en tiempo real para avisarlas por radio",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": true,
+    "para_que": "Avisar al capataz por radio cuando la cámara detecta a alguien sin arnés",
+    "scope_tecnico": null,
+    "conf": "I"
+   }
+  ],
+  "datos_personales": {
+   "hay": true,
+   "tipo": [
+    "imágenes de video de trabajadores"
+   ],
+   "nota": "Procesa video de personas: dato personal y, si identifica, potencialmente biométrico. Exige informar a los trabajadores (Reglamento Interno, art. 154 bis Código del Trabajo para control audiovisual) y base legal en Ley 19.628/21.719. Alertín debería recibir solo el evento, sin imagen ni identidad."
+  },
+  "pantallas": [
+   {
+    "fuente": "https://www.youtube.com/watch?v=k5wFJj_aFhc",
+    "que_se_ve": "Video institucional: faena minera con maquinaria y notebook mostrando la vista de cámara con una zona de exclusión marcada en rojo alrededor de una excavadora"
+   }
+  ],
+  "videos": [
+   {
+    "url": "https://youtu.be/X2NsNTQ5qXQ",
+    "titulo": "(video de la ficha, no disponible)",
+    "canal": null,
+    "visto": false
+   },
+   {
+    "url": "https://www.youtube.com/watch?v=k5wFJj_aFhc",
+    "titulo": "SafetyMind - Software que detecta, alerta y controla accidentes laborales con IA",
+    "canal": "Safetymind",
+    "visto": true
+   }
+  ],
+  "fuentes": [
+   {
+    "url": "https://safetymind.ai/",
+    "tipo": "web",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://www.reporteminero.cl/noticia/tecnologia/2026/02/safetymind-vision-artificial-ia-seguridad-gold-fields-cerro-corona-peru",
+    "tipo": "noticia",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://portalinnova.cl/safetymind-se-une-a-sqm-lithium-ventures-para-revolucionar-la-seguridad-laboral-con-ia/",
+    "tipo": "noticia",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://www.youtube.com/watch?v=k5wFJj_aFhc",
+    "tipo": "youtube",
+    "fecha": "2026-12-08"
+   }
+  ],
+  "conf_global": "media",
+  "notas": "Clientes mineros e industriales (SQM, Aceros AZA, Aceros Arequipa, Gold Fields Cerro Corona); no se encontró caso en construcción. Inversión de SQM Lithium Ventures (2024). Sin API publicada; las alertas salen por SMS y correo, lo que permitiría a Alertín recibirlas como correo (I)."
+ },
+ {
+  "id": 69,
+  "n": "Sharemaq",
+  "web": "https://www.sharemaq.com/",
+  "que_hace": "Plataforma de arriendo de maquinaria (Rentmaq: cotización a cobranza) y monitoreo de equipos con GPS (Trackmaq: ubicación, geocerca, bloqueo remoto, códigos de encendido, control de asistencia y cámaras).",
+  "usuarios_obra": [
+   "administrador de obra",
+   "jefe de terreno",
+   "bodeguero",
+   "adquisiciones"
+  ],
+  "acceso": {
+   "tipo": "acuerdo",
+   "auth": null,
+   "doc_url": null,
+   "mcp": null,
+   "conf": "I"
+  },
+  "roles_plataforma": [
+   {
+    "rol": "Constructora",
+    "puede": "Ver equipos, ubicación y estados de pago (V, sitio)"
+   },
+   {
+    "rol": "Arrendador",
+    "puede": "Gestionar arriendo y cobranza (V)"
+   }
+  ],
+  "quien_autoriza": "Por acuerdo con Sharemaq (sin API publicada)",
+  "por_obra": true,
+  "permisos": [
+   {
+    "id": "leer_equipos_arrendados",
+    "etiqueta": "Ver equipos arrendados en la obra y su estado",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Qué máquinas tenemos arrendadas y cuándo vencen?",
+    "scope_tecnico": null,
+    "conf": "I"
+   },
+   {
+    "id": "leer_ubicacion_equipos",
+    "etiqueta": "Ver ubicación GPS y geocerca de los equipos",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": true,
+    "para_que": "¿La excavadora salió de la obra anoche?",
+    "scope_tecnico": null,
+    "conf": "I"
+   },
+   {
+    "id": "leer_estados_pago",
+    "etiqueta": "Ver estados de pago del arriendo",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": true,
+    "para_que": "¿Está aprobado el estado de pago de noviembre?",
+    "scope_tecnico": null,
+    "conf": "I"
+   },
+   {
+    "id": "leer_uso_horas",
+    "etiqueta": "Ver horas de uso de cada máquina",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Cuántas horas trabajó el minicargador esta semana?",
+    "scope_tecnico": null,
+    "conf": "I"
+   }
+  ],
+  "datos_personales": {
+   "hay": true,
+   "tipo": [
+    "ubicación de equipos (y del operador que lo maneja)",
+    "control de asistencia",
+    "cámaras",
+    "códigos de acceso por persona"
+   ],
+   "nota": "El GPS y los códigos de encendido permiten inferir ubicación y jornada del operador; el módulo de asistencia trata datos de trabajadores. Alertín no debería pedir asistencia ni cámaras."
+  },
+  "pantallas": [
+   {
+    "fuente": "https://www.sharemaq.com/monitorea/",
+    "que_se_ve": "Trackmaq: ubicación en tiempo real, geocerca, bloqueo de uso, control de acceso con teclado, análisis; carrusel con 'Control Asistencia', 'Cámaras: tercer ojo', 'Dispositivos Bluetooth'"
+   }
+  ],
+  "videos": [],
+  "fuentes": [
+   {
+    "url": "https://www.sharemaq.com/",
+    "tipo": "web",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://www.sharemaq.com/monitorea/",
+    "tipo": "web",
+    "fecha": "2026-12-08"
+   }
+  ],
+  "conf_global": "baja",
+  "notas": "Sin videos en YouTube. Apoyo Corfo. Fleetmaq y Finmaq 'pronto'."
+ },
+ {
+  "id": 70,
+  "n": "Sistema Oval",
+  "web": "https://territorialdata.com",
+  "que_hace": "Sensores ambientales autónomos (solares, WiFi/LoRaWAN) que miden 11 variables (CO2, PM1/2.5/10, temperatura, humedad, presión, ruido, UV, luz) más satélite, en una plataforma con reportes; en obra sirve para controlar polvo y ruido.",
+  "usuarios_obra": [
+   "encargado de medio ambiente",
+   "prevencionista",
+   "administrador de obra"
+  ],
+  "acceso": {
+   "tipo": "acuerdo",
+   "auth": null,
+   "doc_url": null,
+   "mcp": null,
+   "conf": "I"
+  },
+  "roles_plataforma": [
+   {
+    "rol": "Cliente",
+    "puede": "Ver la plataforma de datos y reportes automatizados (I)"
+   }
+  ],
+  "quien_autoriza": "Por acuerdo con Territorial Data Solutions",
+  "por_obra": true,
+  "permisos": [
+   {
+    "id": "leer_material_particulado",
+    "etiqueta": "Ver material particulado (PM10, PM2.5)",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Pasamos el límite de polvo hoy en el deslinde norte?",
+    "scope_tecnico": null,
+    "conf": "I"
+   },
+   {
+    "id": "leer_ruido",
+    "etiqueta": "Ver niveles de ruido",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Cuánto ruido hubo durante el hormigonado nocturno?",
+    "scope_tecnico": null,
+    "conf": "I"
+   },
+   {
+    "id": "leer_clima",
+    "etiqueta": "Ver temperatura, humedad y UV",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Hay índice UV alto para la cuadrilla de techumbre?",
+    "scope_tecnico": null,
+    "conf": "I"
+   },
+   {
+    "id": "leer_alertas_ambientales",
+    "etiqueta": "Ver alertas y reportes automáticos",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Hubo alertas ambientales esta semana?",
+    "scope_tecnico": null,
+    "conf": "I"
+   }
+  ],
+  "datos_personales": {
+   "hay": false,
+   "tipo": [],
+   "nota": "Datos ambientales, sin personas."
+  },
+  "pantallas": [
+   {
+    "fuente": "https://territorialdata.com/sistema-oval/",
+    "que_se_ve": "Descripción del equipo OVAL y sus 11 variables; enlace a data.territorialdata.com (portal de datos, solo título)"
+   }
+  ],
+  "videos": [
+   {
+    "url": "https://www.youtube.com/watch?v=Q0SWne-9_4E",
+    "titulo": "Spot Territorial Data Solutions",
+    "canal": "Centro Innovacion & Diseño Avanzado",
+    "visto": false
+   }
+  ],
+  "fuentes": [
+   {
+    "url": "https://territorialdata.com",
+    "tipo": "web",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://territorialdata.com/sistema-oval/",
+    "tipo": "web",
+    "fecha": "2026-12-08"
+   }
+  ],
+  "conf_global": "media",
+  "notas": "Menciona D.S. 594 (la ficha dice 694, probable error) y D.S. 44. Spot de la ficha no disponible en YouTube. Spin-off de Cinnda."
+ },
+ {
+  "id": 71,
+  "n": "Spay cork",
+  "web": "https://www.isolcork.com/",
+  "que_hace": "Según la ficha, complemento de Revit que crea colgadores automáticos para tuberías, bandejas y ductos desde el modelo de instalaciones (4 modelos modificables).",
+  "usuarios_obra": [
+   "oficina técnica",
+   "modelador BIM de instalaciones",
+   "subcontrato de instalaciones"
+  ],
+  "acceso": {
+   "tipo": "export",
+   "auth": null,
+   "doc_url": null,
+   "mcp": null,
+   "conf": "I"
+  },
+  "roles_plataforma": [
+   {
+    "rol": "Usuario de Revit",
+    "puede": "Ejecutar el complemento en su modelo (I)"
+   }
+  ],
+  "quien_autoriza": "No aplica: corre dentro de Revit; los colgadores quedan en el modelo",
+  "por_obra": true,
+  "permisos": [
+   {
+    "id": "leer_colgadores_modelo",
+    "etiqueta": "Ver colgadores y soportes del modelo de instalaciones (vía el modelo exportado)",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Cada cuánto van los colgadores de la bandeja eléctrica del piso 3?",
+    "scope_tecnico": null,
+    "conf": "I"
+   },
+   {
+    "id": "leer_cantidades",
+    "etiqueta": "Ver cantidades de colgadores por tipo",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Cuántos colgadores tipo 2 hay que comprar?",
+    "scope_tecnico": null,
+    "conf": "I"
+   }
+  ],
+  "datos_personales": {
+   "hay": false,
+   "tipo": [],
+   "nota": "Solo datos de modelo."
+  },
+  "pantallas": [],
+  "videos": [],
+  "fuentes": [
+   {
+    "url": "https://www.isolcork.com/",
+    "tipo": "web",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://www.mapacontech.cl/soluciones/ch-spay",
+    "tipo": "web",
+    "fecha": "2026-12-08"
+   }
+  ],
+  "conf_global": "baja",
+  "notas": "isolcork.com es una empresa portuguesa de recubrimientos de corcho (Spray Cork); no menciona ningún complemento Revit. Búsquedas de 'Spay cork' Revit y colgadores sin resultados. Posible confusión en la ficha o producto discontinuado. Recomendación: marcar 'no verificado'."
+ }
+]

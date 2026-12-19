@@ -1,0 +1,28 @@
+{
+  "_rotulo": "FICTICIO · Obra B «Bodegas Quilicura» para probar el aislamiento entre obras. Usa a propósito los MISMOS códigos que la obra A (E-08, V-B8, partida 3.2, B1) con otro contenido: si una respuesta de la obra A trae «Quilicura», «cercha», «23.870.000» o «120 sacos», hubo fuga.",
+  "obra_id": "B",
+  "nombre": "Bodegas Quilicura",
+  "ejes": ["A", "B", "C", "D"],
+  "pisos": 1,
+  "elementos": [
+    {"codigo": "V-B8", "clase": "viga", "clase_ifc": "IfcBeam", "piso": 1, "eje": "B", "tramo": "nave 8", "seccion_cm": "perfil IPE 450 (acero)", "hormigon": null, "armadura": null, "lamina": "E-08", "ifc_guid": "FICTICIO-B-VB8"}
+  ],
+  "laminas": [
+    {"codigo": "E-08", "revision": "A", "titulo": "Cerchas nave 2", "especialidad": "estructura", "estado": "para_construccion", "fecha": "2026-11-30", "url": "ficticio://obra-b/laminas/E-08-revA.pdf", "nota": "Cerchas de acero, uniones apernadas."}
+  ],
+  "partidas": [
+    {"codigo": "3.2", "nombre": "Enfierradura radier naves", "unidad": "kg"}
+  ],
+  "avance": [
+    {"partida": "3.2", "piso": 1, "eje": "A-D", "pct": 45, "estado": "aprobado", "fecha": "2026-12-11", "fuente": "reporte aprobado"}
+  ],
+  "bodega": [
+    {"material": "Cemento", "presentacion": "saco 25 kg", "ubicacion": "B1", "stock": 120, "minimo": 40, "unidad": "sacos", "fecha": "2026-12-12T07:30:00-03:00", "fuente": "conteo manual"}
+  ],
+  "incidencias": [],
+  "costos": [
+    {"partida": "3.2", "piso": null, "descripcion": "Enfierradura radier naves", "cantidad": 16460, "unidad": "kg", "precio_unitario_clp": 1450, "presupuesto_clp": 23870000, "gastado_clp": 10740000, "fuente": "presupuesto rev 1 (ficticio)"}
+  ],
+  "estados_de_pago": [],
+  "conocimiento": []
+}

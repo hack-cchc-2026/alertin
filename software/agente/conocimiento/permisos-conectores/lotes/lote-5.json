@@ -1,0 +1,2604 @@
+[
+ {
+  "id": 72,
+  "n": "Subcargo",
+  "web": "https://subcargo.com",
+  "que_hace": "Plataforma web y app que publica los viajes de carga de la obra (materiales, equipos) para que transportistas certificados oferten, y luego hace seguimiento del viaje y guarda su documentación.",
+  "usuarios_obra": [
+   "bodeguero",
+   "jefe de terreno",
+   "administrador de obra",
+   "abastecimiento/logística"
+  ],
+  "acceso": {
+   "tipo": "acuerdo",
+   "auth": null,
+   "doc_url": null,
+   "mcp": null,
+   "conf": "I"
+  },
+  "roles_plataforma": [
+   {
+    "rol": "Generador de carga (empresa cliente)",
+    "puede": "Publicar solicitudes de viaje, recibir ofertas, seguir la carga y descargar el respaldo de los viajes"
+   },
+   {
+    "rol": "Transportista asociado",
+    "puede": "Ofertar por los viajes y reportar avance desde la app"
+   }
+  ],
+  "quien_autoriza": "Administrador de la cuenta de la empresa en Subcargo (por acuerdo con Subcargo: no hay API pública documentada)",
+  "por_obra": false,
+  "permisos": [
+   {
+    "id": "leer_viajes",
+    "etiqueta": "Ver los viajes de carga y su estado",
+    "nivel": "lectura",
+    "alcance": "por empresa",
+    "sensible": false,
+    "para_que": "¿Ya salió el camión con el fierro para la obra? ¿A qué hora llega?",
+    "scope_tecnico": null,
+    "conf": "I"
+   },
+   {
+    "id": "leer_ubicacion_carga",
+    "etiqueta": "Ver la ubicación en ruta de la carga",
+    "nivel": "lectura",
+    "alcance": "por empresa",
+    "sensible": true,
+    "para_que": "¿Dónde viene el camión de los moldajes?",
+    "scope_tecnico": null,
+    "conf": "I"
+   },
+   {
+    "id": "leer_documentos_viaje",
+    "etiqueta": "Ver guías y respaldo de cada viaje",
+    "nivel": "lectura",
+    "alcance": "por empresa",
+    "sensible": false,
+    "para_que": "¿Llegó firmada la guía de despacho del viaje de ayer?",
+    "scope_tecnico": null,
+    "conf": "I"
+   },
+   {
+    "id": "proponer_solicitud_viaje",
+    "etiqueta": "Proponer una solicitud de viaje (la publica una persona)",
+    "nivel": "propuesta",
+    "alcance": "por empresa",
+    "sensible": false,
+    "para_que": "Dejar armado el borrador de traslado de la excavadora para que logística lo publique",
+    "scope_tecnico": null,
+    "conf": "I"
+   }
+  ],
+  "datos_personales": {
+   "hay": true,
+   "tipo": [
+    "ubicación del camión (y por extensión del conductor)",
+    "datos del conductor y patente"
+   ],
+   "nota": "El seguimiento en tiempo real ubica al vehículo y su conductor: tratar como dato sensible de ubicación y mostrar solo a quien coordina la carga. No se encontró política de privacidad detallada (inferido)."
+  },
+  "pantallas": [
+   {
+    "fuente": "https://www.youtube.com/watch?v=syVo5LptnV0",
+    "que_se_ve": "Video institucional (motion graphics, sin pantallas del software): cifras 1.400 empresas y 3.000 camiones, y los cuatro pilares «Gestionar oferta y demanda», «Seguimiento y monitoreo de procesos», «Optimizar planificación», «Respaldo y registro de viajes», más «Sistema de gestión remota»."
+   },
+   {
+    "fuente": "https://subcargo.com",
+    "que_se_ve": "Sitio: «operador logístico digital», monitoreo en tiempo real, validación de documentación; botones Inicia sesión / Regístrate / Descargar app; +56.000 viajes, +6.300 camiones, +2.450 transportistas."
+   }
+  ],
+  "videos": [
+   {
+    "url": "https://www.youtube.com/watch?v=syVo5LptnV0",
+    "titulo": "Subcargo Revolucionando el Transporte de Carga",
+    "canal": "IT Crew Subcargo",
+    "visto": true
+   }
+  ],
+  "fuentes": [
+   {
+    "url": "https://www.mapacontech.cl/soluciones/ch-subcargo",
+    "tipo": "web",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://subcargo.com",
+    "tipo": "web",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://www.youtube.com/watch?v=syVo5LptnV0",
+    "tipo": "youtube",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://www.linkedin.com/company/subcargo/",
+    "tipo": "linkedin",
+    "fecha": "2026-12-08"
+   }
+  ],
+  "conf_global": "baja",
+  "notas": "No se encontró API, webhook ni documentación de integración pública; el video dice que el equipo de desarrollo hace «adaptaciones personalizadas», así que el acceso sería por acuerdo. Para el hackatón basta un export o un correo de estado de viaje. Las búsquedas en YouTube de «Subcargo» devuelven mayormente un juego de Roblox homónimo: no confundir."
+ },
+ {
+  "id": 73,
+  "n": "Tazki",
+  "web": "https://tazki.cl/",
+  "que_hace": "Software de prevención de riesgos (HSEC) para terreno: charlas con asistencia por QR, checklists, hallazgos, investigación de accidentes con IA, MIPER, EPP, contratistas y programa PEC de la Mutual, con firma electrónica válida ante la DT.",
+  "usuarios_obra": [
+   "prevencionista",
+   "jefe de terreno",
+   "capataz",
+   "trabajadores",
+   "administrador de contrato (contratistas)"
+  ],
+  "acceso": {
+   "tipo": "export",
+   "auth": null,
+   "doc_url": null,
+   "mcp": null,
+   "conf": "I"
+  },
+  "roles_plataforma": [
+   {
+    "rol": "Administrador / prevencionista",
+    "puede": "Configura formularios y checklists «en pocos clics», programa charlas y revisa reportes (inferido del video)"
+   },
+   {
+    "rol": "Trabajador (perfil propio, usuarios ilimitados)",
+    "puede": "Firma charlas y registros desde el celular; cada trabajador tiene su perfil para trazabilidad"
+   },
+   {
+    "rol": "Contratista",
+    "puede": "Módulo «Contratista» para gestionar empresas externas (rol exacto no documentado)"
+   }
+  ],
+  "quien_autoriza": "Administrador de la empresa en Tazki (integraciones con RR.HH. se configuran con Tazki; sin API pública documentada)",
+  "por_obra": true,
+  "permisos": [
+   {
+    "id": "leer_hallazgos",
+    "etiqueta": "Ver hallazgos y observaciones de seguridad abiertas",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Qué hallazgos de seguridad siguen abiertos en la torre B?",
+    "scope_tecnico": null,
+    "conf": "I"
+   },
+   {
+    "id": "leer_checklists",
+    "etiqueta": "Ver checklists e inspecciones hechas",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Se hizo el checklist de la grúa hoy?",
+    "scope_tecnico": null,
+    "conf": "I"
+   },
+   {
+    "id": "leer_charlas_asistencia",
+    "etiqueta": "Ver charlas de 5 minutos y quién asistió",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": true,
+    "para_que": "¿Quién no ha firmado la charla de trabajo en altura?",
+    "scope_tecnico": null,
+    "conf": "I"
+   },
+   {
+    "id": "leer_accidentes",
+    "etiqueta": "Ver investigaciones de accidentes y sus medidas",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": true,
+    "para_que": "¿Qué medidas quedaron del incidente del andamio?",
+    "scope_tecnico": null,
+    "conf": "I"
+   },
+   {
+    "id": "leer_epp",
+    "etiqueta": "Ver entregas de EPP",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": true,
+    "para_que": "¿A quién le falta arnés entregado?",
+    "scope_tecnico": null,
+    "conf": "I"
+   },
+   {
+    "id": "proponer_hallazgo",
+    "etiqueta": "Proponer un hallazgo a partir de un reporte por radio (lo valida el prevencionista)",
+    "nivel": "propuesta",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "Convertir «hay una baranda suelta en el piso 4» en un hallazgo borrador",
+    "scope_tecnico": null,
+    "conf": "I"
+   }
+  ],
+  "datos_personales": {
+   "hay": true,
+   "tipo": [
+    "nombre y RUT de trabajadores",
+    "firma electrónica (el pitch 2022 menciona firma con huellero: biometría)",
+    "accidentes y lesiones (salud)",
+    "asistencia a charlas"
+   ],
+   "nota": "Accidentes y firmas biométricas son datos sensibles: Alertín no debe nombrar al accidentado por radio; mostrar solo a prevención. El pitch de 2022 dice que firma «mediante huellero»; el video de 2026 habla de firma electrónica validada por la DT."
+  },
+  "pantallas": [
+   {
+    "fuente": "https://www.youtube.com/watch?v=MSs6oOGTFSQ",
+    "que_se_ve": "Checklist «Exterior del vehículo» con botones ✓/✗/N/A y foto por ítem; dashboard «Categorización de accidentes» con barras y donut; árbol de causa raíz generado por IA; chat «Tazki» con estética WhatsApp; íconos de firma y documentos con sello DT. Voz en off: «se integra nativamente con sistemas de recursos humanos como Buk, Talana y Rex+», «usuarios ilimitados»."
+   },
+   {
+    "fuente": "https://www.youtube.com/watch?v=-BxjCQ4gqqg",
+    "que_se_ve": "Pitch Start-Up Chile 2022 (presentación, no pantallas): digitaliza planificación, ejecución, seguimiento y reportes; firma con huellero; incorpora la planificación de la Mutual."
+   }
+  ],
+  "videos": [
+   {
+    "url": "https://www.youtube.com/watch?v=-BxjCQ4gqqg",
+    "titulo": "Tazki Pitch StartUp Chile",
+    "canal": "Tomás Echenique",
+    "visto": true
+   },
+   {
+    "url": "https://www.youtube.com/watch?v=MSs6oOGTFSQ",
+    "titulo": "Software de Prevención de Riesgos para Empresas | Plataforma Tazki",
+    "canal": "felipe casanova",
+    "visto": true
+   }
+  ],
+  "fuentes": [
+   {
+    "url": "https://www.mapacontech.cl/soluciones/ch-tazki",
+    "tipo": "web",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://tazki.cl/",
+    "tipo": "web",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://www.capterra.com/p/237513/Tazki/",
+    "tipo": "tienda",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://www.youtube.com/watch?v=MSs6oOGTFSQ",
+    "tipo": "youtube",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://www.youtube.com/watch?v=-BxjCQ4gqqg",
+    "tipo": "youtube",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://www.linkedin.com/company/tazki/",
+    "tipo": "linkedin",
+    "fecha": "2026-12-08"
+   }
+  ],
+  "conf_global": "media",
+  "notas": "Capterra lista integraciones con Buk, Talana, Gmail, Google Calendar, Power BI y «SAPDS»; el video oficial confirma Buk, Talana y Rex+. No hay API pública: el sitio solo menciona reporte descargable a Excel. Para Alertín: export Excel/PDF o acuerdo con Tazki; alternativa, leer Buk/Talana para la nómina y Tazki solo para hallazgos."
+ },
+ {
+  "id": 74,
+  "n": "Vetro+",
+  "web": "https://vetromas.cl/",
+  "que_hace": "Material: superficie de vidrio decorativa y antimicrobiana para revestimientos o cubiertas de mobiliario. No es software; en obra es una partida de terminaciones.",
+  "usuarios_obra": [
+   "oficina técnica",
+   "arquitectura/especificaciones",
+   "bodeguero"
+  ],
+  "acceso": {
+   "tipo": "acuerdo",
+   "auth": null,
+   "doc_url": null,
+   "mcp": null,
+   "conf": "V"
+  },
+  "roles_plataforma": [],
+  "quien_autoriza": "No aplica (sin plataforma digital); fichas técnicas por acuerdo con el proveedor",
+  "por_obra": true,
+  "permisos": [
+   {
+    "id": "leer_fichas_tecnicas",
+    "etiqueta": "Ver fichas técnicas e instrucciones de instalación",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Cómo se limpia o se instala el revestimiento Vetro+ del baño?",
+    "scope_tecnico": null,
+    "conf": "I"
+   },
+   {
+    "id": "leer_certificados",
+    "etiqueta": "Ver certificados antimicrobianos del material",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Qué certificado tiene el vidrio para entregarlo al mandante?",
+    "scope_tecnico": null,
+    "conf": "I"
+   },
+   {
+    "id": "leer_pedidos",
+    "etiqueta": "Ver estado de pedidos y despachos del material",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Cuándo llegan las cubiertas de vidrio?",
+    "scope_tecnico": null,
+    "conf": "I"
+   }
+  ],
+  "datos_personales": {
+   "hay": false,
+   "tipo": [],
+   "nota": "Producto físico; no maneja datos de trabajadores."
+  },
+  "pantallas": [
+   {
+    "fuente": "https://www.youtube.com/watch?v=oZiJm431j00",
+    "que_se_ve": "Video comercial de 60 s del material (superficies de vidrio en mobiliario y revestimientos); no hay software."
+   }
+  ],
+  "videos": [
+   {
+    "url": "https://www.youtube.com/watch?v=oZiJm431j00",
+    "titulo": "Vetromas",
+    "canal": "Vetromas Antimicrobiano",
+    "visto": true
+   }
+  ],
+  "fuentes": [
+   {
+    "url": "https://www.mapacontech.cl/soluciones/ch-vetro",
+    "tipo": "web",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://vetromas.cl/",
+    "tipo": "web",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://www.youtube.com/watch?v=oZiJm431j00",
+    "tipo": "youtube",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://www.linkedin.com/company/vetrocompany/",
+    "tipo": "linkedin",
+    "fecha": "2026-12-08"
+   }
+  ],
+  "conf_global": "media",
+  "notas": "Es material, no plataforma: el «conector» es documental (PDF de fichas cargadas al repositorio de la obra). Recomendación: mostrarlo como «sin conexión digital, documentos subidos a mano»."
+ },
+ {
+  "id": 75,
+  "n": "Wbuild",
+  "web": "https://www.wbuild.io/",
+  "que_hace": "Plataforma de inversión que conecta inversionistas latinoamericanos con real estate y private equity en EE.UU. y Europa (nació como marketplace de inversión inmobiliaria tokenizada). No opera en la obra.",
+  "usuarios_obra": [
+   "gerencia/finanzas de la inmobiliaria (no la obra)"
+  ],
+  "acceso": {
+   "tipo": "acuerdo",
+   "auth": null,
+   "doc_url": null,
+   "mcp": null,
+   "conf": "I"
+  },
+  "roles_plataforma": [
+   {
+    "rol": "Inversionista",
+    "puede": "Acceso de inversionistas a su portafolio"
+   },
+   {
+    "rol": "Gestor",
+    "puede": "Publicar oportunidades (sección «Para Gestores»)"
+   }
+  ],
+  "quien_autoriza": "Gestor del proyecto en Wbuild, por acuerdo (sin API pública)",
+  "por_obra": true,
+  "permisos": [
+   {
+    "id": "leer_avance_reportado",
+    "etiqueta": "Ver el avance de obra informado a inversionistas",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Qué avance se informó a los inversionistas este mes?",
+    "scope_tecnico": null,
+    "conf": "I"
+   },
+   {
+    "id": "proponer_reporte_avance",
+    "etiqueta": "Proponer el texto del reporte de avance (lo envía el gestor)",
+    "nivel": "propuesta",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "Armar el resumen mensual de avance con fotos y hitos",
+    "scope_tecnico": null,
+    "conf": "I"
+   },
+   {
+    "id": "leer_hitos_financiamiento",
+    "etiqueta": "Ver hitos de financiamiento ligados a la obra",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": true,
+    "para_que": "¿Qué hito de obra libera el siguiente desembolso?",
+    "scope_tecnico": null,
+    "conf": "I"
+   }
+  ],
+  "datos_personales": {
+   "hay": true,
+   "tipo": [
+    "datos financieros y de identidad de inversionistas"
+   ],
+   "nota": "Maneja datos de inversionistas (KYC, montos): Alertín no debe leerlos. Solo tendría sentido el canal obra → reporte de avance."
+  },
+  "pantallas": [
+   {
+    "fuente": "https://www.youtube.com/watch?v=-sNEj3Xm33M",
+    "que_se_ve": "Entrevista (Zoom) de ALTOKEN con el CEO Daniel Pardo sobre tokenización de activos reales; no muestra pantallas de la plataforma."
+   },
+   {
+    "fuente": "https://www.wbuild.io/",
+    "que_se_ve": "Sitio 2026: «Inversiones privadas en EE.UU., directo a tu portafolio», secciones Para inversionistas / Para Gestores / Acceso de inversionistas; ya no destaca la tokenización."
+   }
+  ],
+  "videos": [
+   {
+    "url": "https://www.youtube.com/watch?v=-sNEj3Xm33M",
+    "titulo": "Charlamos con Daniel Pardo, CEO de Wbuild!",
+    "canal": "ALTOKEN | Asociación Latinoamericana de Tokenización",
+    "visto": true
+   }
+  ],
+  "fuentes": [
+   {
+    "url": "https://www.mapacontech.cl/soluciones/ch-wbuild",
+    "tipo": "web",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://www.wbuild.io/",
+    "tipo": "web",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://www.youtube.com/watch?v=-sNEj3Xm33M",
+    "tipo": "youtube",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://www.linkedin.com/company/wbuild-io/",
+    "tipo": "linkedin",
+    "fecha": "2026-12-08"
+   }
+  ],
+  "conf_global": "baja",
+  "notas": "Relevancia baja para el jefe de terreno. El sitio actual pivotó de «tokenización desde USD 50» (ficha del Mapa) a capital privado en EE.UU./Europa: la ficha del Mapa ConTech está desactualizada. Sugerencia: marcarlo como conector de baja prioridad."
+ },
+ {
+  "id": 76,
+  "n": "Wymaq",
+  "web": "https://www.wymaq.com/",
+  "que_hace": "Plataforma de gestión de maquinaria: arriendo (solicitudes y cotizaciones de proveedores), flota, combustible, mantenimiento, órdenes de trabajo, informes de entrega y daños; ahora con agentes de IA.",
+  "usuarios_obra": [
+   "administrador de obra",
+   "jefe de equipos/maquinaria",
+   "jefe de terreno",
+   "abastecimiento",
+   "mantención"
+  ],
+  "acceso": {
+   "tipo": "acuerdo",
+   "auth": null,
+   "doc_url": null,
+   "mcp": null,
+   "conf": "I"
+  },
+  "roles_plataforma": [
+   {
+    "rol": "Solicitante",
+    "puede": "Cargar solicitudes de maquinaria (proyecto, lugar en mapa, descripción, fecha límite para cotizar, tipo de máquina y servicios)"
+   },
+   {
+    "rol": "Proveedor",
+    "puede": "Cotizar las solicitudes hasta la fecha límite"
+   },
+   {
+    "rol": "Administrador de flota (inferido)",
+    "puede": "Gestionar equipos, mantenimiento, combustible y costos"
+   }
+  ],
+  "quien_autoriza": "Administrador de la cuenta empresa en Wymaq (integración «con ERP, tracking y RR.HH.» se hace por proyecto con Wymaq)",
+  "por_obra": true,
+  "permisos": [
+   {
+    "id": "leer_equipos_obra",
+    "etiqueta": "Ver qué máquinas hay en la obra y su estado",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Qué máquinas tenemos hoy en la obra y cuáles están paradas?",
+    "scope_tecnico": null,
+    "conf": "I"
+   },
+   {
+    "id": "leer_mantenimiento",
+    "etiqueta": "Ver mantenciones y órdenes de trabajo",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Cuándo le toca mantención a la retroexcavadora?",
+    "scope_tecnico": null,
+    "conf": "I"
+   },
+   {
+    "id": "leer_combustible",
+    "etiqueta": "Ver consumo de combustible por equipo",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Cuánto petróleo gastó el cargador esta semana?",
+    "scope_tecnico": null,
+    "conf": "I"
+   },
+   {
+    "id": "leer_arriendos",
+    "etiqueta": "Ver arriendos y fechas de devolución",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Cuándo vence el arriendo del alzahombre?",
+    "scope_tecnico": null,
+    "conf": "I"
+   },
+   {
+    "id": "leer_informes_danos",
+    "etiqueta": "Ver informes de entrega y daños",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Con qué daños llegó la grúa horquilla?",
+    "scope_tecnico": null,
+    "conf": "I"
+   },
+   {
+    "id": "proponer_solicitud_maquinaria",
+    "etiqueta": "Proponer una solicitud de arriendo (la publica el solicitante)",
+    "nivel": "propuesta",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "Dejar en borrador «retro para 3.000 m³ de movimiento de tierra» para cotizar",
+    "scope_tecnico": null,
+    "conf": "V"
+   }
+  ],
+  "datos_personales": {
+   "hay": true,
+   "tipo": [
+    "operadores asignados (si se integra con RR.HH.)",
+    "ubicación de equipos por tracking"
+   ],
+   "nota": "La ubicación del equipo puede revelar la del operador; usar a nivel de máquina."
+  },
+  "pantallas": [
+   {
+    "fuente": "https://www.youtube.com/watch?v=zNQs57BuHjU",
+    "que_se_ve": "Menú lateral INICIO / SOLICITUDES (Solicitar) / SERVICIOS / GESTIÓN / CONTACTO; formulario en tres pestañas verdes «Nueva solicitud», «Tipo de maquinaria y servicio», «Información adicional»; mapa de Google para el lugar de trabajo; catálogo con íconos de retroexcavadora, rodillo, alzahombre, grúa; servicios adicionales con interruptores (transporte, operador, combustible, seguro). Se entra «logueado con un perfil de solicitante»."
+   },
+   {
+    "fuente": "https://www.wymaq.com/",
+    "que_se_ve": "Sitio: «Ahora con agentes IA»; +5.400 equipos gestionados, +3.500.000 litros de combustible trackeados; «integración con ERP, tracking y RR. HH.»."
+   }
+  ],
+  "videos": [
+   {
+    "url": "https://www.youtube.com/watch?v=zNQs57BuHjU",
+    "titulo": "Cómo cargar una solicitud de maquinaria en Wymaq",
+    "canal": "Wymaq",
+    "visto": true
+   },
+   {
+    "url": "https://www.youtube.com/watch?v=EOeFV0si7KY",
+    "titulo": "(video de la ficha del Mapa)",
+    "canal": "Wymaq",
+    "visto": false
+   }
+  ],
+  "fuentes": [
+   {
+    "url": "https://www.mapacontech.cl/soluciones/ch-wymaq",
+    "tipo": "web",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://www.wymaq.com/",
+    "tipo": "web",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://www.youtube.com/watch?v=zNQs57BuHjU",
+    "tipo": "youtube",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://www.linkedin.com/company/wymaq-com/",
+    "tipo": "linkedin",
+    "fecha": "2026-12-08"
+   }
+  ],
+  "conf_global": "media",
+  "notas": "El video de la ficha (EOeFV0si7KY) ya no está disponible en YouTube. No se encontró API pública; el sitio declara integraciones con ERP/tracking/RR.HH., así que debe existir una vía técnica por acuerdo."
+ },
+ {
+  "id": 77,
+  "n": "Yaku",
+  "web": "https://yaku.cl/",
+  "que_hace": "Biofiltro (con microorganismos) que trata aguas grises de duchas y lavamanos para reutilizarlas en riego e inodoros; servicio de diseño, instalación, mantención y reportes. Es equipo físico, no software.",
+  "usuarios_obra": [
+   "oficina técnica",
+   "instalaciones sanitarias",
+   "sustentabilidad/certificaciones",
+   "postventa"
+  ],
+  "acceso": {
+   "tipo": "acuerdo",
+   "auth": null,
+   "doc_url": null,
+   "mcp": null,
+   "conf": "V"
+  },
+  "roles_plataforma": [],
+  "quien_autoriza": "No aplica (sin plataforma); reportes por acuerdo con Yaku",
+  "por_obra": true,
+  "permisos": [
+   {
+    "id": "leer_reportes_mantencion",
+    "etiqueta": "Ver reportes de mantención del biofiltro",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Cuándo fue la última mantención del biofiltro de la instalación de faena?",
+    "scope_tecnico": null,
+    "conf": "I"
+   },
+   {
+    "id": "leer_litros_reutilizados",
+    "etiqueta": "Ver litros de agua reutilizada",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Cuánta agua potable ahorramos este mes (para el reporte de sustentabilidad)?",
+    "scope_tecnico": null,
+    "conf": "I"
+   },
+   {
+    "id": "leer_fichas_instalacion",
+    "etiqueta": "Ver ficha técnica y planos de instalación",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Qué necesita la oficina técnica para dejar las pasadas del biofiltro?",
+    "scope_tecnico": null,
+    "conf": "I"
+   }
+  ],
+  "datos_personales": {
+   "hay": false,
+   "tipo": [],
+   "nota": "No maneja datos de personas."
+  },
+  "pantallas": [
+   {
+    "fuente": "https://www.youtube.com/watch?v=SfjqIZLUMG8",
+    "que_se_ve": "Reportaje «Ruta Verde» (Mega): el biofiltro instalado, el proceso de tratamiento y su uso en riego; no hay software ni panel."
+   },
+   {
+    "fuente": "https://yaku.cl/",
+    "que_se_ve": "Sitio: «funciona las 24 horas sin intervención manual», calidad validada por DICTUC, más de 50 proyectos; logos de RVC, ICF, Ingevec, Ecomac, Echeverría Izquierdo."
+   }
+  ],
+  "videos": [
+   {
+    "url": "https://youtu.be/SfjqIZLUMG8",
+    "titulo": "Ruta Verde Mega - Yaku Biofiltro",
+    "canal": "Yaku Biofiltro",
+    "visto": true
+   }
+  ],
+  "fuentes": [
+   {
+    "url": "https://www.mapacontech.cl/soluciones/ch-yaku",
+    "tipo": "web",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://yaku.cl/",
+    "tipo": "web",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://www.youtube.com/watch?v=SfjqIZLUMG8",
+    "tipo": "youtube",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://www.linkedin.com/company/yaku-biofiltro/",
+    "tipo": "linkedin",
+    "fecha": "2026-12-08"
+   }
+  ],
+  "conf_global": "media",
+  "notas": "Sin monitoreo remoto ni panel publicado: los datos llegan como reportes del servicio. Conector documental."
+ },
+ {
+  "id": 78,
+  "n": "Yoy",
+  "web": "https://yoysimulators.com/",
+  "que_hace": "Simuladores de capacitación en realidad virtual/aumentada y web (jumbo, camión minero, grúa móvil; riesgos: espacios confinados, eléctrico, incendio, bloqueo, trabajo en altura) con seguimiento del desempeño del alumno.",
+  "usuarios_obra": [
+   "prevencionista",
+   "capacitación/RR.HH.",
+   "operadores de equipos",
+   "jefe de terreno"
+  ],
+  "acceso": {
+   "tipo": "acuerdo",
+   "auth": null,
+   "doc_url": null,
+   "mcp": null,
+   "conf": "I"
+  },
+  "roles_plataforma": [
+   {
+    "rol": "Instructor / administrador del cliente (inferido)",
+    "puede": "Ver resultados de los alumnos («Analytics & Performance Tracking»)"
+   },
+   {
+    "rol": "Alumno",
+    "puede": "Hacer el entrenamiento en el simulador"
+   }
+  ],
+  "quien_autoriza": "Administrador del cliente en Yoy, por acuerdo (sin API ni export documentados)",
+  "por_obra": false,
+  "permisos": [
+   {
+    "id": "leer_capacitaciones_aprobadas",
+    "etiqueta": "Ver quién aprobó cada simulador",
+    "nivel": "lectura",
+    "alcance": "por empresa",
+    "sensible": true,
+    "para_que": "¿El operador de la grúa nueva ya aprobó el simulador de grúa móvil?",
+    "scope_tecnico": null,
+    "conf": "I"
+   },
+   {
+    "id": "leer_errores_frecuentes",
+    "etiqueta": "Ver errores frecuentes en el entrenamiento (agregado)",
+    "nivel": "lectura",
+    "alcance": "por empresa",
+    "sensible": false,
+    "para_que": "¿En qué falla más la cuadrilla en el simulador de trabajo en altura?",
+    "scope_tecnico": null,
+    "conf": "I"
+   },
+   {
+    "id": "leer_catalogo",
+    "etiqueta": "Ver simuladores disponibles",
+    "nivel": "lectura",
+    "alcance": "por empresa",
+    "sensible": false,
+    "para_que": "¿Hay simulador para espacios confinados?",
+    "scope_tecnico": null,
+    "conf": "V"
+   }
+  ],
+  "datos_personales": {
+   "hay": true,
+   "tipo": [
+    "nombre y resultados de evaluación de cada alumno"
+   ],
+   "nota": "Resultados individuales son evaluación de desempeño del trabajador: mostrarlos solo a capacitación/prevención y en agregado al resto."
+  },
+  "pantallas": [
+   {
+    "fuente": "https://www.youtube.com/watch?v=2tkp0VPA_QA",
+    "que_se_ve": "Caso Duoc UC: alumnos con visores VR y cabina de simulador; testimonio de que los datos recogidos ayudan a seguir el desempeño; no muestra panel de administración."
+   },
+   {
+    "fuente": "https://yoysimulators.com/",
+    "que_se_ve": "Catálogo: 3 simuladores de maquinaria pesada y 5 de riesgos; «Analytics & Performance Tracking»; clientes de minería y energía."
+   }
+  ],
+  "videos": [
+   {
+    "url": "https://www.youtube.com/watch?v=2tkp0VPA_QA",
+    "titulo": "¿Cómo impulsa Yoy Simulators la innovación educativa junto a Duoc UC?",
+    "canal": "Yoy Simulators",
+    "visto": true
+   }
+  ],
+  "fuentes": [
+   {
+    "url": "https://www.mapacontech.cl/soluciones/ch-yoy",
+    "tipo": "web",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://yoysimulators.com/",
+    "tipo": "web",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://www.youtube.com/watch?v=2tkp0VPA_QA",
+    "tipo": "youtube",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://www.linkedin.com/company/yoy-simulators/",
+    "tipo": "linkedin",
+    "fecha": "2026-12-08"
+   }
+  ],
+  "conf_global": "baja",
+  "notas": "yoy.cl redirige a yoysimulators.com. No se documentan export ni integraciones; clientes principalmente mineros."
+ },
+ {
+  "id": 79,
+  "n": "Buk",
+  "web": "https://www.buk.cl",
+  "que_hace": "Plataforma de RR.HH. y remuneraciones: ficha del trabajador, contratos, liquidaciones, vacaciones, licencias e inasistencias, asistencia y turnos (Buk Asistencia, con marcaje por app con geolocalización, QR y biometría facial/palma), documentos y firma.",
+  "usuarios_obra": [
+   "RR.HH./remuneraciones",
+   "administrador de obra",
+   "jefe de terreno (como líder que aprueba)",
+   "trabajadores (portal y app)",
+   "prevencionista"
+  ],
+  "acceso": {
+   "tipo": "api_publica",
+   "auth": "API key (header auth_token) creada en «Accesos API»; Buk Asistencia usa token propio y la ingesta de marcas de proveedores usa x-provider-name/x-provider-token",
+   "doc_url": "https://{empresa}.buk.cl/apidocs",
+   "mcp": "https://github.com/gmorande/buk-mcp",
+   "conf": "V"
+  },
+  "roles_plataforma": [
+   {
+    "rol": "Administrador (usuario con acceso a Administración → Accesos API)",
+    "puede": "Crear, ver y revocar API Keys y elegir sus permisos por módulo"
+   },
+   {
+    "rol": "Administrador de RR.HH./remuneraciones",
+    "puede": "Gestionar colaboradores, registrar inasistencias, licencias y permisos, ver liquidaciones"
+   },
+   {
+    "rol": "Líder / jefatura",
+    "puede": "Recibir solicitudes de justificación o corrección de marcas desde la app y aprobarlas"
+   },
+   {
+    "rol": "Colaborador",
+    "puede": "Portal del trabajador: ver su tarjeta de asistencia (rangos de hasta 35 días), sus turnos y cambiar su clave"
+   }
+  ],
+  "quien_autoriza": "Administrador de la empresa en Buk (crea la API Key en Configuración/Administración → Accesos API y marca los permisos por módulo); la key es por empresa, no por obra",
+  "por_obra": false,
+  "permisos": [
+   {
+    "id": "leer_dotacion",
+    "etiqueta": "Ver la dotación: quién trabaja en la obra, cargo y centro de costo",
+    "nivel": "lectura",
+    "alcance": "por empresa",
+    "sensible": true,
+    "para_que": "¿Cuántos trabajadores propios tenemos contratados para esta obra y en qué cargos?",
+    "scope_tecnico": "API Key con «Permisos de empleados: LECTURA», sin «Permitir ver Información Sensible»; /api/v1/chile/employees",
+    "conf": "V"
+   },
+   {
+    "id": "leer_asistencia",
+    "etiqueta": "Ver asistencia diaria y marcas de entrada/salida",
+    "nivel": "lectura",
+    "alcance": "por empresa",
+    "sensible": true,
+    "para_que": "¿Quién no llegó hoy a la obra? ¿Cuántos marcaron entrada esta mañana?",
+    "scope_tecnico": "Permisos de asistencia: «Lectura» (no «Lectura y Modificación»)",
+    "conf": "V"
+   },
+   {
+    "id": "leer_ausencias",
+    "etiqueta": "Ver vacaciones, permisos e inasistencias (sin diagnóstico)",
+    "nivel": "lectura",
+    "alcance": "por empresa",
+    "sensible": true,
+    "para_que": "¿Quién de la cuadrilla de moldajes está de vacaciones o con permiso esta semana?",
+    "scope_tecnico": "Permiso de vacaciones: lectura; endpoints Absences/Inasistencia/Leaves",
+    "conf": "V"
+   },
+   {
+    "id": "leer_turnos",
+    "etiqueta": "Ver turnos asignados",
+    "nivel": "lectura",
+    "alcance": "por empresa",
+    "sensible": false,
+    "para_que": "¿Quién está de turno de noche en la losa?",
+    "scope_tecnico": "Buk Asistencia: API Turnos (token)",
+    "conf": "V"
+   },
+   {
+    "id": "leer_horas_extra",
+    "etiqueta": "Ver horas extra y horas no trabajadas",
+    "nivel": "lectura",
+    "alcance": "por empresa",
+    "sensible": true,
+    "para_que": "¿Cuántas horas extra lleva la obra este mes?",
+    "scope_tecnico": "Permisos de asistencia: Lectura; endpoints Overtime / Non-Worked Hours",
+    "conf": "V"
+   },
+   {
+    "id": "proponer_correccion_marca",
+    "etiqueta": "Proponer una corrección de marca o justificación (la aprueba el jefe en Buk)",
+    "nivel": "propuesta",
+    "alcance": "por empresa",
+    "sensible": true,
+    "para_que": "«Juan marcó tarde porque el bus se atrasó»: dejar la justificación para que el jefe la apruebe",
+    "scope_tecnico": null,
+    "conf": "I"
+   }
+  ],
+  "datos_personales": {
+   "hay": true,
+   "tipo": [
+    "RUT, nombre, dirección, correo",
+    "sueldos y liquidaciones",
+    "licencias médicas (salud)",
+    "marcas de asistencia con geolocalización",
+    "biometría (rostro y palma en marcaje)",
+    "grupo familiar"
+   ],
+   "nota": "Es el conector más sensible del lote. Mínimo privilegio: API Key solo lectura de empleados y asistencia, SIN «Permitir ver Información Sensible», sin documentos, sin remuneraciones. La key queda a nivel empresa (no se puede limitar a una obra salvo «Limitar acceso por empresas» = razón social), así que Alertín debe filtrar por centro de costo/obra antes de responder. Bajo la Ley 19.628 (y la Ley 21.719, vigente desde el 15-oct-2027 por Ley 21.855) la salud y la biometría son datos sensibles: nunca leer diagnósticos de licencias ni decir por radio por qué faltó alguien."
+  },
+  "pantallas": [
+   {
+    "fuente": "https://www.youtube.com/watch?v=njhF1B5bReA",
+    "que_se_ve": "BukStarter: menú Administrativo → Colaboradores → Vigentes (tabla Nombre, RUT, Cargo, Fecha ingreso, Sueldo líquido); ficha de la trabajadora con pestañas Resumen, Liquidaciones, Documentos, Historia, Asistencia, Notas, Vacaciones; botones «Registrar Ausencia» y «Solicitar Permiso»; formulario «Agregar Inasistencia» y de licencia (tipo «Enfermedad o accidente común», formato electrónica); modal «Liquidación Junio 2024» con haberes y descuentos."
+   },
+   {
+    "fuente": "https://www.youtube.com/watch?v=TeZx2zuUNBo",
+    "que_se_ve": "Correo «Acceso Portal del Trabajador» con usuario y contraseña; menú Buk Asistencia: Lugar de registro, Tarjeta de asistencia, Mi turno, Solicitudes de modificación; tarjeta con horas ordinarias, extras, atrasos y filas verdes/rojas por día."
+   },
+   {
+    "fuente": "https://supportcenter.buk.cl/hc/es-419/articles/36645597577883-Integraci%C3%B3n-BUK-Betterfly",
+    "que_se_ve": "Instructivo de API Key: engranaje → «Accesos API» → «Crear Nueva API Key»; casillas «Permitir ver Información Sensible» y «Limitar acceso por empresas»; permisos por módulo (empleados, documentos, contabilidad, asistencia, ítems, vacaciones, selección, capacitación, KPI, tratos, Workflow) con niveles ninguno / lectura; el token se ve con el ícono de ojo."
+   }
+  ],
+  "videos": [
+   {
+    "url": "https://www.youtube.com/watch?v=njhF1B5bReA",
+    "titulo": "Tutorial «Cómo registrar la asistencia» - BukStarter",
+    "canal": "Buk",
+    "visto": true
+   },
+   {
+    "url": "https://www.youtube.com/watch?v=TeZx2zuUNBo",
+    "titulo": "Control de asistencia ¿Cómo navegar en el portal del trabajador?",
+    "canal": "Buk Chile",
+    "visto": true
+   }
+  ],
+  "fuentes": [
+   {
+    "url": "https://www.buk.cl",
+    "tipo": "web",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://supportcenter.buk.cl/hc/es-419/articles/36645597577883-Integraci%C3%B3n-BUK-Betterfly",
+    "tipo": "docs",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://supportcenter.buk.cl/hc/en-us/articles/39458029519131-How-can-I-create-an-API-Key-to-integrate-the-Benefits-module",
+    "tipo": "docs",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://apis.io/providers/buk/",
+    "tipo": "api",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://apis.io/security/buk/buk-authentication/",
+    "tipo": "api",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://www.buk.cl/productos/administracion/control-de-asistencia",
+    "tipo": "web",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://github.com/gmorande/buk-mcp",
+    "tipo": "api",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://github.com/bukhr/mcps",
+    "tipo": "api",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://www.youtube.com/watch?v=njhF1B5bReA",
+    "tipo": "youtube",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://www.youtube.com/watch?v=TeZx2zuUNBo",
+    "tipo": "youtube",
+    "fecha": "2026-12-08"
+   }
+  ],
+  "conf_global": "alta",
+  "notas": "La API existe y es por tenant ({empresa}.buk.cl/api/v1/chile/…), Swagger en /apidocs; tiene catálogo de webhooks. MCP: hay uno comunitario (gmorande/buk-mcp, no afiliado, escrituras desactivadas por defecto, 119 GET/87 escrituras) y la organización oficial bukhr tiene un repo «mcps» («MCP públicos de Buk») que al 8-dic-2026 solo contiene LICENSE: anunciado, sin código. La ficha dice «acuerdo» pero en realidad cualquier admin puede generar la key: cambiar a api_publica. Las fuentes sobre el header (auth_token vs token en Buk Asistencia) son réplicas de terceros (apis.io): confirmar en el Swagger del tenant."
+ },
+ {
+  "id": 80,
+  "n": "Talana",
+  "web": "https://talana.com",
+  "que_hace": "Plataforma de RR.HH. y remuneraciones con módulos de Gestión de Personas, Remuneraciones, Firma Digital y Asistencia y Turnos (marcaje desde celular, computador o reloj control).",
+  "usuarios_obra": [
+   "RR.HH./remuneraciones",
+   "administrador de obra",
+   "jefe de terreno",
+   "trabajadores (app Talana Next)"
+  ],
+  "acceso": {
+   "tipo": "api_publica",
+   "auth": "token (header «Authorization: Token <clave>»); el FAQ menciona también OAuth2 «según corresponda»",
+   "doc_url": "https://developers.talana.com/v1.1/llms.txt",
+   "mcp": null,
+   "conf": "V"
+  },
+  "roles_plataforma": [
+   {
+    "rol": "Administrador(a) de Talana en la empresa",
+    "puede": "Único que puede pedir la cuenta de API por el chat de Talana, indicando módulo, lectura/escritura, si muestra sueldos, base de datos y RUT de la empresa"
+   },
+   {
+    "rol": "Usuario con permisos (p. ej. add.personaausencia)",
+    "puede": "Operaciones según permisos Django por modelo; p. ej. borrar ausencias requiere add.personaausencia y misma empresa"
+   },
+   {
+    "rol": "Trabajador",
+    "puede": "Firmar documentos tras enrolarse en Firma Digital (contraseña de firma propia), marcar asistencia"
+   }
+  ],
+  "quien_autoriza": "Administrador(a) de Talana en la empresa: solicita las credenciales al SAC/chat de Talana eligiendo módulo, lectura o escritura y si se muestran sueldos",
+  "por_obra": false,
+  "permisos": [
+   {
+    "id": "leer_marcas",
+    "etiqueta": "Ver marcas de asistencia de los trabajadores",
+    "nivel": "lectura",
+    "alcance": "por empresa",
+    "sensible": true,
+    "para_que": "¿Quién marcó entrada hoy en la obra?",
+    "scope_tecnico": "Módulo Asistencia y Turnos, lectura · GET /mark/",
+    "conf": "V"
+   },
+   {
+    "id": "leer_turnos",
+    "etiqueta": "Ver turnos y asignaciones de turno",
+    "nivel": "lectura",
+    "alcance": "por empresa",
+    "sensible": false,
+    "para_que": "¿Quién está de turno el sábado?",
+    "scope_tecnico": "GET /workShiftPersonRange/, /workShift/, /specificDay/",
+    "conf": "V"
+   },
+   {
+    "id": "leer_ausentismos_resumidos",
+    "etiqueta": "Ver ausencias aprobadas (sin el detalle privado)",
+    "nivel": "lectura",
+    "alcance": "por empresa",
+    "sensible": true,
+    "para_que": "¿Quién de la cuadrilla no viene esta semana?",
+    "scope_tecnico": "GET /absentism-resumed/ (documentado como «sin exponer información delicada o personal»)",
+    "conf": "V"
+   },
+   {
+    "id": "leer_personas_contratos",
+    "etiqueta": "Ver trabajadores, cargo y contrato vigente (sin sueldo)",
+    "nivel": "lectura",
+    "alcance": "por empresa",
+    "sensible": true,
+    "para_que": "¿El nuevo jornal ya tiene contrato vigente?",
+    "scope_tecnico": "Gestión de Personas, lectura, «Mostrar sueldos» = no · GET /personas-paginadas/, /contracts-resumed-paginated/",
+    "conf": "V"
+   },
+   {
+    "id": "leer_vacaciones",
+    "etiqueta": "Ver vacaciones y saldos",
+    "nivel": "lectura",
+    "alcance": "por empresa",
+    "sensible": true,
+    "para_que": "¿Cuándo vuelve de vacaciones el capataz?",
+    "scope_tecnico": "GET /vacacionesSolicitudPE/, /saldo-vacaciones-empresa/",
+    "conf": "V"
+   },
+   {
+    "id": "leer_dias_trabajados",
+    "etiqueta": "Ver días trabajados por contrato",
+    "nivel": "lectura",
+    "alcance": "por empresa",
+    "sensible": true,
+    "para_que": "¿Cuántos días trabajó la cuadrilla en noviembre?",
+    "scope_tecnico": "GET /workedDays",
+    "conf": "V"
+   }
+  ],
+  "datos_personales": {
+   "hay": true,
+   "tipo": [
+    "RUT y datos personales",
+    "grupo familiar",
+    "contratos y sueldos",
+    "licencias médicas y ausentismos (salud)",
+    "marcas de asistencia",
+    "firma digital"
+   ],
+   "nota": "Pedir la cuenta en modo lectura y con «Mostrar sueldos» = no. Preferir /absentism-resumed/ sobre /personaAusencia/ porque el primero está diseñado para no exponer datos delicados. Licencias = dato de salud sensible (Ley 19.628; Ley 21.719 vigente desde el 15-oct-2027 por Ley 21.855). Límite: 50 req/min, si se excede bloquea 10 minutos."
+  },
+  "pantallas": [
+   {
+    "fuente": "https://www.youtube.com/watch?v=px0kuPQ5Q1U",
+    "que_se_ve": "App móvil: notificación de enrolamiento por SMS o correo «según lo que haya configurado tu administrador», pantalla «Hola, …» con botón «Crear contraseña de Firma Digital» y botón «Enrolarme»."
+   },
+   {
+    "fuente": "https://developers.talana.com/v1.1/docs/2.md",
+    "que_se_ve": "Portal de desarrolladores (Chile y Perú): ejemplo de header «Authorization: Token…», recuadro IMPORTANTE con los cinco datos que pide el administrador para obtener la cuenta, aviso de que los endpoints del portal corren en Sandbox; secciones Guides, API Reference, Changelog, Webhooks."
+   }
+  ],
+  "videos": [
+   {
+    "url": "https://www.youtube.com/watch?v=px0kuPQ5Q1U",
+    "titulo": "Cómo enrolarme para firmar documentos en Talana",
+    "canal": "Talana",
+    "visto": true
+   }
+  ],
+  "fuentes": [
+   {
+    "url": "https://talana.com",
+    "tipo": "web",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://developers.talana.com/v1.1/docs/2.md",
+    "tipo": "docs",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://developers.talana.com/v1.1/docs/preguntas-frecuentes.md",
+    "tipo": "docs",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://developers.talana.com/v1.1/llms.txt",
+    "tipo": "api",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://developers.talana.com/v1.1/reference/crear-marcas",
+    "tipo": "api",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://web.talana.com/productos/asistencia-y-turnos",
+    "tipo": "web",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://www.youtube.com/watch?v=px0kuPQ5Q1U",
+    "tipo": "youtube",
+    "fecha": "2026-12-08"
+   }
+  ],
+  "conf_global": "alta",
+  "notas": "La mejor documentación del lote junto a Procore/APS: portal ReadMe con llms.txt (amigable para agentes) y sección Webhooks. No hay scopes granulares tipo OAuth: el alcance se define al pedir la cuenta (módulo + lectura/escritura + sueldos sí/no). No se encontró MCP. Una comparación de Talana con Buk dice «No» a documentación pública de API, pero el portal developers.talana.com está público: gana el portal."
+ },
+ {
+  "id": 81,
+  "n": "GeoVictoria",
+  "web": "https://www.geovictoria.com",
+  "que_hace": "Control de asistencia para equipos en terreno: marcaje por app con geolocalización, reconocimiento facial (FACE), relojes y web; libro de asistencia, turnos/planificación, permisos, horas extra y exportación a remuneraciones.",
+  "usuarios_obra": [
+   "administrador de obra",
+   "jefe de terreno",
+   "RR.HH./remuneraciones",
+   "trabajadores (marcaje)",
+   "supervisores de grupo"
+  ],
+  "acceso": {
+   "tipo": "api_publica",
+   "auth": "API key + secreto → token por POST /api/v1/Login (header Authorization, expira en 5 h); otros métodos con OAuth 1.0 en apiv3",
+   "doc_url": "https://wiki.geovictoria.com/wp-content/uploads/2021/07/API-GV3.pdf",
+   "mcp": null,
+   "conf": "V"
+  },
+  "roles_plataforma": [
+   {
+    "rol": "Administrador de la empresa",
+    "puede": "Entra a engranaje → «Configuraciones Empresa» → «Acceso API» y copia «Clave Api» y «Secreto»; carga masiva de usuarios, licencias, horas extra; único con soporte directo de GeoVictoria"
+   },
+   {
+    "rol": "Líder de grupo (group leader)",
+    "puede": "Gestiona su grupo/sucursal (la API tiene AssignGroupLeader); la vista depende del tipo de usuario"
+   },
+   {
+    "rol": "Trabajador",
+    "puede": "Marca entrada/salida en los puntos o por app"
+   }
+  ],
+  "quien_autoriza": "Administrador de la empresa en GeoVictoria (Configuraciones Empresa → Acceso API); credencial única por empresa; el ambiente lo confirma el jefe de proyectos de GeoVictoria",
+  "por_obra": true,
+  "permisos": [
+   {
+    "id": "leer_libro_asistencia",
+    "etiqueta": "Ver el libro de asistencia (marcas, atrasos, turno del día)",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": true,
+    "para_que": "¿Quién llegó atrasado hoy a la obra?",
+    "scope_tecnico": "POST /api/v1/AttendanceBook (Token)",
+    "conf": "V"
+   },
+   {
+    "id": "leer_grupos_obra",
+    "etiqueta": "Ver grupos/obras y quién pertenece a cada uno",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Cuántos trabajadores tiene asignados la obra Los Robles?",
+    "scope_tecnico": "Group ListGroup / Paths",
+    "conf": "V"
+   },
+   {
+    "id": "leer_turnos",
+    "etiqueta": "Ver turnos y planificación",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Quién hace el turno noche del hormigonado?",
+    "scope_tecnico": "Shift List / Planning",
+    "conf": "V"
+   },
+   {
+    "id": "leer_permisos",
+    "etiqueta": "Ver permisos y ausencias (tipo, no motivo médico)",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": true,
+    "para_que": "¿Quién tiene permiso mañana?",
+    "scope_tecnico": "TimeOff Get / GetTypes",
+    "conf": "V"
+   },
+   {
+    "id": "leer_consolidado",
+    "etiqueta": "Ver consolidado de horas trabajadas y horas extra",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": true,
+    "para_que": "¿Cuántas horas extra se hicieron esta semana en la obra?",
+    "scope_tecnico": "Remuneraciones Consolidated / Extended",
+    "conf": "V"
+   },
+   {
+    "id": "leer_proyectos_tareas",
+    "etiqueta": "Ver proyectos y tareas asignadas a trabajadores",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Quién está asignado a la tarea de enfierradura?",
+    "scope_tecnico": "Project List / Task List",
+    "conf": "V"
+   }
+  ],
+  "datos_personales": {
+   "hay": true,
+   "tipo": [
+    "RUT y nombre",
+    "ubicación (geolocalización del marcaje)",
+    "biometría (reconocimiento facial)",
+    "permisos y licencias",
+    "horas trabajadas"
+   ],
+   "nota": "La API entrega credencial única de empresa con lectura Y escritura (User Add/Disable, Shift Insert, TimeOff Upsert/Delete): no hay modo solo lectura documentado. Alertín debe usar solo los métodos de lectura y la credencial debe guardarse en el servidor, nunca en el teléfono. Biometría y ubicación son sensibles (Ley 19.628; Ley 21.719 desde el 15-oct-2027 por Ley 21.855): no exponer coordenadas del marcaje ni fotos."
+  },
+  "pantallas": [
+   {
+    "fuente": "https://www.youtube.com/watch?v=I6yvuxdYCYE",
+    "que_se_ve": "Video oficial «en 6 pasos»: Paso 1 métodos de marcaje (FACE reconocimiento facial); Paso 2 «la vista dependerá del tipo de usuario que tengas»; Paso 3 reporte de dotación (semáforo, «Ausencia total»); Paso 4 ausentismos, permisos, horas extra, vacaciones; Paso 5 ranking de eficiencia operativa en Power BI e «Integración de proveedores de datos»."
+   },
+   {
+    "fuente": "https://www.youtube.com/watch?v=miBBOKKpkOU",
+    "que_se_ve": "clientes.geovictoria.com: cinta con Herramientas administrativas, Configuraciones empresa, Planificación; árbol de grupos (sucursales/obras); libro de asistencia con filas por día y columnas entrada/salida/atraso; reporte para remuneraciones (días trabajados, horas en formato decimal)."
+   },
+   {
+    "fuente": "https://wiki.geovictoria.com/wp-content/uploads/2021/07/API-GV3.pdf",
+    "que_se_ve": "Capturas del menú engranaje → «Configuraciones Empresa» → «Acceso API» con los campos «Clave Api» y «Secreto»."
+   }
+  ],
+  "videos": [
+   {
+    "url": "https://www.youtube.com/watch?v=I6yvuxdYCYE",
+    "titulo": "GeoVictoria en 6 pasos",
+    "canal": "GeoVictoria",
+    "visto": true
+   },
+   {
+    "url": "https://www.youtube.com/watch?v=miBBOKKpkOU",
+    "titulo": "Video resumido 3 de 3 - Configuración y API",
+    "canal": "Rodrigo Lewit",
+    "visto": true
+   }
+  ],
+  "fuentes": [
+   {
+    "url": "https://www.geovictoria.com",
+    "tipo": "web",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://wiki.geovictoria.com/wp-content/uploads/2021/07/API-GV3.pdf",
+    "tipo": "api",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://wiki.geovictoria.com/wp-content/uploads/2021/07/API-GV2.pdf",
+    "tipo": "api",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://www.geovictoria.com/es-cl/mesa-de-ayuda/",
+    "tipo": "web",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://www.youtube.com/watch?v=I6yvuxdYCYE",
+    "tipo": "youtube",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://www.youtube.com/watch?v=miBBOKKpkOU",
+    "tipo": "youtube",
+    "fecha": "2026-12-08"
+   }
+  ],
+  "conf_global": "alta",
+  "notas": "Documentación en PDF de 2021 (GV3): verificar con GeoVictoria si hay versión más nueva. Todos los métodos son POST JSON. Rex+ lista integración nativa con GeoVictoria, así que muchas constructoras ya lo tienen conectado a remuneraciones. Grupos = obras/sucursales, por eso el permiso puede filtrarse por obra en la consulta, aunque la credencial es de empresa."
+ },
+ {
+  "id": 82,
+  "n": "Rex+",
+  "web": "https://www.rexmas.cl",
+  "que_hace": "Software chileno de remuneraciones y RR.HH.: carpeta del colaborador, cálculo de sueldos, libro de remuneraciones electrónico para la DT, control de asistencia certificado por la DT, licencias médicas electrónicas, tratos, firma digital y un agente de IA (SmartRex) solo para clientes.",
+  "usuarios_obra": [
+   "RR.HH./remuneraciones",
+   "administrador de obra",
+   "jefe de terreno (tratos y asistencia)",
+   "trabajadores (portal del colaborador)"
+  ],
+  "acceso": {
+   "tipo": "acuerdo",
+   "auth": null,
+   "doc_url": "https://rexmas.com/centro-de-integraciones/",
+   "mcp": null,
+   "conf": "I"
+  },
+  "roles_plataforma": [
+   {
+    "rol": "Administrador / analista de remuneraciones",
+    "puede": "Dashboard, carpeta del colaborador, procesos de remuneraciones, importaciones masivas, módulo Información y Salidas (reportes, libro electrónico)"
+   },
+   {
+    "rol": "Colaborador",
+    "puede": "Portal del colaborador: liquidaciones, documentos, firma"
+   }
+  ],
+  "quien_autoriza": "Administrador de la empresa en Rex+, pidiendo la integración a Rex+ (no hay portal de desarrolladores público)",
+  "por_obra": false,
+  "permisos": [
+   {
+    "id": "leer_dotacion",
+    "etiqueta": "Ver trabajadores activos y su cargo (sin sueldo)",
+    "nivel": "lectura",
+    "alcance": "por empresa",
+    "sensible": true,
+    "para_que": "¿Cuántos trabajadores activos tiene la obra?",
+    "scope_tecnico": null,
+    "conf": "I"
+   },
+   {
+    "id": "leer_asistencia",
+    "etiqueta": "Ver asistencia y turnos",
+    "nivel": "lectura",
+    "alcance": "por empresa",
+    "sensible": true,
+    "para_que": "¿Quién faltó hoy?",
+    "scope_tecnico": null,
+    "conf": "I"
+   },
+   {
+    "id": "leer_vacaciones_licencias",
+    "etiqueta": "Ver vacaciones y licencias (solo fechas)",
+    "nivel": "lectura",
+    "alcance": "por empresa",
+    "sensible": true,
+    "para_que": "¿Cuándo vuelve el maestro de terminaciones?",
+    "scope_tecnico": null,
+    "conf": "I"
+   },
+   {
+    "id": "leer_tratos",
+    "etiqueta": "Ver tratos (trabajos a trato) y su avance",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": true,
+    "para_que": "¿Cuánto avance de trato lleva la cuadrilla de yeso?",
+    "scope_tecnico": null,
+    "conf": "I"
+   },
+   {
+    "id": "proponer_trato",
+    "etiqueta": "Proponer el registro de avance de un trato (lo aprueba remuneraciones)",
+    "nivel": "propuesta",
+    "alcance": "por obra",
+    "sensible": true,
+    "para_que": "Pasar a borrador los m² de tabiquería medidos en terreno",
+    "scope_tecnico": null,
+    "conf": "I"
+   }
+  ],
+  "datos_personales": {
+   "hay": true,
+   "tipo": [
+    "RUT y datos personales",
+    "sueldos y liquidaciones",
+    "licencias médicas",
+    "asistencia",
+    "denuncias Ley Karin"
+   ],
+   "nota": "Nunca leer el canal de denuncias Ley Karin ni liquidaciones. Pedir a Rex+ una vía de solo lectura de dotación y asistencia. Ley 19.628; Ley 21.719 vigente desde el 15-oct-2027 por Ley 21.855."
+  },
+  "pantallas": [
+   {
+    "fuente": "https://www.youtube.com/watch?v=QjG1P2kSQwU",
+    "que_se_ve": "Demo oficial: barra azul con menús Carpeta del colaborador, Información y Salidas, Remuneraciones/Procesos, Tareas, Contabilidad, Asistencia; dashboard «OCTUBRE 2021» con 315 colaboradores; submenú de Importaciones (empleados, contratos, licencias, vacaciones, grupo familiar…); editor de reglas de flujo."
+   },
+   {
+    "fuente": "https://rexmas.com/centro-de-integraciones/",
+    "que_se_ve": "Centro de integraciones: bancos por SFTP (BancoEstado), Previred, Conexión DT, GeoVictoria, Medipass/licencias, BeWell, BNovus by Rex+; formulario «deja tu comentario sobre qué integración estás interesado»."
+   }
+  ],
+  "videos": [
+   {
+    "url": "https://www.youtube.com/watch?v=QjG1P2kSQwU",
+    "titulo": "Demo básica software de remuneraciones Rex+",
+    "canal": "Rex+ Software para recursos humanos",
+    "visto": true
+   }
+  ],
+  "fuentes": [
+   {
+    "url": "https://www.rexmas.cl",
+    "tipo": "web",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://rexmas.com/centro-de-integraciones/",
+    "tipo": "web",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://rexmas.com/conexion-dt/",
+    "tipo": "web",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://www.youtube.com/watch?v=QjG1P2kSQwU",
+    "tipo": "youtube",
+    "fecha": "2026-12-08"
+   }
+  ],
+  "conf_global": "media",
+  "notas": "No se encontró documentación de API pública ni MCP. Los tenants usan subdominio {empresa}.rexmas.cl y /api/v2/ redirige al login de accounts.rexmas.com (indicio de API autenticada, no documentada públicamente). Las integraciones listadas son por SFTP/archivo o acuerdos con partners: para Alertín, la vía realista es leer la asistencia desde GeoVictoria (integrado con Rex+) o un export programado."
+ },
+ {
+  "id": 83,
+  "n": "Softland",
+  "web": "https://www.softland.com",
+  "que_hace": "ERP chileno (Softland ERP, PYME y Cloud) con contabilidad, compras, inventario, ventas y facturación electrónica, y un sistema de RR.HH./remuneraciones; muy usado por constructoras medianas para costos y bodega.",
+  "usuarios_obra": [
+   "administrador de obra",
+   "contabilidad/finanzas",
+   "bodeguero",
+   "abastecimiento",
+   "RR.HH./remuneraciones"
+  ],
+  "acceso": {
+   "tipo": "api_partner",
+   "auth": "API key única asociada a un usuario exclusivo de integración (módulo Softland API, documentado en Argentina); en Chile, por acuerdo/partners",
+   "doc_url": "https://softland.com/ar/wp-content/uploads/2026/10/Sofltand-ERP-Modulo-Softland-API.pdf",
+   "mcp": null,
+   "conf": "I"
+  },
+  "roles_plataforma": [
+   {
+    "rol": "Administrador del ERP",
+    "puede": "Crea usuarios y perfiles por módulo; define el usuario exclusivo de integración y qué objetos y áreas expone la API (según el módulo Softland API de Argentina)"
+   },
+   {
+    "rol": "Usuario por área (contabilidad, cobranza, bodega…)",
+    "puede": "Opera los módulos asignados a su perfil"
+   }
+  ],
+  "quien_autoriza": "Administrador del ERP Softland en la empresa, con el partner o la mesa de Softland (crea el usuario de integración y la API key; revocarla corta la integración)",
+  "por_obra": false,
+  "permisos": [
+   {
+    "id": "leer_stock_bodega",
+    "etiqueta": "Ver stock de materiales por bodega",
+    "nivel": "lectura",
+    "alcance": "por empresa",
+    "sensible": false,
+    "para_que": "¿Cuánto cemento queda en la bodega de la obra?",
+    "scope_tecnico": null,
+    "conf": "I"
+   },
+   {
+    "id": "leer_ordenes_compra",
+    "etiqueta": "Ver órdenes de compra y recepciones",
+    "nivel": "lectura",
+    "alcance": "por empresa",
+    "sensible": false,
+    "para_que": "¿Ya está emitida la OC de los perfiles de tabiquería? ¿Llegó?",
+    "scope_tecnico": null,
+    "conf": "I"
+   },
+   {
+    "id": "leer_costos_centro_costo",
+    "etiqueta": "Ver gasto contable por centro de costo (obra)",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": true,
+    "para_que": "¿Cuánto llevamos gastado en la obra este mes contra presupuesto?",
+    "scope_tecnico": null,
+    "conf": "I"
+   },
+   {
+    "id": "leer_facturas_proveedor",
+    "etiqueta": "Ver facturas de proveedores y su estado de pago",
+    "nivel": "lectura",
+    "alcance": "por empresa",
+    "sensible": true,
+    "para_que": "¿Se le pagó al subcontrato de instalaciones?",
+    "scope_tecnico": null,
+    "conf": "I"
+   },
+   {
+    "id": "proponer_solicitud_compra",
+    "etiqueta": "Proponer una solicitud de compra (la aprueba abastecimiento)",
+    "nivel": "propuesta",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "Pasar el pedido de la radio («faltan 40 sacos de yeso») a borrador de solicitud",
+    "scope_tecnico": null,
+    "conf": "I"
+   }
+  ],
+  "datos_personales": {
+   "hay": true,
+   "tipo": [
+    "remuneraciones y datos de trabajadores (módulo RR.HH.)",
+    "datos financieros de proveedores y clientes"
+   ],
+   "nota": "No pedir acceso al módulo de RR.HH./remuneraciones. El usuario de integración debe tener perfil solo lectura de inventario, compras y contabilidad por centro de costo."
+  },
+  "pantallas": [
+   {
+    "fuente": "https://www.youtube.com/watch?v=B2b6g7q2hcU",
+    "que_se_ve": "Video de ConexionERP (tercero): Claude «Conectado a Softland» responde «¿Qué clientes superaron su línea de crédito?»; crea una cotización; emite factura con flujo «el asistente prepara el documento / una persona lo aprueba / se emite con el folio de la empresa»; pantalla «Llaves de acceso» con usuario, área (Cobranza, Contabilidad) y acceso «Consulta»: cada usuario con su llave y sus permisos."
+   },
+   {
+    "fuente": "https://softland.com/cl/recursos/apis-e-integraciones/",
+    "que_se_ve": "Plugins de integración (contabilidad, e-commerce, documentos electrónicos, RR.HH., licencias médicas, control de asistencia, robot de conciliación) con folletos y videos; sin referencia de API."
+   }
+  ],
+  "videos": [
+   {
+    "url": "https://www.youtube.com/watch?v=B2b6g7q2hcU",
+    "titulo": "Softland con IA: consulta, factura y automatiza desde Claude o ChatGPT",
+    "canal": "ConexionERP | Tecnologica Chile",
+    "visto": true
+   }
+  ],
+  "fuentes": [
+   {
+    "url": "https://www.softland.com",
+    "tipo": "web",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://softland.com/cl/recursos/apis-e-integraciones/",
+    "tipo": "web",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://softland.com/ar/servicios/recursos/api/",
+    "tipo": "docs",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://softland.com/ar/wp-content/uploads/2026/10/Sofltand-ERP-Modulo-Softland-API.pdf",
+    "tipo": "docs",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://www.buk.cl/novedades/finanzas/integracion-buk-con-softland-erp",
+    "tipo": "web",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://www.youtube.com/watch?v=B2b6g7q2hcU",
+    "tipo": "youtube",
+    "fecha": "2026-12-08"
+   }
+  ],
+  "conf_global": "media",
+  "notas": "Softland Argentina publica un «Módulo Softland API» (API key por usuario exclusivo, la empresa elige objetos expuestos); en Chile la página de integraciones solo muestra plugins y no hay portal público. La integración Buk–Softland es por archivos planos. ConexionERP (Tecnológica Chile, partner/tercero) ofrece un conector tipo MCP para Claude/ChatGPT con llaves por usuario y aprobación humana antes de emitir: es el mismo patrón «propone, una persona decide» de Alertín (no es oficial de Softland; no se publicó URL de MCP)."
+ },
+ {
+  "id": 84,
+  "n": "Defontana",
+  "web": "https://www.defontana.com",
+  "que_hace": "ERP en la nube para pymes: ventas y facturación electrónica, compras, inventario y bodegas, contabilidad, finanzas y remuneraciones.",
+  "usuarios_obra": [
+   "administrador de obra",
+   "bodeguero",
+   "abastecimiento",
+   "contabilidad"
+  ],
+  "acceso": {
+   "tipo": "api_publica",
+   "auth": "token por usuario: GET/POST https://api.defontana.com/api/Auth con client, company, user y password → bearer",
+   "doc_url": "https://api.defontana.com/swagger/index.html",
+   "mcp": "https://github.com/adognunez-a11y/defontana-mcp",
+   "conf": "V"
+  },
+  "roles_plataforma": [
+   {
+    "rol": "Administrador de la empresa en Defontana",
+    "puede": "Crea usuarios y define a qué módulos y empresas accede cada uno (inferido)"
+   },
+   {
+    "rol": "Usuario de módulo (inventario, compras, ventas, contabilidad)",
+    "puede": "Opera las pantallas de su perfil; el token de API hereda sus permisos"
+   }
+  ],
+  "quien_autoriza": "Administrador de la empresa en Defontana, creando un usuario dedicado para Alertín (el token se obtiene con las credenciales de ese usuario)",
+  "por_obra": false,
+  "permisos": [
+   {
+    "id": "leer_stock_bodega",
+    "etiqueta": "Ver stock por artículo y bodega",
+    "nivel": "lectura",
+    "alcance": "por empresa",
+    "sensible": false,
+    "para_que": "¿Cuántos pernos quedan y en qué bodega?",
+    "scope_tecnico": "Usuario Defontana con perfil de consulta de Inventario",
+    "conf": "I"
+   },
+   {
+    "id": "leer_ordenes_compra",
+    "etiqueta": "Ver órdenes de compra y lo que viene en camino",
+    "nivel": "lectura",
+    "alcance": "por empresa",
+    "sensible": false,
+    "para_que": "¿Qué viene en camino de fierro y cuándo llega?",
+    "scope_tecnico": "Perfil de consulta de Compras",
+    "conf": "I"
+   },
+   {
+    "id": "leer_movimientos_inventario",
+    "etiqueta": "Ver entradas y salidas de bodega",
+    "nivel": "lectura",
+    "alcance": "por empresa",
+    "sensible": false,
+    "para_que": "¿Qué salió de bodega hacia la obra la semana pasada?",
+    "scope_tecnico": null,
+    "conf": "I"
+   },
+   {
+    "id": "leer_gastos_centro_costo",
+    "etiqueta": "Ver gastos contables por centro de costo",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": true,
+    "para_que": "¿Cuánto llevamos gastado en materiales en esta obra?",
+    "scope_tecnico": null,
+    "conf": "I"
+   },
+   {
+    "id": "proponer_solicitud_compra",
+    "etiqueta": "Proponer una orden de compra (la emite abastecimiento)",
+    "nivel": "propuesta",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "Dejar armada la OC de reposición de clavos para que la apruebe abastecimiento",
+    "scope_tecnico": null,
+    "conf": "I"
+   }
+  ],
+  "datos_personales": {
+   "hay": true,
+   "tipo": [
+    "remuneraciones (si se contrata el módulo)",
+    "datos de clientes y proveedores"
+   ],
+   "nota": "El token se saca con usuario y contraseña de una persona: usar siempre un usuario dedicado de solo consulta, sin módulo de remuneraciones. Según el MCP comunitario, cada token nuevo invalida los anteriores: Alertín debe reutilizar su token y no pedir uno por consulta."
+  },
+  "pantallas": [
+   {
+    "fuente": "https://www.youtube.com/watch?v=5_gaxfc1YEg",
+    "que_se_ve": "Video comercial: notebook con dashboard de ventas y gráficos, «todo fluye de manera automática y alimenta la contabilidad», tendencias de consumo; demo gratis por formulario."
+   },
+   {
+    "fuente": "https://api.defontana.com/api/Auth",
+    "que_se_ve": "Respuesta de validación de la API (probada el 8-dic-2026): exige los campos user, client, company y password."
+   },
+   {
+    "fuente": "https://github.com/adognunez-a11y/defontana-mcp",
+    "que_se_ve": "README con GIF de Claude Desktop respondiendo stock de pernos por bodega, compras en camino y reposición (datos ficticios)."
+   }
+  ],
+  "videos": [
+   {
+    "url": "https://www.youtube.com/watch?v=5_gaxfc1YEg",
+    "titulo": "Defontana | Software ERP para pymes",
+    "canal": "Defontana - Software de Gestión Empresarial.",
+    "visto": true
+   }
+  ],
+  "fuentes": [
+   {
+    "url": "https://www.defontana.com",
+    "tipo": "web",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://api.defontana.com/swagger/index.html",
+    "tipo": "api",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://api.defontana.com/api/Auth",
+    "tipo": "api",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://github.com/adognunez-a11y/defontana-mcp",
+    "tipo": "api",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://www.youtube.com/watch?v=5_gaxfc1YEg",
+    "tipo": "youtube",
+    "fecha": "2026-12-08"
+   }
+  ],
+  "conf_global": "media",
+  "notas": "La API es pública (Swagger «API.Defontana v1») pero el swagger.json respondía 502 el 8-dic-2026, así que no se pudo listar endpoints. La autenticación con client/company/user/password está verificada. Existe un MCP comunitario (no afiliado) de inventario solo lectura que NO usa la API oficial sino la web con Playwright: para Alertín no conviene (riesgo de términos de servicio); usar la API oficial. No hay scopes: el alcance es el perfil del usuario."
+ },
+ {
+  "id": 85,
+  "n": "Nubox",
+  "web": "https://www.nubox.com",
+  "que_hace": "Software en la nube de contabilidad, facturación electrónica y remuneraciones para pymes y contadores: ventas, compras, bancos, ingresos y egresos, reportes.",
+  "usuarios_obra": [
+   "contabilidad/finanzas",
+   "administrador de obra (pymes contratistas)",
+   "subcontratistas"
+  ],
+  "acceso": {
+   "tipo": "api_partner",
+   "auth": "Doble header: «Authorization: Bearer <token del partner>» + «X-Api-Key: <key de la empresa cliente>»",
+   "doc_url": "https://developers.nubox.com/api-docs",
+   "mcp": null,
+   "conf": "V"
+  },
+  "roles_plataforma": [
+   {
+    "rol": "Partner integrador",
+    "puede": "Se registra con Nubox, recibe token de partner (UAT y luego productivo tras certificar) y opera en nombre de varias empresas"
+   },
+   {
+    "rol": "Empresa cliente (administrador de la cuenta Nubox)",
+    "puede": "Otorga la X-Api-Key de su empresa para que el partner opere en su nombre"
+   },
+   {
+    "rol": "Usuarios de la empresa",
+    "puede": "Contabilidad y Factura «permite llevar múltiples empresas y usuarios»"
+   }
+  ],
+  "quien_autoriza": "La empresa cliente (administrador de la cuenta Nubox) entrega su X-Api-Key; Alertín debe registrarse como partner de Nubox y certificar en UAT antes de producción",
+  "por_obra": false,
+  "permisos": [
+   {
+    "id": "leer_compras",
+    "etiqueta": "Ver facturas de compra recibidas",
+    "nivel": "lectura",
+    "alcance": "por empresa",
+    "sensible": true,
+    "para_que": "¿Llegó la factura del arriendo del andamio?",
+    "scope_tecnico": "Factura y Administración · Compras → Documentos / Estado de documentos",
+    "conf": "V"
+   },
+   {
+    "id": "leer_ventas",
+    "etiqueta": "Ver facturas emitidas y su estado en el SII",
+    "nivel": "lectura",
+    "alcance": "por empresa",
+    "sensible": true,
+    "para_que": "¿Se emitió la factura del estado de pago 3 al mandante?",
+    "scope_tecnico": "Ventas → Estado de documentos / Generar PDF",
+    "conf": "V"
+   },
+   {
+    "id": "leer_proveedores",
+    "etiqueta": "Ver proveedores",
+    "nivel": "lectura",
+    "alcance": "por empresa",
+    "sensible": false,
+    "para_que": "¿Tenemos registrado al proveedor de áridos?",
+    "scope_tecnico": "Proveedores",
+    "conf": "V"
+   },
+   {
+    "id": "leer_pagos",
+    "etiqueta": "Ver pagos y recaudaciones",
+    "nivel": "lectura",
+    "alcance": "por empresa",
+    "sensible": true,
+    "para_que": "¿Nos pagaron el último estado de pago?",
+    "scope_tecnico": "Contabilidad · Recaudaciones / Pagos",
+    "conf": "V"
+   },
+   {
+    "id": "proponer_documento_venta",
+    "etiqueta": "Proponer un documento de venta (lo emite una persona)",
+    "nivel": "propuesta",
+    "alcance": "por empresa",
+    "sensible": true,
+    "para_que": "Preparar la factura del estado de pago para que finanzas la revise y emita",
+    "scope_tecnico": "Ventas → Emisión de documentos (solo tras aprobación humana)",
+    "conf": "I"
+   }
+  ],
+  "datos_personales": {
+   "hay": true,
+   "tipo": [
+    "datos tributarios de clientes y proveedores",
+    "remuneraciones (sistema aparte)"
+   ],
+   "nota": "La API documentada cubre Factura/Administración y Contabilidad, no Remuneraciones: no hay riesgo de sueldos por esta vía. Emitir documentos tributarios es irreversible ante el SII: nivel máximo propuesta."
+  },
+  "pantallas": [
+   {
+    "fuente": "https://www.youtube.com/watch?v=3KHGsG9z9hQ",
+    "que_se_ve": "Webinar oficial «Primeros pasos Factura y Administración»: pyme.nubox.com con menú Inicio, Ventas, Compras, Productos y servicios, Bancos, Reportes, Refiere y gana; pantallas «Cargar logo», «Productos y servicios», «Ingresos recibidos», «Registrar otro egreso», «Reporte de ventas» con totales; conexión bancaria con credenciales del banco (BCI); menú «¿Qué quieres hacer hoy?» (Preventa, Ventas, Compras, Bancos); canales de atención chat y WhatsApp."
+   },
+   {
+    "fuente": "https://developers.nubox.com/api-docs",
+    "que_se_ve": "Portal de API: Nueva API Factura y Administración (asíncrona, resiliente a caídas del SII) y antigua API de Factura Electrónica; secciones Autenticación, Comprobantes, Ventas, Compras, Recaudaciones, Pagos; ambientes Certificación (api.nubox.com/certificacion) y Productivo."
+   }
+  ],
+  "videos": [
+   {
+    "url": "https://www.youtube.com/watch?v=3KHGsG9z9hQ",
+    "titulo": "Primeros Pasos Factura y Administración | Nubox",
+    "canal": "Nubox",
+    "visto": true
+   }
+  ],
+  "fuentes": [
+   {
+    "url": "https://www.nubox.com",
+    "tipo": "web",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://developers.nubox.com",
+    "tipo": "docs",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://developers.nubox.com/api-docs",
+    "tipo": "api",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://docs.rocketbot.co/2026/05/07/saturn-studio-credencial-nubox/?print=pdf",
+    "tipo": "docs",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://www.youtube.com/watch?v=3KHGsG9z9hQ",
+    "tipo": "youtube",
+    "fecha": "2026-12-08"
+   }
+  ],
+  "conf_global": "alta",
+  "notas": "Modelo de dos llaves bien diseñado para Alertín: token propio de partner + X-Api-Key por empresa cliente, sin compartir credenciales entre empresas. No hay scopes de solo lectura documentados: la restricción a lectura la debe imponer Alertín en su servidor. Relevante sobre todo para subcontratistas pyme; las grandes constructoras usan SAP/Softland."
+ },
+ {
+  "id": 86,
+  "n": "Mercado Público",
+  "web": "https://www.mercadopublico.cl",
+  "que_hace": "Plataforma de compras del Estado (ChileCompra): licitaciones, órdenes de compra, Compra Ágil y fichas de compradores y proveedores; es de donde salen las obras públicas que licita la constructora.",
+  "usuarios_obra": [
+   "estudios/propuestas",
+   "gerencia comercial",
+   "administrador de contrato",
+   "oficina técnica (bases y aclaraciones)"
+  ],
+  "acceso": {
+   "tipo": "api_publica",
+   "auth": "ticket (código único por persona, pedido con Clave Única; va como parámetro ?ticket=)",
+   "doc_url": "https://www.chilecompra.gob.cl/api/",
+   "mcp": "https://github.com/ecatalandiaz-cloud/mercadopublico-mcp",
+   "conf": "V"
+  },
+  "roles_plataforma": [
+   {
+    "rol": "Cualquier persona con Clave Única",
+    "puede": "Pedir un ticket de la API (uno por persona) y consultar datos públicos"
+   },
+   {
+    "rol": "Usuario proveedor en mercadopublico.cl",
+    "puede": "Ofertar, ver sus OC y aceptar (no expuesto por la API pública)"
+   },
+   {
+    "rol": "Usuario comprador (organismo)",
+    "puede": "Publicar licitaciones y emitir OC"
+   }
+  ],
+  "quien_autoriza": "Cada persona: la persona responsable pide el ticket con su Clave Única (no requiere permiso de la empresa: los datos son públicos)",
+  "por_obra": false,
+  "permisos": [
+   {
+    "id": "leer_licitaciones",
+    "etiqueta": "Ver licitaciones públicas y su estado",
+    "nivel": "lectura",
+    "alcance": "personal",
+    "sensible": false,
+    "para_que": "¿Qué licitaciones de obras del MOP o del Serviu están abiertas esta semana?",
+    "scope_tecnico": "GET /servicios/v1/publico/licitaciones.json?ticket=…&estado=activas",
+    "conf": "V"
+   },
+   {
+    "id": "leer_ordenes_compra",
+    "etiqueta": "Ver órdenes de compra emitidas a la empresa",
+    "nivel": "lectura",
+    "alcance": "personal",
+    "sensible": false,
+    "para_que": "¿Nos llegó la OC del municipio por la obra adjudicada?",
+    "scope_tecnico": "GET /servicios/v1/publico/ordenesdecompra.json?CodigoProveedor=…",
+    "conf": "V"
+   },
+   {
+    "id": "leer_licitacion_detalle",
+    "etiqueta": "Ver el detalle y fechas de una licitación",
+    "nivel": "lectura",
+    "alcance": "personal",
+    "sensible": false,
+    "para_que": "¿Cuándo cierra la recepción de ofertas de la licitación 1234-56-LP26?",
+    "scope_tecnico": "licitaciones.json?codigo=…",
+    "conf": "V"
+   },
+   {
+    "id": "leer_compra_agil",
+    "etiqueta": "Ver oportunidades de Compra Ágil",
+    "nivel": "lectura",
+    "alcance": "personal",
+    "sensible": false,
+    "para_que": "¿Hay compras ágiles de reparaciones menores en la comuna?",
+    "scope_tecnico": "API de Compra Ágil (guía PDF en chilecompra.gob.cl/api)",
+    "conf": "V"
+   },
+   {
+    "id": "leer_proveedores_organismos",
+    "etiqueta": "Buscar organismos y proveedores",
+    "nivel": "lectura",
+    "alcance": "personal",
+    "sensible": false,
+    "para_que": "¿Cuál es el código del Serviu Metropolitano para seguir sus licitaciones?",
+    "scope_tecnico": "Buscador de proveedores/compradores de la API",
+    "conf": "I"
+   }
+  ],
+  "datos_personales": {
+   "hay": false,
+   "tipo": [],
+   "nota": "Datos públicos de compras del Estado. El ticket es personal (ligado al RUT de quien lo pide): guardarlo como secreto del servidor."
+  },
+  "pantallas": [
+   {
+    "fuente": "https://www.youtube.com/watch?v=a9uv8mb5ugU",
+    "que_se_ve": "Tutorial oficial ChileCompra: datos de más de 1.000 entidades; información disponible (Compra Ágil, órdenes de compra, compradores y proveedores); Paso 1 entrar a chilecompra.cl/api; Paso 4 ingresar con Clave Única; Paso 5 formulario «Participa de esta iniciativa» con nombre, RUT, correo y teléfono; Paso 6 el ticket llega por correo «Ticket Api Mercado Público»."
+   },
+   {
+    "fuente": "https://www.chilecompra.gob.cl/api/",
+    "que_se_ve": "Documentación: endpoints licitaciones.json y ordenesdecompra.json (json/jsonp/xml), códigos de estado, límite de 10.000 solicitudes diarias por ticket, recomendación de consultas masivas entre 22:00 y 07:00."
+   }
+  ],
+  "videos": [
+   {
+    "url": "https://www.youtube.com/watch?v=a9uv8mb5ugU",
+    "titulo": "Cómo pedir un ticket de la API de Mercado Público",
+    "canal": "ChileCompra",
+    "visto": true
+   }
+  ],
+  "fuentes": [
+   {
+    "url": "https://www.mercadopublico.cl",
+    "tipo": "web",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://www.chilecompra.gob.cl/api/",
+    "tipo": "api",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://github.com/ecatalandiaz-cloud/mercadopublico-mcp",
+    "tipo": "api",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://www.youtube.com/watch?v=a9uv8mb5ugU",
+    "tipo": "youtube",
+    "fecha": "2026-12-08"
+   }
+  ],
+  "conf_global": "alta",
+  "notas": "El único conector del lote 100 % público y gratuito. El MCP comunitario (ecatalandiaz-cloud/mercadopublico-mcp) existe en GitHub (sin descripción, 0 estrellas): revisar antes de usar. La API es de solo lectura: no permite ofertar."
+ },
+ {
+  "id": 87,
+  "n": "SAP",
+  "web": "https://www.sap.com",
+  "que_hace": "ERP de las grandes constructoras (S/4HANA y ECC): proyectos y PEP/WBS para el control de costos de la obra, compras y órdenes de compra, inventario de materiales, finanzas, y RR.HH./nómina (SuccessFactors o HCM).",
+  "usuarios_obra": [
+   "administrador de obra",
+   "control de gestión/costos",
+   "abastecimiento/compras",
+   "bodeguero",
+   "finanzas",
+   "RR.HH."
+  ],
+  "acceso": {
+   "tipo": "api_publica",
+   "auth": "OAuth 2.0 (client credentials o SAML bearer) o usuario técnico de comunicación con Basic, según el «communication arrangement»; on-premise vía SAP Gateway/BTP Destination + Cloud Connector",
+   "doc_url": "https://api.sap.com/",
+   "mcp": "https://github.com/marianfoo/sap-ai-mcp-servers",
+   "conf": "V"
+  },
+  "roles_plataforma": [
+   {
+    "rol": "Administrador de identidad y acceso (S/4HANA Cloud)",
+    "puede": "Crea usuarios de comunicación, sistemas de comunicación y «communication arrangements» que habilitan cada API (communication scenario)"
+   },
+   {
+    "rol": "Basis / administrador de Gateway (on-premise)",
+    "puede": "Activa servicios OData en «Activate and Maintain Services» (/IWFND/MAINT_SERVICE) y asigna roles PFCG al usuario técnico"
+   },
+   {
+    "rol": "Usuario de negocio",
+    "puede": "Opera según sus roles de negocio (catálogos Fiori), p. ej. comprador, gestor de proyectos"
+   }
+  ],
+  "quien_autoriza": "Equipo TI/Basis de la constructora (administrador de identidad y acceso): crea el usuario técnico y el communication arrangement solo con los escenarios de lectura necesarios",
+  "por_obra": true,
+  "permisos": [
+   {
+    "id": "leer_proyecto_pep",
+    "etiqueta": "Ver el proyecto y sus elementos PEP (estructura de costos de la obra)",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Cuál es el código PEP de la partida de obra gruesa?",
+    "scope_tecnico": "API Enterprise Project (S/4HANA, OData) vía communication scenario de proyectos; nombre exacto según versión",
+    "conf": "I"
+   },
+   {
+    "id": "leer_costos_obra",
+    "etiqueta": "Ver costo real vs presupuesto por obra",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": true,
+    "para_que": "¿Cómo vamos en costo contra presupuesto en la obra este mes?",
+    "scope_tecnico": null,
+    "conf": "I"
+   },
+   {
+    "id": "leer_ordenes_compra",
+    "etiqueta": "Ver órdenes de compra y su estado de recepción",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Se liberó la OC del hormigón premezclado?",
+    "scope_tecnico": "API_PURCHASEORDER_PROCESS_SRV (GET)",
+    "conf": "V"
+   },
+   {
+    "id": "leer_stock_material",
+    "etiqueta": "Ver stock de materiales en el centro/almacén de la obra",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Cuántas toneladas de fierro de 12 quedan en el almacén de la obra?",
+    "scope_tecnico": "API_MATERIAL_STOCK_SRV (GET)",
+    "conf": "I"
+   },
+   {
+    "id": "leer_proveedores",
+    "etiqueta": "Ver proveedores y subcontratistas",
+    "nivel": "lectura",
+    "alcance": "por empresa",
+    "sensible": false,
+    "para_que": "¿Quién es el proveedor del moldaje y su contacto comercial?",
+    "scope_tecnico": "API_BUSINESS_PARTNER (GET)",
+    "conf": "V"
+   },
+   {
+    "id": "proponer_solicitud_pedido",
+    "etiqueta": "Proponer una solicitud de pedido (la aprueba compras con su flujo de liberación)",
+    "nivel": "propuesta",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "Pasar «faltan 200 m² de malla» a borrador de solicitud de pedido imputado al PEP",
+    "scope_tecnico": "API_PURCHASEREQ_PROCESS_SRV (POST solo tras aprobación humana)",
+    "conf": "I"
+   }
+  ],
+  "datos_personales": {
+   "hay": true,
+   "tipo": [
+    "nómina y datos de trabajadores (módulo HCM/SuccessFactors)",
+    "datos financieros"
+   ],
+   "nota": "No pedir escenarios de RR.HH. ni nómina. El usuario técnico se limita por roles (PFCG) y por centro/sociedad: pedir restricción al centro de la obra."
+  },
+  "pantallas": [
+   {
+    "fuente": "https://www.youtube.com/watch?v=CvslyDP7nag",
+    "que_se_ve": "BTP Cockpit → Connectivity → Destinations → «Create Destination» (tipo HTTP, proxy OnPremise, autenticación BasicAuthentication); SAP GUI «Activate and Maintain Services» con el catálogo de servicios OData (resaltado API_PURCHASEORDER_PROCESS_SRV); SAP Gateway Client probando la URL /sap/opu/odata/sap/API_PURCHASEORDER_PROCESS_SRV; Cloud Connector «Cloud to On-Premises»."
+   }
+  ],
+  "videos": [
+   {
+    "url": "https://www.youtube.com/watch?v=CvslyDP7nag",
+    "titulo": "BTP Destination Configuration for S/4HANA & APIs | Complete Walkthrough",
+    "canal": "NahinaTECH",
+    "visto": true
+   }
+  ],
+  "fuentes": [
+   {
+    "url": "https://www.sap.com",
+    "tipo": "web",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://api.sap.com/",
+    "tipo": "api",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://github.com/marianfoo/sap-ai-mcp-servers",
+    "tipo": "api",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://docs.aws.amazon.com/mcp-sap/latest/awsforsapmcp/introduction.html",
+    "tipo": "docs",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://aws.amazon.com/about-aws/whats-new/2026/05/aws-sap-mcp-amazon-bedrock/",
+    "tipo": "noticia",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://www.youtube.com/watch?v=CvslyDP7nag",
+    "tipo": "youtube",
+    "fecha": "2026-12-08"
+   }
+  ],
+  "conf_global": "media",
+  "notas": "No hay un MCP oficial de SAP para S/4HANA confirmado; sí hay MCP de terceros: «AWS for SAP MCP Server» (GA mayo 2026 en Bedrock AgentCore, expone OData V2/V4 de S/4HANA/ECC), CData y varios comunitarios (lista curada marianfoo/sap-ai-mcp-servers). Cada constructora tiene su SAP distinto (versión, on-premise o RISE): el permiso real se define con su equipo Basis. Los nombres de API de proyectos y stock son inferidos del catálogo estándar; confirmar en api.sap.com para su versión."
+ },
+ {
+  "id": 88,
+  "n": "Autodesk APS · ACC",
+  "web": "https://construction.autodesk.com",
+  "que_hace": "Autodesk Construction Cloud (desde el 24-mar-2026 renombrado Autodesk Forma: Docs → Forma Data Management, Build → Forma Build): planos y modelos, documentos, observaciones/incidencias, RFI, submittals, checklists y reportes diarios; APS es la plataforma de APIs para leerlo.",
+  "usuarios_obra": [
+   "oficina técnica",
+   "BIM manager",
+   "jefe de terreno",
+   "calidad",
+   "ITO/mandante",
+   "subcontratos"
+  ],
+  "acceso": {
+   "tipo": "api_publica",
+   "auth": "OAuth 2.0 (APS): 3-legged con el usuario, 2-legged server-to-server, o Secure Service Account (SSA) invitada como miembro de proyectos",
+   "doc_url": "https://aps.autodesk.com/developer/documentation",
+   "mcp": "https://github.com/autodesk-platform-services/aps-mcp-server-nodejs",
+   "conf": "V"
+  },
+  "roles_plataforma": [
+   {
+    "rol": "Administrador de cuenta (Account Admin)",
+    "puede": "Habilita la app en Account Admin → Settings/Custom Integrations → «Add Custom Integration» con el Client ID (acceso «Account Administration» y «Document Management»); puede activarla o desactivarla"
+   },
+   {
+    "rol": "Administrador de proyecto",
+    "puede": "Invita miembros (incluida una cuenta de servicio SSA) y fija permisos por herramienta y por carpeta"
+   },
+   {
+    "rol": "Miembro de proyecto",
+    "puede": "Ver/editar según permisos de carpeta (ver, descargar, subir, editar, administrar) y de cada herramienta"
+   }
+  ],
+  "quien_autoriza": "Administrador de la cuenta ACC/Forma (registra el Client ID en Custom Integrations) + admin de cada proyecto (invita a la cuenta de servicio de Alertín a las obras que correspondan)",
+  "por_obra": true,
+  "permisos": [
+   {
+    "id": "leer_planos",
+    "etiqueta": "Ver planos, láminas y documentos de la obra",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Qué dice el plano del muro C-4? ¿Cuál es la última revisión?",
+    "scope_tecnico": "data:read (Data Management API)",
+    "conf": "V"
+   },
+   {
+    "id": "leer_modelo",
+    "etiqueta": "Ver el modelo BIM y sus propiedades",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Qué espesor tiene la losa del piso 3 según el modelo?",
+    "scope_tecnico": "data:read + viewables:read (Model Derivative / AEC Data Model)",
+    "conf": "V"
+   },
+   {
+    "id": "leer_incidencias",
+    "etiqueta": "Ver observaciones/incidencias abiertas",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Qué observaciones de la ITO siguen abiertas en el piso 5?",
+    "scope_tecnico": "data:read (Issues API)",
+    "conf": "V"
+   },
+   {
+    "id": "leer_rfi",
+    "etiqueta": "Ver RFI y sus respuestas",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Respondió el calculista la RFI del refuerzo de la viga?",
+    "scope_tecnico": "data:read (RFIs API)",
+    "conf": "V"
+   },
+   {
+    "id": "leer_reportes_diarios",
+    "etiqueta": "Ver reportes diarios y checklists",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Qué quedó en el reporte diario de ayer?",
+    "scope_tecnico": "data:read",
+    "conf": "I"
+   },
+   {
+    "id": "leer_miembros_proyecto",
+    "etiqueta": "Ver miembros y empresas del proyecto",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": true,
+    "para_que": "¿Quién es el responsable de la empresa de climatización en esta obra?",
+    "scope_tecnico": "account:read (Admin API)",
+    "conf": "V"
+   },
+   {
+    "id": "proponer_incidencia",
+    "etiqueta": "Proponer una observación nueva desde la radio (la crea una persona)",
+    "nivel": "propuesta",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "«Fisura en el muro del eje 3»: dejar la observación en borrador con ubicación para que calidad la publique",
+    "scope_tecnico": "data:write (Issues API, solo tras aprobación humana)",
+    "conf": "V"
+   }
+  ],
+  "datos_personales": {
+   "hay": true,
+   "tipo": [
+    "nombres, correos y empresa de los miembros del proyecto",
+    "fotos de terreno que pueden mostrar personas"
+   ],
+   "nota": "Principalmente datos técnicos. Con Secure Service Account el alcance queda limitado a los proyectos donde se invita a la cuenta: es el mejor modelo de mínimo privilegio por obra del lote."
+  },
+  "pantallas": [
+   {
+    "fuente": "https://www.youtube.com/watch?v=jZU9NbPfDjk",
+    "que_se_ve": "Autodesk Developer: portal APS «Applications» → «Create application», ficha «My First APS App» con Client ID y Client Secret; en Autodesk Construction Cloud → Account Admin → menú lateral «Custom Integrations» → «Add custom integration», aviso «Permission Warning», tabla con la integración en estado «Active», acceso «Full account access» y Account ID."
+   },
+   {
+    "fuente": "https://github.com/autodesk-platform-services/aps-mcp-server-nodejs",
+    "que_se_ve": "README: MCP con «fine-grained access control using Secure Service Accounts»: crear SSA en ssa-manager.autodesk.io, generar llave .pem e invitar el correo de la cuenta de servicio como miembro de los proyectos ACC elegidos."
+   }
+  ],
+  "videos": [
+   {
+    "url": "https://www.youtube.com/watch?v=jZU9NbPfDjk",
+    "titulo": "How to Connect APS Apps to ACC — Full Integration Tutorial",
+    "canal": "Autodesk Developer",
+    "visto": true
+   }
+  ],
+  "fuentes": [
+   {
+    "url": "https://construction.autodesk.com",
+    "tipo": "web",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://aps.autodesk.com/developer/documentation",
+    "tipo": "docs",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://get-started.aps.autodesk.com/",
+    "tipo": "docs",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://github.com/autodesk-platform-services/aps-mcp-server-nodejs",
+    "tipo": "api",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://aps.autodesk.com/blog/build-faster-aps-api-documentation-now-available-through-autodesk-product-help-mcp",
+    "tipo": "noticia",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://www.autodesk.com/blogs/construction/autodesk-construction-cloud-is-now-autodesk-forma-heres-what-that-means-for-you/",
+    "tipo": "noticia",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://www.youtube.com/watch?v=jZU9NbPfDjk",
+    "tipo": "youtube",
+    "fecha": "2026-12-08"
+   }
+  ],
+  "conf_global": "alta",
+  "notas": "Cambio de nombre: ACC pasó a llamarse Autodesk Forma el 24-mar-2026 (Autodesk dice que licencias, archivos y APIs no cambian): en la consola conviene mostrar «Autodesk Forma (ex ACC)». MCP: el de la organización autodesk-platform-services en GitHub es un ejemplo de Autodesk Developer Advocacy con SSA (no un producto soportado); Autodesk tiene MCP oficiales para Revit y para documentación (Product Help MCP, que no accede a datos de proyectos). Advertencia vista en el video: la Custom Integration da «Full account access» a nivel cuenta; por eso se recomienda SSA invitada solo a las obras."
+ },
+ {
+  "id": 89,
+  "n": "Procore",
+  "web": "https://www.procore.com",
+  "que_hace": "Plataforma de gestión de obra: planos, especificaciones, RFI, submittals, observaciones, inspecciones, incidentes, reportes diarios, fotos, cronograma, presupuesto y contratos, con agentes de IA nativos.",
+  "usuarios_obra": [
+   "administrador de obra",
+   "jefe de terreno",
+   "oficina técnica",
+   "calidad",
+   "prevencionista",
+   "subcontratistas",
+   "mandante/ITO"
+  ],
+  "acceso": {
+   "tipo": "api_publica",
+   "auth": "OAuth 2.0 (authorization code con el usuario, o client credentials con Developer Managed Service Account)",
+   "doc_url": "https://developers.procore.com/",
+   "mcp": "https://github.com/TylerIlunga/procore-mcp-server",
+   "conf": "V"
+  },
+  "roles_plataforma": [
+   {
+    "rol": "Administrador de empresa (Company Admin)",
+    "puede": "Instala apps desde Company Admin → Company Settings → App Management, crea la plantilla de permisos de la app y elige los proyectos permitidos"
+   },
+   {
+    "rol": "Administrador de proyecto",
+    "puede": "Admin en las herramientas del proyecto; gestiona el directorio del proyecto"
+   },
+   {
+    "rol": "Usuario con permiso por herramienta",
+    "puede": "Cada herramienta tiene nivel Ninguno / Solo lectura / Estándar / Admin según la plantilla de permisos"
+   }
+  ],
+  "quien_autoriza": "Administrador de la empresa en Procore (App Management): instala la app, le asigna una plantilla de permisos global y la agrega a cada proyecto permitido (o a todos los nuevos)",
+  "por_obra": true,
+  "permisos": [
+   {
+    "id": "leer_planos",
+    "etiqueta": "Ver planos y especificaciones vigentes",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Qué dice el plano de arquitectura del piso 2, revisión vigente?",
+    "scope_tecnico": "Plantilla de permisos: Drawings = Read Only; Specifications = Read Only",
+    "conf": "V"
+   },
+   {
+    "id": "leer_rfi",
+    "etiqueta": "Ver RFI y respuestas",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Está respondida la RFI 045 del anclaje?",
+    "scope_tecnico": "RFIs = Read Only",
+    "conf": "V"
+   },
+   {
+    "id": "leer_observaciones",
+    "etiqueta": "Ver observaciones e inspecciones",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Qué observaciones de calidad vencen esta semana?",
+    "scope_tecnico": "Observations = Read Only; Inspections = Read Only",
+    "conf": "V"
+   },
+   {
+    "id": "leer_reportes_diarios",
+    "etiqueta": "Ver el libro diario (personal, equipos, clima, notas)",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Cuánta gente reportó el subcontrato eléctrico ayer?",
+    "scope_tecnico": "Daily Log = Read Only",
+    "conf": "V"
+   },
+   {
+    "id": "leer_submittals",
+    "etiqueta": "Ver submittals (aprobación de materiales)",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "¿Está aprobado el submittal de la ventana de PVC?",
+    "scope_tecnico": "Submittals = Read Only",
+    "conf": "V"
+   },
+   {
+    "id": "leer_incidentes",
+    "etiqueta": "Ver incidentes de seguridad (sin datos médicos)",
+    "nivel": "lectura",
+    "alcance": "por obra",
+    "sensible": true,
+    "para_que": "¿Cuántos incidentes hubo este mes en la obra?",
+    "scope_tecnico": "Incidents = Read Only (la herramienta separa campos privados)",
+    "conf": "I"
+   },
+   {
+    "id": "proponer_observacion",
+    "etiqueta": "Proponer una observación desde la radio (la crea una persona)",
+    "nivel": "propuesta",
+    "alcance": "por obra",
+    "sensible": false,
+    "para_que": "Dejar en borrador «falta baranda en el shaft del piso 7»",
+    "scope_tecnico": "Observations = Standard (solo crea tras aprobación humana)",
+    "conf": "I"
+   }
+  ],
+  "datos_personales": {
+   "hay": true,
+   "tipo": [
+    "directorio de personas y empresas",
+    "incidentes con lesionados (salud)",
+    "fotos de terreno",
+    "horas de personal (timesheets)"
+   ],
+   "nota": "Procore advierte no dar a la cuenta de servicio de la app permiso Admin en el Directorio. No incluir Timesheets ni campos privados de Incidents. Ley 19.628; Ley 21.719 vigente desde el 15-oct-2027 por Ley 21.855."
+  },
+  "pantallas": [
+   {
+    "fuente": "https://www.youtube.com/watch?v=THROCtk7ejc",
+    "que_se_ve": "Integración CloudX (CamDo) ↔ Procore: pantalla de login de Procore, «Device Edit» con sección Integrations: elegir Procore Company y Procore Project, carpeta de fotos de destino y calendario de subida automática de imágenes de cámaras de obra."
+   },
+   {
+    "fuente": "https://support.procore.com/products/online/user-guide/company-level/admin/tutorials/add-permitted-project",
+    "que_se_ve": "Instructivo: Company Admin → App Management → pestaña Permissions de la app; plantilla de permisos global con el nombre de la app; casilla para agregar el usuario de la app a todos los proyectos nuevos y botón «Add All»."
+   }
+  ],
+  "videos": [
+   {
+    "url": "https://www.youtube.com/watch?v=THROCtk7ejc",
+    "titulo": "CloudX - Procore Integration",
+    "canal": "CamDo Solutions",
+    "visto": true
+   }
+  ],
+  "fuentes": [
+   {
+    "url": "https://www.procore.com",
+    "tipo": "web",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://developers.procore.com/",
+    "tipo": "docs",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://procore.github.io/documentation/developer-managed-service-accounts",
+    "tipo": "docs",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://support.procore.com/products/online/user-guide/company-level/admin/tutorials/add-permitted-project",
+    "tipo": "docs",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://support.procore.com/faq/what-is-developer-managed-service-account",
+    "tipo": "docs",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://www.procore.com/blog/groundbreak-2026-putting-the-future-of-construction-to-work",
+    "tipo": "noticia",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://github.com/TylerIlunga/procore-mcp-server",
+    "tipo": "api",
+    "fecha": "2026-12-08"
+   },
+   {
+    "url": "https://www.youtube.com/watch?v=THROCtk7ejc",
+    "tipo": "youtube",
+    "fecha": "2026-12-08"
+   }
+  ],
+  "conf_global": "alta",
+  "notas": "Procore no usa scopes OAuth: el alcance real es la plantilla de permisos por herramienta de la cuenta de servicio (DMSA) y la lista de proyectos permitidos, lo que calza con permisos por obra. MCP: Procore anunció en Groundbreak 2026 «Procore AI MCP» para conectar Claude empresarial a Procore AI respetando los permisos del usuario (otros proveedores en 2027; fecha de disponibilidad no confirmada); hay MCP comunitarios (TylerIlunga/procore-mcp-server, 25★) y conectores Zapier/Composio. El video visto es de un tercero (cámaras CamDo); no se encontró video oficial reciente de instalación de apps."
+ }
+]
