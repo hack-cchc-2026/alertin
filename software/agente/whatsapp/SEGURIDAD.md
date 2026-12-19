@@ -29,14 +29,14 @@ Regla de fondo: **la pasarela decide qué ve cada número antes del modelo** y e
 | 6 | Inyección indirecta (documentos o nombre de perfil) | Documentos dentro de `<conocimiento>` como dato; `ProfileName` recortado a 40 y sin `<>` |
 | 7 | Fuga de datos por cargo | Capas: visitante (público + obra), acreditado (sin teléfonos ni correos), administrador. El modelo no recibe lo que el número no puede ver |
 | 8 | Montos y datos personales por voz | La voz nunca lee C4/C5: «te lo mando al WhatsApp» (regla del agente de ElevenLabs) |
-| 9 | Acciones no autorizadas por el modelo | El modelo no tiene herramientas: solo texto. Lo único que dispara es el plano S01 por marcador fijo |
+| 9 | Acciones no autorizadas por el modelo | El modelo no tiene herramientas: solo texto. Lo único que dispara son planos de un catálogo fijo (S01, E-07, E-08 rev. C, A-08), máximo 2, y el servidor los manda solo a números acreditados aunque el modelo los pida para un visitante |
 | 10 | Links maliciosos en la respuesta (phishing) | Se borran todos los enlaces que no sean alertin.cl o el repo del equipo |
 | 11 | Inundación de mensajes (DoS de costo) | Topes por número y globales (tabla de arriba) |
 | 12 | Inundación de llamadas | Topes de llamadas por número y totales |
 | 13 | Usar el bot para llamar a terceros | La llamada saliente solo se dispara desde este PC (`/alerta` exige origen local y rechaza tráfico que pasa por el túnel) |
 | 14 | Leer la alerta de otro desde la URL | La URL de voz lleva solo un id aleatorio de un uso, que vence a los 10 min; el texto de la alerta no viaja en la URL |
 | 15 | Cuerpos gigantes o lentos (slowloris) | Cuerpo máx. 16 KB, `requestTimeout` 15 s, `headersTimeout` 10 s, máx. 60 cabeceras |
-| 16 | SSRF por adjuntos | El bot nunca descarga los archivos que le mandan: solo sabe que llegó «un archivo» |
+| 16 | SSRF y archivos maliciosos en adjuntos | Solo baja la URL exacta de la API de Twilio de nuestra cuenta (`/Messages/MM…/Media/ME…`); solo fotos JPG/PNG/WebP hasta 5 MB y audios hasta 8 MB; el resto no se abre. Fotos van al modelo como dato; audios se transcriben (ElevenLabs Scribe) y entran marcados «(audio transcrito)», con las mismas reglas que un texto |
 | 17 | Secretos filtrados en el repo | Llaves en `.env` y personas en `personas.local.json`, ambos fuera de git (`.gitignore`), permisos 600 |
 | 18 | Llave de Twilio con demasiado poder | Llave restringida «alertin-voz-hack»: solo leer/crear llamadas y leer/actualizar el número. No envía SMS ni compra nada |
 | 19 | Datos personales en los registros | Los registros enmascaran el teléfono (`+569XXXX****`); no se guarda audio |
