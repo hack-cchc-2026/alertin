@@ -2,7 +2,7 @@ import { MarcoDemo } from '@/components/MarcoDemo';
 import { Avatar } from '@/components/Avatar';
 import { CONECTORES_OBRA, nodo } from '@/lib/demo/obra';
 
-const SIGLA: Record<string, string> = { drive: 'Dr', gmail: 'Gm', calendar: 'Cal', bim: 'BIM', asistencia: 'As', whatsapp: 'WA' };
+const SIGLA: Record<string, string> = { drive: 'Dr', gmail: 'Gm', calendar: 'Cal', bim: 'Pl', asistencia: 'As', whatsapp: 'WA' };
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Conectores · Alertín' };

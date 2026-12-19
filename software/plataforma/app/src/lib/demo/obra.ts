@@ -12,7 +12,7 @@ export const SOFTWARE: Record<Software, string> = {
   gmail: 'Gmail',
   drive: 'Drive',
   calendar: 'Calendar',
-  bim: 'Plataforma BIM',
+  bim: 'Plataforma de planos',
   asistencia: 'Asistencia',
   llamada: 'Llamada',
 };
@@ -106,7 +106,7 @@ export const ORGANIGRAMA: NodoObra[] = [
     radio: { id: 'RAD-6', estado: 'en_linea', senalHaceMin: 1, placaHack: false, tarjeta: '****6A' },
     canales: [CANALES.mando, CANALES.terreno], software: ['gmail', 'drive', 'calendar', 'bim'],
     rol: 'Planos, revisiones y proveedores',
-    puede: ['Subir planos y anotaciones a la Plataforma BIM', 'Borradores de correo a proveedores', 'Cubicaciones'],
+    puede: ['Subir planos y anotaciones a la plataforma de planos', 'Borradores de correo a proveedores', 'Cubicaciones'],
     noPuede: ['Enviar correos sin revisión humana'],
     interacciones: [
       { hora: '12:18', tipo: 'plano', texto: 'Publicó lámina E-S1-04 rev R03 (losa S-1)' },
@@ -237,7 +237,7 @@ export const COMUNICACIONES: Comunicacion[] = [
   { id: 'k7', hora: '10:31', tipo: 'radio', canal: CANALES.terreno, de: 'CAP3', texto: 'Primer camión descargando, losa S-1 eje A.' },
   { id: 'k8', hora: '11:46', tipo: 'radio', canal: CANALES.prevencion, de: 'MAE', texto: 'Hay gente fumando en la bodega S-1, al lado de los solventes.' },
   { id: 'k9', hora: '11:47', tipo: 'llamada', canal: 'Llamada de Alertín', de: 'Alertín', para: 'AO', texto: 'Llamada de alerta: fumando en bodega S-1. Contestada, 38 s.' },
-  { id: 'k10', hora: '12:18', tipo: 'plano', canal: 'Plataforma BIM de la obra', de: 'OT', texto: 'Lámina E-S1-04 rev R03 publicada con 2 anotaciones (traslapo eje B).' },
+  { id: 'k10', hora: '12:18', tipo: 'plano', canal: 'Plataforma de planos de la obra', de: 'OT', texto: 'Lámina E-S1-04 rev R03 publicada con 2 anotaciones (traslapo eje B).' },
   { id: 'k11', hora: '12:21', tipo: 'whatsapp', canal: 'WhatsApp', de: 'Alertín', para: 'CAP1', texto: 'Plano nuevo de tu partida: E-S1-04 rev R03. Cambió el traslapo del eje B.' },
   { id: 'k12', hora: '13:02', tipo: 'radio', canal: CANALES.terreno, de: 'JO', texto: 'Llegó el fierro Ø16, 4,2 t, descargando en acopio norte.' },
   { id: 'k13', hora: '13:05', tipo: 'radio', canal: CANALES.grua, de: 'Alertín', texto: 'Viento 42 km/h en la torre: sobre el umbral de 40. Detener izaje.' },
@@ -264,7 +264,7 @@ export const REGISTRO: Registro[] = [
   { id: 'r14', hora: '14:00', tipo: 'resumen', detalle: 'Resumen 12:00-14:00 por WhatsApp', destino: 'Administradora de obra', fuente: 'Radio y mensajes del tramo', estado: 'enviado' },
   { id: 'r13', hora: '13:22', tipo: 'asistencia', detalle: '«¿Llegó el capataz de moldaje?» → sí, 07:42', destino: 'Jefe de terreno', fuente: 'Control de acceso (datos de ejemplo)', estado: 'respondida' },
   { id: 'r12', hora: '13:05', tipo: 'alerta', detalle: 'Viento 42 km/h sobre umbral 40 km/h', destino: 'Canal de grúa + prevención', fuente: 'Anemómetro de la torre (ejemplo)', estado: 'avisada' },
-  { id: 'r11', hora: '12:21', tipo: 'plano', detalle: 'Lámina E-S1-04 rev R03 por WhatsApp', destino: 'Capataz de enfierradura', fuente: 'Plataforma BIM de la obra', estado: 'entregado' },
+  { id: 'r11', hora: '12:21', tipo: 'plano', detalle: 'Lámina E-S1-04 rev R03 por WhatsApp', destino: 'Capataz de enfierradura', fuente: 'Plataforma de planos de la obra', estado: 'entregado' },
   { id: 'r10', hora: '12:00', tipo: 'resumen', detalle: 'Resumen 10:00-12:00 por WhatsApp', destino: 'Administradora de obra', fuente: 'Radio y mensajes del tramo', estado: 'enviado' },
   { id: 'r9', hora: '11:47', tipo: 'llamada', detalle: 'Llamada de alerta «fumando en bodega S-1»', destino: 'Administradora de obra', fuente: 'Oyente del canal 4', estado: 'contestada' },
   { id: 'r8', hora: '11:46', tipo: 'alerta', detalle: 'Palabra clave «fumando» en canal de prevención', destino: 'Prevención de riesgos', fuente: 'Oyente del canal 4', estado: 'avisada' },
@@ -282,7 +282,7 @@ export const AUTOMATIZACIONES: Automatizacion[] = [
   { id: 'au1', nombre: 'Resumen cada 2 horas', cuando: 'A las 08, 10, 12, 14, 16 y 18 h', hace: 'Resume radio, WhatsApp, llamadas y planos del tramo', destino: 'Administradora de obra por WhatsApp', activa: true, ultima: '14:00', veces: 4, roles: ['AO', 'JT'] },
   { id: 'au2', nombre: 'Alerta de seguridad por palabra clave', cuando: '«fumando», «caída», «accidente», «sin arnés» en el canal de prevención', hace: 'Avisa a prevención y llama a la administradora', destino: 'Prevención + llamada a la administradora', activa: true, ultima: '11:46', veces: 1, roles: ['AO', 'JT', 'PR'] },
   { id: 'au3', nombre: 'Viento sobre el umbral', cuando: 'Viento en la torre > 40 km/h', hace: 'Aviso por radio al canal de grúa y a prevención', destino: 'Operador de grúa, rigger y prevención', activa: true, ultima: '13:05', veces: 1, roles: ['AO', 'JT', 'PR', 'GRU'] },
-  { id: 'au4', nombre: 'Plano nuevo a la partida', cuando: 'Revisión nueva de una lámina en la Plataforma BIM', hace: 'Envía la lámina y qué cambió al capataz de la partida', destino: 'Capataz de la partida por WhatsApp', activa: true, ultima: '12:21', veces: 2, roles: ['AO', 'JT', 'CAP'] },
+  { id: 'au4', nombre: 'Plano nuevo a la partida', cuando: 'Revisión nueva de una lámina en la plataforma de planos', hace: 'Envía la lámina y qué cambió al capataz de la partida', destino: 'Capataz de la partida por WhatsApp', activa: true, ultima: '12:21', veces: 2, roles: ['AO', 'JT', 'CAP'] },
   { id: 'au5', nombre: 'Atraso de camión de hormigón', cuando: 'Camión 20 min atrasado según el programa', hace: 'Deja un borrador de correo al proveedor', destino: 'Oficina técnica (borrador, lo envía una persona)', activa: false, ultima: 'ayer 11:10', veces: 0, roles: ['AO', 'JT'] },
 ];
 
@@ -293,7 +293,7 @@ export const CONECTORES_OBRA: ConectorObra[] = [
   { id: 'drive', nombre: 'Google Drive', estado: 'conectado (ejemplo)', para: 'Protocolos, especificaciones y actas', usan: ['AO', 'JT', 'OT', 'CAL', 'PR'], permisos: ['Leer la carpeta de la obra', 'No borra ni comparte archivos'] },
   { id: 'gmail', nombre: 'Gmail', estado: 'conectado (ejemplo)', para: 'Borradores a proveedores e inspección', usan: ['AO', 'JT', 'OT', 'ITOE', 'ITOI'], permisos: ['Crear borradores', 'Nunca envía solo: lo envía una persona'] },
   { id: 'calendar', nombre: 'Google Calendar', estado: 'conectado (ejemplo)', para: 'Programa de hormigonado, visitas e inspecciones', usan: ['AO', 'JT', 'OT', 'JO', 'CAP3'], permisos: ['Leer el calendario de la obra', 'Proponer eventos (los confirma una persona)'] },
-  { id: 'bim', nombre: 'Plataforma BIM de la obra', estado: 'conectado (ejemplo)', para: 'Planos vigentes, revisiones y anotaciones', usan: ['AO', 'JT', 'OT', 'CAL', 'ITOE', 'ITOI', 'JO', 'CAP1'], permisos: ['Leer láminas vigentes y su revisión', 'Leer anotaciones', 'Avisar revisiones nuevas'] },
+  { id: 'bim', nombre: 'Plataforma de planos de la obra', estado: 'conectado (ejemplo)', para: 'Planos vigentes, revisiones y anotaciones', usan: ['AO', 'JT', 'OT', 'CAL', 'ITOE', 'ITOI', 'JO', 'CAP1'], permisos: ['Leer láminas vigentes y su revisión', 'Leer anotaciones', 'Avisar revisiones nuevas'] },
   { id: 'asistencia', nombre: 'Asistencia (control de acceso)', estado: 'demo', para: '¿Llegó tal persona? ¿A qué hora?', usan: ['AO', 'JT', 'PR'], permisos: ['Una persona por consulta', 'Sin RUT ni rankings', 'Solo cargos autorizados'] },
   { id: 'whatsapp', nombre: 'WhatsApp de Alertín', estado: 'conectado (ejemplo)', para: 'Respuestas, planos, resúmenes y alertas', usan: ['AO', 'JT', 'PR', 'CAL', 'ITOI', 'JO', 'BOD', 'CAP1', 'CAP2', 'CAP3', 'GRU', 'RIG'], permisos: ['Escribe solo a quien aceptó en el onboarding', 'Llama solo para alertas de seguridad'] },
 ];

@@ -14,11 +14,11 @@ const CONSENTIMIENTO: { titulo: string; texto: string }[] = [
   },
   {
     titulo: 'WhatsApp, mensajes y llamadas de Alertín',
-    texto: 'Si aceptas, Alertín te escribe por WhatsApp para enviarte planos, respuestas y resúmenes, y te puede llamar solo por alertas de seguridad. Puedes dejar de recibirlos cuando quieras escribiendo «BAJA».',
+    texto: 'Si aceptas, Alertín te escribirá por WhatsApp para enviarte planos, respuestas y resúmenes, y te llamará solo por alertas de seguridad. Antes de operar con personas reales habrá una forma simple de dejar de recibirlos cuando quieras.',
   },
   {
     titulo: 'Grabación y transcripción de la radio',
-    texto: 'De la radio se guarda solo el tramo transcrito de una consulta o de una alerta, nunca el audio. Todas las personas del canal reciben un aviso previo de que Alertín está escuchando ese canal.',
+    texto: 'De la radio se guarda solo el tramo transcrito de una consulta o de una alerta, nunca el audio. Antes de escuchar un canal con personas reales, todas las personas de ese canal recibirán un aviso previo.',
   },
   {
     titulo: 'Asistencia, ubicación y dispositivo',
@@ -30,11 +30,11 @@ const CONSENTIMIENTO: { titulo: string; texto: string }[] = [
   },
   {
     titulo: 'Conectores y proveedores',
-    texto: 'Para funcionar usamos proveedores de mensajería, telefonía, correo, almacenamiento e inteligencia artificial. Algunos guardan o procesan datos fuera de Chile, solo para prestar el servicio. La lista de proveedores y dónde están queda en la política de privacidad.',
+    texto: 'Para funcionar usamos proveedores de mensajería, telefonía, correo, almacenamiento e inteligencia artificial. Algunos guardan o procesan datos fuera de Chile, solo para prestar el servicio. La política de privacidad (hoy en borrador) dirá cuáles son y dónde están.',
   },
   {
     titulo: 'Tus derechos y cómo ejercerlos',
-    texto: 'Puedes pedir acceso, rectificación, supresión, oposición y portabilidad de tus datos. Escríbele a Alertín «MIS DATOS» por WhatsApp o pídelo a la administración de tu obra; respondemos dentro de los plazos legales.',
+    texto: 'Tienes derecho a pedir acceso, rectificación, supresión, oposición y portabilidad de tus datos. Antes de operar con personas reales habrá un canal para ejercerlos, que quedará indicado en la política de privacidad.',
   },
 ];
 
@@ -57,7 +57,7 @@ export function Onboarding({ numeroAlertin, ejemplo }: Props) {
       <div className="onb-caja">
         <header className="onb-cabeza">
           <div className="marca"><span className="marca-punto" aria-hidden /><span className="marca-nombre">Alertín</span></div>
-          {ejemplo ? <span className="onb-ejemplo">Modo ejemplo · no se crea cuenta ni se envían mensajes</span> : null}
+          <span className="onb-ejemplo">Demo: no se crea ninguna cuenta ni se envía nada</span>
         </header>
         <ol className="onb-pasos" aria-label="Pasos">
           {pasos.map((p, i) => <li key={p} className={i === paso ? 'onb-paso-actual' : i < paso ? 'onb-paso-hecho' : undefined}><span>{i + 1}</span>{p}</li>)}
@@ -74,7 +74,7 @@ export function Onboarding({ numeroAlertin, ejemplo }: Props) {
               </span>
               Continuar con Google
             </button>
-            <p className="meta">{ejemplo ? 'En modo ejemplo este botón avanza sin iniciar sesión.' : 'Solo pedimos tu nombre y correo.'} ¿Ya tienes cuenta? <a href="/entrar">Entrar</a></p>
+            <p className="meta">{ejemplo ? 'En esta demo el botón avanza sin iniciar sesión.' : 'En esta demo el botón avanza sin iniciar sesión. Pediremos tu nombre, correo, WhatsApp y cargo.'} ¿Ya tienes cuenta? <a href="/entrar">Entrar</a></p>
           </section>
         ) : null}
 
@@ -125,11 +125,14 @@ export function Onboarding({ numeroAlertin, ejemplo }: Props) {
             </label>
             <label className="casilla">
               <input type="checkbox" checked={whatsapp} onChange={(e) => setWhatsapp(e.target.checked)} />
-              <span>Acepto que Alertín me escriba y me llame por WhatsApp (puedo darme de baja cuando quiera).</span>
+              <span>Acepto que Alertín me escriba y me llame por WhatsApp (podré dejar de recibirlos cuando quiera).</span>
             </label>
+            <p className="meta onb-legal">
+              <a href="/legal/terminos" target="_blank" rel="noopener">Términos (borrador)</a> · <a href="/legal/privacidad" target="_blank" rel="noopener">Política de privacidad (borrador)</a>
+            </p>
             <div className="onb-botones">
               <button type="button" className="boton" onClick={() => setPaso(1)}>Atrás</button>
-              <button type="button" className="boton boton-primario" disabled={!terminos} onClick={() => setPaso(3)}>Crear mi cuenta</button>
+              <button type="button" className="boton boton-primario" disabled={!terminos} onClick={() => setPaso(3)}>Ver cómo sigue</button>
             </div>
           </section>
         ) : null}
@@ -138,25 +141,25 @@ export function Onboarding({ numeroAlertin, ejemplo }: Props) {
           <section className="onb-cuerpo">
             {whatsapp ? (
               <>
-                <p className="sobretitulo">Cuenta creada</p>
-                <h1>Alertín te acaba de escribir por WhatsApp</h1>
+                <p className="sobretitulo">Demo</p>
+                <h1>Así te escribiría Alertín</h1>
                 <div className="chat chat-wa">
                   <p className="chat-cabeza">Alertín</p>
                   <p className="burbuja">
-                    Hola {primerNombre}, soy Alertín, el agente de la Obra Sede CChC. Ya puedes preguntarme por radio o por aquí: planos vigentes, programa del día y alertas de seguridad. Cada respuesta va con su fuente. Escribe «AYUDA» para ver qué puedo hacer o «BAJA» para dejar de recibir mensajes.
+                    Hola {primerNombre}, soy Alertín, el agente de la Obra Sede CChC. Ya puedes preguntarme por radio o por aquí: planos vigentes, programa del día y alertas de seguridad. Cada respuesta va con su fuente. Escríbeme tu pregunta cuando quieras.
                   </p>
                   <p className="chat-hora">ahora</p>
                 </div>
-                {ejemplo ? <p className="meta">Modo ejemplo: este mensaje es una muestra, no se envió nada.</p> : null}
+                <p className="meta">Es una muestra: no se envió ningún mensaje ni se creó una cuenta.</p>
                 {numeroAlertin ? (
                   <a className="boton boton-primario boton-grande" href={`https://wa.me/${numeroAlertin}?text=${encodeURIComponent('Hola Alertín')}`} target="_blank" rel="noopener noreferrer">Abrir WhatsApp</a>
                 ) : null}
               </>
             ) : (
               <>
-                <p className="sobretitulo">Cuenta creada</p>
-                <h1>Listo, sin WhatsApp por ahora</h1>
-                <p>Puedes usar Alertín por radio y en la plataforma. Si más adelante quieres recibir planos y alertas por WhatsApp, actívalo desde tu perfil.</p>
+                <p className="sobretitulo">Demo</p>
+                <h1>Sin WhatsApp por ahora</h1>
+                <p>Así quedarías: con Alertín por radio y en la plataforma, sin mensajes por WhatsApp. Es una muestra: no se creó ninguna cuenta.</p>
               </>
             )}
             <a className="boton" href="/">Ir a la plataforma</a>

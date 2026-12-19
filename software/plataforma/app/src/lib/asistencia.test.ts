@@ -91,4 +91,12 @@ test('roles de demo: menú por rol y redirección solo interna', () => {
   assert.equal(rutaInterna('/\\evil.com'), '/');
   assert.equal(rutaInterna('https://evil.com'), '/');
   assert.equal(rutaInterna('/organigrama'), '/organigrama');
+  assert.equal(rutaInterna('/organigrama?obra=A'), '/organigrama?obra=A');
+  for (const malo of ['/\t/evil.com', '/\n/evil.com', '/\r/evil.com', '/%09/evil.com'.replace('%09', '\t'), '\\evil.com', '/\\/evil.com', 'https://evil.com', '//evil.com', '/\u007f/evil.com']) {
+    assert.equal(rutaInterna(malo), '/', JSON.stringify(malo));
+  }
+  // Como llega de verdad: searchParams decodifica %09 y %0a antes de validar.
+  for (const q of ['/%09/evil.com', '/%0a/evil.com', '/%0d/evil.com', '%2F%2Fevil.com', '/%5C/evil.com']) {
+    assert.equal(rutaInterna(new URLSearchParams(`volver=${q}`).get('volver')), '/', q);
+  }
 });

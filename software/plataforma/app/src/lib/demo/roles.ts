@@ -34,10 +34,20 @@ export const nodoDeRol = (rol: RolDemo) => ROLES.find((r) => r.id === rol)!.nodo
 // Comunicaciones completas (todos los canales y el resumen cada 2 h) solo para mando.
 export const veTodoElCanal = (rol: RolDemo) => rol === 'AO' || rol === 'JT';
 
-// `volver` solo acepta rutas internas: evita redirigir a otro sitio (//x, /\x, http:…).
+// `volver` solo acepta rutas internas: evita redirigir a otro sitio (//x, /\x, /%09/x, http:…).
+// Rechaza caracteres de control (el parser de URL los descarta y convierte «/\t/x» en «//x») y valida por origen.
+const BASE = 'http://alertin.invalid';
 export function rutaInterna(x: unknown): string {
-  if (typeof x !== 'string' || !x.startsWith('/') || x.startsWith('//') || x.includes('\\') || x.length > 200) return '/';
-  return x;
+  if (typeof x !== 'string' || x.length > 200 || !x.startsWith('/')) return '/';
+  if (/[\u0000-\u001f\u007f\\]/.test(x) || x.startsWith('//')) return '/';
+  try {
+    const u = new URL(x, BASE);
+    if (u.origin !== BASE) return '/';
+    const r = u.pathname + u.search;
+    return r.startsWith('//') ? '/' : r;
+  } catch {
+    return '/';
+  }
 }
 
 export const SECCIONES: { id: Seccion; ruta: string; nombre: string; principal: boolean }[] = [

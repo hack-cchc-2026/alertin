@@ -18,7 +18,7 @@ const x = (c: number) => c * COL + (COL - W) / 2;
 const y = (f: number) => f * FILA;
 const cx = (id: string) => x(POS[id][0]) + W / 2;
 
-const CORTO: Record<Software, string> = { whatsapp: 'WA', gmail: 'Gmail', drive: 'Drive', calendar: 'Cal', bim: 'BIM', asistencia: 'Asist', llamada: 'Tel' };
+const CORTO: Record<Software, string> = { whatsapp: 'WA', gmail: 'Gmail', drive: 'Drive', calendar: 'Cal', bim: 'Planos', asistencia: 'Asist', llamada: 'Tel' };
 
 function arbol(padre: string, hijos: string[]): string {
   const [, fp] = POS[padre];
