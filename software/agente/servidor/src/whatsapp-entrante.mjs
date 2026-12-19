@@ -8,6 +8,7 @@
 import { firmaValida, enviarWhatsApp } from '../../whatsapp/twilio.mjs';
 import { cfg } from './config.mjs';
 import { log, guardarJsonl } from './bitacora.mjs';
+import { pareceAsistencia } from './clasificar.mjs';
 import { resolverConPortal } from './portal/vincular.mjs';
 import { responder } from './agente.mjs';
 import { respuestaEntrante } from './herramientas/whatsapp.mjs';
@@ -52,12 +53,14 @@ const responderXml = (res, cuerpo) => { res.writeHead(200, { 'Content-Type': 'te
 
 /** Arma lo que vuelve al teléfono: lo que el agente «mandó al WhatsApp» o, si nada, su respuesta. */
 export function mensajesDe(r, salientes) {
-  if (salientes.length) return salientes.map((s) => ({ texto: s.texto, media: s.media }));
+  if (salientes.length) return salientes.map((s) => ({ texto: s.texto, media: s.media, ...(s.redactar ? { redactar: s.redactar } : {}) }));
   return [{ texto: r?.voz || 'No te entendí. Escribe corto: qué necesitas, piso y eje.' }];
 }
 
 /** Memoria de la conversación y registro (en segundo plano: nunca demora la respuesta). Sin teléfonos. */
 function recordar(ctx, usuario, mensajes, tipo) {
+  // Asistencia: ni la pregunta (nombre) ni la respuesta (nombre y hora) van a disco ni a la memoria de la conversación.
+  if (tipo === 'dotacion_asistencia') { usuario = 'consulta de asistencia · 1 persona'; mensajes = mensajes.map((m) => ({ ...m, texto: m.redactar || 'asistencia · 1 persona' })); }
   const alertin = mensajes.map((m) => m.texto || '').filter(Boolean).join('\n');
   guardarJsonl('conversaciones.jsonl', { canal: 'whatsapp', de: enmascarar(ctx.telefono), cargo: ctx.cargo, obra: ctx.obra_id, tipo: tipo || null, entra: String(usuario || '').slice(0, 500), sale: alertin.slice(0, 500), planos: mensajes.filter((m) => m.media).length });
   enSegundoPlano(anotarTurno(ctx, { usuario, alertin, tipo }));
@@ -81,7 +84,7 @@ export async function atenderEntrante(params, opciones = {}) {
     return { decision: 'no_acreditado', mensajes: [{ texto: quien.texto }] };
   }
   const ctx = quien.ctx;
-  log('info', `📲 WhatsApp de ${ctx.nombre} (${ctx.cargo_nombre}, ${ctx.obra_nombre}): «${texto}»`, { servicio: 'whatsapp', cargo: ctx.cargo });
+  log('info', `📲 WhatsApp de ${ctx.nombre} (${ctx.cargo_nombre}, ${ctx.obra_nombre}): «${pareceAsistencia(texto) ? 'consulta de asistencia · 1 persona' : texto}»`, { servicio: 'whatsapp', cargo: ctx.cargo });
   const rapida = respuestaRapida(params);
   if (rapida) {
     guardarJsonl('whatsapp-entrante.jsonl', { de: enmascarar(From), acreditado: true, cargo: ctx.cargo, obra: ctx.obra_id, decision: rapida.decision });
@@ -108,7 +111,7 @@ export async function enviarTardio(to, m) {
   if (cfg.modo('whatsapp') !== 'real') {
     // A disco va solo el largo: el texto puede traer la transcripción o el resumen de un documento de la persona.
     guardarJsonl('whatsapp.jsonl', { herramienta: 'whatsapp.enviar', modo: 'tardio_simulado', para: enmascarar(to), caracteres: String(m.texto || '').length, media: m.media || null });
-    log('accion', `WhatsApp tardío (simulado) a ${enmascarar(to)}: «${m.texto}»`, { servicio: 'whatsapp', modo: 'simulado' });
+    log('accion', `WhatsApp tardío (simulado) a ${enmascarar(to)}: «${m.redactar || m.texto}»`, { servicio: 'whatsapp', modo: 'simulado' });
     return { ok: true, simulado: true };
   }
   for (let intento = 1; intento <= 3; intento++) {

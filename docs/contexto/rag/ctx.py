@@ -6,7 +6,8 @@ Solo librería estándar (Python 3.9+ con SQLite FTS5). Sin red, sin llaves, sin
   ctx.py indexar                 reconstruye el índice (.indice.sqlite, ignorado por git)
   ctx.py buscar "pregunta" [-n 6] [--tope 1200]
   ctx.py ranking                 documentos por autoridad, con estado y motivo
-  ctx.py verificar               grounding: citas de firmware/CONTEXTO.md, pinout vs plano, ranking
+  ctx.py verificar [contexto]    grounding de los CONTEXTO.md (firmware, plataforma): citas, hechos con fuente, tamaño;
+                                 firmware además revisa el pinout contra el plano; después, el ranking
   ctx.py evaluar                 mide el buscador con preguntas.json
 """
 import argparse
@@ -29,6 +30,7 @@ INDICE = AQUI / ".indice.sqlite"
 RANKING = AQUI / "ranking.json"
 PREGUNTAS = AQUI / "preguntas.json"
 CONTEXTO = RAIZ / "firmware" / "CONTEXTO.md"
+CONTEXTO_PLATAFORMA = RAIZ / "software" / "plataforma" / "CONTEXTO.md"
 PLANO = RAIZ / "firmware" / "plano-conexiones.csv"
 PINES_H = RAIZ / "firmware" / "esp32" / "include" / "pines.h"
 
@@ -44,6 +46,17 @@ ALIAS = {   # abreviaturas de las citas de CONTEXTO.md
     "dec": "docs/contexto/DECISIONES.md", "demo": "docs/estrategia/DEMO.md",
     "arq": "docs/arquitectura/ARQUITECTURA.md", "hw": "hardware/MATERIALES-Y-PINES.md",
     "contrib": "CONTRIBUTING.md", "claude": "CLAUDE.md",
+    # plataforma (software/plataforma/)
+    "esq": "software/plataforma/backend/supabase/migrations/0001_esquema.sql",
+    "rls": "software/plataforma/backend/supabase/migrations/0002_rls.sql",
+    "m3": "software/plataforma/backend/supabase/migrations/0003_modulo.sql",
+    "rlst": "software/plataforma/backend/pruebas/rls.test.mjs", "sem": "software/plataforma/backend/scripts/generar_seed.py",
+    "bkr": "software/plataforma/backend/README.md", "apr": "software/plataforma/app/README.md",
+    "plr": "software/plataforma/README.md", "perm": "docs/arquitectura/PERMISOS.md",
+    "mon": "software/plataforma/app/src/components/Monitor.tsx", "tip": "software/plataforma/app/src/lib/tipos.ts",
+    "dat": "software/plataforma/app/src/lib/datos.ts", "eje": "software/plataforma/app/src/lib/ejemplo.ts",
+    "adat": "software/agente/servidor/src/datos.mjs",
+    "mdl": "software/plataforma/app/src/lib/modulo.ts", "umo": "software/plataforma/app/src/lib/useModulo.ts",
 }
 PARADAS = set("""de la el en y a los las un una que es por con para se su al lo como mas pero sus le ya o este si porque esta
 entre cuando muy sin sobre tambien me hasta hay donde quien desde todo nos durante todos uno les ni contra otros ese eso ante
@@ -292,9 +305,18 @@ NOMBRES_H = {"spi_sck": "PIN_SPI_SCK", "spi_miso": "PIN_SPI_MISO", "spi_mosi": "
              "mic_datos": "PIN_MIC_DIN", "dac_din": "PIN_DAC_DOUT", "boton": "PIN_BOTON", "led": "PIN_LED"}
 
 
-def verificar() -> int:
+CONTEXTOS = {   # nombre → (archivo, ¿lleva pinout que se compara con el plano?)
+    "firmware": (CONTEXTO, True),
+    "plataforma": (CONTEXTO_PLATAFORMA, False),
+}
+
+
+def verificar_uno(nombre: str) -> int:
+    """Revisa un CONTEXTO.md y devuelve cuántas fallas tiene."""
+    archivo, con_pinout = CONTEXTOS[nombre]
+    etiqueta = archivo.relative_to(RAIZ)
     fallas, avisos, ok = [], [], 0
-    texto = CONTEXTO.read_text(encoding="utf-8")
+    texto = archivo.read_text(encoding="utf-8")
     # 1. citas
     citas = CITA.findall(texto)
     for alias, l1, l2, ancla in citas:
@@ -315,35 +337,56 @@ def verificar() -> int:
     # 2. cada hecho (viñeta) tiene fuente o [I]
     for n, l in enumerate(texto.split("\n"), 1):
         if l.startswith("- ") and not CITA.search(l) and "[I]" not in l:
-            fallas.append(f"CONTEXTO.md:{n} hecho sin fuente ni [I]: {l[:60]}…")
-    # 3. pinout contra el plano
-    pines = pines_del_plano()
-    for clave, fr in FRASES_CONTEXTO.items():
-        if clave not in pines:
-            fallas.append(f"el plano no trae el pin «{clave}»")
-        elif fr.format(pines[clave]) not in texto:
-            fallas.append(f"pinout: CONTEXTO.md debe decir «{fr.format(pines[clave])}» (plano: {clave} = GPIO {pines[clave]})")
-    # 4. pines.h, si ya existe
-    if PINES_H.is_file():
-        h = PINES_H.read_text(encoding="utf-8")
-        for clave, nombre in NOMBRES_H.items():
-            m = re.search(rf"#define\s+{nombre}\s+(\d+)", h) or re.search(rf"{nombre}\s*=\s*(\d+)", h)
-            if not m: fallas.append(f"pines.h no define {nombre}")
-            elif clave in pines and int(m.group(1)) != pines[clave]:
-                fallas.append(f"pines.h: {nombre} = {m.group(1)} pero el plano dice GPIO {pines[clave]}")
-    # 5. tamaño y ranking
+            fallas.append(f"{etiqueta}:{n} hecho sin fuente ni [I]: {l[:60]}…")
+    # 3. pinout contra el plano (solo el contexto del firmware)
+    pines: dict[str, int] = {}
+    if con_pinout:
+        pines = pines_del_plano()
+        for clave, fr in FRASES_CONTEXTO.items():
+            if clave not in pines:
+                fallas.append(f"el plano no trae el pin «{clave}»")
+            elif fr.format(pines[clave]) not in texto:
+                fallas.append(f"pinout: {etiqueta} debe decir «{fr.format(pines[clave])}» (plano: {clave} = GPIO {pines[clave]})")
+        # 4. pines.h, si ya existe
+        if PINES_H.is_file():
+            h = PINES_H.read_text(encoding="utf-8")
+            for clave, nombre_h in NOMBRES_H.items():
+                m = re.search(rf"#define\s+{nombre_h}\s+(\d+)", h) or re.search(rf"{nombre_h}\s*=\s*(\d+)", h)
+                if not m: fallas.append(f"pines.h no define {nombre_h}")
+                elif clave in pines and int(m.group(1)) != pines[clave]:
+                    fallas.append(f"pines.h: {nombre_h} = {m.group(1)} pero el plano dice GPIO {pines[clave]}")
+    # 5. tamaño
     t = est_tokens(texto)
-    if t > TOPE_CONTEXTO: fallas.append(f"CONTEXTO.md pesa ≈{t} tokens (tope {TOPE_CONTEXTO})")
-    rk = Ranking()
-    for d in rk.cfg["documentos"]:
-        for campo in ("reemplazado_por",):
-            if d.get(campo) and not (RAIZ / d[campo]).exists():
-                fallas.append(f"ranking.json: {d['ruta']} apunta a {d[campo]}, que no existe")
-    print(f"citas: {ok}/{len(citas)} bien · pinout: {len(pines)} pines del plano · CONTEXTO.md ≈{t} tokens (tope {TOPE_CONTEXTO})")
+    if t > TOPE_CONTEXTO: fallas.append(f"{etiqueta} pesa ≈{t} tokens (tope {TOPE_CONTEXTO})")
+    pinout = f" · pinout: {len(pines)} pines del plano" if con_pinout else ""
+    print(f"[{nombre}] citas: {ok}/{len(citas)} bien{pinout} · {etiqueta.name} ≈{t} tokens (tope {TOPE_CONTEXTO})")
     for a in avisos: print("AVISO ", a)
     for f in fallas: print("FALLA ", f)
-    print("grounding:", "BIEN" if not fallas else f"{len(fallas)} problemas")
-    return 1 if fallas else 0
+    return len(fallas)
+
+
+def verificar_ranking() -> list[str]:
+    rk = Ranking()
+    return [f"ranking.json: {d['ruta']} apunta a {d['reemplazado_por']}, que no existe"
+            for d in rk.cfg["documentos"] if d.get("reemplazado_por") and not (RAIZ / d["reemplazado_por"]).exists()]
+
+
+def verificar(que: str | None = None) -> int:
+    """Sin argumento revisa todos los contextos que existan en esta rama; con nombre, ese (y exige que exista)."""
+    total = 0
+    for nombre in ([que] if que else list(CONTEXTOS)):
+        archivo = CONTEXTOS[nombre][0]
+        if not archivo.is_file():
+            if que:
+                print(f"FALLA  {archivo.relative_to(RAIZ)} no existe"); total += 1
+            else:
+                print(f"[{nombre}] sin {archivo.relative_to(RAIZ)} en esta rama: se omite")
+            continue
+        total += verificar_uno(nombre)
+    for f in verificar_ranking():
+        print("FALLA ", f); total += 1
+    print("grounding:", "BIEN" if not total else f"{total} problemas")
+    return 1 if total else 0
 
 
 # ───────────────────────── evaluación ─────────────────────────
@@ -366,13 +409,14 @@ def evaluar() -> int:
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sp = ap.add_subparsers(dest="cmd", required=True)
-    sp.add_parser("indexar"); sp.add_parser("ranking"); sp.add_parser("verificar"); sp.add_parser("evaluar")
+    sp.add_parser("indexar"); sp.add_parser("ranking"); sp.add_parser("evaluar")
+    v = sp.add_parser("verificar"); v.add_argument("contexto", nargs="?", choices=list(CONTEXTOS))
     b = sp.add_parser("buscar"); b.add_argument("pregunta", nargs="+"); b.add_argument("-n", type=int, default=6); b.add_argument("--tope", type=int, default=TOPE_TOKENS)
     a = ap.parse_args()
     if a.cmd == "indexar": indexar()
     elif a.cmd == "buscar": buscar(" ".join(a.pregunta), a.n, a.tope)
     elif a.cmd == "ranking": ver_ranking()
-    elif a.cmd == "verificar": sys.exit(verificar())
+    elif a.cmd == "verificar": sys.exit(verificar(a.contexto))
     elif a.cmd == "evaluar": sys.exit(evaluar())
 
 

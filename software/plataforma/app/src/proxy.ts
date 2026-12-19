@@ -4,7 +4,7 @@ import { SUPABASE_KEY, SUPABASE_URL, supabaseConfigurado } from '@/lib/supabase/
 
 // Refresca la sesión de Supabase en cada pedido y manda a /entrar a quien no tiene sesión.
 // Sin Supabase configurado (modo ejemplo) no hace nada.
-const PUBLICAS = ['/entrar', '/auth/', '/conectores', '/logos/'];
+const PUBLICAS = ['/entrar', '/auth/', '/conectores', '/logos/', '/onboarding', '/api/asistencia', '/legal/'];
 
 export async function proxy(request: NextRequest) {
   if (!supabaseConfigurado) return NextResponse.next();
@@ -23,7 +23,7 @@ export async function proxy(request: NextRequest) {
 
   const { data } = await sb.auth.getUser();
   const ruta = request.nextUrl.pathname;
-  if (!data.user && !PUBLICAS.some((p) => ruta === p || ruta.startsWith(p))) {
+  if (!data.user && !PUBLICAS.some((p) => ruta === p || ruta.startsWith(p.endsWith('/') ? p : `${p}/`))) {
     const url = request.nextUrl.clone();
     url.pathname = '/entrar';
     url.search = '';
