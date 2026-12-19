@@ -1,6 +1,6 @@
 // Pasarela de permisos («el portero»). Módulo puro: sin red ni disco aparte de los JSON ficticios.
 // Regla 1 de CLAUDE.md: decide ANTES del modelo. Denegación por defecto. C0 siempre pasa. C4/C5 nunca por voz.
-import { datos } from './datos.mjs';
+import { datos, obraDemo } from './datos.mjs';
 
 export const normalizarUid = (uid) => String(uid || '').toUpperCase().replace(/[^0-9A-F]/g, '');
 const TARJETA_NO_VALIDA = 'Tarjeta no válida. Habla con tu administrador de obra.';
@@ -10,7 +10,9 @@ export function resolverTarjeta(uid, d = datos()) {
   const u = normalizarUid(uid);
   const t = d.personas.tarjetas.find((x) => normalizarUid(x.uid_nfc) === u);
   if (!u || !t || t.estado !== 'activa' || !t.membresia_id) return { ok: false, motivo: t ? `tarjeta_${t.estado}` : 'tarjeta_desconocida', texto: TARJETA_NO_VALIDA };
-  const m = d.personas.membresias.find((x) => x.id === t.membresia_id);
+  let m = d.personas.membresias.find((x) => x.id === t.membresia_id);
+  const demo = obraDemo();
+  if (m && demo && m.obra_id === 'A') m = d.personas.membresias.find((x) => x.persona_id === m.persona_id && x.obra_id === demo && x.rol === m.rol) || m;
   if (!m || m.estado !== 'activa') return { ok: false, motivo: 'membresia_no_activa', texto: TARJETA_NO_VALIDA };
   const obra = d.personas.obras.find((o) => o.id === m.obra_id);
   if (!obra || obra.estado !== 'activa') return { ok: false, motivo: 'obra_no_activa', texto: 'Esta obra no está activa en Alertín.' };

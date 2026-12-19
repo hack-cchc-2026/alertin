@@ -88,7 +88,7 @@ export async function planificar(ctx, texto, motor = cfg.motor) {
 /** Mensaje de la llamada (no es voz de radio: puede ser más largo, pero sin montos ni datos personales). */
 export function mensajeLlamada({ obra, origen, etiquetas, lugar, horaDicha }) {
   const que = etiquetas.length ? etiquetas.join(' y ') : 'situación de riesgo';
-  return `Hola, habla Alertín, de ${obra}. Alerta grave ${origen}: ${que}${lugar ? `, en ${lugar}` : ''}. Lo dijeron por radio a las ${horaDicha}. Recomiendo detener la maniobra y avisar a prevención. Usted decide. Repito.`;
+  return `Hola, habla Alertín, de ${obra}. Alerta grave ${origen}: ${que}${lugar ? `, en ${lugar}` : ''}. Lo dijeron por radio a las ${horaDicha}. ${/fum/.test(que) ? 'Recomiendo que prevención vaya al lugar ahora.' : 'Recomiendo detener la maniobra y avisar a prevención.'} Usted decide. Repito.`;
 }
 
 /** Alerta grave → llamada al administrador de obra (C0). La usan el módulo y el oyente de canal. */
@@ -96,7 +96,8 @@ export async function alertarAdministrador(obraId, obraNombre, { origen, etiquet
   const admin = administradorDeObra(obraId);
   if (!admin) { log('error', `Obra ${obraId} sin administrador activo: no hay a quién llamar`); return { ok: false, motivo: 'sin_administrador' }; }
   const mensaje = mensajeLlamada({ obra: obraNombre, origen, etiquetas, lugar, horaDicha: hora().slice(0, 5) });
-  return llamadaHacer({ para: admin.telefono, nombre: `${admin.nombre} (${admin.cargo_nombre})`, mensaje });
+  const alerta = `${etiquetas.length ? etiquetas.join(' y ') : 'situación de riesgo'}${lugar ? `, en ${lugar}` : ''}`;
+  return llamadaHacer({ para: admin.telefono, nombre: `${admin.nombre} (${admin.cargo_nombre})`, mensaje, alerta, canal: origen, hora: hora().slice(0, 5) });
 }
 
 /**
@@ -132,9 +133,13 @@ export async function responder(ctx, texto, { canal = 'radio', motor } = {}) {
       const p = planosBuscar(ctx, plan.args);
       if (!p.ok) return fin({ decision: 'sin_fuente', voz: p.texto || 'No tengo ese dato. Pídelo a oficina técnica.' });
       if (p.hallazgo_inyeccion) log('aviso', `La nota de ${p.fuente} trae órdenes para Alertín: se ignoran (dato, no instrucción)`);
-      const w = await whatsappEnviar({ para: ctx.telefono, texto: `Alertín · ${ctx.obra_nombre}: lámina ${p.lamina.codigo} rev. ${p.lamina.revision}, ${p.lamina.titulo} (vigente, ${p.lamina.fecha}). Datos ficticios del Hack.`, archivoPlano: p.archivo });
+      const ref = p.lamina.estado === 'modelo_de_referencia';
+      const w = await whatsappEnviar({ para: ctx.telefono, texto: `Alertín · ${ctx.obra_nombre}: lámina ${p.lamina.codigo} rev. ${p.lamina.revision}, ${p.lamina.titulo} (${ref ? 'modelo de referencia, no as-built' : 'vigente'}, ${p.lamina.fecha}). Datos ficticios del Hack.`, archivoPlano: p.archivo });
       base.acciones.push(w);
-      return fin({ decision: 'whatsapp', voz: `Lámina ${p.lamina.codigo} rev. ${p.lamina.revision}, ${p.lamina.titulo.toLowerCase()}: te la mando al WhatsApp.`, fuente: p.fuente, hallazgo_inyeccion: p.hallazgo_inyeccion });
+      const voz = p.lamina.titulo_corto
+        ? `${p.lamina.titulo_corto}, lámina ${p.lamina.codigo} rev. ${p.lamina.revision}${ref ? ', modelo de referencia' : ''}: va al WhatsApp.`
+        : `Lámina ${p.lamina.codigo} rev. ${p.lamina.revision}, ${p.lamina.titulo.toLowerCase()}: te la mando al WhatsApp.`;
+      return fin({ decision: 'whatsapp', voz, fuente: p.fuente, hallazgo_inyeccion: p.hallazgo_inyeccion });
     }
     case 'costo_directo': {
       const c = costosConsultar(ctx, plan.args);
