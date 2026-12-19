@@ -1,10 +1,104 @@
 {
   "_rotulo": "FICTICIO · directorio de contactos de la Obra Sede CChC (demo) para borradores de correo pedidos por WhatsApp o radio. Personas inventadas, dominios .example (reservados). El destinatario real de la demo va SOLO en CORREO_DESTINO (.env.local).",
-  "_alertas": "Tras una alerta grave (llamada al administrador), Alertín PROPONE un correo al contacto responsable según canal, lugar o motivo (campo alertas). Queda pendiente hasta que un cargo con permiso lo confirma; confirmado, queda como BORRADOR, nunca se envía.",
   "contactos": [
-    { "id": "DIR-FAB", "nombre": "Fabián Morales (ficticio)", "llamar": "Fabián", "alias": ["fabian", "fabián", "contratista de terminaciones", "terminaciones"], "rol": "Contratista de terminaciones del S-1", "empresa": "Terminaciones Ejemplo (ficticia)", "correo": "fabian.morales@terminaciones-ejemplo.example", "alertas": {"lugares": ["subterraneo 1", "s-1", "s1"], "canales": ["terminaciones-s1"], "motivos": []} },
-    { "id": "DIR-ITO", "nombre": "Valentina Cerda (ficticia)", "llamar": "Valentina", "alias": ["valentina", "ito", "inspeccion tecnica"], "rol": "Inspección técnica de obra (ITO)", "empresa": "Inspección Ejemplo (ficticia)", "correo": "ito@inspeccion-ejemplo.example", "alertas": {"lugares": [], "canales": [], "motivos": ["derrumbe"]} },
-    { "id": "DIR-ELE", "nombre": "Sebastián Ibáñez (ficticio)", "llamar": "Sebastián", "alias": ["electrico", "eléctrico", "contratista electrico", "sebastian", "sebastián", "ibanez", "ibáñez"], "rol": "Contratista eléctrico", "empresa": "Eléctrica Ejemplo (ficticia)", "correo": "obras@electrica-ejemplo.example", "alertas": {"lugares": [], "canales": [], "motivos": ["electrico"]} },
-    { "id": "DIR-GRU", "nombre": "Marcela Fuentes (ficticia)", "llamar": "Marcela", "alias": ["marcela", "grua", "grúa", "contratista de grua", "contratista de grúa", "izaje"], "rol": "Supervisora de la empresa de grúas", "empresa": "Grúas Ejemplo (ficticia)", "correo": "supervision@gruas-ejemplo.example", "alertas": {"lugares": [], "canales": ["grua"], "motivos": ["viento", "carga_suspendida"]} }
+    {
+      "id": "DIR-FAB",
+      "nombre": "Fabián Morales (ficticio)",
+      "llamar": "Fabián",
+      "alias": [
+        "fabian",
+        "fabián",
+        "contratista de terminaciones",
+        "terminaciones"
+      ],
+      "rol": "Contratista de terminaciones del S-1",
+      "empresa": "Terminaciones Ejemplo (ficticia)",
+      "correo": "fabian.morales@terminaciones-ejemplo.example",
+      "alertas": {
+        "lugares": [
+          "subterraneo 1",
+          "s-1",
+          "s1"
+        ],
+        "canales": [
+          "terminaciones-s1"
+        ],
+        "motivos": []
+      }
+    },
+    {
+      "id": "DIR-ITO",
+      "nombre": "Ricardo Alarcón (ficticio)",
+      "llamar": "Ricardo",
+      "alias": [
+        "ricardo",
+        "ricardo alarcon",
+        "ricardo alarcón",
+        "ito",
+        "ito externo",
+        "inspeccion tecnica",
+        "inspección técnica"
+      ],
+      "rol": "ITO externo (inspección técnica de obra)",
+      "empresa": "Inspección Ejemplo (ficticia)",
+      "correo": "ito@inspeccion-ejemplo.example",
+      "alertas": {
+        "lugares": [],
+        "canales": [],
+        "motivos": [
+          "derrumbe"
+        ]
+      }
+    },
+    {
+      "id": "DIR-ELE",
+      "nombre": "Sebastián Ibáñez (ficticio)",
+      "llamar": "Sebastián",
+      "alias": [
+        "electrico",
+        "eléctrico",
+        "contratista electrico",
+        "sebastian",
+        "sebastián",
+        "ibanez",
+        "ibáñez"
+      ],
+      "rol": "Contratista eléctrico",
+      "empresa": "Eléctrica Ejemplo (ficticia)",
+      "correo": "obras@electrica-ejemplo.example",
+      "alertas": {
+        "lugares": [],
+        "canales": [],
+        "motivos": [
+          "electrico"
+        ]
+      }
+    },
+    {
+      "id": "DIR-GRU",
+      "nombre": "Marcela Fuentes (ficticia)",
+      "llamar": "Marcela",
+      "alias": [
+        "marcela",
+        "grua",
+        "grúa",
+        "contratista de grua",
+        "contratista de grúa",
+        "izaje"
+      ],
+      "rol": "Supervisora de la empresa de grúas",
+      "empresa": "Grúas Ejemplo (ficticia)",
+      "correo": "supervision@gruas-ejemplo.example",
+      "alertas": {
+        "lugares": [],
+        "canales": [
+          "grua"
+        ],
+        "motivos": [
+          "viento",
+          "carga_suspendida"
+        ]
+      }
+    }
   ]
 }

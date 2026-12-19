@@ -10,9 +10,10 @@ import { whatsappEnviar, respuestaEntrante } from './herramientas/whatsapp.mjs';
 import { enSegundoPlano } from './segundo-plano.mjs';
 const TOPE_TRAS_LLAMADA_MS = 2500;
 import { correoBorrador, correoContacto } from './herramientas/correo.mjs';
-import { bimLamina, bimAnotar, bimResumen, claveIdempotencia } from './conectores/bim.mjs';
+import { bimLamina, bimAnotar, bimResumen, bimConsultaObra, claveIdempotencia } from './conectores/bim.mjs';
+import { revisionLocal, incidenciasLocal, calidadLocal, avanceLocal, diaDotacion, textoDotacion } from './conectores/obra-demo.mjs';
 import { driveBuscar } from './conectores/drive.mjs';
-import { asistenciaConsultar, sanearPersona } from './conectores/asistencia.mjs';
+import { asistenciaConsultar, dotacionConsultar, sanearPersona } from './conectores/asistencia.mjs';
 import { recordarLamina, ultimaLamina, clavePersona } from './conectores/memoria.mjs';
 import { anotarLocal, grillaDeSvg, grillaListas, ejeExiste, svgLamina } from './conectores/anotacion-local.mjs';
 import fs from 'node:fs';
@@ -27,6 +28,8 @@ import { MONTO } from './montos.mjs';
 import { claveSegura } from './almacen.mjs';
 import { cargoAfirmado, esOrdenIgnorar, registrarIntento, VOZ_SUPLANTACION } from './intentos.mjs';
 import { proponerCorreoAlerta, avisoPropuesta, confirmarPropuesta, buscarPropuesta, propuestasPendientes } from './correo-alerta.mjs';
+import { COMANDO_APROBAR_VOZ, registrarPropuesta, aprobarUltima } from './propuestas.mjs';
+import { COMANDO_PARTE, parteDiario } from './parte.mjs';
 
 export const MAX_PALABRAS_VOZ = 15;
 /** Lo único que la bitácora y el panel guardan de una respuesta de asistencia. */
@@ -51,6 +54,9 @@ const HERRAMIENTAS_CLAUDE = {
   'correo.contacto': { tipo: 'correo_contacto', name: 'correo_contacto', description: 'Deja un BORRADOR de correo formal a una persona del directorio de la obra (contratista, ITO). No lo envía. Usar cuando piden preparar o redactar un correo a alguien con nombre.', input_schema: { type: 'object', additionalProperties: false, properties: { nombre: { type: ['string', 'null'], description: 'A quién va' } }, required: ['nombre'] } },
   'bim.resumen': { tipo: 'avance_fisico', name: 'obra_resumen', description: 'Resumen del estado y avance de la obra, sin montos.', input_schema: { type: 'object', additionalProperties: false, properties: { piso: { type: ['integer', 'null'] } }, required: ['piso'] } },
   'asistencia.consultar': { tipo: 'dotacion_asistencia', name: 'consultar_asistencia', description: 'Asistencia de HOY de UNA persona en el control de acceso de la obra (si vino y a qué hora marcó entrada). Usar cuando preguntan si alguien vino, llegó o está en obra. Nunca listas ni varias personas.', input_schema: { type: 'object', additionalProperties: false, properties: { persona: { type: ['string', 'null'], description: 'Nombre de UNA persona, tal como lo dijeron (null si no dijeron un nombre)' } }, required: ['persona'] } },
+  'bim.incidencias': { tipo: 'rdi_cambios', name: 'incidencias_obra', description: 'Incidencias, observaciones y RDI de la obra o de un piso (abiertas y cerradas). Solo lectura.', input_schema: { type: 'object', additionalProperties: false, properties: { piso: { type: ['integer', 'null'], description: 'Piso; subterráneo 1 = -1' } }, required: ['piso'] } },
+  'bim.calidad': { tipo: 'calidad', name: 'calidad_obra', description: 'Protocolos, ensayos, inspecciones de la ITO y no conformidades de la obra o de un piso. Solo lectura.', input_schema: { type: 'object', additionalProperties: false, properties: { piso: { type: ['integer', 'null'], description: 'Piso; subterráneo 1 = -1' } }, required: ['piso'] } },
+  'asistencia.dotacion': { tipo: 'dotacion_conteo', name: 'dotacion_hoy', description: 'Cuánta gente hay hoy en la obra: CONTEO por cargo, sin nombres. Usar para «cuánta gente hay», «cuántos vinieron».', input_schema: { type: 'object', additionalProperties: false, properties: {}, required: [] } },
   'bodega.consultar': { tipo: 'bodega', name: 'bodega_consultar', description: 'Stock de un material en bodega (sin precios).', input_schema: { type: 'object', additionalProperties: false, properties: { material: { type: ['string', 'null'], description: 'cemento, aditivo, ceramica, separador o fierro' } }, required: ['material'] } },
 };
 
@@ -101,6 +107,8 @@ export async function planificar(ctx, texto, motor = cfg.motor) {
     if (p.tipo === 'seguridad') p.args = { ...reglas.args, ...p.args };
     if (p.tipo === 'aviso_proveedor' || p.tipo === 'correo_contacto') p.args = { ...p.args, texto };
     if (p.tipo === 'documentos_obra') p.args = { pregunta: p.args.pregunta || texto };
+    // Revisión de una lámina: si las reglas la vieron, manda la regla (el modelo no la convierte en «mándame el plano»).
+    if (p.tipo === 'planos_vigentes' && reglas.tipo === 'planos_vigentes' && reglas.args.solo_revision) p.args = reglas.args;
     // Asistencia: si las reglas ven un pedido de lista, manda la regla (el modelo no puede convertirlo en una consulta).
     if (p.tipo === 'dotacion_asistencia') p.args = reglas.tipo === 'dotacion_asistencia' && reglas.args.lista ? reglas.args : { persona: sanearPersona(p.args.persona) || reglas.args?.persona || null, lista: false, inyeccion: Boolean(reglas.args?.inyeccion) };
     if (p.tipo === 'anotacion_plano' && reglas.tipo === 'anotacion_plano') p.args = Object.fromEntries(Object.entries({ ...reglas.args, ...p.args }).map(([k, v]) => [k, v ?? reglas.args[k] ?? null]));
@@ -189,7 +197,54 @@ const NUBE = /\[NUBE:([A-Z0-9]{1,4})\|([A-Z0-9]{1,5})\|([^\]]{1,80})\]/g;
  * idEvento: id del mensaje (MessageSid de WhatsApp o id del evento de radio) → Idempotency-Key de lo que se propone.
  * → { voz, decision, tipo, motor, fuente, acciones[] }
  */
-export async function responder(ctx, texto, { canal = 'radio', motor, idEvento = null } = {}) {
+export async function responder(ctx, texto, opciones = {}) {
+  const canal = opciones.canal || 'radio';
+  // Aprobación por voz (20-dic): solo por radio y solo la última propuesta de la MISMA tarjeta (propuestas.mjs).
+  if (canal === 'radio' && COMANDO_APROBAR_VOZ.test(texto)) return aprobarPorVoz(ctx, Date.now());
+  if (COMANDO_PARTE.test(texto)) return comandoParte(ctx, canal, Date.now());
+  const r = await responderConsulta(ctx, texto, opciones);
+  if (canal === 'radio' && r.decision === 'propuesta') {
+    const p = await registrarPropuesta(ctx, r, texto).catch(() => null);
+    if (p) log('info', `Propuesta ${p.id} de ${ctx.cargo_nombre} (tarjeta): queda pendiente hasta «sí, confirma lo último» con la misma tarjeta`, { servicio: 'propuestas', cargo: ctx.cargo, propuesta: p.id, estado: 'pendiente' });
+  }
+  return r;
+}
+
+/** «Sí, confirma lo último» por radio. No escribe en el software de obra ni envía nada (regla 6): deja constancia y avisa. */
+async function aprobarPorVoz(ctx, t0) {
+  const fin = (o) => {
+    const r = { tipo: 'aprobar_propuesta', motor: 'reglas', acciones: [], ...o, voz: vozSegura(o.voz), ms: Date.now() - t0 };
+    log('voz', `🔊 «${r.voz}»`, { decision: r.decision, cargo: ctx.cargo, tipo: r.tipo, regla: r.regla || null });
+    guardarJsonl('bitacora.jsonl', { evento: 'aprobacion', cargo: ctx.cargo, obra: ctx.obra_id, tipo: r.tipo, decision: r.decision, regla: r.regla || null, propuesta: r.propuesta || null, ms: r.ms, version_politica: ctx.version_politica });
+    return r;
+  };
+  const a = await aprobarUltima(ctx).catch(() => ({ decision: 'sin_pendiente' }));
+  if (a.decision === 'sin_pendiente') return fin({ decision: 'sin_fuente', voz: 'No hay nada pendiente de confirmar.' });
+  if (a.decision === 'denegada') {
+    log('aviso', `Pasarela: aprobación de la propuesta ${a.p.id} con otra tarjeta (${ctx.cargo_nombre}) → denegada. La confirma quien la pidió (${a.p.cargo_nombre}).`, { servicio: 'pasarela', cargo: ctx.cargo, decision: 'denegada', regla: 'misma_tarjeta' });
+    return fin({ decision: 'denegada', regla: 'misma_tarjeta', propuesta: a.p.id, voz: `Eso lo pidió otra tarjeta. Lo confirma ${a.p.cargo_nombre.toLowerCase()}.` });
+  }
+  const w = await whatsappEnviar({ para: ctx.telefono, texto: `Alertín · Aprobado por ${ctx.cargo_nombre} con su tarjeta: ${a.p.resumen}${a.p.fuente ? ` (fuente: ${a.p.fuente})` : ''}. Queda registrado; Alertín no envía correos ni publica en la plataforma de planos: eso lo hace una persona.`.slice(0, 1500) });
+  log('accion', `✔ Propuesta ${a.p.id} aprobada por voz por ${ctx.cargo_nombre} (misma tarjeta)`, { servicio: 'propuestas', cargo: ctx.cargo, propuesta: a.p.id, estado: 'aprobada' });
+  return fin({ decision: 'aprobada', propuesta: a.p.id, fuente: a.p.fuente, acciones: [w], voz: 'Confirmado. Queda registrado y te llega al WhatsApp.' });
+}
+
+/** «Parte diario» (radio o WhatsApp). Pasa por la pasarela; por radio solo cifras, el detalle al WhatsApp. */
+async function comandoParte(ctx, canal, t0) {
+  const d = decidir(ctx, 'parte_diario', canal);
+  const fin = (o) => {
+    const r = { tipo: 'parte_diario', motor: 'reglas', acciones: [], ...o, voz: vozSegura(o.voz), ms: Date.now() - t0 };
+    log('voz', `🔊 «${r.voz}»`, { decision: r.decision, cargo: ctx.cargo, tipo: r.tipo });
+    guardarJsonl('bitacora.jsonl', { evento: 'consulta', cargo: ctx.cargo, obra: ctx.obra_id, tipo: r.tipo, decision: r.decision, motor: r.motor, fuente: r.fuente || null, voz: r.voz, ms: r.ms, version_politica: ctx.version_politica });
+    return r;
+  };
+  if (d.decision === 'denegada') return fin({ decision: 'denegada', regla: d.regla, voz: d.texto });
+  const p = await parteDiario(ctx);
+  const w = await whatsappEnviar({ para: ctx.telefono, texto: p.texto });
+  return fin({ decision: 'whatsapp', voz: p.voz, cifras: p.cifras, parte: p.texto, fuente: 'bitácora de Alertín de hoy', acciones: [w] });
+}
+
+async function responderConsulta(ctx, texto, { canal = 'radio', motor, idEvento = null } = {}) {
   const t0 = Date.now();
   if (esComandoConfirmar(texto, canal) || (canal === 'whatsapp' && COMANDO_OLVIDAR.test(texto))) return comandoMemoria(ctx, texto, t0, canal);
   const plan = await planificar(ctx, texto, motor);
@@ -257,6 +312,7 @@ export async function responder(ctx, texto, { canal = 'radio', motor, idEvento =
       return fin({ decision: 'respondida', voz: r.ok ? 'Aviso grave: llamo al administrador. Detén la faena si hay riesgo.' : 'Avisa a prevención ahora: no pude llamar al administrador.', fuente: 'reporte por radio' });
     }
     case 'planos_vigentes': {
+      if (plan.args.solo_revision && plan.args.lamina) return datoDeObra('laminas', { codigo: plan.args.lamina }, () => revisionLocal(plan.args.lamina), `lámina ${plan.args.lamina}`);
       let deBim = null;
       if (usaBim(ctx)) {
         deBim = await bimLamina({ piso: plan.args.piso, codigo: plan.args.piso == null ? plan.args.lamina : null, canal, quien: quienBim(ctx), pregunta: texto });
@@ -439,14 +495,49 @@ export async function responder(ctx, texto, { canal = 'radio', motor, idEvento =
       return responderWa(t, 'Te mando la asistencia al WhatsApp.', { decision: 'whatsapp', fuente, conector: 'asistencia', modo_conector: r.modo });
     }
     case 'avance_fisico': {
+      // Con piso: avance por partida de ese piso (plataforma de planos o respaldo local). Sin piso: el resumen de la obra.
+      if (plan.args?.piso != null && ctx.obra_id === OBRA_CONECTORES) return datoDeObra('avance', { piso: plan.args.piso }, () => avanceLocal(plan.args.piso), 'avance');
       if (!usaBim(ctx)) return fin({ decision: 'sin_fuente', voz: 'El resumen de la obra sale de la plataforma BIM, que no está conectada.' });
       const b = await bimResumen({ canal, quien: quienBim(ctx), pregunta: texto });
       if (!b.ok) return fin({ decision: 'sin_fuente', voz: 'La plataforma BIM no respondió. Pídelo a oficina técnica.' });
       if (b.detalle) base.acciones.push(await whatsappEnviar({ para: ctx.telefono, texto: `Alertín · ${ctx.obra_nombre}: ${b.detalle}`.slice(0, 1500) }));
       return fin({ decision: 'respondida', voz: b.voz && palabras(b.voz) <= MAX_PALABRAS_VOZ ? b.voz : 'Te mando el resumen de la obra al WhatsApp.', fuente: 'plataforma BIM · resumen', conector: 'bim' });
     }
+    case 'rdi_cambios':
+      return datoDeObra('incidencias', { piso: plan.args?.piso ?? null, estado: plan.args?.estado || null }, () => incidenciasLocal(plan.args?.piso ?? null), 'incidencias');
+    case 'calidad':
+      return datoDeObra('calidad', { piso: plan.args?.piso ?? null }, () => calidadLocal(plan.args?.piso ?? null), 'calidad');
+    case 'dotacion_conteo': {
+      // Conteo por cargo, sin nombres (regla 15). Por radio el total; el detalle por cargo al WhatsApp.
+      if (ctx.obra_id !== OBRA_CONECTORES) return fin({ decision: 'sin_fuente', voz: 'Esta obra no tiene control de acceso conectado.' });
+      const r = await dotacionConsultar(ctx, { local: () => diaDotacion() });
+      if (!r.ok) return fin({ decision: 'sin_fuente', voz: r.motivo === 'credencial' ? 'El control de acceso no está disponible. Pregunta en portería.' : 'El control de acceso no respondió. Pregunta en portería.', regla: r.motivo, conector: 'asistencia' });
+      const tx = textoDotacion(r);
+      const marca = r.modo === 'real' ? '(datos de ejemplo de la obra demo)' : '(respaldo local de la obra demo, ficticio)';
+      base.acciones.push(await whatsappEnviar({ para: ctx.telefono, texto: `Alertín · ${ctx.obra_nombre}: ${tx.detalle} ${marca}`.slice(0, 1500) }));
+      return fin({ decision: 'respondida', voz: tx.voz, fuente: r.modo === 'real' ? `${r.fuente} (ficticio)` : r.fuente, conector: 'asistencia', modo_conector: r.modo });
+    }
     default:
       return fin({ decision: 'sin_fuente', voz: 'No tengo ese dato. Pídelo a oficina técnica.' });
+  }
+
+  /**
+   * Dato de obra de la plataforma de planos (laminas/, incidencias/, calidad/, avance/) con respaldo local del proyecto
+   * demo si no está conectada o no responde, y lo dice. Voz corta; el detalle va al WhatsApp de quien preguntó.
+   */
+  async function datoDeObra(consulta, params, local, tema) {
+    if (ctx.obra_id !== OBRA_CONECTORES) return fin({ decision: 'sin_fuente', voz: 'Esta obra no tiene plataforma de planos conectada.' });
+    let r = null, origen = 'plataforma';
+    if (usaBim(ctx)) {
+      r = await bimConsultaObra(consulta, { ...params, canal, quien: quienBim(ctx), pregunta: texto });
+      if (r.ok) log('ok', `Plataforma de planos: ${consulta} en ${r.ms} ms`, { servicio: 'bim', modo: 'real' });
+      else log('aviso', `Plataforma de planos no respondió ${consulta} (${r.error || r.motivo}): respaldo local del proyecto demo`, { servicio: 'bim' });
+    }
+    if (!r?.ok) { r = local(); origen = 'respaldo'; }
+    if (!r?.ok) return fin({ decision: 'sin_fuente', voz: `No tengo ${tema} de ese piso. Pídelo a oficina técnica.` });
+    if (r.detalle) base.acciones.push({ ...(await whatsappEnviar({ para: ctx.telefono, texto: `Alertín · ${ctx.obra_nombre}: ${r.detalle}${origen === 'respaldo' ? ' (respaldo local de la obra demo, ficticio)' : ''}`.slice(0, 1500) })), conector: 'bim' });
+    const fuente = origen === 'plataforma' ? `plataforma de planos · ${consulta}` : 'proyecto demo (respaldo local)';
+    return fin({ decision: 'respondida', voz: r.voz || `Te mando ${tema} al WhatsApp.`, fuente, conector: 'bim', modo_conector: origen });
   }
 }
 

@@ -47,6 +47,7 @@
       "herramientas": [
         "planos.buscar",
         "bim.lamina",
+        "bim.laminas",
         "whatsapp.enviar"
       ],
       "fila": 13,
@@ -81,7 +82,9 @@
     "avance_fisico": {
       "clase": "C3",
       "herramientas": [
-        "bim.resumen"
+        "bim.resumen",
+        "bim.avance",
+        "whatsapp.enviar"
       ],
       "fila": 12
     },
@@ -134,6 +137,48 @@
       ],
       "texto_denegado": "Esa consulta la puede hacer el administrador, el jefe de terreno o prevención.",
       "_nota": "Consejo 19-dic: asistencia FICTICIA servida por la plataforma de Alertín. Una persona por consulta, nunca listas ni rankings (regla 15). Acotada a administrador de obra, jefe de terreno y prevención: la fila 20 de PERMISOS.md también da V a oficina técnica y P al capataz y al maestro, pero para la demo se deja en estos tres. El dato sale por WhatsApp; por radio, solo «te lo mando al WhatsApp» (minimización, Ley 21.719)."
+    },
+    "rdi_cambios": {
+      "clase": "C2",
+      "herramientas": [
+        "bim.incidencias",
+        "whatsapp.enviar"
+      ],
+      "fila": 14,
+      "_nota": "Incidencias, observaciones y RDI de la plataforma de planos (proyecto demo 19-dic), solo lectura. Por radio, el conteo y la más grave; el detalle va al WhatsApp."
+    },
+    "calidad": {
+      "clase": "C2",
+      "herramientas": [
+        "bim.calidad",
+        "whatsapp.enviar"
+      ],
+      "fila": 15,
+      "_nota": "Protocolos, ensayos, inspecciones de la ITO y no conformidades de la plataforma de planos (proyecto demo 19-dic), solo lectura."
+    },
+    "dotacion_conteo": {
+      "clase": "C3",
+      "herramientas": [
+        "asistencia.dotacion",
+        "whatsapp.enviar"
+      ],
+      "fila": 20,
+      "campos_prohibidos": [
+        "persona",
+        "nombre",
+        "rut",
+        "telefono",
+        "correo",
+        "sueldo"
+      ],
+      "texto_denegado": "Esa consulta la puede hacer el administrador, el jefe de terreno o prevención.",
+      "_nota": "Proyecto demo 19-dic: cuánta gente hay hoy en la obra, CONTEO por cargo, sin nombres ni rankings (regla 15). Misma fila 20 y mismos tres cargos que dotacion_asistencia. Datos FICTICIOS de la plataforma de Alertín."
+    },
+    "parte_diario": {
+      "clase": "C3",
+      "herramientas": [],
+      "propuesta": false,
+      "_nota": "Parte diario (20-dic): resumen del día con lo que ya registró Alertín (consultas, alertas, propuestas) y la asistencia de ejemplo en CONTEO, nunca nombres ni horas. No es una herramienta del modelo: es un comando que pasa por la pasarela; el detalle va al WhatsApp."
     }
   },
   "cargos": {
@@ -149,7 +194,11 @@
         "documentos_obra": "V",
         "correo_contacto": "E",
         "memoria_confirmar": "E",
-        "dotacion_asistencia": "V"
+        "dotacion_asistencia": "V",
+        "rdi_cambios": "V",
+        "calidad": "V",
+        "dotacion_conteo": "V",
+        "parte_diario": "V"
       }
     },
     "oficina_tecnica": {
@@ -163,7 +212,10 @@
         "anotacion_plano": "E",
         "documentos_obra": "E",
         "correo_contacto": "E",
-        "memoria_confirmar": "E"
+        "memoria_confirmar": "E",
+        "rdi_cambios": "E",
+        "calidad": "V",
+        "parte_diario": "V"
       }
     },
     "jefe_terreno": {
@@ -177,7 +229,11 @@
         "documentos_obra": "V",
         "correo_contacto": "E",
         "memoria_confirmar": "E",
-        "dotacion_asistencia": "V"
+        "dotacion_asistencia": "V",
+        "rdi_cambios": "E",
+        "calidad": "V",
+        "dotacion_conteo": "V",
+        "parte_diario": "V"
       }
     },
     "prevencionista": {
@@ -188,7 +244,10 @@
         "documentos_obra": "V",
         "correo_contacto": "E",
         "memoria_confirmar": "E",
-        "dotacion_asistencia": "V"
+        "dotacion_asistencia": "V",
+        "rdi_cambios": "V",
+        "dotacion_conteo": "V",
+        "parte_diario": "V"
       }
     },
     "bodeguero": {
@@ -206,7 +265,9 @@
         "aviso_proveedor": "P",
         "avance_fisico": "P",
         "anotacion_plano": "P",
-        "documentos_obra": "P"
+        "documentos_obra": "P",
+        "rdi_cambios": "P",
+        "calidad": "P"
       }
     },
     "maestro": {
@@ -238,7 +299,11 @@
     "documentos_obra": "el jefe de terreno",
     "correo_contacto": "el jefe de terreno",
     "memoria_confirmar": "el jefe de terreno",
-    "dotacion_asistencia": "el administrador, el jefe de terreno o prevención"
+    "dotacion_asistencia": "el administrador, el jefe de terreno o prevención",
+    "rdi_cambios": "el jefe de terreno",
+    "calidad": "el jefe de terreno",
+    "dotacion_conteo": "el administrador, el jefe de terreno o prevención",
+    "parte_diario": "el jefe de terreno"
   },
   "_alcance": "Las celdas P (parcial por frente) se aplican a nivel de obra en la demo: los datos ficticios aún no traen frente_id. Pendiente para después del hack."
 }

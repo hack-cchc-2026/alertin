@@ -94,3 +94,16 @@ export async function bimEstado() {
   const r = await llamar('GET', 'estado');
   return { ok: r.ok, status: r.status, ms: r.ms, error: r.error || null, permisos: r.j?.permisos || r.j?.datos?.permisos || null };
 }
+
+/**
+ * Consultas de datos de obra de la plataforma (proyecto demo 19-dic): laminas/ (revisión por código), incidencias/,
+ * calidad/ y avance/ por piso. Solo lectura. → { ok, voz, detalle, datos, ms } · { ok:false, motivo }
+ */
+export const CONSULTAS_OBRA = new Set(['laminas', 'incidencias', 'calidad', 'avance']);
+export async function bimConsultaObra(nombre, { piso = null, codigo = null, estado = null, canal = 'whatsapp', quien = null, pregunta = null } = {}) {
+  if (!CONSULTAS_OBRA.has(nombre)) return { ok: false, motivo: 'consulta_desconocida' };
+  const r = await llamar('GET', nombre, { params: { piso, codigo, estado, canal: CANALES.has(canal) ? canal : 'otro', quien: recorta(quien, 60), pregunta: recorta(pregunta, 200) } });
+  if (!r.ok || !r.j || r.j.ok === false) return { ok: false, motivo: r.status ? `http_${r.status}` : 'sin_respuesta', status: r.status, error: r.error, ms: r.ms };
+  if (r.j.decision && r.j.decision !== 'respondida') return { ok: false, motivo: r.j.decision, voz: recorta(r.j.voz, 300), ms: r.ms };
+  return { ok: true, ms: r.ms, voz: recorta(r.j.voz, 300), detalle: recorta(r.j.detalle, 1500), datos: r.j.datos && typeof r.j.datos === 'object' ? r.j.datos : null, referencial: Boolean(r.j.referencial) };
+}

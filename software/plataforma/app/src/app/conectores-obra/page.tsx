@@ -1,38 +1,49 @@
 import { MarcoDemo } from '@/components/MarcoDemo';
 import { Avatar } from '@/components/Avatar';
-import { CONECTORES_OBRA, nodo } from '@/lib/demo/obra';
-
-const SIGLA: Record<string, string> = { drive: 'Dr', gmail: 'Gm', calendar: 'Cal', bim: 'Pl', asistencia: 'As', whatsapp: 'WA' };
+import { LogoConector } from '@/components/LogoConector';
+import { ACCIONES, CONECTORES, PARA, quienes } from '@/lib/demo/conectores';
+import { ORGANIGRAMA } from '@/lib/demo/obra';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Conectores · Alertín' };
 
+// Orden del organigrama para las caras de quienes lo usan.
+const ORDEN = ORGANIGRAMA.map((n) => n.id);
+
 export default function Pagina({ searchParams }: { searchParams: Promise<{ obra?: string }> }) {
   return (
     <MarcoDemo searchParams={searchParams} seccion="conectores" nombre="Conectores de la obra"
-      bajada="El software al que Alertín tiene acceso en esta obra, quién lo usa y con qué permiso. Solo lectura: el correo queda como borrador.">
+      bajada="El software al que Alertín tiene acceso en esta obra y quién lo usa. Solo lectura: lo que se crea queda como borrador o propuesta.">
       {() => (
         <>
           <div className="conectores">
-            {CONECTORES_OBRA.map((c) => (
-              <article key={c.id} className={`conector conector-${c.id}`}>
-                <header>
-                  <span className={`sw sw-${c.id} conector-sigla`}>{SIGLA[c.id]}</span>
-                  <div>
-                    <h3>{c.nombre}</h3>
-                    <span className={`pill ${c.estado === 'demo' ? '' : 'pill-en_linea'}`}>{c.estado}</span>
+            {CONECTORES.map((c) => {
+              const usan = quienes(c.id, 'ver').sort((a, b) => ORDEN.indexOf(a) - ORDEN.indexOf(b));
+              return (
+                <article key={c.id} className="conector">
+                  <header>
+                    <LogoConector id={c.id} tam={52} />
+                    <div>
+                      <h3>{c.nombre}</h3>
+                      <p className="meta">{PARA[c.id]}</p>
+                    </div>
+                  </header>
+                  <div className="conector-usan">
+                    <span className="avatares">
+                      {usan.slice(0, 7).map((id) => {
+                        const n = ORGANIGRAMA.find((x) => x.id === id)!;
+                        return <span key={id} title={`${n.nombre} · ${n.cargo}`}><Avatar nombre={n.nombre} area={n.area} foto={n.foto} tam={32} /></span>;
+                      })}
+                      {usan.length > 7 ? <span className="avatares-mas">+{usan.length - 7}</span> : null}
+                    </span>
+                    <span className="meta">{usan.length === 1 ? '1 persona' : `${usan.length} personas`}</span>
                   </div>
-                </header>
-                <p>{c.para}</p>
-                <ul className="permisos">{c.permisos.map((p) => <li key={p} className="permiso-si">{p}</li>)}</ul>
-                <div className="conector-usan">
-                  <span className="meta">Lo usan {c.usan.length}:</span>
-                  <span className="avatares">
-                    {c.usan.slice(0, 8).map((id) => { const n = nodo(id)!; return <span key={id} title={`${n.nombre} · ${n.cargo}`}><Avatar nombre={n.nombre} area={n.area} tam={26} /></span>; })}
-                  </span>
-                </div>
-              </article>
-            ))}
+                  <dl className="conector-acciones">
+                    {ACCIONES.map((a) => <div key={a.id} title={a.ayuda}><dt>{a.nombre}</dt><dd>{quienes(c.id, a.id).length}</dd></div>)}
+                  </dl>
+                </article>
+              );
+            })}
           </div>
           <section className="panel consola-link">
             <div>

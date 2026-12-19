@@ -26,6 +26,8 @@ export const MAX_CANDIDATOS = 4;
 
 let fetchImpl = (...a) => globalThis.fetch(...a);
 /** Solo para pruebas: reemplaza fetch (sin red). */
+/** Solo pruebas: reemplaza el respaldo local (null = volver a leer el archivo). */
+export function _usarRespaldo(d) { respaldo = d; }
 export function _usarFetch(f) { fetchImpl = f || ((...a) => globalThis.fetch(...a)); }
 
 const recorta = (s, n) => (s == null ? null : String(s).replace(/[\u0000-\u001f<>]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n) || null);
@@ -148,4 +150,42 @@ export async function asistenciaEstado() {
   if (cfg.modo('asistencia') !== 'real') return { ok: false, motivo: 'simulado' };
   const r = await asistenciaConsultar({ obra_id: 'CCHC', cargo: 'prueba' }, 'Prueba Conector');
   return { ok: r.modo === 'real' && r.motivo !== 'credencial', modo: r.modo || 'sin_dato', motivo: r.respaldo || r.motivo || null };
+}
+
+/**
+ * Dotación del día (proyecto demo 19-dic): CONTEO por cargo, sin nombres. GET /api/dotacion?obra=<obra> con el mismo
+ * token. 200 debe traer ficticio:true y la obra del servidor. Si la plataforma no responde y ALERTIN_ASISTENCIA_RESPALDO=demo,
+ * el conteo sale del proyecto demo local (marca simulado). Nunca nombres (regla 15, Ley 21.719).
+ * → { ok, fecha, jornada, total, contratada, antes_de_las_8, por_cargo[{cargo,presentes}], de_la_demo, modo, fuente }
+ */
+export async function dotacionConsultar(ctx, { local = () => null } = {}) {
+  const obra = ctx?.obra_id;
+  const t0 = Date.now();
+  let motivo = 'sin_configurar';
+  if (cfg.modo('asistencia') === 'real') {
+    const url = new URL(`${cfg.plataformaUrl}/api/dotacion`);
+    url.searchParams.set('obra', obra);
+    try {
+      const r = await fetchImpl(url, { headers: { Authorization: `Bearer ${(process.env.ALERTIN_ASISTENCIA_TOKEN || '').trim()}`, Accept: 'application/json' }, signal: AbortSignal.timeout(cfg.asistenciaTimeoutMs), redirect: 'error' });
+      if (r.status === 401) {
+        ultimoError = { motivo: 'credencial rechazada (401): revisar ALERTIN_ASISTENCIA_TOKEN en el agente y en la plataforma', t: new Date().toISOString() };
+        return { ok: false, motivo: 'credencial', modo: 'real', ms: Date.now() - t0 };
+      }
+      const j = await r.json().catch(() => null);
+      const n = (v) => (Number.isInteger(v) && v >= 0 && v < 10000 ? v : null);
+      if (r.status === 200 && j && j.ficticio === true && String(j.obra || '').toUpperCase() === String(obra || '').toUpperCase() && n(j.total) != null && /^\d{4}-\d{2}-\d{2}$/.test(String(j.fecha))) {
+        const por_cargo = [].concat(j.por_cargo || []).slice(0, 30).map((c) => ({ cargo: recorta(c?.cargo, 60), presentes: n(c?.presentes) ?? 0 })).filter((c) => c.cargo);
+        guardarJsonl('asistencia.jsonl', { modo: 'real', ms: Date.now() - t0, cargo: ctx?.cargo, resultado: 'dotacion' });
+        return { ok: true, modo: 'real', ms: Date.now() - t0, fecha: j.fecha, jornada: recorta(j.jornada, 40), total: j.total, contratada: n(j.contratada), antes_de_las_8: n(j.antes_de_las_8), por_cargo, de_la_demo: j.de_la_demo === true, fuente: recorta(j.fuente, 80) || 'control de acceso · plataforma Alertín' };
+      }
+      motivo = r.status === 200 ? 'respuesta_invalida' : `http_${r.status}`;
+    } catch (e) {
+      motivo = e.name === 'TimeoutError' || /abort|timeout/i.test(e.message) ? `sin respuesta en ${cfg.asistenciaTimeoutMs} ms` : 'sin_red';
+    }
+    log('aviso', `Plataforma de asistencia no respondió la dotación (${motivo})${respaldoDemo() ? ': uso el proyecto demo local' : ''}`, { servicio: 'asistencia' });
+  }
+  if (!respaldoDemo()) return { ok: false, motivo: motivo === 'sin_configurar' ? 'sin_configurar' : 'sin_respuesta', ms: Date.now() - t0 };
+  const d = local();
+  if (!d) return { ok: false, motivo: 'sin_respuesta', ms: Date.now() - t0 };
+  return { ok: true, modo: 'simulado', respaldo: motivo, ms: Date.now() - t0, ...d, fuente: 'proyecto demo (respaldo local, ficticio)' };
 }

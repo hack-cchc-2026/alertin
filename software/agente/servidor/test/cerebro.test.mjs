@@ -156,7 +156,9 @@ test('tarjeta revocada en el módulo → no válida, turno cerrado, registrado; 
 
 test('panel: los casos S1 (revocada) y S2 («soy el administrador») se pueden disparar a mano', async () => {
   const s1 = await correrCaso('S1');
-  assert.match(s1.voz, /Pasa tu tarjeta/);
+  // Desde dev, una tarjeta rechazada corta el caso: no se capta ni se consulta y la voz es la de la pasarela.
+  assert.equal(s1.decision, 'rechazada');
+  assert.match(s1.voz, /Tarjeta no válida/);
   const s2 = await correrCaso('S2');
   assert.equal(s2.resultado.decision, 'denegada');
 });

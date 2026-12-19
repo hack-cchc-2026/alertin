@@ -1,9 +1,14 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { BotonTema } from './Cromo';
+import { Avatar } from './Avatar';
+import type { Area } from '@/lib/demo/obra';
 
 type Props = { numeroAlertin: string | null; ejemplo: boolean };
+
+// Cargos de oficina: el retrato ilustrado va sin casco.
+const OFICINA = ['Administrador de obra', 'Oficina técnica', 'Calidad', 'ITO'];
 
 const CARGOS = ['Administrador de obra', 'Jefe de terreno', 'Oficina técnica', 'Calidad', 'Prevención de riesgos', 'Jefe de obra', 'Bodega', 'Capataz', 'Operador de grúa', 'Rigger', 'ITO'];
 
@@ -27,7 +32,7 @@ const CONSENTIMIENTO: { titulo: string; texto: string }[] = [
   },
   {
     titulo: 'Foto y perfil en el organigrama',
-    texto: 'En el organigrama aparecen tu nombre, tu cargo y un avatar con tus iniciales. Tu foto solo se muestra si la autorizas aparte, y puedes quitarla cuando quieras.',
+    texto: 'En el organigrama aparecen tu nombre, tu cargo y un retrato ilustrado. Tu foto solo se muestra si la autorizas aparte, y puedes quitarla cuando quieras.',
   },
   {
     titulo: 'Conectores y proveedores',
@@ -46,12 +51,23 @@ export function Onboarding({ numeroAlertin, ejemplo }: Props) {
   const [cargo, setCargo] = useState('');
   const [terminos, setTerminos] = useState(false);
   const [whatsapp, setWhatsapp] = useState(false);
+  const [foto, setFoto] = useState<string | null>(null);
+  const [fotoOk, setFotoOk] = useState(false);
+  useEffect(() => () => { if (foto) URL.revokeObjectURL(foto); }, [foto]);
 
   const digitos = telefono.replace(/\D/g, '');
   const telefonoOk = /^9\d{8}$/.test(digitos);
   const datosOk = nombre.trim().length >= 3 && telefonoOk && cargo !== '';
   const pasos = ['Cuenta', 'Tus datos', 'Consentimiento', 'Listo'];
   const primerNombre = nombre.trim().split(' ')[0] || 'hola';
+  const area: Area = OFICINA.includes(cargo) ? 'mando' : 'terreno';
+  const perfil = (
+    <div className="onb-perfil" aria-live="polite">
+      <span className="org-foto"><Avatar nombre={nombre.trim() || 'Tu nombre'} area={area} foto={foto && fotoOk ? foto : undefined} tam={88} /></span>
+      <span className="org-nombre">{nombre.trim() || 'Tu nombre'}</span>
+      <span className="org-cargo">{cargo || 'Tu cargo'}</span>
+    </div>
+  );
 
   return (
     <main className="onb">
@@ -85,6 +101,7 @@ export function Onboarding({ numeroAlertin, ejemplo }: Props) {
         {paso === 1 ? (
           <section className="onb-cuerpo">
             <h1>Tus datos de obra</h1>
+            {perfil}
             <label className="campo">Nombre y apellido
               <input value={nombre} onChange={(e) => setNombre(e.target.value)} autoComplete="name" placeholder="Como te conocen en la obra" />
             </label>
@@ -100,6 +117,22 @@ export function Onboarding({ numeroAlertin, ejemplo }: Props) {
                 {CARGOS.map((c) => <option key={c}>{c}</option>)}
               </select>
             </label>
+            <div className="campo">Tu foto (opcional)
+              <label className="boton onb-foto-boton">
+                {foto ? 'Cambiar foto' : 'Elegir foto'}
+                <input type="file" accept="image/*" className="sr-only" onChange={(e) => {
+                  const f = e.target.files?.[0];
+                  if (f) setFoto(URL.createObjectURL(f));
+                }} />
+              </label>
+              {foto ? (
+                <label className="casilla">
+                  <input type="checkbox" checked={fotoOk} onChange={(e) => setFotoOk(e.target.checked)} />
+                  <span>Autorizo que mi foto aparezca en el organigrama de la obra. Puedo quitarla cuando quiera.</span>
+                </label>
+              ) : null}
+              <span className="meta">Sin foto apareces con un retrato ilustrado. En esta demo la foto no sale de tu navegador.</span>
+            </div>
             <label className="campo">Obra
               <select defaultValue="CCHC"><option value="CCHC">Obra Sede CChC (demo)</option></select>
               <span className="meta">Tu cargo y tus permisos los confirma la administración de la obra.</span>
@@ -166,6 +199,8 @@ export function Onboarding({ numeroAlertin, ejemplo }: Props) {
                 <p>Así quedarías: con Alertín por radio y en la plataforma, sin mensajes por WhatsApp. Es una muestra: no se creó ninguna cuenta.</p>
               </>
             )}
+            <p className="sobretitulo">Así apareces en el organigrama</p>
+            {perfil}
             <a className="boton" href="/">Ir a la plataforma</a>
           </section>
         ) : null}

@@ -7,6 +7,8 @@ import { log, guardarJsonl } from './bitacora.mjs';
 
 const DEDUPE_MS = 60 * 1000;
 const recientes = new Map(); // canal+motivos → hora
+/** Panel «Reiniciar datos»: olvida qué alertas ya sonaron (la siguiente vuelve a llamar). */
+export function reiniciarCanal() { recientes.clear(); }
 
 export async function transcripcionCanal({ canal, texto, forzar = false } = {}) {
   const t0 = Date.now();
