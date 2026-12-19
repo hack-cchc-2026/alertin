@@ -26,6 +26,7 @@ import { eventoModulo, estadoModulos } from './modulo.mjs';
 import { transcripcionCanal } from './canal.mjs';
 import { rutaEntrante, rutaEstado } from './whatsapp-entrante.mjs';
 import { listarConectores, modosConectores } from './conectores/registro.mjs';
+import { rutaPortal } from './portal/rutas.mjs';
 
 export const TARJETAS_DEMO = {
   maestro: { uid: '04D49C', etiqueta: 'Maestro · Rosa Díaz' },
@@ -133,6 +134,8 @@ export async function manejar(req, res) {
       // Voz (número de la cuenta principal): secreto en la URL, ver voz.mjs.
       if (req.method === 'POST' && p === '/voz/entrante') return await rutaVozEntrante(req, res, url);
       if (req.method === 'POST' && p === '/voz/saliente') return await rutaVozSaliente(req, res, url);
+      // Portal (entrar con Google y conectar Gmail, Drive y WhatsApp propios): su propia sesión, ver portal/rutas.mjs.
+      if (p === '/portal' || p.startsWith('/portal/')) return await rutaPortal(req, res, url);
       // ── solo local / token ──
       if (!esLocal(req)) return json(res, 403, { error: 'solo desde el PC de la demo (o con DEMO_TOKEN)' });
       if (req.method === 'GET' && (p === '/' || p === '/demo')) {
