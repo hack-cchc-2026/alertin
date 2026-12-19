@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Alertín · mesa</title>
 <style>
-  /* Pantalla para proyectar: escenario fijo 1920×1080 que se escala a la ventana. Letra ≥ 40 px. */
+  /* Pantalla para proyectar: escenario fijo 1920×1080 que se escala a la ventana. Letra base 30 px (bajada el 19-dic a pedido de Rodrigo). */
   /* Vidrio de Alertín (mismo lenguaje que /firmware y la plataforma): oscuro, tarjetas de cristal, acento naranjo #F26B1D.
      Contraste (WCAG 2.1): #F5F5F7 sobre #0F0E15 = 17,9:1 · #B9B8C0 = 9,6:1 · #FF8A4C como texto = 7,4:1. */
   :root { color-scheme:dark; --ink:#F5F5F7; --ink-2:#B9B8C0; --ink-3:rgba(235,235,245,.58); --hair:rgba(255,255,255,.1); --fill:rgba(255,255,255,.08);
@@ -30,18 +30,18 @@
   .appicon svg { width:26px; height:26px; }
 
 
-  /* La mesa usa el vidrio con letra de proyección (≥ 40 px). */
+  /* La mesa usa el vidrio con letra de proyección (base 30 px). */
   :root { --fondo:#0F0E15; --texto:var(--ink); --suave:var(--ink-2); --naranjo:var(--acc-ink); --verde:var(--green-ink); --ambar:var(--amber-ink); --rojo:var(--red-ink); --borde:var(--hair); }
   * { box-sizing:border-box; margin:0; }
   html, body { width:100%; height:100%; background:#000; overflow:hidden; }
-  body { color:var(--ink); font:40px/1.2 var(--font); -webkit-font-smoothing:antialiased; }
+  body { color:var(--ink); font:30px/1.25 var(--font); -webkit-font-smoothing:antialiased; }
   #escenario { position:absolute; left:0; top:0; width:1920px; height:1080px; transform-origin:0 0; overflow:hidden; background:#0F0E15; }
   #escenario .wallpaper { position:absolute; }
   .caja { position:absolute; border-radius:32px; overflow:hidden; }
-  .rot { color:var(--ink-2); font-size:40px; }
+  .rot { color:var(--ink-2); font-size:26px; }
 
   #barra { position:absolute; left:40px; top:18px; width:1840px; height:72px; display:flex; align-items:center; gap:28px; white-space:nowrap; }
-  #barra h1 { font:700 56px/1 var(--display); color:var(--ink); letter-spacing:-.02em; }
+  #barra h1 { font:700 44px/1 var(--display); color:var(--ink); letter-spacing:-.02em; }
   #barra .appicon { width:64px; height:64px; border-radius:16px; } #barra .appicon svg { width:38px; height:38px; }
   #barra .der { margin-left:auto; }
   #aviso { position:absolute; left:40px; top:100px; width:1840px; height:72px; display:grid; place-items:center; border-radius:999px; color:var(--green-ink); background:rgba(52,199,89,.12); box-shadow:inset 0 0 0 2px rgba(52,199,89,.45); font-weight:650; white-space:nowrap; }
@@ -51,25 +51,25 @@
   #telefono span { color:rgba(235,235,245,.3); padding:0 40px; }
 
   #centro { left:541px; top:200px; width:859px; height:650px; display:flex; flex-direction:column; }
-  #escena { padding:20px 30px 10px; font:650 40px/1.2 var(--display); letter-spacing:-.015em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #escena { padding:20px 30px 10px; font:650 32px/1.2 var(--display); letter-spacing:-.015em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   #escena .n { color:var(--naranjo); }
-  #vista { flex:1; display:grid; place-items:center; padding:10px 24px; min-height:0; }
-  #vista img { max-width:100%; max-height:100%; background:#fff; border-radius:18px; }
-  #vista .tarjeta { width:100%; padding:30px; border-radius:24px; background:rgba(255,255,255,.07); box-shadow:inset 0 0 0 1px rgba(255,255,255,.1); font-size:40px; line-height:1.25; white-space:pre-line; max-height:100%; overflow:hidden; }
+  #vista { flex:1; display:grid; place-items:center; padding:10px 24px; min-height:0; overflow:hidden; }
+  #vista img { max-width:100%; max-height:500px; background:#fff; border-radius:18px; } /* 650 de caja − título − pie */
+  #vista .tarjeta { width:100%; padding:30px; border-radius:24px; background:rgba(255,255,255,.07); box-shadow:inset 0 0 0 1px rgba(255,255,255,.1); font-size:30px; line-height:1.3; white-space:pre-line; max-height:100%; overflow:hidden; }
   #vista .alerta { background:rgba(255,59,48,.14); box-shadow:inset 0 0 0 2px rgba(255,107,97,.55); }
   #vista .vacio { color:rgba(235,235,245,.3); text-align:center; }
   #pie { padding:8px 28px 18px; color:var(--suave); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 
   #derecha { left:1430px; top:200px; width:450px; height:650px; display:flex; flex-direction:column; padding:24px 28px; gap:14px; }
-  #crono { font:700 150px/1 var(--display); font-variant-numeric:tabular-nums; line-height:1; font-variant-numeric:tabular-nums; letter-spacing:-3px; }
-  #crono small { font-size:60px; letter-spacing:0; }
+  #crono { font:700 120px/1 var(--display); font-variant-numeric:tabular-nums; line-height:1; font-variant-numeric:tabular-nums; letter-spacing:-3px; }
+  #crono small { font-size:44px; letter-spacing:0; }
   #crono.corre { color:var(--ambar); } #crono.ok { color:var(--verde); } #crono.lento { color:var(--rojo); }
-  #voz { font:650 40px/1.2 var(--display); letter-spacing:-.01em; overflow:hidden; flex:1; }
+  #voz { font:600 30px/1.25 var(--display); letter-spacing:-.01em; overflow:hidden; flex:1; }
 
   #franja { left:541px; top:880px; width:1339px; height:139px; display:grid; grid-template-columns:420px 420px 250px 245px; }
   #franja > div { padding:14px 26px; border-right:1px solid var(--hair); display:flex; flex-direction:column; justify-content:center; overflow:hidden; }
   #franja > div:last-child { border-right:0; }
-  #franja b { font:650 46px/1.15 var(--display); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #franja b { font:650 36px/1.15 var(--display); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .si { color:var(--verde); } .no { color:var(--rojo); } .med { color:var(--ambar); }
 </style>
 </head>
