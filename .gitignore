@@ -28,3 +28,4 @@ __pycache__/
 *.blend1
 *.mov
 *.MOV
+docs/estrategia/presentacion/vid/*-mp4.js

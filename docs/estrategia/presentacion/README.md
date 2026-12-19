@@ -54,3 +54,6 @@ son ficticios (obra Las Acacias, lámina E-08, proveedor de hormigón ficticio).
   conviene apagarlo con V: los videos de entrada suman cerca de 70 s.
 - `assets/modelos/cchc.glb` no está en el repo (está en `.gitignore`): el modelo de referencia queda fuera del repo público hasta que el equipo lo decida.
 - three.js 0.160 (MIT) se incluye en `assets/lib/`. Los videos no tienen audio.
+- El artifact del equipo (DdA3UM1Z…) es de otra organización y no acepta MP4. Ahí los videos van como `vid/<escena>-mp4.js`
+  (base64), que el deck carga si el MP4 no responde. Se regeneran con
+  `for f in vid/*.mp4; do printf 'export default "%s";\n' "$(base64 -i $f | tr -d '\n')" > "${f%.mp4}-mp4.js"; done`. Están en `.gitignore`.

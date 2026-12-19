@@ -730,7 +730,9 @@ addEventListener('keydown',e=>{
 function cine(i){
  [i,i+1].forEach(k=>{const v=S[k]&&S[k].querySelector('.cine video');if(v&&!v.dataset.ok){v.dataset.ok=1;
   // por blob: el visor de artifacts solo deja reproducir medios data:/blob:
-  fetch(v.dataset.src).then(r=>r.ok?r.blob():Promise.reject()).then(b=>{v.src=URL.createObjectURL(b);v.load();if(k===cur){const p=v.play();p&&p.catch&&p.catch(()=>{})}}).catch(()=>{v.src=v.dataset.src})}});
+  fetch(v.dataset.src).then(r=>r.ok?r.blob():Promise.reject()).then(b=>b.size>1000&&/video|octet/.test(b.type||'video')?b:Promise.reject())
+   .catch(()=>import('./'+v.dataset.src.replace('.mp4','-mp4.js')).then(m=>new Blob([Uint8Array.from(atob(m.default),c=>c.charCodeAt(0))],{type:'video/mp4'})))
+   .then(b=>{v.src=URL.createObjectURL(b);v.load();if(k===cur){const p=v.play();p&&p.catch&&p.catch(()=>{})}}).catch(()=>{v.src=v.dataset.src})}});
  S.forEach((s,k)=>{const v=s.querySelector('.cine video');if(!v)return;if(k!==i){v.pause();s.classList.remove('intro')}});
  const sec=S[i],v=sec.querySelector('.cine video');$('saltar').classList.remove('v');
  if(!v||quiet)return;
