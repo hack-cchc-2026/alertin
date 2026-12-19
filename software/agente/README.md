@@ -72,8 +72,7 @@ Variables nuevas: `OPENROUTER_API_KEY` (conversación libre), `TWILIO_PARENT_SID
 | `POST /modulo/evento` | Puente del firmware | Ídem |
 | `POST /canal/transcripcion` | Oyente de canal | Ídem |
 | `POST /demo/caso/<1\|2\|3\|4\|fumando>` y `POST /demo/tarjeta` | Botones del panel | Ídem |
-| `GET /mesa` | Pantalla 16:9 para proyectar (teléfono 9:16, lámina, cronómetro reporte → acción, franja del módulo). Fuente: SSE; adaptador Supabase Realtime listo, sin activar | Ídem (`?token=` para abrir) |
-| `POST /demo/escena/<1-5>` y `GET /demo/escenas` | Las 5 escenas del guion ([`GUION-5MIN.md`](../../docs/estrategia/GUION-5MIN.md)) con estado y milisegundos | Ídem |
+| `POST /demo/escena/<1-5>` y `GET /demo/escenas` | Escenas del guion ([`GUION-5MIN.md`](../../docs/estrategia/GUION-5MIN.md)) con estado y milisegundos; las usa la pestaña «Control remoto» de `/firmware` | Ídem |
 | `POST /demo/reiniciar` · `GET /demo/parte` | Deja la demo como al inicio (turnos, propuestas, alertas recientes; la bitácora no se borra) · parte diario de la administradora | Ídem |
 | `GET /planos/<lámina>.png`, `GET /anotaciones/<id>.png`, `GET /audio/<id>.mp3`, `GET /salud` | Twilio descarga la imagen y el audio | **Públicas** (por el túnel) |
 | `GET /portal` y `/portal/…` | Portal: cada persona entra con Google y conecta su Gmail, Drive y WhatsApp ([docs/arquitectura/PORTAL.md](../../docs/arquitectura/PORTAL.md)) | **Públicas con su propia sesión** (Google + `PORTAL_PERMITIDOS`, CSRF en los POST) |

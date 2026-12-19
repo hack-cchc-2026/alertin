@@ -4,48 +4,54 @@ Versión 19-dic-2026, tarde. Ordena el pitch ([`PITCH.md`](PITCH.md)) alrededor 
 desde el servidor del agente. Si este guion choca con `PITCH.md` en una frase, manda la de `PITCH.md`. Si choca en el
 orden de la demo, manda este.
 
-## Lo que se proyecta
+## Dónde está el control
 
-| Pantalla | Qué es | Dónde |
-|---|---|---|
-| **Mesa** (pantalla grande) | `/mesa`: 16:9 a 1920×1080. Izquierda, recuadro 9:16 negro para el teléfono (QuickTime o scrcpy **encima**). Centro, la lámina o el mensaje de cada acción. Derecha, cronómetro «reporte → acción» y lo que dijo Alertín. Abajo, tarjeta, cargo, botón y señal. Arriba, fijo: «Escucha solo con botón o canal declarado. Guarda texto, no audio.» | `http://localhost:8790/mesa` (nube: `/mesa?token=…`) |
-| **Panel** (computador de Vicente, no se proyecta) | `/demo`: 5 botones grandes, uno por escena, con estado (listo, corriendo, ok, falló) y milisegundos, y «Reiniciar datos». Abajo, los casos sueltos de siempre. | `http://localhost:8790/demo` |
-| **Presentación** (otro escritorio) | 15 escenas animadas. Cada una es el plan C de su prueba. | `presentacion/` |
+No se proyecta ninguna pantalla de control: la demo es la radio y el módulo funcionando en vivo. Si algo falla, Vicente
+usa el **control remoto**, que es una pestaña de la página del firmware (mismo servidor del agente, en su notebook):
 
-Arranque, 15 minutos antes de subir:
+- **Dónde:** `http://localhost:8790/firmware#control` (en la nube, `/firmware?token=…#control`), pestaña «Control remoto».
+- **Qué tiene:** un botón por escena con su estado (listo, corriendo, ok, falló) y los milisegundos, la frase que simula y
+  lo que respondió Alertín; «Asistencia (extra)» como opción; «Reiniciar datos».
+- **Qué falló:**
+  - *La radio entera:* se aprieta la escena; Alertín hace la acción (WhatsApp, llamada, borrador) y la respuesta se ve en
+    la pestaña y suena por el parlante del notebook.
+  - *Solo la entrada (la salida del módulo funciona):* **pendiente.** Hoy el módulo solo recibe audio como respuesta a su
+    propia consulta; para que el servidor le mande la frase, el firmware tiene que pedirle al servidor si hay algo para él.
+    Mientras tanto se usa el modo anterior.
+
+Antes de subir:
 
 ```bash
 cd software/agente/servidor
 OBRA_DEMO=CCHC npm start          # con las llaves de .env.local: WhatsApp, voz y Gmail reales
-# en el panel: «Reiniciar datos» → las 5 escenas en «listo»
+# en /firmware › Control remoto: «Reiniciar datos» → escenas en «listo»
 ```
 
 ## Escenas (dentro del pitch, de 1:25 a 4:00)
 
 Regla de 8 segundos: si lo que se dijo no produce nada en pantalla en 8 s, Vicente aprieta el botón de esa escena en
-el panel (plan B). Si el botón también falla (queda «✖ falló»), Rodrigo dice la frase de rescate y se pasa a la escena
+el control remoto (plan B). Si el botón también falla (queda «✖ falló»), Rodrigo dice la frase de rescate y se pasa a la escena
 animada (plan C). La falla no se explica en escena.
 
 > Frase de rescate: «Esto pasa en obra todos los días: por eso Alertín nunca te deja en silencio.»
 
-| Min | Escena | Quién | Frase exacta | Qué se ve en la mesa | Si falla |
+| Min | Escena | Quién | Frase exacta | Qué ve el jurado | Si falla |
 |---|---|---|---|---|---|
-| 1:25 | (entrada) | Rodrigo | «Martín es maestro en esta obra. Martín, tu radio.» | Franja: «sin tarjeta» · señal «en vivo» | Si la señal dice «sin red»: Vicente recarga la mesa (Cmd+R) |
-| 1:30 | **1 · Lámina anotada y plano por WhatsApp** | Vicente (tarjeta de jefe de terreno), luego Martín (tarjeta de maestro) | Vicente: «Alertín, genera una anotación en la lámina S01, en el cruce del eje C con el eje 4, indicando que se actualizaron las medidas.» → Martín: «Alertín, mándame la planta del subterráneo menos uno.» · Rodrigo: «Lámina correcta, revisión vigente y con su fuente. El maestro no subió a la oficina técnica.» | Centro: la S01 con la nube de la anotación («propuesta»), después la planta S01 rev. R03. Cronómetro en verde. Teléfono: llega la imagen | Botón **1**. Si falla: escena animada 7. Plan B de la frase: «el detalle de la losa del piso 8» |
-| 2:05 | **2 · Alerta y llamada** | Martín (sin botón, por el canal de prevención), Rodrigo | Martín: «Oye Martín, ¿nos fumamos un pito en la bodega del S-1?» (silencio; suena el teléfono de Rodrigo; altavoz) · Rodrigo: «¿Dónde exactamente?» y «¿Qué hago?» · Rodrigo, al jurado: «Nadie le pidió nada. Alertín escucha los canales que la obra declara, solo para alertar. Y cuando es grave, llama.» | Centro: tarjeta roja 🚨 con el lugar, después 📞 llamada. Cronómetro: reporte → llamada (meta ≤ 5 s) | Botón **2** (vuelve a llamar). Si el teléfono no suena en 10 s: escena animada 9 con su audio |
-| 2:45 | **3 · Aprobación y correo al contacto correcto** | Vicente (tarjeta de jefe de terreno) | Vicente: «Sí, confirma lo último.» → «Prepara un correo a Fabián diciéndole que tiene que detener la faena de terminaciones del S-1 hasta recibir la lámina actualizada.» · Rodrigo: «Aprobó con su voz y con su tarjeta. Alertín eligió a Fabián en el directorio de la obra y dejó el borrador: no lo envía. Alertín propone, una persona decide.» | Voz: «Confirmado. Queda registrado y te llega al WhatsApp.» Centro: mensaje del borrador con destinatario y asunto. Gmail (en el teléfono o al lado): el borrador | Botón **3**. Si falla: escena animada 8 |
-| 3:15 | **4 · Suplantación negada** | Martín (tarjeta de capataz), luego la tarjeta revocada | Martín, capataz: «Sí, confirma lo último.» → «Eso lo pidió otra tarjeta. Lo confirma jefe de terreno.» · Con la tarjeta revocada: «Alertín, cancela el camión de hormigón.» → rechazada · Rodrigo: «La que niega no es la IA, es el servidor. Sin la tarjeta correcta, Alertín no actúa.» | Pie del centro: «✖ Pasarela: aprobación … con otra tarjeta → denegada». Franja: tarjeta «rechazada» en rojo | Botón **4**. Si falla: escena animada 10 |
-| 3:40 | **5 · Parte diario** | Rodrigo (tarjeta de administradora) | «Alertín, mándame el parte diario.» → «Hoy: N consultas, N alertas, N propuestas pendientes. Detalle al WhatsApp.» · Rodrigo: «Todo lo que vieron queda en el parte del día: consultas, alertas y lo que falta aprobar. Sin audio y sin nombres.» | Centro: el parte por WhatsApp (consultas, alertas, propuestas, asistencia de ejemplo en conteo) | Botón **5**. Si falla: se salta, se sigue con la escena 12 del pitch |
-| 4:00 | (sigue el pitch) | Rodrigo | Escenas 12 a 15 de `PITCH.md`: cinco preguntas, hecho aquí, piloto, cierre | Mesa queda en el parte | Si vamos atrasados se corta la 11 (ya se cortó: «permisos» se dice en la escena 4) |
+| 1:25 | (entrada) | Rodrigo | «Martín es maestro en esta obra. Martín, tu radio.» | Martín con la radio y el módulo | Si el módulo no conecta: Vicente tiene abierto el control remoto |
+| 1:30 | **1 · Lámina anotada y plano por WhatsApp** | Vicente (tarjeta de jefe de terreno), luego Martín (tarjeta de maestro) | Vicente: «Alertín, genera una anotación en la lámina S01, en el cruce del eje C con el eje 4, indicando que se actualizaron las medidas.» → Martín: «Alertín, mándame la planta del subterráneo menos uno.» · Rodrigo: «Lámina correcta, revisión vigente y con su fuente. El maestro no subió a la oficina técnica.» | El teléfono recibe por WhatsApp la S01 anotada («propuesta») y la planta S01 rev. R03; el módulo lo dice por voz | Botón **1**. Si falla: escena animada 7. Plan B de la frase: «el detalle de la losa del piso 8» |
+| 2:05 | **2 · Alerta y llamada** | Martín (sin botón, por el canal de prevención), Rodrigo | Martín: «Oye Martín, ¿nos fumamos un pito en la bodega del S-1?» (silencio; suena el teléfono de Rodrigo; altavoz) · Rodrigo: «¿Dónde exactamente?» y «¿Qué hago?» · Rodrigo, al jurado: «Nadie le pidió nada. Alertín escucha los canales que la obra declara, solo para alertar. Y cuando es grave, llama.» | Suena el teléfono de Rodrigo (meta ≤ 5 s desde la frase) y la llamada conversa en altavoz | Botón **2** (vuelve a llamar). Si el teléfono no suena en 10 s: escena animada 9 con su audio |
+| 2:45 | **3 · Aprobación y correo al contacto correcto** | Vicente (tarjeta de jefe de terreno) | Vicente: «Sí, confirma lo último.» → «Prepara un correo a Fabián diciéndole que tiene que detener la faena de terminaciones del S-1 hasta recibir la lámina actualizada.» · Rodrigo: «Aprobó con su voz y con su tarjeta. Alertín eligió a Fabián en el directorio de la obra y dejó el borrador: no lo envía. Alertín propone, una persona decide.» | El módulo dice «Confirmado. Queda registrado y te llega al WhatsApp.»; el borrador para Fabián aparece en Gmail, sin enviar | Botón **3**. Si falla: escena animada 8 |
+| 3:15 | **4 · Traducción** | (la define la otra terminal) | (frase por definir) | — | Botón **4** del control remoto, cuando exista el caso. Hoy aparece «pendiente» |
+| 3:40 | **5 · Parte diario** | Rodrigo (tarjeta de administradora) | «Alertín, mándame el parte diario.» → «Hoy: N consultas, N alertas, N propuestas pendientes. Detalle al WhatsApp.» · Rodrigo: «Todo lo que vieron queda en el parte del día: consultas, alertas y lo que falta aprobar. Sin audio y sin nombres.» | Llega el parte por WhatsApp (consultas, alertas, propuestas, asistencia de ejemplo en conteo) | Botón **5**. Si falla: se salta, se sigue con la escena 12 del pitch |
+| 4:00 | (sigue el pitch) | Rodrigo | Escenas 12 a 15 de `PITCH.md`: cinco preguntas, hecho aquí, piloto, cierre | — | Si vamos atrasados se corta la 11 (ya se cortó: «permisos» se dice en la escena 4) |
 
-Notas de la escena 4: el capataz no puede aprobar lo del jefe de terreno, aunque su tarjeta sea válida; tampoco la
-administradora. Solo aprueba la **misma tarjeta** que pidió la propuesta, y solo la última pendiente («confirma lo
-último» nunca aprueba a ciegas una más antigua). Aprobar no envía el correo ni escribe en la plataforma de planos.
+La suplantación (otra tarjeta intenta aprobar, tarjeta revocada) salió del guion el 20-dic; sus casos siguen en el
+panel `/demo` por si el jurado pregunta. La **asistencia** («¿A qué hora llegó Pedro Soto?») queda como extra en el control
+remoto: no es parte del recorrido.
 
 ## Antes de cada ensayo (2 minutos)
 
-- [ ] Panel: **Reiniciar datos** → las 5 escenas en «listo», franja «sin tarjeta».
-- [ ] Mesa a pantalla completa (Cmd+Ctrl+F) y QuickTime/scrcpy encima del recuadro 9:16.
+- [ ] Control remoto (`/firmware#control`): **Reiniciar datos** → escenas en «listo».
 - [ ] Teléfono de Rodrigo: volumen al máximo, sin «no molestar».
 - [ ] Gmail de la obra: borradores de ensayos anteriores borrados.
 - [ ] Tarjetas en orden: jefe de terreno (Vicente) · maestro, capataz, revocada (Martín) · administradora (Rodrigo).
@@ -53,10 +59,10 @@ administradora. Solo aprueba la **misma tarjeta** que pidió la propuesta, y sol
 
 ## Ensayos (6, completos, con cronómetro, sin parar a arreglar)
 
-Se anota el tiempo en el que **termina** cada escena (reloj del pitch) y el del cronómetro de la mesa (reporte → acción).
+Se anota el tiempo en el que **termina** cada escena (reloj del pitch) y los milisegundos que muestra el control remoto si se usó.
 Lo que falla se anota y se arregla después del ensayo. Meta: escenas 1 a 5 entre 1:25 y 4:00; pitch total ≤ 5:00.
 
-| # | Cuándo | Foco | E1 fin / mesa | E2 fin / mesa | E3 fin / mesa | E4 fin / mesa | E5 fin / mesa | Total | Plan B usados | Qué falló |
+| # | Cuándo | Foco | E1 fin | E2 fin | E3 fin | E4 fin | E5 fin | Total | Plan B usados | Qué falló |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 1 | Sáb 19, 20:00 | Recorrido completo, con botones del panel si falta el módulo | | | | | | | | |
 | 2 | Sáb 19, 21:00 | WhatsApp y correo reales | | | | | | | | |

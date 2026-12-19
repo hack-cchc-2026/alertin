@@ -322,6 +322,28 @@ select.field{flex:none;padding-right:12px}
 @keyframes verIn{from{opacity:0;transform:translateY(14px);filter:blur(8px)}}
 @keyframes toastIn{from{opacity:0;transform:translateY(-10px) scale(.97)}}
 
+
+/* control remoto (20-dic): escenas de la demo como botones grandes, con estado y milisegundos */
+.control{padding:22px 24px;display:flex;flex-direction:column;gap:16px}
+.c-modo{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.c-modo button{appearance:none;border:0;cursor:pointer;text-align:left;padding:12px 14px;border-radius:14px;display:grid;gap:3px;background:var(--tile);box-shadow:inset 0 0 0 .5px rgba(0,0,0,.08);color:var(--ink)}
+.c-modo button b{font-size:14px;font-weight:600}.c-modo button span{font-size:12px;color:var(--ink-3)}
+.c-modo button[aria-checked="true"]{box-shadow:inset 0 0 0 1.5px var(--acc);background:var(--acc-soft)}
+.c-modo button:disabled{cursor:not-allowed;opacity:.55}
+.c-escenas{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+.c-esc{appearance:none;border:0;cursor:pointer;text-align:left;display:grid;grid-template-columns:44px 1fr;gap:4px 12px;align-items:start;padding:14px;border-radius:16px;background:var(--tile);color:var(--ink);box-shadow:inset 0 0 0 .5px rgba(0,0,0,.08);transition:transform .14s var(--ease),box-shadow .2s}
+.c-esc:active{transform:scale(.985)}
+.c-esc .n{grid-row:span 3;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font:700 20px var(--display);color:#fff;background:linear-gradient(160deg,#ff9a5c 0%,#F26B1D 55%,#d9540c 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 4px 10px -3px rgba(230,100,20,.5)}
+.c-esc .t{font:600 15px/1.25 var(--display);display:flex;justify-content:space-between;gap:8px}
+.c-esc .st{font:600 12px var(--font);white-space:nowrap;color:var(--ink-3)}
+.c-esc .f{font-size:12px;line-height:1.4;color:var(--ink-3)}
+.c-esc .r{font-size:12.5px;line-height:1.4;color:var(--ink-2)}
+.c-esc[data-estado="corriendo"]{box-shadow:inset 0 0 0 1.5px var(--amber)}.c-esc[data-estado="corriendo"] .st{color:var(--amber-ink)}
+.c-esc[data-estado="ok"]{box-shadow:inset 0 0 0 1.5px rgba(52,199,89,.7)}.c-esc[data-estado="ok"] .st{color:var(--green-ink)}
+.c-esc[data-estado="fallo"]{box-shadow:inset 0 0 0 1.5px var(--red)}.c-esc[data-estado="fallo"] .st{color:var(--red-ink)}
+.c-esc[data-estado="pendiente"]{cursor:not-allowed;opacity:.6}.c-esc[data-estado="pendiente"] .n{background:var(--fill);color:var(--ink-3);box-shadow:none}
+.c-extras{display:flex;flex-wrap:wrap;gap:10px}.c-extras .c-esc{grid-template-columns:34px 1fr;min-width:270px}.c-extras .c-esc .n{width:34px;height:34px;font-size:15px;border-radius:10px}
+
 /* ───────────── oscuro (por defecto) ───────────── */
 html[data-tema="oscuro"]{color-scheme:dark;--ink:#F5F5F7;--ink-2:#B9B8C0;--ink-3:rgba(235,235,245,.58);--ink-4:rgba(235,235,245,.3);--hair:rgba(255,255,255,.1);--fill:rgba(255,255,255,.08);
   --acc-ink:#FF8A4C;--acc-soft:rgba(242,107,29,.2);--amber-ink:#FFC567;--amber-soft:rgba(255,181,61,.16);--green-ink:#30D158;--red-ink:#FF6B61;--tile:rgba(255,255,255,.055)}
@@ -366,6 +388,8 @@ html[data-tema="oscuro"] .rel-dot{background:#1E1D26;box-shadow:inset 0 0 0 1.5p
 html[data-tema="oscuro"] .rel[data-latest] .rel-dot{box-shadow:inset 0 0 0 2.5px var(--acc)}
 html[data-tema="oscuro"] .rel[data-current] .rel-dot{background:var(--amber);box-shadow:0 0 0 4px rgba(255,181,61,.22)}
 html[data-tema="oscuro"] .voz-item{background:var(--tile)}
+html[data-tema="oscuro"] .c-modo button,html[data-tema="oscuro"] .c-esc{box-shadow:inset 0 0 0 .5px rgba(255,255,255,.1)}
+html[data-tema="oscuro"] .c-modo button[aria-checked="true"]{box-shadow:inset 0 0 0 1.5px var(--acc)}
 html[data-tema="oscuro"] .bloque{background:var(--tile);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.08)}
 html[data-tema="oscuro"] .field{background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.16)}
 html[data-tema="oscuro"] .toast-ic{color:#0F0E15}
@@ -427,6 +451,7 @@ html[data-tema="oscuro"] .toast-ic{color:#0F0E15}
 
   <nav class="nav" aria-label="Secciones">
    <p class="nav-label">Módulo</p>
+   <a href="#control" data-i="c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="3"/><circle cx="12" cy="15.5" r="2.2"/><path d="M9.5 7h5M9.5 10h5"/></svg><span>Control remoto</span></a>
    <a href="#firmware" data-i="0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="6.5" width="11" height="11" rx="2.2"/><path d="M10 3v3.5M14 3v3.5M10 17.5V21M14 17.5V21M3 10h3.5M3 14h3.5M17.5 10H21M17.5 14H21"/></svg><span>Firmware</span><i class="nav-badge" id="nav-badge" hidden title="Módulo atrasado"></i></a>
    <a href="#sensores" data-i="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h3l2.2-6 3.8 12 3-9 2 3H21"/></svg><span>Sensores</span><small class="nav-aside" id="nav-hz">0.0 Hz</small></a>
    <a href="#voz" data-i="2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg><span>Voz</span></a>
@@ -454,6 +479,20 @@ html[data-tema="oscuro"] .toast-ic{color:#0F0E15}
     </div>
    </header>
    <p class="notice" id="aviso" hidden></p>
+
+   <section class="sec" id="control" aria-label="Control remoto">
+    <article class="card glass control">
+     <header class="card-head"><div><h2>Control remoto</h2><p>Si la radio o el módulo fallan, cada escena de la demo se dispara desde aquí. Alertín hace lo mismo que si se lo hubieran pedido por radio: WhatsApp, llamada, borrador.</p></div>
+      <div class="head-actions"><button type="button" class="btn-secondary" id="c-reiniciar" title="Saca las tarjetas, borra lo pendiente de aprobar y deja las escenas en «listo»">↺ Reiniciar datos</button></div></header>
+     <div class="c-modo" role="radiogroup" aria-label="Qué falló">
+      <button type="button" role="radio" aria-checked="true" data-modo="todo"><b>Falló la radio entera</b><span>La respuesta se ve aquí y suena por el parlante de este computador</span></button>
+      <button type="button" role="radio" aria-checked="false" data-modo="entrada" disabled title="Necesita que el firmware pida frases pendientes al servidor: hoy el módulo solo recibe audio como respuesta a su propia consulta"><b>Falló solo la entrada</b><span>La respuesta sale por el módulo · pendiente: el firmware aún no la recibe</span></button>
+     </div>
+     <div class="c-escenas" id="c-escenas"><p class="hint">Cargando escenas…</p></div>
+     <div class="c-extras" id="c-extras"></div>
+     <p class="hint" id="c-msg">Orden de la demo: 1 → 5. La 3 aprueba lo que dejó pendiente la 1.</p>
+    </article>
+   </section>
 
    <section class="sec" id="firmware" aria-label="Firmware">
     <div class="fw-grid">
@@ -893,6 +932,47 @@ $('#b-ping').onclick = async () => {
   v.sort((a, b) => a - b); $('#m-ping').innerHTML = `mediana <b>${ms(v[2])}</b> · mín ${ms(v[0])} · máx ${ms(v[4])}`;
 };
 api('/estado').then((r) => r.json()).then((e) => { $('#q-tarjeta').innerHTML = Object.values(e.tarjetas || {}).map((t) => `<option value="${esc(t.uid)}">${esc(t.etiqueta)}</option>`).join(''); }).catch(() => {});
+
+// ── control remoto: escenas de la demo (POST /demo/escena/:n) ──
+const C_ETQ = { listo: 'listo', corriendo: 'corriendo…', ok: '✔ ok', fallo: '✖ falló', pendiente: 'pendiente' };
+let cModo = 'todo';
+function cTile(n, e) {
+  const ult = (e.pasos || []).at(-1);
+  const res = e.estado === 'pendiente' ? 'La arma otra terminal: se activa cuando exista su caso.' : ult ? `${ult.ok ? '' : '✖ '}${ult.voz ? `«${ult.voz}»` : ult.decision}` : '';
+  return `<button type="button" class="c-esc" data-escena="${esc(n)}" data-estado="${esc(e.estado)}" ${e.estado === 'pendiente' ? 'aria-disabled="true"' : ''}>
+    <span class="n">${e.extra ? '+' : esc(n)}</span>
+    <span class="t"><span>${esc(e.titulo)}</span><span class="st">${C_ETQ[e.estado] || esc(e.estado)}${e.ms != null ? ` · ${esc(e.ms)} ms` : ''}</span></span>
+    <span class="f">${(e.frases || []).map(esc).join('<br>')}</span>
+    ${res ? `<span class="r">${esc(res)}</span>` : ''}</button>`;
+}
+async function cCargar() {
+  const r = await api('/demo/escenas'); if (!r.ok) { $('#c-escenas').innerHTML = `<p class="hint">No pude leer las escenas (${r.status}).</p>`; return; }
+  const { escenas } = await r.json();
+  const ent = Object.entries(escenas);
+  $('#c-escenas').innerHTML = ent.filter(([, e]) => !e.extra).map(([n, e]) => cTile(n, e)).join('');
+  $('#c-extras').innerHTML = ent.filter(([, e]) => e.extra).map(([n, e]) => cTile(n, e)).join('');
+  for (const b of document.querySelectorAll('.c-esc')) b.onclick = () => cCorrer(b.dataset.escena);
+}
+async function cDecir(texto) {
+  if (cModo !== 'todo' || !texto) return;
+  const r = await api('/firmware/api/tts', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ texto }) });
+  if (r.ok) new Audio(URL.createObjectURL(await r.blob())).play().catch(() => {});
+}
+async function cCorrer(n) {
+  const b = document.querySelector(`.c-esc[data-escena="${CSS.escape(n)}"]`);
+  if (!b || ['corriendo', 'pendiente'].includes(b.dataset.estado)) return;
+  b.dataset.estado = 'corriendo'; b.querySelector('.st').textContent = C_ETQ.corriendo;
+  try {
+    const r = await api('/demo/escena/' + encodeURIComponent(n), { method: 'POST' });
+    const j = await r.json().catch(() => ({}));
+    $('#c-msg').textContent = j.estado ? `Escena ${n}: ${j.estado === 'ok' ? 'ok' : 'falló'} en ${j.ms} ms.` : (j.error || `Error ${r.status}`);
+    const voz = (j.pasos || []).map((p) => p.voz).filter(Boolean).at(-1);
+    cDecir(voz);
+  } finally { cCargar(); }
+}
+for (const m of document.querySelectorAll('.c-modo button')) m.onclick = () => { if (m.disabled) return; cModo = m.dataset.modo; document.querySelectorAll('.c-modo button').forEach((x) => x.setAttribute('aria-checked', String(x === m))); };
+$('#c-reiniciar').onclick = async () => { await api('/demo/reiniciar', { method: 'POST' }); $('#c-msg').textContent = 'Datos reiniciados: escenas en «listo».'; cCargar(); };
+cCargar(); setInterval(cCargar, 5000);
 refrescar();
 </script>
 </body>

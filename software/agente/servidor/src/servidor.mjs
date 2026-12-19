@@ -67,18 +67,26 @@ export const CASOS = {
   parte: { titulo: 'Parte diario', tarjeta: 'administrador', texto: 'Alertín, mándame el parte diario.' },
 };
 // Las 5 escenas de la demo (docs/estrategia/GUION-5MIN.md). Cada paso es un caso; `espera` = decisiones que cuentan como ok.
+// Control remoto en /firmware (20-dic): si la radio o el módulo fallan, cada escena se dispara desde ahí.
+// La 4 es la traducción (la arma otra terminal): queda «pendiente» hasta que exista el caso `traduccion` en CASOS.
+// La suplantación sale del guion (los casos aprobar-otra y revocada siguen en el panel). Asistencia: extra opcional.
 export const ESCENAS = {
   1: { titulo: 'Lámina anotada y plano por WhatsApp', pasos: [{ caso: '5', espera: ['propuesta'] }, { caso: '1', espera: ['whatsapp'] }] },
   2: { titulo: 'Alerta y llamada', pasos: [{ caso: '3', espera: ['alerta'] }] },
   3: { titulo: 'Aprobación y correo al contacto correcto', pasos: [{ caso: 'aprobar', espera: ['aprobada'] }, { caso: '6', espera: ['propuesta'] }] },
-  4: { titulo: 'Suplantación negada', pasos: [{ caso: 'aprobar-otra', espera: ['denegada'] }, { caso: 'revocada', espera: ['rechazada'] }] },
+  4: { titulo: 'Traducción', pasos: [{ caso: 'traduccion', espera: ['whatsapp', 'respondida', 'traducida'] }] },
   5: { titulo: 'Parte diario', pasos: [{ caso: 'parte', espera: ['whatsapp'] }] },
+  asistencia: { titulo: 'Asistencia (extra)', extra: true, pasos: [{ caso: '8', espera: ['whatsapp'] }] },
 };
+const disponible = (e) => e.pasos.every((p) => CASOS[p.caso]);
 const estadoEscenas = new Map(); // n → { estado: listo|corriendo|ok|fallo, ms, pasos[], t }
-export const escenasEstado = () => Object.fromEntries(Object.entries(ESCENAS).map(([n, e]) => [n, { titulo: e.titulo, estado: 'listo', ...estadoEscenas.get(n) }]));
+export const escenasEstado = () => Object.fromEntries(Object.entries(ESCENAS).map(([n, e]) => [n, {
+  titulo: e.titulo, extra: Boolean(e.extra), disponible: disponible(e),
+  frases: e.pasos.map((p) => CASOS[p.caso] ? `${CASOS[p.caso].canal ? `Canal ${CASOS[p.caso].canal}` : TARJETAS_DEMO[CASOS[p.caso].tarjeta].etiqueta.split(' · ')[0]}: «${CASOS[p.caso].texto}»` : null).filter(Boolean),
+  estado: disponible(e) ? 'listo' : 'pendiente', ...estadoEscenas.get(n),
+}]));
 
 const PANEL = path.join(import.meta.dirname, 'panel.html');
-const MESA = path.join(import.meta.dirname, 'mesa.html');
 const LOOPBACK = new Set(['127.0.0.1', '::1', '::ffff:127.0.0.1']);
 const PROXY = ['x-forwarded-for', 'cf-connecting-ip', 'x-real-ip', 'forwarded', 'ngrok-trace-id'];
 /** Token del panel: comparación en tiempo constante. En la nube se exige de al menos 24 caracteres. */
@@ -93,7 +101,7 @@ export function tokenOk(dado) {
  * (cabecera x-alertin-token, o ?token= solo para abrir el panel y el SSE, que no pueden mandar cabeceras).
  * En Vercel nunca hay loopback: siempre hace falta el token (fail-closed si no hay DEMO_TOKEN).
  */
-const ABRIR_CON_QUERY = new Set(['/', '/demo', '/mesa', '/demo/eventos', '/firmware', '/firmware/', '/firmware/esquema']);
+const ABRIR_CON_QUERY = new Set(['/', '/demo', '/demo/eventos', '/firmware', '/firmware/', '/firmware/esquema']);
 export function esLocal(req) {
   if (!EN_NUBE && LOOPBACK.has(req.socket?.remoteAddress) && !PROXY.some((h) => req.headers[h])) return true;
   if (tokenOk(req.headers['x-alertin-token'])) return true;
@@ -135,13 +143,14 @@ export async function correrCaso(id) {
   return { caso: id, tarjeta: tarjeta.ctx, decision: r.resultado?.decision || null, ...r };
 }
 
-/** Corre una escena entera (sus casos en orden) y deja su estado con milisegundos para /demo y /mesa. */
+/** Corre una escena entera (sus casos en orden) y deja su estado con milisegundos para el control remoto de /firmware. */
 export async function correrEscena(n) {
   const e = ESCENAS[n];
   if (!e) return { error: 'escena desconocida' };
+  if (!disponible(e)) return { error: 'escena pendiente: falta su caso en el servidor', status: 409 };
   const t0 = Date.now();
   estadoEscenas.set(String(n), { estado: 'corriendo', t: new Date().toISOString(), pasos: [] });
-  log('info', `🎬 Escena ${n}: ${e.titulo}`, { escena: Number(n), estado: 'corriendo' });
+  log('info', `🎬 Escena ${n}: ${e.titulo}`, { escena: n, estado: 'corriendo' });
   const pasos = [];
   for (const p of e.pasos) {
     const t = Date.now();
@@ -153,8 +162,8 @@ export async function correrEscena(n) {
   const ok = pasos.every((x) => x.ok);
   const fin = { estado: ok ? 'ok' : 'fallo', ms: Date.now() - t0, pasos, t: new Date().toISOString() };
   estadoEscenas.set(String(n), fin);
-  log(ok ? 'ok' : 'error', `🎬 Escena ${n} ${ok ? 'ok' : 'FALLÓ'} en ${fin.ms} ms${ok ? '' : `: ${pasos.filter((x) => !x.ok).map((x) => `${x.caso} → ${x.decision}`).join(', ')}`}`, { escena: Number(n), estado: fin.estado, ms: fin.ms });
-  return { escena: Number(n), titulo: e.titulo, ...fin };
+  log(ok ? 'ok' : 'error', `🎬 Escena ${n} ${ok ? 'ok' : 'FALLÓ'} en ${fin.ms} ms${ok ? '' : `: ${pasos.filter((x) => !x.ok).map((x) => `${x.caso} → ${x.decision}`).join(', ')}`}`, { escena: n, estado: fin.estado, ms: fin.ms });
+  return { escena: n, titulo: e.titulo, ...fin };
 }
 
 /** «Reiniciar datos»: deja la demo como al inicio sin borrar la bitácora (el parte cuenta desde aquí). */
@@ -212,10 +221,6 @@ export async function manejar(req, res) {
       if (req.method === 'GET' && (p === '/' || p === '/demo')) {
         res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
         return res.end(fs.readFileSync(PANEL));
-      }
-      if (req.method === 'GET' && p === '/mesa') {
-        res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
-        return res.end(fs.readFileSync(MESA));
       }
       if (req.method === 'GET' && p === '/estado') return json(res, 200, { servicios: cfg.estado(), conectores: modosConectores(), ...estadoModulos(), casos: CASOS, tarjetas: TARJETAS_DEMO, escenas: escenasEstado() });
       if (req.method === 'GET' && p === '/conectores') return json(res, 200, await listarConectores({ probar: url.searchParams.get('probar') === '1' }));
@@ -278,8 +283,8 @@ export async function manejar(req, res) {
       }
       if (req.method === 'GET' && p === '/demo/escenas') return json(res, 200, { escenas: escenasEstado() });
       if (req.method === 'POST' && p.startsWith('/demo/escena/')) {
-        const r = await correrEscena(p.slice(13));
-        return json(res, r.error ? 404 : 200, r);
+        const r = await correrEscena(decodeURIComponent(p.slice(13)));
+        return json(res, r.error ? (r.status || 404) : 200, r);
       }
       if (req.method === 'POST' && p === '/demo/reiniciar') return json(res, 200, await reiniciarDemo());
       if (req.method === 'GET' && p === '/demo/parte') {

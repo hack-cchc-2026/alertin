@@ -7,7 +7,7 @@ import os from 'node:os';
 import path from 'node:path';
 
 const SALIDA = fs.mkdtempSync(path.join(os.tmpdir(), 'alertin-escenas-'));
-Object.assign(process.env, { SIMULAR: 'todo', MOTOR: 'reglas', SALIDA_DIR: SALIDA, NODE_ENV: 'test', OBRA_DEMO: 'CCHC', ALMACEN: 'memoria' });
+Object.assign(process.env, { SIMULAR: 'todo', MOTOR: 'reglas', SALIDA_DIR: SALIDA, NODE_ENV: 'test', OBRA_DEMO: 'CCHC', ALMACEN: 'memoria', ALERTIN_ASISTENCIA_RESPALDO: 'demo' });
 const { resolverTarjeta } = await import('../src/pasarela.mjs');
 const { responder } = await import('../src/agente.mjs');
 const { COMANDO_APROBAR_VOZ, ultimaPendiente } = await import('../src/propuestas.mjs');
@@ -72,17 +72,22 @@ test('parte diario: el maestro no lo recibe; la administradora recibe cifras por
   for (const nombre of ['Pedro Soto', 'Rosa Díaz', 'Andrés Soto', 'Camila Rojas', '07:42']) assert.ok(!r.parte.includes(nombre), nombre);
 });
 
-test('las 5 escenas corren en orden y quedan ok con milisegundos; reiniciar las deja en «listo»', async () => {
+test('las escenas disponibles corren en orden y quedan ok con milisegundos; la 4 (traducción) queda pendiente; reiniciar deja «listo»', async () => {
   await reiniciarDemo();
-  for (const n of Object.keys(ESCENAS)) {
+  const e0 = escenasEstado();
+  assert.equal(e0[4].estado, 'pendiente', 'la traducción la arma otra terminal');
+  assert.equal(e0.asistencia.extra, true);
+  assert.match(e0[1].frases[0], /Jefe de terreno: «Alertín, genera una anotación/);
+  assert.equal((await correrEscena(4)).status, 409);
+  for (const n of Object.keys(ESCENAS).filter((k) => e0[k].disponible)) {
     const r = await correrEscena(n);
     assert.equal(r.estado, 'ok', `escena ${n}: ${JSON.stringify(r.pasos)}`);
     assert.equal(typeof r.ms, 'number');
   }
   const e = escenasEstado();
-  assert.ok(Object.values(e).every((x) => x.estado === 'ok'));
+  assert.ok(Object.values(e).every((x) => x.estado === 'ok' || x.estado === 'pendiente'));
   await reiniciarDemo();
-  assert.ok(Object.values(escenasEstado()).every((x) => x.estado === 'listo'));
+  assert.ok(Object.values(escenasEstado()).every((x) => x.estado === 'listo' || x.estado === 'pendiente'));
   assert.equal(await ultimaPendiente('CCHC'), null);
 });
 
@@ -93,7 +98,7 @@ test('la escena 3 sin la 1 antes falla a la vista (no aprueba nada inventado)', 
   assert.equal(r.pasos[0].decision, 'sin_fuente');
 });
 
-test('rutas: /demo/escena, /demo/reiniciar y /mesa solo desde el PC', async () => {
+test('rutas: /demo/escena, /demo/reiniciar y el control remoto en /firmware, solo desde el PC', async () => {
   const srv = crearServidor();
   await new Promise((ok) => srv.listen(0, '127.0.0.1', ok));
   const base = `http://127.0.0.1:${srv.address().port}`;
@@ -103,9 +108,11 @@ test('rutas: /demo/escena, /demo/reiniciar y /mesa solo desde el PC', async () =
     assert.equal((await fetch(`${base}/demo/escena/9`, { method: 'POST' })).status, 404);
     const r2 = await fetch(`${base}/demo/reiniciar`, { method: 'POST' });
     assert.equal((await r2.json()).ok, true);
-    const m = await fetch(`${base}/mesa`);
-    assert.equal(m.status, 200); assert.match(await m.text(), /Escucha solo con botón o canal declarado/);
-    const lejos = await fetch(`${base}/mesa`, { headers: { 'x-forwarded-for': '1.2.3.4' } });
+    assert.equal((await fetch(`${base}/demo/escena/4`, { method: 'POST' })).status, 409);
+    const f = await fetch(`${base}/firmware`);
+    assert.equal(f.status, 200); assert.match(await f.text(), /id="control"[\s\S]*Control remoto/);
+    assert.equal((await fetch(`${base}/mesa`)).status, 404, 'la mesa se sacó (20-dic)');
+    const lejos = await fetch(`${base}/demo/escena/1`, { method: 'POST', headers: { 'x-forwarded-for': '1.2.3.4' } });
     assert.equal(lejos.status, 403);
   } finally { srv.close(); }
 });

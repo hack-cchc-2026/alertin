@@ -62,17 +62,6 @@
   #conectores .con small { color:var(--ink-3); display:block; font-size:12.5px; }
   #conectores .prep { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
   #conectores .prep span { font-size:12.5px; padding:3px 10px; border-radius:999px; box-shadow:inset 0 0 0 1px rgba(255,255,255,.12); color:var(--ink-3); }
-  /* Escenas (plan B): 5 botones grandes con estado y milisegundos */
-  #escenas h2 { display:flex; justify-content:space-between; align-items:baseline; }
-  #escenas button.esc { display:grid; grid-template-columns:40px 1fr auto; gap:12px; align-items:center; width:100%; margin-bottom:8px; padding:11px 14px; font:600 16px/1.25 var(--display); letter-spacing:-.005em; border-radius:16px; }
-  #escenas .n { width:40px; height:40px; border-radius:11px; color:#fff; display:grid; place-items:center; font-size:18px; font-weight:800;
-    background:linear-gradient(160deg,#ff9a5c 0%,#F26B1D 55%,#d9540c 100%); box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 4px 10px -3px rgba(230,100,20,.5); }
-  #escenas .st { font:600 14px var(--font); text-align:right; min-width:92px; color:var(--ink-2); } #escenas .st small { display:block; font:500 12.5px var(--mono); color:var(--ink-3); }
-  #escenas .det { grid-column:2 / 4; font:400 13px/1.45 var(--font); color:var(--ink-3); letter-spacing:0; }
-  #escenas button[data-estado="corriendo"] { box-shadow:inset 0 0 0 1.5px var(--amber); } #escenas button[data-estado="ok"] { box-shadow:inset 0 0 0 1.5px rgba(52,199,89,.7); background:rgba(52,199,89,.07); }
-  #escenas button[data-estado="fallo"] { box-shadow:inset 0 0 0 1.5px var(--red); background:rgba(255,59,48,.08); }
-  #reiniciar { width:100%; text-align:center; font-weight:600; color:var(--red-ink); background:rgba(255,59,48,.1); box-shadow:inset 0 0 0 .5px rgba(255,107,97,.35); }
-  #mesaLink { color:var(--acc-ink); font-size:13px; text-decoration:none; font-weight:600; }
 </style>
 </head>
 <body>
@@ -85,11 +74,7 @@
 </header>
 <main>
   <div>
-    <section class="glass" id="escenas">
-      <h2>Escenas de la demo · plan B <a id="mesaLink" href="/mesa" target="_blank">abrir la mesa ↗</a></h2>
-      <div id="listaEscenas">—</div>
-      <button id="reiniciar">↺ Reiniciar datos</button>
-    </section>
+    <p class="glass" style="border-radius:18px;padding:14px 18px;margin:0 0 20px;font-size:14px;color:var(--ink-2)">El control remoto de las escenas está en <a href="/firmware#control" style="color:var(--acc-ink)">/firmware › Control remoto</a>.</p>
     <section class="glass">
       <h2>Tarjeta en el módulo</h2>
       <div id="turno">Sin tarjeta</div>
@@ -217,25 +202,6 @@ async function conectores() {
   $('#reales').innerHTML = c.reales.map((x) => `<div class="con"><span>${esc(x.nombre)}<small>${esc(x.faltan.length ? 'faltan: ' + x.faltan.join(', ') : (x.respaldo ? 'respaldo: ' + x.respaldo : ''))}</small></span><span class="chip ${esc(x.modo)}">${esc(x.modo)}</span></div>`).join('');
   $('#preparados').innerHTML = c.preparados.map((x) => `<span title="${esc(x.categoria)}">${esc(x.nombre)} · por conectar</span>`).join('');
 }
-// ── Escenas ──
-const ETQ = { listo: 'listo', corriendo: 'corriendo…', ok: '✔ ok', fallo: '✖ falló' };
-const CLS = { listo: '', corriendo: 'aviso', ok: 'ok', fallo: 'error' };
-function pintarEscenas(escenas) {
-  $('#listaEscenas').innerHTML = Object.entries(escenas).map(([n, e]) => `<button class="esc" data-escena="${esc(n)}" data-estado="${esc(e.estado)}">
-    <span class="n">${esc(n)}</span><span>${esc(e.titulo)}</span>
-    <span class="st ${CLS[e.estado] || ''}">${ETQ[e.estado] || esc(e.estado)}${e.ms != null ? `<small>${e.ms} ms</small>` : ''}</span>
-    ${e.pasos?.length ? `<span class="det">${e.pasos.map((p) => `${p.ok ? '✔' : '✖'} ${esc(p.titulo)} → ${esc(p.decision)} (${p.ms} ms)`).join('<br>')}</span>` : ''}</button>`).join('');
-  document.querySelectorAll('[data-escena]').forEach((b) => b.onclick = () => correrEscena(b.dataset.escena));
-}
-async function escenas() { pintarEscenas((await (await fetch('/demo/escenas')).json()).escenas); }
-async function correrEscena(n) {
-  const b = document.querySelector(`[data-escena="${n}"]`); if (b?.dataset.estado === 'corriendo') return;
-  if (b) { b.dataset.estado = 'corriendo'; b.querySelector('.st').innerHTML = 'corriendo…'; b.querySelector('.st').className = 'st aviso'; }
-  try { await post('/demo/escena/' + n); } finally { escenas(); }
-}
-$('#reiniciar').onclick = async () => { $('#reiniciar').disabled = true; try { await post('/demo/reiniciar'); pintarTurno(null); $('#turno').textContent = 'Sin tarjeta'; $('#voz').textContent = '—'; $('#medios').innerHTML = ''; $('#secMedios').hidden = true; } finally { $('#reiniciar').disabled = false; escenas(); } };
-if (TOKEN) $('#mesaLink').href = '/mesa?token=' + encodeURIComponent(TOKEN);
-escenas(); setInterval(escenas, 5000);
 estado(); setInterval(estado, 10000); conectores(); setInterval(conectores, 30000);
 </script>
 </body>
