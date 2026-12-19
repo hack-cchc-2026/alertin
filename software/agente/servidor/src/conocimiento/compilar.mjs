@@ -15,13 +15,13 @@ const MAX = 1400;
 
 /** Archivos .md que entran (rutas relativas a la raíz del repo). */
 export function fuentes(raiz = RAIZ) {
-  const out = ['README.md', 'CLAUDE.md', 'software/agente/README.md'];
+  const out = ['README.md', 'CLAUDE.md', 'software/agente/README.md', 'software/agente/whatsapp/ESTADO.md', 'software/agente/whatsapp/SEGURIDAD.md'];
   const recorrer = (rel) => {
     const abs = path.join(raiz, rel);
     if (!fs.existsSync(abs)) return;
     for (const f of fs.readdirSync(abs, { withFileTypes: true })) {
       const r = path.posix.join(rel, f.name);
-      if (f.isDirectory()) { if (!/^(previo|img|fotos|videos|presentacion)$/.test(f.name)) recorrer(r); }
+      if (f.isDirectory()) { if (!/^(previo|img|fotos|videos|presentacion|research|rag)$/.test(f.name)) recorrer(r); } // research: estudios de mercado, no sirven para responder en obra
       else if (f.name.endsWith('.md')) out.push(r);
     }
   };
