@@ -43,7 +43,17 @@ export function credGoogle() {
 export const cfg = {
   get puerto() { return Number(env('PORT') || 8790); },
   get motor() { return env('MOTOR') === 'claude' ? 'claude' : 'reglas'; },
-  get urlPublica() { return env('URL_PUBLICA').replace(/\/+$/, ''); },
+  /**
+   * Base pública EXACTA que usa Twilio (firma y descargas). URL_PUBLICA si está; en Vercel, si falta, la del propio
+   * despliegue (producción: el dominio de producción del proyecto; preview: la URL del despliegue). Nunca sale de la petición.
+   */
+  get urlPublica() {
+    const u = env('URL_PUBLICA');
+    if (u) return u.replace(/\/+$/, '');
+    if (!EN_NUBE) return '';
+    const host = env('VERCEL_ENV') === 'production' ? env('VERCEL_PROJECT_PRODUCTION_URL') : env('VERCEL_URL');
+    return host ? `https://${host}` : '';
+  },
   get dirSalida() { return env('SALIDA_DIR') || (EN_NUBE ? '/tmp/alertin-salida' : path.join(AQUI, 'salida')); },
   get tokenDemo() { return env('DEMO_TOKEN'); },
   /** Días que se guarda la memoria (conversación y lo aprendido) y la bitácora en el almacén. Ley 21.719: minimización. */
@@ -93,7 +103,7 @@ export const cfg = {
       voz_conversacional: this.modo('voz_conversacional'),
       almacen: env('BLOB_READ_WRITE_TOKEN') || (EN_NUBE && env('BLOB_STORE_ID')) ? 'nube (Vercel Blob privado)' : 'local (archivos)',
       entorno: EN_NUBE ? `vercel ${env('VERCEL_ENV') || ''} ${env('VERCEL_REGION') || ''}`.trim() : 'local',
-      url_publica: this.urlPublica ? 'definida' : 'falta', planos: 'real (solo lectura, datos ficticios)',
+      url_publica: this.urlPublica ? (env('URL_PUBLICA') ? 'definida' : 'la del despliegue') : 'falta', planos: 'real (solo lectura, datos ficticios)',
     };
   },
 };
