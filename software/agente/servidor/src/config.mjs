@@ -16,6 +16,14 @@ const env = (k) => (process.env[k] || '').trim();
 const forzado = (s) => { const v = env('SIMULAR').toLowerCase(); return v === 'todo' || v.split(',').map((x) => x.trim()).includes(s); };
 const tiene = (...ks) => ks.every((k) => env(k));
 
+/** Cliente OAuth de Google: GOOGLE_* (nuevo, un refresh token con gmail.compose + drive.readonly) o GMAIL_* (antiguo). */
+export function credGoogle() {
+  const id = env('GOOGLE_CLIENT_ID') || env('GMAIL_CLIENT_ID');
+  const secreto = env('GOOGLE_CLIENT_SECRET') || env('GMAIL_CLIENT_SECRET');
+  const refresh = env('GOOGLE_REFRESH_TOKEN') || env('GMAIL_REFRESH_TOKEN');
+  return id && secreto && refresh ? { id, secreto, refresh } : null;
+}
+
 export const cfg = {
   get puerto() { return Number(env('PORT') || 8790); },
   get motor() { return env('MOTOR') === 'claude' ? 'claude' : 'reglas'; },
@@ -27,6 +35,11 @@ export const cfg = {
   get correoDestino() { return env('CORREO_DESTINO'); },
   get elevenVoz() { return env('ELEVENLABS_VOICE_ID'); },
   get elevenModelo() { return env('ELEVENLABS_MODEL') || 'eleven_multilingual_v2'; },
+  /** Plataforma BIM de la obra: base de la API de integración (sin barra final), obra y timeout. */
+  get bimBase() { return env('BIM_API_BASE').replace(/\/+$/, ''); },
+  get bimObra() { return env('BIM_OBRA') || 'cchc'; },
+  get bimTimeoutMs() { return Math.min(Math.max(Number(env('BIM_TIMEOUT_MS')) || 3500, 500), 8000); },
+  get driveCarpeta() { return env('DRIVE_CARPETA_ID'); },
   /** real | simulado por servicio */
   modo(servicio) {
     if (forzado(servicio)) return 'simulado';
@@ -35,14 +48,20 @@ export const cfg = {
       whatsapp: ['TWILIO_ACCOUNT_SID', 'TWILIO_AUTH_TOKEN', 'TWILIO_WHATSAPP_FROM'],
       llamada: ['TWILIO_ACCOUNT_SID', 'TWILIO_AUTH_TOKEN', 'TWILIO_VOICE_FROM'],
       voz: ['ELEVENLABS_API_KEY', 'ELEVENLABS_VOICE_ID'],
-      correo: ['GMAIL_CLIENT_ID', 'GMAIL_CLIENT_SECRET', 'GMAIL_REFRESH_TOKEN'],
+      bim: ['BIM_API_BASE', 'BIM_ALERTIN_TOKEN'],
+      correo: [],
+      drive: ['DRIVE_CARPETA_ID'],
     }[servicio];
-    return req && tiene(...req) ? 'real' : 'simulado';
+    if (!req || !tiene(...req)) return 'simulado';
+    if ((servicio === 'correo' || servicio === 'drive') && !credGoogle()) return 'simulado';
+    if (servicio === 'bim' && !/^https:\/\/|^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/|$)/.test(this.bimBase)) return 'simulado'; // solo https (o local)
+    return 'real';
   },
   estado() {
     return {
       motor: this.motor, modelo: MODELO_CLAUDE, claude: this.modo('claude'),
       whatsapp: this.modo('whatsapp'), llamada: this.modo('llamada'), voz: this.modo('voz'), correo: this.modo('correo'),
+      bim: this.modo('bim'), drive: this.modo('drive'),
       url_publica: this.urlPublica ? 'definida' : 'falta', planos: 'real (solo lectura, datos ficticios)',
     };
   },
