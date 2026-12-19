@@ -53,7 +53,8 @@ La plataforma de planos lleva el mismo subconjunto en `api/_datos/cchc-obra-demo
 | Pregunta | Quién puede | Respuesta |
 |---|---|---|
 | ¿Qué revisión es la S01? | Todos los que ven planos | «La S01 está en la revisión R03, del 12 de diciembre…». Si hay anotaciones, avisa que hay R03-A1 por validar. |
-| Mándame la planta del S-1 | Ídem | Llega por WhatsApp la imagen de la S01 rev R03. |
+| Mándame la planta del S-1 (o del piso 8, o de cualquiera de los 33 niveles) | Ídem | Llega por WhatsApp la imagen de la planta, rev R03. |
+| (Oficina técnica sube la S01 R04 en el gestor de planos) → ¿Qué revisión es la S01? | Ídem | «La S01 está en la revisión R04, del …». Si la R04 se subió «para revisión», responde con la R03 vigente y avisa que la R04 está en revisión. |
 | Anota en el cruce C-4 que se actualizaron las medidas | AO, OT, JT, capataz | Se crea la nueva revisión R03-A1, pendiente de validar, y **queda guardada en la plataforma**. |
 | ¿Qué incidencias tiene el S-1? | AO, OT, JT, prevención, capataz | «4 incidencias abiertas, una alta: humedad en el muro perimetral poniente». El detalle va por WhatsApp. |
 | ¿Cómo van los protocolos del piso 8? | AO, OT, JT, capataz | «3 protocolos aprobados. Sin no conformidades abiertas». |
@@ -68,6 +69,12 @@ La app de Alertín muestra todo esto en la página **Obra**:
 
 - lo lee en vivo de la plataforma de planos;
 - si la plataforma no responde, muestra el respaldo rotulado.
+
+## Solo esta obra
+
+- Con `OBRA_DEMO=CCHC`, el agente no atiende tarjetas ni WhatsApp de otra obra.
+- Con `ALERTIN_OBRAS=cchc`, la API de la plataforma de planos solo responde para esta obra.
+- En modo ejemplo, la app de Alertín muestra solo esta obra.
 
 ## Cuidado de datos (ley 21.719)
 
