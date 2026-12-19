@@ -4,8 +4,11 @@ import path from 'node:path';
 import { cargarEnv } from '../../whatsapp/twilio.mjs';
 
 const AQUI = path.resolve(import.meta.dirname, '..');
-cargarEnv(path.join(AQUI, '.env.local'));               // llaves del servidor (nunca se sube)
-cargarEnv(path.join(AQUI, '..', 'whatsapp', '.env'));   // kit de WhatsApp ya configurado, si existe
+// Las pruebas (node --test) nunca leen llaves reales: corren sin red y en modo simulado.
+if (!process.env.NODE_TEST_CONTEXT) {
+  cargarEnv(path.join(AQUI, '.env.local'));               // llaves del servidor (nunca se sube)
+  cargarEnv(path.join(AQUI, '..', 'whatsapp', '.env'));   // kit de WhatsApp ya configurado, si existe
+}
 
 /** ID exacto del modelo, en una sola constante (CLAUDE.md). Precio USD por millón de tokens (entrada, salida). */
 export const MODELO_CLAUDE = 'claude-sonnet-5-5';

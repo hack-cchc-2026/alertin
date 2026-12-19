@@ -1,0 +1,15 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "buildCommand": "",
+  "outputDirectory": "public",
+  "regions": ["gru1"],
+  "functions": {
+    "api/index.mjs": {
+      "maxDuration": 120,
+      "includeFiles": "{datos/obras-ficticias/**,datos/planos/**,datos/drive-demo/**,datos/canales-obra.json,datos/contactos-proveedores.json,datos/directorio-obra.json,conocimiento/indice.json,conocimiento/permisos-conectores/**,servidor/politica/**,servidor/src/**,servidor/fuentes/**,whatsapp/twilio.mjs}"
+    }
+  },
+  "rewrites": [{ "source": "/(.*)", "destination": "/api/index" }],
+  "headers": [{ "source": "/(.*)", "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }] }]
+}
