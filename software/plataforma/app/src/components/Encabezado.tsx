@@ -16,6 +16,7 @@ type Props = {
 // Íconos de línea, 24 px, dibujados aquí (sin librería).
 const ICONO: Record<string, string> = {
   monitor: 'M3 5h18v11H3zM8 20h8M12 16v4',
+  obra: 'M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6M9 11h.01M15 11h.01',
   organigrama: 'M10 3h4v4h-4zM3 17h4v4H3zM10 17h4v4h-4zM17 17h4v4h-4zM12 7v5M5 17v-5h14v5M12 12v5',
   comunicaciones: 'M4 5h16v10H9l-5 4z',
   dispositivos: 'M8 3h8v18H8zM8 7h8M12 17h.01',
