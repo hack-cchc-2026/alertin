@@ -18,13 +18,13 @@ import { llamadaHacer } from './herramientas/llamada.mjs';
 import { cfg, MODELO_CLAUDE, PRECIO_MTOK, TIMEOUT_MODELO_MS } from './config.mjs';
 import { log, guardarJsonl, hora } from './bitacora.mjs';
 import { plantaBim, marcarNubes, listaPilares } from './planos-bim.mjs';
-import { conversar } from './conversacion.mjs';
-import { aprender, confirmarUltimo, olvidarUltimo } from './memoria/obra.mjs';
+import { conversar, respuestaSinModelo } from './conversacion.mjs';
+import { aprender, confirmarHecho, pendientesPara, olvidarUltimo } from './memoria/obra.mjs';
+import { MONTO } from './montos.mjs';
 import { claveSegura } from './almacen.mjs';
 
 export const MAX_PALABRAS_VOZ = 15;
 const contar = (s) => String(s).trim().split(/\s+/).filter(Boolean).length;
-const MONTO = /\$\s?\d|\b\d{1,3}(\.\d{3}){1,}\b|\bpesos\b|\bclp\b|\bmillones?\b/i;
 
 /** Regla 5 y límite de 15 palabras: lo que no cabe o trae montos se deriva al WhatsApp. */
 export function vozSegura(texto) {
@@ -140,10 +140,12 @@ function vozLamina(ctx, codigo, revision, referencial) {
 }
 
 // ───────── Memoria de obra: comandos y lo aprendido ─────────
-const autorDe = (ctx) => ({ cargo: ctx.cargo, cargo_nombre: ctx.cargo_nombre, persona: claveSegura(ctx.telefono || ctx.persona_id) });
+const autorDe = (ctx) => ({ cargo: ctx.cargo, cargo_nombre: ctx.cargo_nombre, persona: claveSegura(ctx.telefono || ctx.persona_id), ve_montos: decidir(ctx, 'costo_directo', 'whatsapp').decision !== 'denegada' });
 /** Lo aprendido nunca rompe una respuesta: si el almacén falla, se sigue. */
 const anotarAprendido = (ctx, texto, fuente, origen) => aprender(ctx.obra_id, { texto, fuente, origen, autor: autorDe(ctx) }).catch(() => null);
-export const COMANDO_CONFIRMAR = /^\s*(alert[ií]n[,:]?\s*)?(confirm(a|o)( lo [uú]ltimo| eso)?|s[ií],?\s*confirm(o|a))\s*[.!]*\s*$/i;
+// «confirma lo último» / «qué hay por confirmar» solo MUESTRA las propuestas con su id; se confirma con «confirma a3f2».
+export const COMANDO_CONFIRMAR = /^\s*(alert[ií]n[,:]?\s*)?(confirm[ao]( lo [uú]ltimo| eso)?|confirm[ao]\s+[0-9a-f]{4,8}|qu[eé] hay (pendiente )?por confirmar\??)\s*[.!]*\s*$/i;
+const ID_CONFIRMAR = /confirm[ao]\s+([0-9a-f]{4,8})\b/i;
 export const COMANDO_OLVIDAR = /^\s*(alert[ií]n[,:]?\s*)?(olvida( eso| lo [uú]ltimo)?|borra lo [uú]ltimo( que aprendiste)?)\s*[.!]*\s*$/i;
 
 /** Nubes de revisión que pidió el modelo en la conversación libre: [NUBE:NIVEL|PILAR|nota]. Se validan contra el IFC. */
@@ -177,7 +179,7 @@ export async function responder(ctx, texto, { canal = 'radio', motor, idEvento =
     const c = await conversar(ctx, texto, { extra });
     let cuerpo = c.texto;
     const nubes = [...cuerpo.matchAll(NUBE)].map((m) => ({ nivel: m[1], pilar: m[2], nota: m[3] }));
-    cuerpo = cuerpo.replace(NUBE, '').trim();
+    cuerpo = cuerpo.replace(NUBE, '').trim() || (nubes.length ? 'Te preparo la propuesta de nube sobre la planta.' : respuestaSinModelo(ctx));
     base.acciones.push(await whatsappEnviar({ para: ctx.telefono, texto: cuerpo }));
     if (nubes.length && decidir(ctx, 'planos_vigentes', canal).decision !== 'denegada') {
       const m = await marcarNubes(nubes, ctx.cargo_nombre).catch((e) => ({ ok: false, motivo: e.message }));
@@ -365,9 +367,20 @@ async function comandoMemoria(ctx, texto, t0) {
   const enviar = async (t) => [await whatsappEnviar({ para: ctx.telefono, texto: t })];
   if (confirmar) {
     if (puede.decision === 'denegada') return fin({ decision: 'denegada', voz: puede.texto, acciones: await enviar(`Confirmar lo aprendido no lo puede hacer tu cargo. ${puede.texto}`) });
-    const h = await confirmarUltimo(ctx.obra_id, ctx).catch(() => null);
-    if (!h) return fin({ decision: 'sin_fuente', voz: 'No hay nada pendiente de confirmar.', acciones: await enviar('No hay nada pendiente de confirmar.') });
-    return fin({ decision: 'confirmada', voz: 'Confirmado.', fuente: h.fuente, acciones: await enviar(`Confirmado por ${ctx.cargo_nombre}: «${h.texto}» (reportado por ${h.quien}, fuente: ${h.fuente}). Desde ahora lo uso como dato confirmado.`) });
+    const persona = claveSegura(ctx.telefono || ctx.persona_id);
+    const id = texto.match(ID_CONFIRMAR)?.[1];
+    if (id) {
+      const r = await confirmarHecho(ctx.obra_id, id, { cargo: ctx.cargo, cargo_nombre: ctx.cargo_nombre, persona }).catch(() => ({ motivo: 'no_existe' }));
+      if (r.motivo === 'propia') return fin({ decision: 'denegada', voz: 'Lo tuyo lo confirma otra persona.', acciones: await enviar('Eso lo reportaste tú: lo tiene que confirmar otra persona con permiso.') });
+      if (!r.h) return fin({ decision: 'sin_fuente', voz: 'No encontré esa propuesta.', acciones: await enviar(`No encontré una propuesta pendiente con el código ${id}. Escribe «qué hay por confirmar».`) });
+      return fin({ decision: 'confirmada', voz: 'Confirmado.', fuente: r.h.fuente, acciones: await enviar(`Confirmado por ${ctx.cargo_nombre}: «${r.h.texto}» (reportado por ${r.h.quien}, fuente: ${r.h.fuente}). Desde ahora lo uso como dato confirmado.`) });
+    }
+    // Sin código: nunca se confirma a ciegas. Se muestran las pendientes (sin las propias ni montos que el cargo no ve).
+    const veMontos = decidir(ctx, 'costo_directo', 'whatsapp').decision !== 'denegada';
+    const lista = await pendientesPara(ctx.obra_id, { persona, veMontos }).catch(() => []);
+    if (!lista.length) return fin({ decision: 'sin_fuente', voz: 'No hay nada pendiente de confirmar.', acciones: await enviar('No hay nada pendiente de confirmar.') });
+    const txt = `Pendiente de confirmar:\n${lista.map((h) => `• ${h.id.slice(0, 4)}: «${h.texto}» (${h.quien}, ${h.fecha.slice(0, 10)})`).join('\n')}\nPara confirmar uno, responde «confirma ${lista[0].id.slice(0, 4)}».`;
+    return fin({ decision: 'pendientes', voz: 'Te mandé lo pendiente al WhatsApp.', acciones: await enviar(txt) });
   }
   const h = await olvidarUltimo(ctx.obra_id, { persona: claveSegura(ctx.telefono || ctx.persona_id), puedeTodo: puede.decision !== 'denegada' }).catch(() => null);
   if (!h) return fin({ decision: 'sin_fuente', voz: 'No tengo nada tuyo que olvidar.', acciones: await enviar('No tengo nada reciente tuyo que olvidar.') });

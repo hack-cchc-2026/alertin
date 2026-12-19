@@ -13,7 +13,8 @@ const obra = await import('../src/memoria/obra.mjs');
 const { buscarConocimiento, bloqueConocimiento, cargarIndice } = await import('../src/conocimiento/buscar.mjs');
 const { fragmentar } = await import('../src/conocimiento/compilar.mjs');
 const conv = await import('../src/conversacion.mjs');
-const { responder } = await import('../src/agente.mjs');
+const { responder, COMANDO_CONFIRMAR } = await import('../src/agente.mjs');
+const { MONTO } = await import('../src/montos.mjs');
 const { resolverTelefono } = await import('../src/pasarela.mjs');
 const { crearServidor, tokenOk } = await import('../src/servidor.mjs');
 const voz = await import('../src/voz.mjs');
@@ -67,7 +68,7 @@ test('memoria de obra: lo aprendido entra como propuesta, se confirma y se olvid
   await obra.aprender('CCHC', { texto: 'La partida de moldaje subió a $12.500.000', fuente: 'x', autor });
   assert.equal((await obra.aprendidoPara('CCHC', 'moldaje', { veMontos: false })).some((x) => x.con_monto), false);
   assert.equal((await obra.aprendidoPara('CCHC', 'moldaje', { veMontos: true })).some((x) => x.con_monto), true);
-  const ok = await obra.confirmarUltimo('CCHC', { cargo: 'jefe_terreno', cargo_nombre: 'Jefe de terreno' });
+  const { h: ok } = await obra.confirmarHecho('CCHC', h.id, { cargo: 'jefe_terreno', cargo_nombre: 'Jefe de terreno', persona: 'p3' });
   assert.equal(ok.estado, 'confirmada');
   assert.match(obra.bloqueAprendido([ok]), /confirmado por Jefe de terreno/);
   const olv = await obra.olvidarUltimo('CCHC', { persona: 'otra', puedeTodo: false });
@@ -127,16 +128,38 @@ test('conversación libre: [APRENDIDO] queda como propuesta del cargo; modelo ca
   assert.equal(sin.simulado, true);
 });
 
-test('comandos por WhatsApp: el capataz no confirma; el jefe de terreno sí; «olvida eso» borra lo propio', async () => {
+test('comandos por WhatsApp: nadie confirma a ciegas ni lo propio; se confirma por código; «olvida eso» borra lo propio', async () => {
   await obra.aprender('CCHC', { texto: 'Se movió el acopio de fierro al eje D', fuente: 'x', autor: { cargo: 'capataz', cargo_nombre: 'Capataz', persona: claveSegura('+56911110001') } });
   const no = await responder(ctxDe('+56911110001'), 'confirma lo último', { canal: 'whatsapp' });
   assert.equal(no.decision, 'denegada');
-  const si = await responder(ctxDe('+56911110003'), 'Alertín, confirma lo último', { canal: 'whatsapp' });
+  const lista = await responder(ctxDe('+56911110003'), 'Alertín, confirma lo último', { canal: 'whatsapp' });
+  assert.equal(lista.decision, 'pendientes', 'sin código solo muestra');
+  assert.equal((await obra.hechosDeObra('CCHC'))[0].estado, 'propuesta');
+  assert.equal(COMANDO_CONFIRMAR.test('sí, confirmo'), false, '«sí, confirmo» suelto ya no confirma');
+  const id = (await obra.hechosDeObra('CCHC'))[0].id.slice(0, 4);
+  const si = await responder(ctxDe('+56911110003'), `confirma ${id}`, { canal: 'whatsapp' });
   assert.equal(si.decision, 'confirmada');
   assert.equal((await obra.hechosDeObra('CCHC'))[0].estado, 'confirmada');
   const olv = await responder(ctxDe('+56911110001'), 'olvida eso', { canal: 'whatsapp' });
   assert.equal(olv.decision, 'olvidada');
   assert.equal((await obra.hechosDeObra('CCHC')).length, 0);
+});
+
+test('confirmar: el autor no confirma lo suyo aunque su cargo pueda', async () => {
+  const yo = claveSegura('+56911110003');
+  const h = await obra.aprender('CCHC', { texto: 'La losa del piso 8 quedó liberada para hormigonar', fuente: 'x', autor: { cargo: 'jefe_terreno', cargo_nombre: 'Jefe de terreno', persona: yo } });
+  assert.equal((await obra.confirmarHecho('CCHC', h.id.slice(0, 4), { cargo: 'jefe_terreno', cargo_nombre: 'Jefe de terreno', persona: yo })).motivo, 'propia');
+  assert.equal((await obra.pendientesPara('CCHC', { persona: yo })).length, 0);
+});
+
+test('montos: formas chilenas y lo que cuenta quien ve costos no llegan al capataz', async () => {
+  for (const t of ['la partida de moldaje quedó en 4500000', 'sale 38 lucas el m2', 'unos 4,5 MM', 'quedó en 450 UF', 'son 1200 USD']) assert.ok(MONTO.test(t), t);
+  assert.ok(!MONTO.test('la grúa vuelve el lunes 15 de diciembre de 2026'), 'un año no es monto');
+  await obra.aprender('CCHC', { texto: 'El moldaje quedó en cuatro y medio', fuente: 'x', autor: { cargo: 'administrador_obra', cargo_nombre: 'Administrador de obra', persona: 'adm', ve_montos: true } });
+  assert.equal((await obra.aprendidoPara('CCHC', 'moldaje', { veMontos: false })).length, 0);
+  process.env.OPENROUTER_API_KEY = 'falsa';
+  conv._usarFetch(fetchFalso('Va en 38 lucas el metro.'));
+  assert.match((await conv.conversar(ctxDe('+56911110001'), 'cuánto sale el moldaje')).texto, /no los puedo contar/);
 });
 
 test('lo aprendido: un reporte de seguridad y una anotación quedan como propuesta con fuente y cargo', async () => {

@@ -20,7 +20,8 @@ export function log(nivel, texto, extra = {}) {
   const e = { t: new Date().toISOString(), hora: hora(), nivel, texto, ...extra };
   ultimos.push(e); if (ultimos.length > 300) ultimos.shift();
   bus.emit('log', e);
-  if (process.env.NODE_ENV !== 'test') console.log(e.hora, nivel.padEnd(6), texto);
+  // En la nube los registros de Vercel no los gobierna RETENCION_DIAS: ahí van sin el texto entre «», que solo ve el panel.
+  if (process.env.NODE_ENV !== 'test') console.log(e.hora, nivel.padEnd(6), process.env.VERCEL ? String(texto).replace(/«[^»]*»/g, '«…»') : texto);
   return e;
 }
 export const historial = () => ultimos.slice();

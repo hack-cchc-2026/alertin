@@ -18,7 +18,7 @@ import { claveSegura } from './almacen.mjs';
 let fetchImpl = (...a) => fetch(...a);
 export const _usarFetch = (f) => { fetchImpl = f || ((...a) => fetch(...a)); };
 
-const MONTO = /\$\s?\d|\b\d{1,3}(\.\d{3}){1,}\b|\bpesos\b|\bclp\b|\bmillones?\b/i;
+import { MONTO } from './montos.mjs';
 const LINKS_OK = /^https:\/\/(alertin\.cl|github\.com\/hack-cchc-2026\/alertin)(\/|$)/;
 export const limpiarSalida = (t) => String(t || '')
   .replace(/\*\*([^*\n]+)\*\*/g, '*$1*').replace(/^#{1,6}\s+/gm, '')
@@ -161,7 +161,7 @@ export async function conversar(ctx, texto, { extra = '' } = {}) {
   if (!veMontos && MONTO.test(salida)) salida = 'Eso trae montos y no los puedo contar con tu cargo. Pregúntale a la administración de obra.';
   let aprendido = null;
   if (marca && !visitante) {
-    aprendido = await aprender(ctx.obra_id, { texto: marca[1], fuente: 'conversación por WhatsApp', autor: { cargo: ctx.cargo, cargo_nombre: ctx.cargo_nombre, persona: claveSegura(ctx.telefono || ctx.persona_id) }, origen: 'conversacion' }).catch(() => null);
+    aprendido = await aprender(ctx.obra_id, { texto: marca[1], fuente: 'conversación por WhatsApp', autor: { cargo: ctx.cargo, cargo_nombre: ctx.cargo_nombre, persona: claveSegura(ctx.telefono || ctx.persona_id), ve_montos: veMontos }, origen: 'conversacion' }).catch(() => null);
     if (aprendido) log('info', `Aprendido (propuesta) de ${ctx.cargo_nombre}: «${aprendido.texto}»`, { servicio: 'memoria' });
   }
   return { texto: limpiarSalida(salida) || respuestaSinModelo(ctx), fuentes: frags.map((f) => f.fuente), aprendido, modelo: r.modelo, usd: r.usd };

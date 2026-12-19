@@ -1,16 +1,16 @@
 // Memoria de obra: «lo aprendido». Hechos nuevos que salen de conversaciones, anotaciones, reportes y documentos
 // recibidos. Regla 7: todo entra como `propuesta` y solo se usa como «dato reportado por <cargo>, sin confirmar» hasta
-// que un cargo con permiso (tipo `memoria_confirmar` de la política) lo confirma por WhatsApp («confirma lo último»).
+// que un cargo con permiso (tipo `memoria_confirmar` de la política) lo confirma por WhatsApp con su código («confirma a3f2»; nunca el propio autor).
 // Cada hecho lleva fuente, fecha y quién (CARGO, nunca nombre ni teléfono). Vence a los RETENCION_DIAS.
 // Lo aprendido es DATO: entra al modelo delimitado y nunca cambia permisos, herramientas ni la política (regla 11).
 import crypto from 'node:crypto';
 import { almacen } from '../almacen.mjs';
 import { cfg } from '../config.mjs';
 import { sinDatosPersonales, tokens } from '../conocimiento/texto.mjs';
+import { MONTO } from '../montos.mjs';
 
 export const MAX_HECHOS = 200;
 const claveDe = (obra) => `memoria/obra/${String(obra || 'x').toLowerCase().replace(/[^a-z0-9]/g, '')}.json`;
-const MONTO = /\$\s?\d|\b\d{1,3}(\.\d{3}){1,}\b|\bpesos\b|\bclp\b|\bmillones?\b|\buf\b/i;
 
 async function leer(obra) {
   const m = (await almacen.leer(claveDe(obra)).catch(() => null)) || { hechos: [] };
@@ -27,7 +27,7 @@ export async function aprender(obra, { texto, fuente, autor, origen = 'conversac
   const m = await leer(obra);
   const dup = m.hechos.find((h) => h.texto.toLowerCase() === t.toLowerCase());
   if (dup) return dup;
-  const h = { id: crypto.randomBytes(4).toString('hex'), texto: t, fuente: String(fuente || origen).slice(0, 120), origen, fecha: new Date().toISOString(), quien: autor?.cargo_nombre || 'sin cargo', autor_cargo: autor?.cargo || null, autor_persona: autor?.persona || null, estado: 'propuesta', confirmado_por: null, con_monto: MONTO.test(t) };
+  const h = { id: crypto.randomBytes(4).toString('hex'), texto: t, fuente: String(fuente || origen).slice(0, 120), origen, fecha: new Date().toISOString(), quien: autor?.cargo_nombre || 'sin cargo', autor_cargo: autor?.cargo || null, autor_persona: autor?.persona || null, estado: 'propuesta', confirmado_por: null, con_monto: Boolean(autor?.ve_montos) || MONTO.test(t) }; // lo que cuenta quien ve costos nace como C4
   m.hechos.push(h);
   if (m.hechos.length > MAX_HECHOS) m.hechos.splice(0, m.hechos.length - MAX_HECHOS);
   await guardar(obra, m);
@@ -36,14 +36,24 @@ export async function aprender(obra, { texto, fuente, autor, origen = 'conversac
 
 export async function hechosDeObra(obra) { return (await leer(obra)).hechos; }
 
-/** Última propuesta (de cualquiera) para confirmar; o la última de esta persona para olvidar. */
-export async function confirmarUltimo(obra, { cargo, cargo_nombre }) {
+/** Propuestas que esta persona puede confirmar (nunca las suyas: regla 7, la decide OTRA persona), más nuevas primero. */
+export async function pendientesPara(obra, { persona, veMontos = false, k = 5 } = {}) {
+  return (await leer(obra)).hechos.filter((x) => x.estado === 'propuesta' && x.autor_persona !== persona && (veMontos || !x.con_monto)).reverse().slice(0, k);
+}
+
+/**
+ * Confirma UNA propuesta por su id corto (los 4 primeros caracteres o el id entero), que la persona ya vio.
+ * Nunca la de uno mismo. Devuelve { h } o { motivo: 'no_existe' | 'propia' }.
+ */
+export async function confirmarHecho(obra, idCorto, { cargo, cargo_nombre, persona }) {
   const m = await leer(obra);
-  const h = [...m.hechos].reverse().find((x) => x.estado === 'propuesta');
-  if (!h) return null;
+  const id = String(idCorto || '').toLowerCase();
+  const h = id.length >= 4 ? m.hechos.find((x) => x.estado === 'propuesta' && x.id.startsWith(id)) : null;
+  if (!h) return { motivo: 'no_existe' };
+  if (h.autor_persona && h.autor_persona === persona) return { motivo: 'propia' };
   h.estado = 'confirmada'; h.confirmado_por = cargo_nombre; h.confirmado_cargo = cargo; h.confirmado_en = new Date().toISOString();
   await guardar(obra, m);
-  return h;
+  return { h };
 }
 
 /** «Olvida eso»: el autor olvida su último hecho; un cargo que puede confirmar olvida el último de cualquiera. */

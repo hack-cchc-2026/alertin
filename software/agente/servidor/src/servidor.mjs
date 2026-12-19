@@ -18,6 +18,9 @@ import { listarConversaciones, borrarConversacionPorId } from './memoria/convers
 import { hechosDeObra, borrarHecho } from './memoria/obra.mjs';
 import { cargarIndice } from './conocimiento/buscar.mjs';
 import { enSegundoPlano } from './segundo-plano.mjs';
+import { almacen } from './almacen.mjs';
+
+const TOPE_ALERTAS_DIA = 10;
 import { enviarWhatsApp } from '../../whatsapp/twilio.mjs';
 import { eventoModulo, estadoModulos } from './modulo.mjs';
 import { transcripcionCanal } from './canal.mjs';
@@ -54,8 +57,9 @@ const PROXY = ['x-forwarded-for', 'cf-connecting-ip', 'x-real-ip', 'forwarded', 
 /** Token del panel: comparación en tiempo constante. En la nube se exige de al menos 24 caracteres. */
 export function tokenOk(dado) {
   const tok = cfg.tokenDemo;
-  if (!tok || (EN_NUBE && tok.length < 24) || typeof dado !== 'string' || dado.length !== tok.length) return false;
-  return crypto.timingSafeEqual(Buffer.from(dado), Buffer.from(tok));
+  if (!tok || (EN_NUBE && tok.length < 24) || typeof dado !== 'string') return false;
+  const a = Buffer.from(dado), b = Buffer.from(tok);
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
 }
 /**
  * ¿Puede usar el panel y las rutas de demo? Desde el PC (loopback sin cabeceras de proxy) o con DEMO_TOKEN
@@ -172,6 +176,10 @@ export async function manejar(req, res) {
         if (!destino) return json(res, 400, { error: 'falta LLAMADA_DESTINO' });
         const alerta = String(b.alerta || '').slice(0, 300), canal = String(b.canal || '').slice(0, 80), horaA = String(b.hora || '').slice(0, 20);
         if (!alerta) return json(res, 400, { error: 'falta alerta' });
+        const dia = new Date().toISOString().slice(0, 10), kTope = `alerta/topes/${dia}.json`;
+        const usados = ((await almacen.leer(kTope).catch(() => null))?.n || 0);
+        if (usados >= TOPE_ALERTAS_DIA) return json(res, 429, { error: `tope de ${TOPE_ALERTAS_DIA} alertas a mano por día` });
+        await almacen.escribir(kTope, { n: usados + 1 }, { ttlDias: 2 }).catch(() => {});
         const r = { llamada: null, whatsapp: null };
         try { r.llamada = vozLista() ? await llamarConAlerta({ destino, alerta, canal, hora: horaA }) : { error: 'voz no configurada' }; } catch (e) { r.llamada = { error: e.message }; }
         try { await enviarWhatsApp({ to: destino, body: `🚨 Alerta de Alertín${canal ? ` (${canal})` : ''}: ${alerta}. Te estoy llamando.` }); r.whatsapp = 'enviado'; } catch (e) { r.whatsapp = { error: e.message }; }

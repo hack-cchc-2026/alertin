@@ -59,8 +59,8 @@ Cómo se agrega un conector: [`CONECTORES.md`](CONECTORES.md). Permisos por carg
 
 **Lo aprendido entra como propuesta** (regla 7) y el bot lo usa como «según reportó el capataz, sin confirmar». Lo
 confirma por WhatsApp un cargo con permiso (administración, oficina técnica, jefe de terreno, prevención) escribiendo
-**«confirma lo último»**; desde ahí se usa como «dato confirmado por …». **«Olvida eso»** borra el último hecho propio
-(o el último de cualquiera, si el cargo puede confirmar). Los hechos con montos solo llegan al modelo de quien puede ver
+**«qué hay por confirmar»** (o «confirma lo último»): Alertín muestra las propuestas pendientes con un código y se confirma una con **«confirma a3f2»**. Nunca se confirma a ciegas y nadie confirma lo que reportó. Desde ahí se usa como «dato confirmado por …». **«Olvida eso»** borra el último hecho propio
+(o el último de cualquiera, si el cargo puede confirmar). Los hechos con montos (también «lucas», «MM», «UF», USD o cifras de 4 dígitos o más), y todo lo que cuenta un cargo que ve costos, solo llegan al modelo de quien puede ver
 costos. Cada hecho guarda fuente, fecha y **cargo** (nunca nombre ni teléfono).
 
 Ver y borrar la memoria: `GET /memoria` y `POST /memoria/borrar` desde el panel (con `DEMO_TOKEN`). Las claves de la
@@ -91,7 +91,7 @@ Actualizar el conocimiento base: editar los documentos y correr `npm run conocim
 | Estado | Vercel Blob **privado** del proyecto (`src/almacen.mjs`): memoria, lo aprendido, bitácora por tandas, idempotencia, alertas de voz, topes, imágenes de anotaciones y audio, plantas del modelo BIM. En el PC, los mismos datos en `salida/estado/` |
 | Trabajo después de responder | `waitUntil` (`src/segundo-plano.mjs`): la función no se congela antes de mandar la respuesta tardía |
 | Archivos temporales | `/tmp` (cuarentena de medios, PNG antes de subirlos) |
-| Variables | En Vercel (nunca en el repo): Twilio, ElevenLabs, OpenRouter, plataforma de planos, Google, `WHATSAPP_ACREDITADOS`, `DEMO_TOKEN`, `URL_PUBLICA`, `RETENCION_DIAS` |
+| Variables | En Vercel (nunca en el repo): Twilio, ElevenLabs, OpenRouter, plataforma de planos, Google, `WHATSAPP_ACREDITADOS`, `DEMO_TOKEN`, `ALMACEN_SAL` (≥ 32, obligatoria en la nube), `URL_PUBLICA` (obligatoria en producción: el dominio exacto que está en Twilio), `RETENCION_DIAS` |
 
 Desplegar: `cd software/agente && vercel deploy` (preview) y `vercel deploy --prod` (producción, lo decide una persona del
 equipo). Después, en Twilio: webhook del WhatsApp a `URL_PUBLICA/whatsapp/entrante` y de voz a

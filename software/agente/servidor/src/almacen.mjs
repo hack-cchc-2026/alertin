@@ -19,7 +19,10 @@ const validar = (k) => {
 
 /** Hash corto y estable para usar un teléfono u otro dato personal como clave, sin guardarlo. */
 export function claveSegura(valor) {
-  const sal = (process.env.ALMACEN_SAL || process.env.TWILIO_ACCOUNT_SID || 'alertin').trim();
+  const sal = (process.env.ALMACEN_SAL || '').trim();
+  // En la nube la sal es obligatoria y larga: el AccountSid viaja en cada webhook y no sirve de secreto.
+  if (EN_NUBE && sal.length < 32) throw new Error('falta ALMACEN_SAL (≥ 32 caracteres) en la nube');
+  if (!sal) return crypto.createHmac('sha256', (process.env.TWILIO_ACCOUNT_SID || 'alertin').trim()).update(String(valor || '')).digest('hex').slice(0, 20);
   return crypto.createHmac('sha256', sal).update(String(valor || '')).digest('hex').slice(0, 20);
 }
 

@@ -50,9 +50,10 @@ export const cfg = {
   get urlPublica() {
     const u = env('URL_PUBLICA');
     if (u) return u.replace(/\/+$/, '');
-    if (!EN_NUBE) return '';
-    const host = env('VERCEL_ENV') === 'production' ? env('VERCEL_PROJECT_PRODUCTION_URL') : env('VERCEL_URL');
-    return host ? `https://${host}` : '';
+    // Producción exige URL_PUBLICA (el dominio que está en Twilio): si el dominio del proyecto cambia, la firma no se rompe
+    // en silencio. Un preview usa su propia URL de despliegue.
+    if (!EN_NUBE || env('VERCEL_ENV') === 'production') return '';
+    return env('VERCEL_URL') ? `https://${env('VERCEL_URL')}` : '';
   },
   get dirSalida() { return env('SALIDA_DIR') || (EN_NUBE ? '/tmp/alertin-salida' : path.join(AQUI, 'salida')); },
   get tokenDemo() { return env('DEMO_TOKEN'); },
@@ -103,7 +104,7 @@ export const cfg = {
       voz_conversacional: this.modo('voz_conversacional'),
       almacen: env('BLOB_READ_WRITE_TOKEN') || (EN_NUBE && env('BLOB_STORE_ID')) ? 'nube (Vercel Blob privado)' : 'local (archivos)',
       entorno: EN_NUBE ? `vercel ${env('VERCEL_ENV') || ''} ${env('VERCEL_REGION') || ''}`.trim() : 'local',
-      url_publica: this.urlPublica ? (env('URL_PUBLICA') ? 'definida' : 'la del despliegue') : 'falta', planos: 'real (solo lectura, datos ficticios)',
+      url_publica: this.urlPublica ? (env('URL_PUBLICA') ? 'definida' : 'la del despliegue (preview)') : 'falta (Twilio recibirá 403)', sal_almacen: EN_NUBE && (process.env.ALMACEN_SAL || '').trim().length < 32 ? 'falta' : 'ok', planos: 'real (solo lectura, datos ficticios)',
     };
   },
 };
