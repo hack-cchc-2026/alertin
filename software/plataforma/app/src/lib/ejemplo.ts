@@ -10,9 +10,9 @@ export const obrasEjemplo: Obra[] = [
 ];
 
 export const personasEjemplo: Persona[] = [
-  { membresia_id: 'M-A01', nombre: 'Camila Rojas', cargo: 'AO' },
+  { membresia_id: 'M-A01', nombre: 'Rodrigo Requena', cargo: 'AO' },
   { membresia_id: 'M-A02', nombre: 'Tomás Vera', cargo: 'OT' },
-  { membresia_id: 'M-A03', nombre: 'Andrés Soto', cargo: 'JT' },
+  { membresia_id: 'M-A03', nombre: 'Martín', cargo: 'JT' },
   { membresia_id: 'M-A04', nombre: 'Luis Paredes', cargo: 'CAP' },
   { membresia_id: 'M-A05', nombre: 'Rosa Díaz', cargo: 'MAE' },
   { membresia_id: 'M-A07', nombre: 'Jorge Muñoz', cargo: 'BOD' },
