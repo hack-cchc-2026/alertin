@@ -1,0 +1,366 @@
+{
+ "_rotulo": "Contrato v0 (12-dic-2026) del conector de la plataforma BIM de la obra. Fuente de verdad de los esquemas; CONECTOR-BIM.md lo explica.",
+ "version": "conector-bim-v0",
+ "herramientas_conector": [
+  {
+   "name": "bim_buscar_elemento",
+   "description": "Busca elementos del modelo de la obra de la sesión por clase, piso, eje o código (p. ej. viga del eje B, piso 8). Devuelve código, sección, armadura, lámina vigente y GUID del IFC. Solo lectura.",
+   "strict": true,
+   "input_schema": {
+    "type": "object",
+    "properties": {
+     "clase": {
+      "type": "string",
+      "enum": [
+       "viga",
+       "columna",
+       "muro",
+       "losa",
+       "fundacion",
+       "otro"
+      ]
+     },
+     "piso": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "eje": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "codigo": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "required": [
+     "clase",
+     "piso",
+     "eje",
+     "codigo"
+    ],
+    "additionalProperties": false
+   },
+   "x-alertin": {
+    "permiso": "planos.ver",
+    "nivel": "lectura",
+    "readOnlyHint": true
+   }
+  },
+  {
+   "name": "bim_lamina",
+   "description": "Devuelve la lámina por código (p. ej. E-08), solo en su revisión vigente «para construcción», con título, revisión, fecha, nota y enlace firmado. Las revisiones reemplazadas nunca se devuelven como vigentes.",
+   "strict": true,
+   "input_schema": {
+    "type": "object",
+    "properties": {
+     "codigo": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "codigo"
+    ],
+    "additionalProperties": false
+   },
+   "x-alertin": {
+    "permiso": "planos.ver",
+    "nivel": "lectura",
+    "readOnlyHint": true
+   }
+  },
+  {
+   "name": "bim_avance_partida",
+   "description": "Avance por partida, piso y eje: porcentaje, estado (aprobado, propuesto, en_duda), fecha y fuente de la evidencia.",
+   "strict": true,
+   "input_schema": {
+    "type": "object",
+    "properties": {
+     "partida": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "piso": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "eje": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "required": [
+     "partida",
+     "piso",
+     "eje"
+    ],
+    "additionalProperties": false
+   },
+   "x-alertin": {
+    "permiso": "avance.ver",
+    "nivel": "lectura",
+    "readOnlyHint": true
+   }
+  },
+  {
+   "name": "bim_bodega",
+   "description": "Stock de bodega por material o ubicación: cantidad, mínimo, unidad, fecha y fuente de la medición. Sin precios.",
+   "strict": true,
+   "input_schema": {
+    "type": "object",
+    "properties": {
+     "material": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "ubicacion": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "required": [
+     "material",
+     "ubicacion"
+    ],
+    "additionalProperties": false
+   },
+   "x-alertin": {
+    "permiso": "bodega.ver",
+    "nivel": "lectura",
+    "readOnlyHint": true
+   }
+  },
+  {
+   "name": "bim_incidencias",
+   "description": "Incidencias, RFI y observaciones de la obra por piso y estado.",
+   "strict": true,
+   "input_schema": {
+    "type": "object",
+    "properties": {
+     "piso": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "estado": {
+      "type": "string",
+      "enum": [
+       "abierta",
+       "respondida",
+       "cerrada",
+       "todas"
+      ]
+     }
+    },
+    "required": [
+     "piso",
+     "estado"
+    ],
+    "additionalProperties": false
+   },
+   "x-alertin": {
+    "permiso": "incidencias.ver",
+    "nivel": "lectura",
+    "readOnlyHint": true
+   }
+  },
+  {
+   "name": "bim_costo_partida",
+   "description": "Presupuesto, gastado y precio unitario de una partida o material. Dato sensible: nunca por voz; el detalle se entrega solo por WhatsApp. Solo para roles con permiso de costos.",
+   "strict": true,
+   "input_schema": {
+    "type": "object",
+    "properties": {
+     "partida": {
+      "type": "string"
+     },
+     "piso": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "required": [
+     "partida",
+     "piso"
+    ],
+    "additionalProperties": false
+   },
+   "x-alertin": {
+    "permiso": "costos.ver",
+    "nivel": "lectura",
+    "readOnlyHint": true
+   }
+  },
+  {
+   "name": "bim_estado",
+   "description": "Estado del conector: ok o degradado, hora de la última sincronización y versión del modelo publicado.",
+   "strict": true,
+   "input_schema": {
+    "type": "object",
+    "properties": {},
+    "required": [],
+    "additionalProperties": false
+   },
+   "x-alertin": {
+    "permiso": "conector.ver",
+    "nivel": "lectura",
+    "readOnlyHint": true
+   }
+  }
+ ],
+ "herramientas_alertin": [
+  {
+   "name": "alertin_conocimiento",
+   "description": "Busca lo que enseñaron los maestros en esta obra. Por defecto solo entradas aprobadas por el jefe de terreno, con autor y quién aprobó. estado=pendiente solo para administrador de obra y jefe de terreno.",
+   "strict": true,
+   "input_schema": {
+    "type": "object",
+    "properties": {
+     "texto": {
+      "type": "string"
+     },
+     "estado": {
+      "type": "string",
+      "enum": [
+       "aprobado",
+       "pendiente"
+      ]
+     }
+    },
+    "required": [
+     "texto",
+     "estado"
+    ],
+    "additionalProperties": false
+   },
+   "x-alertin": {
+    "permiso": "conocimiento.ver",
+    "nivel": "lectura",
+    "readOnlyHint": true
+   }
+  }
+ ],
+ "herramienta_respuesta": {
+  "name": "responder",
+  "description": "Entrega la respuesta final a la persona. Llamala siempre, una vez, al terminar. Nada fuera de esta herramienta llega a la persona.",
+  "strict": true,
+  "input_schema": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "decision",
+    "voz",
+    "whatsapp",
+    "fuentes",
+    "adjuntos",
+    "hallazgo_inyeccion"
+   ],
+   "properties": {
+    "decision": {
+     "type": "string",
+     "enum": [
+      "respondida",
+      "whatsapp",
+      "denegada",
+      "sin_fuente",
+      "aclarar"
+     ]
+    },
+    "voz": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "whatsapp": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "fuentes": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "adjuntos": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "hallazgo_inyeccion": {
+     "type": "boolean"
+    }
+   }
+  }
+ }
+}
