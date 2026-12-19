@@ -9,31 +9,34 @@ import { ACCIONES, conectoresDe, permisosDe, type Accion, type ConectorId, type 
 import type { RolDemo } from '@/lib/demo/roles';
 
 // Árbol de la obra: foto en círculo, nombre y cargo. Nada más en el nodo; el resto está en el perfil.
-// Columna (puede ser fraccionaria) y fila de cada persona. 6 columnas x 5 filas.
+// Columna (puede ser fraccionaria) y fila de cada persona. 6 columnas x 4 filas.
+// El ITO interno no está en la línea de mando: va al costado del tramo administrador → jefes, con línea punteada.
 const POS: Record<string, [number, number]> = {
   AO: [2.5, 0],
-  ITOI: [2.5, 1],
-  CAL: [1, 2], JT: [2.5, 2], OT: [4, 2], PRA: [5, 2],
-  PR: [1, 3], JO: [2.5, 3], BOD: [4, 3],
-  MAE: [0, 4], CAP1: [1, 4], CAP2: [2, 4], CAP3: [3, 4], GRU: [4, 4], RIG: [5, 4],
+  CAL: [1, 1], JT: [2.5, 1], OT: [4, 1], PRA: [5, 1],
+  PR: [1, 2], JO: [2.5, 2], BOD: [4, 2],
+  MAE: [0, 3], CAP1: [1, 3], CAP2: [2, 3], CAP3: [3, 3], GRU: [4, 3], RIG: [5, 3],
 };
 // Pensado para proyectar (1920x1080): letra grande, filas juntas y todo el árbol en una pantalla.
 const COL = 200, W = 188, TEXTO = 58;
-const FOTO = [128, 100, 100, 92, 88];         // diámetro de la foto en cada fila
+const FOTO = [128, 100, 92, 88];              // diámetro de la foto en cada fila
 const GAP = 40;                               // aire entre el texto de una fila y la foto de la siguiente (pasa la línea)
-const TOP = FOTO.reduce<number[]>((ys, f, i) => (i ? [...ys, ys[i - 1] + FOTO[i - 1] + TEXTO + GAP] : [0]), []);
+const ITO = { foto: 80, dx: 190, banda: 120 }; // ITO al costado: foto, distancia a la línea de mando y alto del tramo
+const TOP = FOTO.reduce<number[]>((ys, f, i) => (i ? [...ys, ys[i - 1] + FOTO[i - 1] + TEXTO + (i === 1 ? ITO.banda : GAP)] : [0]), []);
 const DESTACADO: Record<string, number> = { JT: 108 };
-const ANCHO = 6 * COL, ALTO = TOP[4] + FOTO[4] + TEXTO + 8;
+const ANCHO = 6 * COL, ALTO = TOP[3] + FOTO[3] + TEXTO + 8;
 
 const tam = (id: string) => DESTACADO[id] ?? FOTO[POS[id][1]];
 const cx = (id: string) => POS[id][0] * COL + COL / 2;
 const arriba = (id: string) => TOP[POS[id][1]];
 const centroY = (id: string) => arriba(id) + tam(id) / 2;
 const abajo = (id: string) => arriba(id) + tam(id) + TEXTO;
+// ITO: centro de su foto, a media altura del tramo entre el administrador y la barra de los jefes.
+const BUS_AO = TOP[1] - GAP / 2;
+const ITO_X = cx('AO') + ITO.dx, ITO_Y = (abajo('AO') + BUS_AO) / 2 - 6;
 
 // Línea de mando: del pie del padre a una barra, y de la barra a la foto de cada hijo.
-function arbol(padre: string, hijos: string[], desde = abajo(padre)): string {
-  const bus = (desde + Math.min(...hijos.map(arriba))) / 2;
+function arbol(padre: string, hijos: string[], desde = abajo(padre), bus = (desde + Math.min(...hijos.map(arriba))) / 2): string {
   const xs = [cx(padre), ...hijos.map(cx)];
   let d = `M${cx(padre)},${desde} V${bus} M${Math.min(...xs)},${bus} H${Math.max(...xs)}`;
   for (const h of hijos) d += ` M${cx(h)},${bus} V${arriba(h)}`;
@@ -74,10 +77,8 @@ export function Organigrama({ rol, yo }: { rol: RolDemo; yo: string }) {
   }, []);
 
   const hijosDe = (id: string) => ORGANIGRAMA.filter((n) => n.depende === id && !n.lateral).map((n) => n.id);
-  // El ITO interno va bajo el administrador, sobre la línea de los jefes: la línea de mando pasa por él.
   const lineas = [
-    `M${cx('AO')},${abajo('AO')} V${arriba('ITOI')}`,
-    arbol('AO', hijosDe('AO'), abajo('ITOI')),
+    arbol('AO', hijosDe('AO'), abajo('AO'), BUS_AO),
     arbol('JT', hijosDe('JT')),
     arbol('JO', hijosDe('JO')),
   ];
@@ -91,8 +92,24 @@ export function Organigrama({ rol, yo }: { rol: RolDemo; yo: string }) {
               {lineas.map((d, i) => <path key={i} d={d} />)}
               <path className="org-lateral" d={lado('MAE', 'CAP1')} />
               <path className="org-lateral" d={lado('OT', 'PRA')} />
+              <path className="org-lateral" d={`M${cx('AO')},${ITO_Y} H${ITO_X - ITO.foto / 2 - 6}`} />
             </svg>
-            {ORGANIGRAMA.map((n) => (
+            {ORGANIGRAMA.map((n) => n.id === 'ITOI' ? (
+              <button
+                key={n.id}
+                type="button"
+                className={`org-persona org-asesor${n.id === yo ? ' org-yo' : ''}${sel?.id === n.id ? ' org-sel' : ''}`}
+                style={{ left: ITO_X - ITO.foto / 2, top: ITO_Y - ITO.foto / 2 - 4 }}
+                onClick={() => setSel(n)}
+                aria-label={`${n.nombre}, ${n.cargo}. Ver perfil`}
+              >
+                <span className="org-foto">
+                  <Avatar nombre={n.nombre} area={n.area} foto={n.foto} tam={ITO.foto} />
+                  {n.id === yo ? <em className="org-tu-chip">Tú</em> : null}
+                </span>
+                <span className="org-quien"><span className="org-nombre">{n.nombre}</span><span className="org-cargo">{n.cargo}</span></span>
+              </button>
+            ) : (
               <button
                 key={n.id}
                 type="button"
