@@ -57,3 +57,24 @@ Sin placa se puede comprobar el script mismo con `python3 -I firmware/puente/tes
   compilación descarga la plataforma (cientos de MB) si no la tienes.
 - **Arduino IDE**: sirve con el paquete ESP32 **3.x o superior** (el código usa `driver/i2s_std.h`). Copia
   `prueba_grabar_reproducir.cpp` como `.ino` junto a `pines.h`. Con el paquete 2.x no compila.
+
+## Probar el firmware del módulo (hito 2)
+
+El firmware de verdad es el entorno `esp32dev` (`src/main.cpp`): tarjeta, botón, LED, pitidos locales y captura de voz, todo por el
+protocolo v1. Sin parlante ni micrófono igual arranca (avisa con `ERROR`).
+
+```bash
+cd firmware/esp32 && pio run -t upload                      # grabar (placa solo por USB; cierra el monitor serie)
+cd ../.. && python3 -I firmware/puente/observar_modulo.py --responder
+```
+
+`observar_modulo.py` reinicia la placa, muestra cada trama en español y hace de servidor de mentira (`--responder`). Qué deberías ver:
+
+1. `HOLA` con `RAD-2` y la versión; luego un `ESTADO` «reposo» cada 5 s. LED parpadeando lento (si está conectado).
+2. Pasar una tarjeta: `TARJETA ****xx`, pitido de «aceptada» y LED fijo.
+3. Apretar el botón con la tarjeta puesta: pitido corto al tiro, `BOTON apretado`, `AUDIO_FIN` al soltar con la duración, y un WAV en
+   `firmware/puente/capturas/` (voz propia, no se sube al repo). Escúchalo: es lo que el micrófono oyó.
+4. Apretar el botón sin tarjeta: pitido grave doble y solo `BOTON`, nunca audio.
+
+Pruebas de la lógica sin placa: `firmware/esp32/pruebas/nativas/correr.sh` (protocolo y máquina de estados, con sanitizers) y
+`python3 -I firmware/puente/test_observador.py`. Para probar solo un pitido o el LED: `--acuse 0..3`, `--led 0..4`, `--volumen 0..100`.

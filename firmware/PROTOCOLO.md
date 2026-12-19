@@ -28,7 +28,7 @@ SYNC   TIPO   SEQ    LEN (u16   PAYLOAD         CRC16 (u16
 
 | Tipo | Nombre | Payload | Cuándo |
 |---|---|---|---|
-| 0x01 | `HOLA` | `proto u8` · `ver_mayor u8` · `ver_menor u8` · `ver_parche u8` · `bateria_mv u16` (0xFFFF = sin medir) · `modulo` (ASCII, resto) | Al encender y al recibir `PING` tras reiniciar |
+| 0x01 | `HOLA` | `proto u8` · `ver_mayor u8` · `ver_menor u8` · `ver_parche u8` · `bateria_mv u16` (0xFFFF = sin medir) · `modulo` (ASCII, resto) | Al encender y en el primer `PING` tras encender (el HOLA de arranque pudo perderse) |
 | 0x02 | `TARJETA` | UID crudo (4, 7 o 10 bytes) | Al pasar una tarjeta (misma tarjeta: no antes de 1,5 s) |
 | 0x03 | `BOTON` | `boton u8` (1 = CONSULTA) · `estado u8` (1 = apretado, 0 = suelto) | Al apretar y al soltar, con antirrebote |
 | 0x04 | `ESTADO` | `maquina u8` · `heap u32` · `uptime_s u32` · `wifi_rssi i8` (0 = sin wifi) | Cada 5 s y en respuesta a `PING` |
@@ -44,7 +44,7 @@ SYNC   TIPO   SEQ    LEN (u16   PAYLOAD         CRC16 (u16
 
 | Tipo | Nombre | Payload | Qué hace |
 |---|---|---|---|
-| 0x81 | `ROL` | `permitido u8` · `n_cargo u8` · `cargo` · `n_nombre u8` · `nombre` | Guarda el cargo para el monitor y fija el estado «con tarjeta» (o rechazada) |
+| 0x81 | `ROL` | `permitido u8` · `n_cargo u8` · `cargo` · `n_nombre u8` · `nombre` | Confirma la tarjeta (pitido de aceptada) o la rechaza (pitido, vuelve a reposo). El módulo no guarda cargo ni nombre |
 | 0x82 | `LED` | `patron u8`: 0 apagado, 1 fijo, 2 parpadeo lento, 3 parpadeo rápido, 4 doble destello | Cambia el LED único |
 | 0x83 | `ACUSE` | `sonido u8`: 0 «te escuché», 1 error, 2 tarjeta aceptada, 3 tarjeta rechazada | Pitido local, sin depender de la red |
 | 0x84 | `PING` | — | Responde `ESTADO` |
@@ -60,7 +60,15 @@ hasta 1 s; si se vacía, reproduce silencio y manda `ERROR` pieza `dac`.
 
 - **Solo capta con el botón apretado.** Sin `BOTON apretado` no se envía ni una trama `AUDIO` (regla 8 del repo). La captura corta a los 15 s.
 - **Acuse local en menos de 1 s:** al apretar el botón suena `ACUSE 0` sin esperar al PC.
-- **Si el PC calla** más de 8 s tras `AUDIO_FIN`, el módulo manda `ERROR` pieza `enlace`, avisa con un pitido y vuelve a reposo.
+- **Sin tarjeta no capta.** El botón sin tarjeta vigente solo manda `BOTON` y suena el pitido de error. La tarjeta vale 30 min
+  (el turno del servidor, `TURNO_MS`) o hasta que `ROL` la rechace.
+- **Si el PC calla** más de 8 s tras `AUDIO_FIN`, el módulo manda `ERROR` pieza `enlace`, avisa con un pitido y vuelve a «con tarjeta»
+  (o a reposo si el turno venció). Una respuesta sin voz se cierra con `AUDIO_FIN` (0x86) sin `AUDIO` antes. Si empezó la voz y el PC deja
+  de mandar 3 s, el módulo avisa con `ERROR` y vuelve igual.
+- **Captura vacía:** un toque que no alcanza a pasar el pitido de acuse (≈ 120 ms) manda `AUDIO_FIN` con 0 ms y no espera respuesta.
+  El micrófono no se manda durante el pitido, para que no se oiga a sí mismo.
+- **LED:** un `LED` del PC dura 5 s o hasta el próximo cambio de estado; sin él, el módulo muestra el de su estado
+  (arranque y error: rápido · reposo: lento · con tarjeta, captando y hablando: fijo · esperando: doble destello).
 - **Si el enlace no responde a `HOLA`** (sin `PING` ni nada del PC en 30 s), sigue funcionando en modo local: lee tarjeta, capta y guarda en la SD (hito de la cola).
 - El módulo **nunca** transmite por radio ni toca el PTT (regla 9).
 
