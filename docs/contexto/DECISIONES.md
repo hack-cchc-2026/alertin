@@ -12,6 +12,8 @@ Una fila por decisión, la más nueva arriba. Si dos chocan, manda la de fecha m
 | 19-dic | El oyente de canal (prueba 3) lo construye firmware, después del módulo | Equipo firmware | `docs/estrategia/DEMO.md` |
 | 19-dic | Ingeniería de contexto (`firmware/CONTEXTO.md`, buscador y ranking en `docs/contexto/rag/`) vive en el repo para todas las IA; guardrails y permisos son locales de cada persona | Equipo firmware | `docs/contexto/rag/` |
 | 19-dic | Por ahora el 5 V del módulo 18650 no está conectado: la ESP32 funciona solo por USB | Equipo firmware | `firmware/CONTEXTO.md` |
+| 19-dic | Protocolo módulo ↔ PC v1: una trama binaria con CRC16 (reemplaza las líneas JSON de v0), igual por USB y WebSocket; los vectores de prueba son compartidos entre Python y C++ | Equipo firmware | `firmware/PROTOCOLO.md` |
+| 19-dic | Alcance del firmware v0.1.0: módulo, puente completo con el servidor del agente, voz a texto y texto a voz con ElevenLabs, frases y cola cifrada en la SD, WebSocket por wifi y oyente de canal | Equipo firmware | `firmware/CONTEXTO.md` |
 | 17-dic | Organigrama: pirámide N1-N5, clases C0-C5, alcance empresa→obra→frente→cuadrilla→persona, filtro **antes** del modelo | Martín y Vicente | `docs/contexto/ORGANIGRAMA-Y-ROLES.md` |
 | 17-dic | Demo con 3 cargos: maestro («¿qué hago hoy?»), capataz (pide costo y se le niega), jefe de terreno (recibe resumen) | Martín y Vicente | `docs/contexto/ORGANIGRAMA-Y-ROLES.md` |
 | 17-dic | Identificación camino A (tarjeta física + RC522) para la demo; el notebook es el servidor. Camino C (Android HCE + PN532) después del hack | Martín | `docs/contexto/ORGANIGRAMA-Y-ROLES.md` |
