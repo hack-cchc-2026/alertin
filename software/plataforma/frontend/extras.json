@@ -1,0 +1,76 @@
+[
+  {
+    "n": "Radio Alertín",
+    "e": "Módulo para tu walkie-talkie",
+    "d": "Le da un cerebro a la radio que tu obra ya usa",
+    "grupo": "dispositivo",
+    "logo": "dev-radio.svg",
+    "estado": "Prototipo para el Hack 2026",
+    "que_hace": "Un módulo entre tu radio y tu micrófono de solapa. Aprietas CONSULTA, preguntas por voz y Alertín te responde por el parlante de esa radio, sin transmitir a la cuadrilla.",
+    "acceso": {"tipo": "propio", "auth": "Credencial NFC del trabajador", "doc_url": null, "mcp": null, "conf": "V"},
+    "quien_autoriza": "El administrador de la obra entrega el módulo y asocia cada credencial NFC a una persona invitada.",
+    "por_obra": true,
+    "permisos": [
+      {"id": "escuchar_consulta", "etiqueta": "Escuchar solo mientras aprietas CONSULTA o REPORTE", "nivel": "lectura", "alcance": "personal", "sensible": true, "para_que": "Entender tu pregunta. No graba el canal ni escucha cuando no aprietas.", "conf": "V"},
+      {"id": "identificar_nfc", "etiqueta": "Saber quién pregunta con tu credencial NFC", "nivel": "lectura", "alcance": "por obra", "sensible": true, "para_que": "Responderte según tu rol, sin huella, rostro ni voz biométrica.", "conf": "V"},
+      {"id": "responder_parlante", "etiqueta": "Hablar por el parlante de tu radio", "nivel": "escritura", "alcance": "personal", "sensible": false, "para_que": "Darte la respuesta corta sin transmitir a toda la cuadrilla.", "conf": "V"},
+      {"id": "enviar_whatsapp", "etiqueta": "Mandarte el detalle por WhatsApp", "nivel": "escritura", "alcance": "personal", "sensible": false, "para_que": "Que el plano, la foto o la tabla te lleguen al teléfono.", "conf": "V"},
+      {"id": "zona", "etiqueta": "Conocer la zona de la obra donde está el módulo (opcional)", "nivel": "lectura", "alcance": "por obra", "sensible": true, "para_que": "Saber de qué losa o eje le hablas. Se puede desactivar.", "conf": "V"}
+    ],
+    "datos_personales": {"hay": true, "tipo": ["voz al apretar", "identidad por credencial"], "nota": "Solo escucha cuando aprietas un botón. Nada de biometría. La credencial se puede revocar en cualquier momento."}
+  },
+  {
+    "n": "Cámara Alertín",
+    "e": "Cámara de obra con IA",
+    "d": "Mira la losa, la bodega o el acceso que tú eliges",
+    "grupo": "dispositivo",
+    "logo": "dev-camara.svg",
+    "estado": "Prototipo para el Hack 2026",
+    "que_hace": "Una cámara fija o bajo la grúa que cuenta materiales, mide avance contra el plano y avisa riesgos. Alertín propone; una persona decide.",
+    "acceso": {"tipo": "propio", "auth": "Emparejada con la estación de obra", "doc_url": null, "mcp": null, "conf": "V"},
+    "quien_autoriza": "El administrador de la obra define qué zona mira cada cámara y quién recibe sus avisos.",
+    "por_obra": true,
+    "permisos": [
+      {"id": "ver_zona", "etiqueta": "Ver solo la zona que definiste", "nivel": "lectura", "alcance": "por obra", "sensible": true, "para_que": "Medir avance y contar materiales en esa zona.", "conf": "V"},
+      {"id": "contar", "etiqueta": "Contar materiales y piezas", "nivel": "lectura", "alcance": "por obra", "sensible": false, "para_que": "Avisar si falta cemento o fierro antes de que pare la faena.", "conf": "V"},
+      {"id": "avisar", "etiqueta": "Proponer avisos de seguridad", "nivel": "propuesta", "alcance": "por obra", "sensible": true, "para_que": "Que prevención confirme o descarte. La IA no sanciona a nadie.", "conf": "V"},
+      {"id": "sin_rostros", "etiqueta": "Nunca reconocer rostros", "nivel": "lectura", "alcance": "por obra", "sensible": true, "para_que": "Las personas se ven como siluetas: no se identifica a nadie.", "conf": "V"}
+    ],
+    "datos_personales": {"hay": true, "tipo": ["imagen de la obra"], "nota": "Sin reconocimiento facial. Las imágenes se quedan en la obra salvo la evidencia que una persona aprueba."}
+  },
+  {
+    "n": "Lentes Alertín",
+    "e": "Próximamente",
+    "d": "Planos y respuestas a la vista, con las manos libres",
+    "grupo": "dispositivo",
+    "logo": "dev-lentes.svg",
+    "estado": "En el roadmap",
+    "que_hace": "Lentes con cámara y audio para preguntarle a Alertín mirando el elemento, sin sacar el teléfono.",
+    "acceso": {"tipo": "propio", "auth": "Credencial NFC del trabajador", "doc_url": null, "mcp": null, "conf": "I"},
+    "quien_autoriza": "El administrador de la obra.",
+    "por_obra": true,
+    "permisos": [
+      {"id": "ver_al_preguntar", "etiqueta": "Ver lo que miras solo mientras preguntas", "nivel": "lectura", "alcance": "personal", "sensible": true, "para_que": "Reconocer el elemento (muro, losa, armadura) y buscar su plano.", "conf": "I"},
+      {"id": "mostrar", "etiqueta": "Mostrarte planos y respuestas", "nivel": "escritura", "alcance": "personal", "sensible": false, "para_que": "Que veas el corte sin soltar la herramienta.", "conf": "I"}
+    ],
+    "datos_personales": {"hay": true, "tipo": ["imagen y voz al preguntar"], "nota": "Mismas reglas que la radio: solo al preguntar, sin biometría."}
+  },
+  {
+    "n": "Tu plataforma de agentes",
+    "e": "Agente con agente (MCP · A2A)",
+    "d": "Si tu empresa ya tiene sus agentes, Alertín conversa con ellos",
+    "grupo": "agentes",
+    "logo": "dev-agentes.svg",
+    "estado": "Conectable",
+    "que_hace": "Alertín se conecta a la plataforma de agentes que tu empresa ya usa: le pregunta lo que sabe, comparte respuestas con su fuente y no duplica el trabajo.",
+    "acceso": {"tipo": "propio", "auth": "OAuth 2.0 o llave por empresa", "doc_url": null, "mcp": "Protocolo MCP y A2A", "conf": "V"},
+    "quien_autoriza": "El administrador de la empresa en las dos plataformas.",
+    "por_obra": true,
+    "permisos": [
+      {"id": "preguntar", "etiqueta": "Hacerle preguntas a tus agentes", "nivel": "lectura", "alcance": "por obra", "sensible": false, "para_que": "Usar lo que tus agentes ya saben de la empresa.", "conf": "V"},
+      {"id": "compartir", "etiqueta": "Compartir respuestas de obra con su fuente", "nivel": "propuesta", "alcance": "por obra", "sensible": false, "para_que": "Que tus agentes sepan lo que pasó hoy en terreno.", "conf": "V"},
+      {"id": "sin_personales", "etiqueta": "Nunca enviar datos personales sin consentimiento", "nivel": "lectura", "alcance": "por empresa", "sensible": true, "para_que": "Cumplir la ley de datos personales entre plataformas.", "conf": "V"}
+    ],
+    "datos_personales": {"hay": false, "tipo": [], "nota": "Lo que cruza entre agentes queda registrado en la bitácora de la obra."}
+  }
+]

@@ -1,0 +1,153 @@
+{
+ "piezas": {
+  "tapa": {
+   "volumen_cm3": 22.97,
+   "masa_solida_g": 29.2,
+   "aristas_no_manifold": 0
+  },
+  "cuerpo": {
+   "volumen_cm3": 39.01,
+   "masa_solida_g": 49.5,
+   "aristas_no_manifold": 0
+  },
+  "clip": {
+   "volumen_cm3": 25.67,
+   "masa_solida_g": 32.6,
+   "aristas_no_manifold": 0
+  },
+  "boton_consulta": {
+   "volumen_cm3": 3.04,
+   "masa_solida_g": 3.9,
+   "aristas_no_manifold": 0
+  },
+  "boton_reporte": {
+   "volumen_cm3": 3.04,
+   "masa_solida_g": 3.9,
+   "aristas_no_manifold": 0
+  }
+ },
+ "choques": [
+  {
+   "a": "tapa",
+   "b": "Tornilleria",
+   "triangulos": 195,
+   "esperado": true
+  },
+  {
+   "a": "cuerpo",
+   "b": "clip",
+   "triangulos": 61,
+   "esperado": true
+  },
+  {
+   "a": "cuerpo",
+   "b": "Placa_botones_LED",
+   "triangulos": 7,
+   "esperado": true
+  },
+  {
+   "a": "cuerpo",
+   "b": "Tornilleria",
+   "triangulos": 200,
+   "esperado": true
+  },
+  {
+   "a": "boton_consulta",
+   "b": "Placa_botones_LED",
+   "triangulos": 24,
+   "esperado": true
+  },
+  {
+   "a": "boton_reporte",
+   "b": "Placa_botones_LED",
+   "triangulos": 24,
+   "esperado": true
+  },
+  {
+   "a": "PCM5102",
+   "b": "Placa_botones_LED",
+   "triangulos": 24,
+   "esperado": true
+  },
+  {
+   "a": "LiPo_2000mAh",
+   "b": "MT3608",
+   "triangulos": 6,
+   "esperado": true
+  }
+ ],
+ "electronica": {
+  "ESP32": [
+   22.9,
+   21.9,
+   46.2
+  ],
+  "RC522": [
+   60.0,
+   18.6,
+   39.0
+  ],
+  "INMP441": [
+   14.0,
+   2.3,
+   14.0
+  ],
+  "PCM5102": [
+   32.6,
+   20.0,
+   9.1
+  ],
+  "Placa_botones_LED": [
+   71.0,
+   25.0,
+   14.3
+  ],
+  "LiPo_2000mAh": [
+   50.0,
+   11.0,
+   44.5
+  ],
+  "TP4056": [
+   28.3,
+   17.0,
+   4.8
+  ],
+  "MT3608": [
+   36.0,
+   7.4,
+   17.0
+  ],
+  "Jack_3_5mm": [
+   17.0,
+   8.0,
+   8.6
+  ]
+ },
+ "stl": {
+  "alertin-modulo-tapa": [
+   80.0,
+   110.0,
+   12.0
+  ],
+  "alertin-modulo-cuerpo": [
+   80.0,
+   110.0,
+   22.5
+  ],
+  "alertin-modulo-clip": [
+   112.5,
+   12.4,
+   42.0
+  ],
+  "alertin-modulo-boton-consulta": [
+   22.0,
+   14.0,
+   12.9
+  ],
+  "alertin-modulo-boton-reporte": [
+   22.0,
+   14.0,
+   12.9
+  ]
+ }
+}
