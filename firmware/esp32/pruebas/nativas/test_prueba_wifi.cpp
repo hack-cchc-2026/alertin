@@ -75,6 +75,27 @@ int main() {
   pw::detalleServidor(corto, sizeof corto, p, pw::Wav::OK, 5000, 0);   // buffer chico: recorta, no desborda
   VERIFICA(strlen(corto) == 7);
 
+  // Vigilante: reinicia tras 60 s sin ping bueno, no antes
+  pw::Vigilante g;
+  g.arranque(1000, 0);
+  VERIFICA(!g.debeReiniciar(1000) && !g.debeReiniciar(1000 + 59999) && g.debeReiniciar(1000 + 60000) && g.debeReiniciar(1000 + 90000));
+  g.bien(50000);                                              // un ping bueno vuelve a contar desde cero
+  VERIFICA(!g.debeReiniciar(50000 + 59999) && g.debeReiniciar(50000 + 60000));
+  VERIFICA(g.sinExitoMs(52500) == 2500);
+  // Tras 5 reinicios seguidos sin éxito, el plazo es de 5 min (no hace tormenta de reinicios)
+  g.arranque(0, 4);
+  VERIFICA(g.plazoMs() == 60000 && g.debeReiniciar(60000));
+  g.arranque(0, 5);
+  VERIFICA(g.plazoMs() == 300000 && !g.debeReiniciar(299999) && g.debeReiniciar(300000));
+  g.bien(10);                                                 // en cuanto hay éxito, vuelve el plazo normal
+  VERIFICA(g.reiniciosSeguidos == 0 && g.plazoMs() == 60000);
+  g.arranque(0, -3);                                          // basura en la memoria: se toma como 0
+  VERIFICA(g.reiniciosSeguidos == 0);
+  // millis() da la vuelta (2^32 ms): sigue contando bien
+  g.arranque(0xFFFFFFFFu - 10000, 0);
+  VERIFICA(!g.debeReiniciar(49998) && g.debeReiniciar(49999));     // pasaron 59.999 ms y 60.000 ms, cruzando el cero del contador
+  VERIFICA(g.sinExitoMs(5) == 10006);
+
   printf(fallas ? "test_prueba_wifi: %d FALLAS\n" : "test_prueba_wifi: todo OK\n", fallas);
   return fallas ? 1 : 0;
 }

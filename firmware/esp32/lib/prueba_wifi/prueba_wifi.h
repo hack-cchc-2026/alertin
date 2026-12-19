@@ -78,6 +78,24 @@ struct Ventana {
   uint32_t ultimoMs() const { return usados > 0 ? ms[(cabeza + N - 1) % N] : 0; }
 };
 
+// Vigilante de la conexión: decide cuándo reiniciar la placa si lleva demasiado tiempo sin lograr hablar con el servidor
+// (el celular se alejó, el wifi se colgó, el PC se cerró...). Cuenta desde el último ping bueno o desde el arranque.
+// Para no entrar en un bucle de reinicios cuando la falta es larga de verdad: tras 5 reinicios seguidos sin éxito el plazo sube de 60 s a 5 min.
+// Usa restas de uint32_t: sigue bien cuando millis() da la vuelta (cada ~49 días).
+struct Vigilante {
+  static constexpr uint32_t PLAZO_MS = 60000;
+  static constexpr uint32_t PLAZO_LARGO_MS = 300000;
+  static constexpr int REINICIOS_ANTES_DEL_PLAZO_LARGO = 5;
+  uint32_t desde = 0;           // último momento en que todo estuvo bien (o el arranque)
+  int reiniciosSeguidos = 0;    // reinicios hechos por falta de servidor sin que entremedio saliera un ping bueno
+
+  void arranque(uint32_t ahora, int reiniciosPrevios) { desde = ahora; reiniciosSeguidos = reiniciosPrevios < 0 ? 0 : reiniciosPrevios; }
+  void bien(uint32_t ahora) { desde = ahora; reiniciosSeguidos = 0; }
+  uint32_t plazoMs() const { return reiniciosSeguidos >= REINICIOS_ANTES_DEL_PLAZO_LARGO ? PLAZO_LARGO_MS : PLAZO_MS; }
+  uint32_t sinExitoMs(uint32_t ahora) const { return ahora - desde; }
+  bool debeReiniciar(uint32_t ahora) const { return sinExitoMs(ahora) >= plazoMs(); }
+};
+
 enum class Wav : uint8_t { NADA, OK, CRC_DISTINTO, SIN_RESPUESTA, RECHAZADO };
 
 // Estado para la placa amarilla ("AD|SERVIDOR|<estado>|<detalle>"): OK, AVISO o FALLA.
@@ -90,7 +108,7 @@ inline const char* estadoServidor(const Ventana& v, Wav wav) {
 
 // Detalle de una línea, ASCII y de 40 caracteres como máximo (la pantalla es chica y no tiene tildes). `codigoHttp` = lo que devolvió el último ping fallido.
 inline void detalleServidor(char* out, size_t cap, const Ventana& v, Wav wav, uint32_t wavMs, int codigoHttp) {
-  char ping[32], w[24] = "";
+  char ping[48], w[24] = "";
   if (v.total() == 0) snprintf(ping, sizeof ping, "sin pings todavia");
   else if (v.ultimoOk()) snprintf(ping, sizeof ping, "ping %ums perd %d/%d", (unsigned)v.ultimoMs(), v.perdidos(), v.total());
   else snprintf(ping, sizeof ping, "ping FALLA (%d)", codigoHttp);

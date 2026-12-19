@@ -5,7 +5,10 @@
 //   1. Se conecta al wifi de firmware/.env.local (2,4 GHz) y avisa por qué falla si no puede.
 //   2. Busca el servidor: pregunta «ALERTIN?» por UDP (puerto 5001) y el PC contesta su IP. Si no contesta, usa SERVIDOR_IP del .env.local.
 //   3. Cada 2 s: GET /ping?n=..&rssi=..&up=.. y mide cuánto tarda. Lleva la cuenta de los últimos 20 (perdidos, tiempo).
-//   4. Al primer ping bueno, cada 60 s y al apretar el botón CONSULTA (D27): POST /wav con un .wav de 1 s (16 kHz, 16 bits, mono, 500 Hz,
+//   4. Si pasan 60 s sin lograr un ping bueno (el celular se alejó, el wifi se colgó, el PC se cerró...), la placa se REINICIA sola.
+//      Tras 5 reinicios seguidos sin éxito espera 5 min en vez de 60 s, para no reiniciar en bucle. Cualquier ping bueno borra la cuenta.
+//      En la amarilla, «R2» al final de la línea WIFI = la placa se reinició sola 2 veces seguidas sin lograr hablar con el servidor.
+//   5. Al primer ping bueno, cada 60 s y al apretar el botón CONSULTA (D27): POST /wav con un .wav de 1 s (16 kHz, 16 bits, mono, 500 Hz,
 //      32.044 bytes). El PC revisa la cabecera y los datos y contesta con el CRC32 que calculó; la placa lo compara con el suyo.
 //      Si coinciden, los 32.044 bytes llegaron idénticos.
 //
@@ -26,6 +29,13 @@ static const uint16_t PUERTO_HTTP = 5000, PUERTO_DESCUBRIMIENTO = 5001, PUERTO_L
 static const uint32_t PERIODO_PING_MS = 2000, PERIODO_WAV_MS = 60000, REINTENTO_WIFI_MS = 15000, MUESTRA_MOTIVO_MS = 8000;
 
 HardwareSerial Amarilla(2);
+
+// Memoria que sobrevive a ESP.restart() (no a cortar la energía: ahí viene con basura y la «firma» no coincide).
+static const uint32_t FIRMA_RTC = 0xA1E27117;
+RTC_NOINIT_ATTR static uint32_t rtcFirma;
+RTC_NOINIT_ATTR static uint32_t rtcReinicios;
+static pw::Vigilante vigilante;
+static String sufijoReinicios() { return vigilante.reiniciosSeguidos > 0 ? " R" + String(vigilante.reiniciosSeguidos) : String(); }
 
 // ── Estado que se muestra en la amarilla (se reenvía cada 3 s por si ella se reinicia) ─────────────
 enum { K_WIFI, K_SERVIDOR, N_CLAVES };
@@ -71,7 +81,7 @@ static void revisarWifi() {
   tRevisionWifi = millis();
   if (strlen(WIFI_SSID) == 0) { fijar(K_WIFI, "FALLA", "sin wifi en .env.local"); return; }
   if (WiFi.status() == WL_CONNECTED) {
-    fijar(K_WIFI, "OK", WiFi.localIP().toString() + " " + String(WiFi.RSSI()) + " dBm");
+    fijar(K_WIFI, "OK", WiFi.localIP().toString() + " " + String(WiFi.RSSI()) + " dBm" + sufijoReinicios());
     return;
   }
   uint32_t desde = millis() - tIntentoWifi;
@@ -134,6 +144,7 @@ static bool hacerPing() {
   http.end();
   ultimoCodigo = cod;
   ventana.registrar(ok, ms);
+  if (ok) { vigilante.bien(millis()); rtcReinicios = 0; }
   Serial.printf("[PING] #%u %s %ums (codigo %d) perdidos %d/%d prom %ums max %ums\n", (unsigned)pingN, ok ? "OK" : "FALLA", (unsigned)ms, cod,
                 ventana.perdidos(), ventana.total(), (unsigned)ventana.promedioMs(), (unsigned)ventana.maximoMs());
   return ok;
@@ -194,6 +205,21 @@ static void revisarServidor() {
   mostrarServidor();
 }
 
+// Si lleva demasiado sin lograr hablar con el servidor, avisa a la amarilla y se reinicia. El contador queda en la memoria RTC.
+static void vigilarConexion() {
+  uint32_t ahora = millis();
+  if (!vigilante.debeReiniciar(ahora)) return;
+  Serial.printf("[VIGILANTE] %u s sin un ping bueno (plazo %u s): reinicio #%d\n", (unsigned)(vigilante.sinExitoMs(ahora) / 1000),
+                (unsigned)(vigilante.plazoMs() / 1000), vigilante.reiniciosSeguidos + 1);
+  Amarilla.println("AD|SERVIDOR|FALLA|reiniciando: sin servidor");
+  Amarilla.println("AD|WIFI|AVISO|reinicio R" + String(vigilante.reiniciosSeguidos + 1));
+  rtcReinicios = vigilante.reiniciosSeguidos + 1;
+  Amarilla.flush();
+  Serial.flush();
+  delay(300);
+  ESP.restart();
+}
+
 static void revisarBoton() {
   bool ap = digitalRead(PIN_BOTON) == LOW;
   if (ap == botonAntes || millis() - tBoton < 40) return;
@@ -208,6 +234,11 @@ void setup() {
   pinMode(PIN_BOTON, INPUT_PULLUP);
   delay(300);
   Serial.println("\nAlertin · prueba de wifi");
+  if (rtcFirma != FIRMA_RTC) { rtcFirma = FIRMA_RTC; rtcReinicios = 0; }      // arranque en frío o basura: parte de cero
+  if (rtcReinicios > 1000) rtcReinicios = 0;
+  vigilante.arranque(millis(), (int)rtcReinicios);
+  if (vigilante.reiniciosSeguidos > 0)
+    Serial.printf("[VIGILANTE] arranque tras %d reinicio(s) seguido(s) por falta de servidor\n", vigilante.reiniciosSeguidos);
   Amarilla.println("AD|INICIO");
   fijar(K_SERVIDOR, "PEND", "esperando el wifi");
   if (strlen(WIFI_SSID) == 0) { fijar(K_WIFI, "FALLA", "sin wifi en .env.local"); return; }
@@ -237,6 +268,7 @@ void loop() {
   if (strlen(WIFI_SSID) == 0) { revisarWifi(); delay(10); return; }
   revisarWifi();
   revisarServidor();
+  vigilarConexion();
   revisarBoton();
   delay(5);
 }

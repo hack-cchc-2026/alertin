@@ -116,6 +116,12 @@ resultado en una pantalla, la placa amarilla: `D32` de esta placa → `IO27` del
 | Servidor | `PING #7 desde 10.67.20.77 · señal -61 dBm …` | un ping cada 2 s; si falta alguno aparece «hueco» |
 | | `WAV de …: wav ok 1.00 s 16000 Hz 16 bit 1 canal ~500 Hz crc 9a8d6ad4` | el `.wav` llegó entero y con un tono de 500 Hz |
 
+**Reinicio automático.** Si pasan **60 s sin lograr un ping bueno** (por ejemplo el celular se aleja, el wifi se cuelga o cierras el
+servidor), la placa avisa a la amarilla («reiniciando: sin servidor») y se reinicia sola. El contador sobrevive al reinicio, y en la línea
+`WIFI` aparece `R1`, `R2`… (cuántos reinicios seguidos lleva sin lograr hablar con el servidor). Un solo ping bueno lo borra. Tras 5
+reinicios seguidos el plazo sube a 5 min, para no reiniciar en bucle si la falta es larga. Para probarlo sin mover el celular: cierra el
+servidor con Ctrl+C, espera 60 s (la placa se reinicia y la amarilla muestra `R1`) y vuélvelo a abrir (en 10 s a 20 s vuelve a `OK` y `R1` desaparece).
+
 El `.wav` se repite al apretar el botón CONSULTA (D27) y cada 60 s. Si la red no deja que la placa encuentre al PC sola, pon la IP que
 imprime el servidor en `SERVIDOR_IP` del `.env.local` y vuelve a grabar. Si el wifi de la sala aísla a los clientes entre sí, el ping falla
 aunque la clave sea buena: prueba con el hotspot del celular.
