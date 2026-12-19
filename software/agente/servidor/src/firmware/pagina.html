@@ -172,6 +172,7 @@ audio{width:100%;height:36px}
    </div>
    <div class="der">
     <div class="mods" id="mods" role="tablist" aria-label="Módulo"></div>
+    <span class="chip neutro" id="cuota" title="Tope global diario de llamadas a ElevenLabs (voz a texto + texto a voz)">…</span>
     <span class="chip neutro" id="reloj">…</span>
    </div>
   </header>
@@ -284,7 +285,7 @@ audio{width:100%;height:36px}
    <!-- Contrato -->
    <section class="card vidrio c12" id="contrato" aria-labelledby="t-contrato">
     <h2 id="t-contrato">Contrato para la ESP</h2>
-    <p class="sub">Cada módulo usa su propio token en <code>Authorization: Bearer</code> (nunca en la URL). Los tokens viven en <code>MODULOS_TOKENS</code> del servidor. Detalle completo en <code>docs/arquitectura/FIRMWARE-SERVIDOR.md</code>.</p>
+    <p class="sub">Cada módulo usa su propio token en <code>Authorization: Bearer</code> (nunca en la URL). Los tokens viven en <code>MODULOS_TOKENS</code> del servidor. Detalle completo en <code>docs/arquitectura/FIRMWARE-SERVIDOR.md</code>. Los ejemplos con <code>http://</code> son solo para la red local de pruebas: fuera del laboratorio, solo HTTPS a la nube.</p>
     <div id="eps"></div>
    </section>
   </div>
@@ -351,6 +352,8 @@ function pintar() {
   $('#reloj').textContent = `Servidor ${horaLocal(estado.ahora)}`;
   $('#pie-servicios').innerHTML = `Voz: <b>${esc(estado.voz)}</b> · Voz a texto: <b>${esc(estado.stt)}</b><br>Módulos con token: <b>${estado.permitidos.length ? esc(estado.permitidos.join(', ')) : 'ninguno'}</b>`;
   pintarModulos();
+  const c = estado.cuota;
+  if (c) { const el = $('#cuota'); el.className = 'chip ' + (c.agotado ? 'mal' : c.aviso ? 'ojo' : 'neutro'); el.textContent = c.agotado ? `ElevenLabs: tope del día alcanzado (${c.usados}/${c.tope}), se usan respaldos` : `ElevenLabs hoy ${c.usados}/${c.tope}${c.aviso ? ' · cerca del tope' : ''}`; }
   const m = estado.modulos.find((x) => x.modulo === sel);
   // Versión
   $('#v-ultima').textContent = estado.ultima_version || 'ninguna registrada';

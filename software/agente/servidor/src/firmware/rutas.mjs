@@ -12,7 +12,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { log } from '../bitacora.mjs';
 import { eventoModulo } from '../modulo.mjs';
-import { moduloDeToken, traeBearer, dentroDeFrecuencia, leerCuerpo, modulosPermitidos, ID_MODULO } from './modulos.mjs';
+import { moduloDeToken, traeBearer, dentroDeFrecuencia, leerCuerpo, modulosPermitidos, ID_MODULO, tarjetaAsignada } from './modulos.mjs';
+import { estadoCuota } from '../cuota-elevenlabs.mjs';
 import { registrarMuestra, resumen, registrarVersion, estadoVersion, listarVersiones, UMBRAL_SIN_SENAL_MS } from './telemetria.mjs';
 import { consultaPorVoz, tomarAudioUnUso, hablar, tono, pcmAWav, MAX_BYTES_AUDIO, ID_AUDIO } from './audio.mjs';
 import { cfg } from '../config.mjs';
@@ -20,6 +21,7 @@ import { cfg } from '../config.mjs';
 const PAGINA = path.join(import.meta.dirname, 'pagina.html');
 const FUENTES = path.join(import.meta.dirname, '..', '..', 'fuentes');
 const MAX_TELEMETRIA = 4096;
+const tarjetasVistas = new Map(); // modulo → Map(uid → ms)
 const json = (res, status, obj, extra = {}) => { res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...extra }); res.end(JSON.stringify(obj)); };
 const wav = (res, buf, extra = {}) => { res.writeHead(200, { 'Content-Type': 'audio/wav', 'Content-Length': buf.length, 'Cache-Control': 'no-store', ...extra }); res.end(buf); };
 const base = (req) => cfg.urlPublica || `http://${String(req.headers.host || 'localhost').replace(/[^a-zA-Z0-9.:[\]-]/g, '')}`;
@@ -55,6 +57,23 @@ export async function rutaFirmware(req, res, url, { esLocal, leerJson }) {
     const q = quien(req, () => false);
     if (q.status) return json(res, q.status, { error: q.error }), true;
     const ev = await leerJson(req);
+    // Topes por módulo (S3-1): 120 eventos/min, 10 consultas/min y 3 tarjetas DISTINTAS por minuto (probar UIDs al azar).
+    const lim = (clave, op) => { const f = dentroDeFrecuencia(clave, op); if (!f.ok) json(res, 429, { error: 'demasiados eventos seguidos', reintentar_ms: f.reintentar_ms }, { 'Retry-After': String(Math.ceil(f.reintentar_ms / 1000)) }); return f.ok; };
+    if (!lim(`ev:${q.modulo}`, { ventanaMs: 60_000, max: 120 })) return true;
+    if (ev?.tipo === 'consulta' && !lim(`consulta:${q.modulo}`, { ventanaMs: 60_000, max: 10 })) return true;
+    if (ev?.tipo === 'tarjeta') {
+      const uid = String(ev.uid || '').toUpperCase().slice(0, 20);
+      const vistas = tarjetasVistas.get(q.modulo) || new Map();
+      for (const [u, t] of vistas) if (Date.now() - t > 60_000) vistas.delete(u);
+      if (!vistas.has(uid) && vistas.size >= 3) return json(res, 429, { error: 'demasiadas tarjetas distintas en un minuto', reintentar_ms: 60_000 }, { 'Retry-After': '60' }), true;
+      vistas.set(uid, Date.now()); tarjetasVistas.set(q.modulo, vistas);
+      // Solo tarjetas asignadas a este módulo (S3-3). Rechazo con el mismo formato que una tarjeta revocada.
+      if (!tarjetaAsignada(q.modulo, uid)) {
+        log('aviso', `Módulo ${q.modulo}: tarjeta no asignada a este módulo, rechazada`, { servicio: 'firmware', modulo: q.modulo });
+        await eventoModulo({ modulo: q.modulo, tipo: 'tarjeta', uid: '' }); // cierra cualquier turno abierto
+        return json(res, 200, { mensajes: [{ tipo: 'rol', cargo: null, nombre: null, permitido: false }, { tipo: 'led', color: 'naranjo', modo: 'parpadeo' }], voz: 'Esta tarjeta no está asignada a este módulo.' }), true;
+      }
+    }
     const r = await eventoModulo({ ...ev, modulo: q.modulo, fuente: 'wifi' });
     json(res, r.error ? 400 : 200, r);
     return true;
@@ -66,7 +85,7 @@ export async function rutaFirmware(req, res, url, { esLocal, leerJson }) {
       res.end(fs.readFileSync(PAGINA));
       return true;
     }
-    if (metodo === 'GET' && p === '/firmware/api/estado') return json(res, 200, { ...(await resumen()), permitidos: modulosPermitidos(), voz: cfg.modo('voz'), stt: cfg.modo('stt'), base: base(req) }), true;
+    if (metodo === 'GET' && p === '/firmware/api/estado') return json(res, 200, { ...(await resumen()), cuota: await estadoCuota(), permitidos: modulosPermitidos(), voz: cfg.modo('voz'), stt: cfg.modo('stt'), base: base(req) }), true;
     if (metodo === 'GET' && p === '/firmware/api/ping') return json(res, 200, { ok: true, servidor_ms: Date.now() }), true;
     if (metodo === 'POST' && p === '/firmware/version') {
       const r = await registrarVersion(await leerJson(req));
@@ -80,6 +99,7 @@ export async function rutaFirmware(req, res, url, { esLocal, leerJson }) {
       const v = await hablar(t, { cache: true });
       if (v.ok) return wav(res, v.wav, { 'X-Alertin-Ms-Tts': String(v.ms), 'X-Alertin-Cache': v.cache ? '1' : '0' }), true;
       if (v.simulado) return wav(res, pcmAWav(tono(500)), { 'X-Alertin-Simulado': '1' }), true;
+      if (v.cuota) return json(res, 429, { error: v.motivo }), true;
       return json(res, 502, { error: v.motivo }), true;
     }
     return json(res, 404, { error: 'ruta desconocida' }), true;
@@ -120,8 +140,9 @@ async function rutaModulo(req, res, url, esLocal) {
     catch (e) { return json(res, e.status || 400, { error: e.status === 413 ? `audio demasiado grande: el tope es 15 s de PCM 16 kHz (${MAX_BYTES_AUDIO} bytes)` : e.message }), true; }
     // texto_prueba: solo el panel, y solo si la voz a texto está simulada (para ensayar sin créditos).
     const textoPrueba = q.panel ? url.searchParams.get('texto_prueba') : null;
-    const r = await consultaPorVoz(modulo, buf, String(req.headers['content-type'] || ''), { textoPrueba, base: base(req) });
-    if (r.status === 200 && r.wav && /audio\/wav/i.test(String(req.headers.accept || ''))) {
+    const directo = /audio\/wav/i.test(String(req.headers.accept || ''));
+    const r = await consultaPorVoz(modulo, buf, String(req.headers['content-type'] || ''), { textoPrueba, base: base(req), panel: q.panel, directo });
+    if (r.status === 200 && r.wav && directo) {
       // La ESP prefirió el audio directo: el resto va en cabeceras (texto codificado como URI).
       const enc = (s) => encodeURIComponent(String(s ?? '')).slice(0, 1500);
       return wav(res, r.wav, {
@@ -143,3 +164,4 @@ async function rutaModulo(req, res, url, esLocal) {
   log('aviso', `Módulo ${modulo}: ${metodo} ${p} no existe`, { servicio: 'firmware' });
   return json(res, 404, { error: 'ruta desconocida' }), true;
 }
+export const _olvidarTarjetasVistas = () => tarjetasVistas.clear();

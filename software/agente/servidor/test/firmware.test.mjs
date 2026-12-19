@@ -10,15 +10,17 @@ import path from 'node:path';
 const TOK_A = 'tok-modulo-rad2-0123456789abcdef', TOK_B = 'tok-modulo-rad4-0123456789abcdef';
 delete process.env.ANTHROPIC_API_KEY;
 Object.assign(process.env, {
-  SIMULAR: 'whatsapp,llamada,correo,claude', MOTOR: 'reglas', NODE_ENV: 'test', DEMO_TOKEN: '', OBRA_DEMO: 'CCHC',
+  SIMULAR: 'whatsapp,llamada,correo,claude', MOTOR: 'reglas', NODE_ENV: 'test', OBRA_DEMO: 'CCHC',
   SALIDA_DIR: fs.mkdtempSync(path.join(os.tmpdir(), 'alertin-fw-')),
   ELEVENLABS_API_KEY: 'llave-falsa', ELEVENLABS_VOICE_ID: 'voz-falsa',
   MODULOS_TOKENS: `RAD-2=${TOK_A}, RAD-4=${TOK_B}, MAL=corto`,
+  MODULOS_TARJETAS: 'RAD-2=04D49C|04B211|049901', ELEVENLABS_TOPE_DIA: '1000', DEMO_TOKEN: 'token-del-panel-de-pruebas-0123456789',
 });
 const { crearServidor } = await import('../src/servidor.mjs');
 const A = await import('../src/firmware/audio.mjs');
 const T = await import('../src/firmware/telemetria.mjs');
 const M = await import('../src/firmware/modulos.mjs');
+const { _olvidarTarjetasVistas } = await import('../src/firmware/rutas.mjs');
 
 // ElevenLabs falso: registra las llamadas; el comportamiento se elige por prueba.
 let llamadas = [], sttTexto = 'mándame el plano de la losa 8', ttsFalla = false;
@@ -36,7 +38,7 @@ A._usarFetch(async (url, op) => {
 let srv, base;
 before(async () => { srv = crearServidor(); await new Promise((ok) => srv.listen(0, '127.0.0.1', ok)); base = `http://127.0.0.1:${srv.address().port}`; });
 after(() => srv.close());
-beforeEach(() => { llamadas = []; sttTexto = 'mándame el plano de la losa 8'; ttsFalla = false; M._olvidarFrecuencias(); });
+beforeEach(() => { llamadas = []; sttTexto = 'mándame el plano de la losa 8'; ttsFalla = false; M._olvidarFrecuencias(); _olvidarTarjetasVistas(); });
 
 const TUNEL = { 'x-forwarded-for': '203.0.113.9' }; // como si viniera de afuera (no loopback)
 const bearer = (t) => ({ Authorization: `Bearer ${t}`, ...TUNEL });
@@ -228,4 +230,60 @@ test('audio: máximo una consulta cada 1,5 s por módulo (429 con Retry-After)',
   assert.equal((await fetch(base + '/modulo/audio', { method: 'POST', headers: h, body: wav(1) })).status, 200);
   const r = await fetch(base + '/modulo/audio', { method: 'POST', headers: h, body: wav(1) });
   assert.equal(r.status, 429); assert.ok(Number(r.headers.get('retry-after')) >= 1);
+});
+
+test('S3-3: un módulo solo acepta las tarjetas asignadas a él; sin lista, ninguna (y frena probar UIDs al azar)', async () => {
+  const t = await tarjeta('04A17F'); // administradora, NO asignada a RAD-2
+  assert.equal(t.mensajes[0].permitido, false);
+  assert.equal((await audio(wav(1))).status, 403, 'sin turno: la tarjeta ajena no abrió nada');
+  const r4 = await tarjeta('04D49C', TOK_B); // RAD-4 no tiene lista
+  assert.equal(r4.mensajes[0].permitido, false);
+  await tarjeta('04B211', TOK_B); await tarjeta('04C35A', TOK_B);
+  const r = await fetch(base + '/modulo/evento', { method: 'POST', headers: { 'Content-Type': 'application/json', ...bearer(TOK_B) }, body: JSON.stringify({ tipo: 'tarjeta', uid: '04A17F' }) });
+  assert.equal(r.status, 429, 'una 4.ª tarjeta distinta en el minuto');
+  assert.equal(M.tarjetaAsignada('RAD-2', '04d49c'), true);
+  assert.deepEqual([...M.tarjetasDe('RAD-9')], []);
+});
+
+test('S3-1: /modulo/evento con token tiene tope de consultas por minuto', async () => {
+  await tarjeta('04D49C');
+  const c = () => fetch(base + '/modulo/evento', { method: 'POST', headers: { 'Content-Type': 'application/json', ...bearer(TOK_A) }, body: JSON.stringify({ tipo: 'consulta', texto: 'hola' }) });
+  let ultimo;
+  for (let i = 0; i < 11; i++) ultimo = await c();
+  assert.equal(ultimo.status, 429);
+});
+
+test('S4: con Accept: audio/wav no queda copia de un solo uso', async () => {
+  await tarjeta('04D49C');
+  const antes = fs.existsSync(path.join(process.env.SALIDA_DIR, 'estado/firmware/audio')) ? fs.readdirSync(path.join(process.env.SALIDA_DIR, 'estado/firmware/audio')).length : 0;
+  const r = await audio(wav(1), bearer(TOK_A), { Accept: 'audio/wav' });
+  assert.equal(r.status, 200);
+  const despues = fs.existsSync(path.join(process.env.SALIDA_DIR, 'estado/firmware/audio')) ? fs.readdirSync(path.join(process.env.SALIDA_DIR, 'estado/firmware/audio')).length : 0;
+  assert.equal(despues, antes);
+});
+
+test('S4: ?token= solo abre el panel; las rutas de datos exigen la cabecera', async () => {
+  const tok = process.env.DEMO_TOKEN;
+  assert.equal((await fetch(`${base}/firmware?token=${tok}`, { headers: TUNEL })).status, 200);
+  assert.equal((await fetch(`${base}/firmware/api/estado?token=${tok}`, { headers: TUNEL })).status, 403);
+  assert.equal((await fetch(`${base}/firmware/api/estado`, { headers: { ...TUNEL, 'x-alertin-token': tok } })).status, 200);
+  assert.equal((await fetch(`${base}/firmware/version?token=${tok}`, { method: 'POST', headers: { ...TUNEL, 'Content-Type': 'application/json' }, body: '{"version":"7.7.7"}' })).status, 403);
+});
+
+test('S3-2: tope global diario de ElevenLabs (persistido): al pasarlo, respaldo sin llamar a la API y aviso en /firmware', async () => {
+  const { estadoCuota } = await import('../src/cuota-elevenlabs.mjs');
+  const hoy = await estadoCuota();
+  assert.ok(hoy.usados > 0, 'las pruebas anteriores contaron llamadas');
+  assert.ok(fs.existsSync(path.join(process.env.SALIDA_DIR, 'estado/cuota/elevenlabs')), 'persistido en el almacén');
+  process.env.ELEVENLABS_TOPE_DIA = String(hoy.usados);
+  llamadas = [];
+  await tarjeta('04D49C');
+  const j = await (await audio(wav(1))).json();
+  assert.equal(j.decision, 'no_escuche');
+  assert.equal(llamadas.length, 0, 'ninguna llamada a ElevenLabs');
+  const t = await fetch(base + '/firmware/api/tts', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{"texto":"una frase nueva sin caché"}' });
+  assert.equal(t.status, 429);
+  const e = await (await fetch(base + '/firmware/api/estado')).json();
+  assert.equal(e.cuota.agotado, true); assert.equal(e.cuota.aviso, true);
+  process.env.ELEVENLABS_TOPE_DIA = '1000';
 });

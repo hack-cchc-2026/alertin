@@ -8,6 +8,13 @@ v1 y el puente (`firmware/puente/`) lo traduce a `POST /modulo/evento`. **Eso si
 camino directo: la ESP habla con el servidor por wifi y HTTP, con su propio token. Los dos caminos terminan en el mismo
 registro: lo que manda el puente (HOLA, ESTADO, ERROR) también aparece en `/firmware`.
 
+## Transporte: HTTPS fuera del laboratorio
+
+**Fuera del laboratorio el módulo habla solo por HTTPS con el servidor en la nube** (el token viaja en una cabecera y sin
+TLS cualquiera en la red lo lee). Los ejemplos con `http://<ip-del-pc>:8790` son **solo para la red local de pruebas**,
+con un token de prueba que se cambia antes de salir del laboratorio. En la ESP32, `WiFiClientSecure` con el certificado
+raíz del dominio (no `setInsecure()`).
+
 ## Por qué una ruta nueva y no solo `estado` de `/modulo/evento`
 
 - `ESTADO` (0x04) del protocolo trae 4 campos fijos (máquina, heap, uptime, RSSI) cada 5 s. Para probar versiones hacen
@@ -28,6 +35,15 @@ registro: lo que manda el puente (HOLA, ESTADO, ERROR) también aparece en `/fir
 | Quién habla | El módulo del token. Si el cuerpo dice otro `modulo`, se ignora (regla 3: lo fija el servidor). |
 | Qué NO abre | El panel, `/firmware` y `POST /firmware/version` (esos piden `DEMO_TOKEN` o estar en el PC). |
 | Errores | Sin token o token malo → `401`. Comparación en tiempo constante. |
+| Tarjetas | Cada módulo con token solo acepta las tarjetas asignadas a él: `MODULOS_TARJETAS=RAD-2=04D49C\|04B211,...` (configuración del servidor, no el repo). Sin lista, ninguna. Una tarjeta no asignada se rechaza como una revocada. |
+
+### La tarjeta prueba posesión, no persona
+
+El UID lo declara el módulo y una tarjeta MIFARE común se copia. Mitigación de hoy: tarjetas asignadas por módulo,
+máximo 3 tarjetas distintas por minuto por módulo, y el respaldo por WhatsApp **nunca** escribe a un teléfono cuya
+tarjeta no esté asignada a ese módulo. **Roadmap para obra real:** tarjetas con autenticación criptográfica (por
+ejemplo NTAG 424 DNA con mensaje SUN, o DESFire EV3) cuyo código lo verifica el servidor, no el módulo; y el token del
+módulo guardado en la flash cifrada de la ESP32.
 
 En la ESP el token va en un archivo de secretos fuera de git (por ejemplo `include/secretos.h` en `.gitignore`), nunca en
 `main.cpp` ni en el repo.
@@ -39,7 +55,7 @@ Base: la URL del servidor (`http://<ip-del-pc>:8790` en la red de la demo, o la 
 ### `POST /modulo/telemetria`
 
 Cada 5 s (como `ESTADO`). Máximo 1 por segundo (si no, `429` con `Retry-After`). Cuerpo JSON ≤ 4 KB (si no, `413`).
-Todos los campos son opcionales; lo que no está en esta tabla se descarta.
+Todos los campos son opcionales; lo que no está en esta tabla se descarta. Los ejemplos `http://` de este documento son solo para la red local de pruebas.
 
 | Campo | Tipo | Nota |
 |---|---|---|
@@ -78,7 +94,7 @@ curl -sS -X POST http://<servidor>/modulo/telemetria \
 ### `POST /modulo/evento`
 
 El mismo contrato que usa el puente hoy (`hola`, `tarjeta`, `boton`, `estado`, `error`, `consulta`), con el token del
-módulo. La respuesta trae los `mensajes` (rol, led, acuse) que el puente traduce a tramas.
+módulo. Topes por módulo: 120 eventos, 10 consultas y 3 tarjetas distintas por minuto (`429` con `Retry-After`). La respuesta trae los `mensajes` (rol, led, acuse) que el puente traduce a tramas.
 
 ```bash
 curl -sS -X POST http://<servidor>/modulo/evento -H "Authorization: Bearer $TOKEN_MODULO" \
@@ -114,12 +130,17 @@ Respuesta `200` (JSON, por defecto):
 
 Con `Accept: audio/wav` la respuesta **es** el WAV y el resto viaja en cabeceras: `X-Alertin-Texto-Oido`,
 `X-Alertin-Texto-Respuesta` (codificados como URI), `X-Alertin-Ms-Stt`, `-Ms-Agente`, `-Ms-Tts`, `-Ms-Total`,
-`X-Alertin-Respaldo` (0/1). Así la ESP se ahorra la segunda petición.
+`X-Alertin-Respaldo` (0/1). Así la ESP se ahorra la segunda petición, y el servidor no guarda ninguna copia del audio.
 
 **Nunca silencio.** Si el texto a voz falla o pasa de 6 s: la respuesta del agente sale por WhatsApp a la persona de la
 tarjeta, el módulo recibe «Lo busco y te llega al WhatsApp.» (audio cacheado) y `respaldo: true`. Si ni eso hay
 (`audio_url: null`, `frase_sd: "lo_busco"`), la ESP reproduce su frase grabada. El agente tiene su propio corte a 5 s
 con la misma frase. Si Scribe no reconoce voz: «No te escuché bien. Repite corto.».
+
+**Tope diario de ElevenLabs.** Toda la cuenta (módulo, panel, notas de voz de WhatsApp y voz de las llamadas) tiene un
+tope global por día, `ELEVENLABS_TOPE_DIA` (400 por defecto), guardado en el almacén. `/firmware` avisa al 80 %. Al
+pasarlo no se llama a ElevenLabs: voz a texto responde «No te escuché bien», la voz usa la frase cacheada y las
+llamadas usan la voz de Twilio.
 
 ```bash
 # JSON con audio_url
@@ -154,7 +175,7 @@ se registra qué versión existe y el panel muestra qué módulo está al día.
 
 ## Interfaz `/firmware`
 
-Mismo acceso que `/demo` (en el PC sin token; afuera `/firmware?token=<DEMO_TOKEN>`). Tarjetas: Versión (registrada vs
+Mismo acceso que `/demo` (en el PC sin token; afuera `/firmware?token=<DEMO_TOKEN>`). El `?token=` solo sirve para abrir la página; las rutas de datos exigen la cabecera `x-alertin-token`. Tarjetas: Versión (registrada vs
 reportada por módulo, historial, formulario), Conexión (en línea, RSSI, uptime, desconexiones, última señal, máquina,
 memoria, batería), Latencia (tarjeta → cargo, voz a texto, agente, texto a voz, total, con historial y meta), Errores y
 eventos, Pruebas (texto a voz con el mismo WAV de la ESP, consulta completa con el micrófono del PC o un WAV de ejemplo,
@@ -168,6 +189,7 @@ Sin decodificar MP3: la respuesta es PCM 16 kHz mono, lista para I2S. Esquema m�
 #include <WiFi.h>
 #include <HTTPClient.h>
 #include "secretos.h"   // SERVIDOR, TOKEN_MODULO (fuera de git)
+// Fuera del laboratorio SERVIDOR = "https://…" y HTTPClient con WiFiClientSecure + certificado raíz (nunca http).
 
 // Telemetría cada 5 s. rtt de la petición anterior.
 static uint32_t rtt_ms = 0, seq = 0;
@@ -224,6 +246,8 @@ Vicente; el servidor acepta las dos formas (WAV o PCM crudo).
 | Variable | Para qué |
 |---|---|
 | `MODULOS_TOKENS` | `RAD-2=<token>,RAD-4=<token>`. Tokens ≥ 24 caracteres. Es la lista de módulos permitidos. |
+| `MODULOS_TARJETAS` | `RAD-2=<uid>\|<uid>,RAD-4=<uid>`. Tarjetas que acepta cada módulo con token. Sin lista, ninguna. |
+| `ELEVENLABS_TOPE_DIA` | Tope global diario de llamadas a ElevenLabs (por defecto 400). |
 | `MODULO_TTS_MODELO` | Modelo de texto a voz para el módulo. Vacío = `ELEVENLABS_MODEL`. Para bajar latencia, `eleven_flash_v2_5`. |
 
 Usa también `ELEVENLABS_API_KEY`, `ELEVENLABS_VOICE_ID` y `ELEVENLABS_STT_MODEL`, que ya existían. Sin ellas todo corre

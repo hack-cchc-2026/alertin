@@ -14,6 +14,8 @@ import { transcribirAudio } from '../medios/interpretar.mjs';
 import { eventoModulo, turnoVigente } from '../modulo.mjs';
 import { whatsappEnviar } from '../herramientas/whatsapp.mjs';
 import { registrarLatencia } from './telemetria.mjs';
+import { tarjetaAsignada } from './modulos.mjs';
+import { gastarCuota } from '../cuota-elevenlabs.mjs';
 
 export const TASA = 16_000;
 export const MAX_SEGUNDOS = 15;
@@ -90,6 +92,7 @@ export async function hablar(textoVoz, { cache = false } = {}) {
     const c = await almacen.leerBinario(claveCache(t)).catch(() => null);
     if (c) return { ok: true, wav: c, ms: Date.now() - t0, cache: true };
   }
+  if (!(await gastarCuota('tts')).ok) return { ok: false, cuota: true, motivo: 'tope diario de ElevenLabs alcanzado', ms: Date.now() - t0 };
   try {
     const r = await fetchImpl(URL_TTS(cfg.elevenVoz), {
       method: 'POST',
@@ -136,13 +139,17 @@ export async function tomarAudioUnUso(id, modulo = null) {
  * modulo: el del token. buf/tipo: el cuerpo. textoPrueba: solo desde el panel con la voz a texto simulada.
  * → { status, cuerpo:{ texto_oido, texto_respuesta, audio_url, ms_stt, ms_agente, ms_tts, ms_total, … }, wav }
  */
-export async function consultaPorVoz(modulo, buf, tipo, { textoPrueba = null, base = '' } = {}) {
+export async function consultaPorVoz(modulo, buf, tipo, { textoPrueba = null, base = '', panel = false, directo = false } = {}) {
   const t0 = Date.now();
-  const turno = await turnoVigente(modulo);
+  let turno = await turnoVigente(modulo);
+  // Un módulo con token solo habla con tarjetas asignadas a él (S3-3). El panel (PANEL) prueba con las de demo.
+  if (turno && !panel && !tarjetaAsignada(modulo, turno.uid)) turno = null;
+  // Con Accept: audio/wav el WAV va en la misma respuesta: no se guarda copia de un solo uso.
+  const guardar = async (wav) => (directo ? null : guardarAudioUnUso(wav, modulo));
   const respuestaCorta = async (status, extra, textoVoz) => {
     const v = textoVoz ? await fraseFija(textoVoz) : null;
     let audio = null;
-    if (v?.ok) audio = await guardarAudioUnUso(v.wav, modulo);
+    if (v?.ok) audio = await guardar(v.wav);
     return { status, cuerpo: { ...extra, texto_respuesta: textoVoz || null, audio_url: audio ? `${base}/modulo/audio/${audio.id}.wav` : null, audio_vence: audio?.vence || null, ms_total: Date.now() - t0 }, wav: v?.ok ? v.wav : null };
   };
   // Sin tarjeta vigente no se transcribe (no se gastan créditos ni se procesa la voz de alguien sin turno).
@@ -177,13 +184,14 @@ export async function consultaPorVoz(modulo, buf, tipo, { textoPrueba = null, ba
     respaldo = true;
     log('aviso', `Módulo ${modulo}: texto a voz falló (${v.motivo}); respaldo «${FRASE_RESPALDO}»`, { servicio: 'firmware', modulo });
     const ctx = turno.ctx;
-    if (textoResp !== FRASE_RESPALDO && ctx?.telefono) await whatsappEnviar({ para: ctx.telefono, texto: `Alertín · ${textoResp}` }).catch(() => null);
+    // Solo al teléfono de una tarjeta asignada a este módulo (nunca a quien un módulo ajeno declare).
+    if (textoResp !== FRASE_RESPALDO && ctx?.telefono && tarjetaAsignada(modulo, turno.uid)) await whatsappEnviar({ para: ctx.telefono, texto: `Alertín · ${textoResp}` }).catch(() => null);
     const f = await fraseFija(FRASE_RESPALDO);
     v = f.ok ? { ...f, ms: v.ms + f.ms } : { ok: false, ms: v.ms, motivo: v.motivo };
     textoResp = FRASE_RESPALDO;
   }
   const msTts = v.ms || 0;
-  const audio = v.ok ? await guardarAudioUnUso(v.wav, modulo) : null;
+  const audio = v.ok ? await guardar(v.wav) : null;
   const msTotal = Date.now() - t0;
   await registrarLatencia(modulo, { stt: msStt, agente: msAgente, tts: msTts, total: msTotal, ...(respaldo ? { evento: 'tts_respaldo', detalle: 'texto a voz falló: frase de respaldo' } : {}) });
   guardarJsonl('modulo-audio.jsonl', { modulo, ms_audio: a.ms, bytes: buf.length, ms_stt: msStt, ms_agente: msAgente, ms_tts: msTts, ms_total: msTotal, decision: ag.resultado?.decision || null, cargo: turno.ctx?.cargo || null, respaldo });

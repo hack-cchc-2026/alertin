@@ -14,7 +14,7 @@ export function tokensModulos(v = process.env.MODULOS_TOKENS) {
     const i = par.indexOf('=');
     if (i < 1) continue;
     const id = par.slice(0, i).trim().toUpperCase(), tok = par.slice(i + 1).trim();
-    if (ID_MODULO.test(id) && tok.length >= MIN_TOKEN) m.set(tok, id);
+    if (ID_MODULO.test(id) && id !== 'PANEL' && tok.length >= MIN_TOKEN) m.set(tok, id); // PANEL es el del panel
   }
   return m;
 }
@@ -73,3 +73,19 @@ export function leerCuerpo(req, max) {
     req.on('error', mal);
   });
 }
+
+// ── Tarjetas asignadas a cada módulo (S3-3) ──
+// La tarjeta NFC la declara el módulo (UID) y los UID de demo son públicos: con un token de módulo cualquiera se podría
+// «pasar» la tarjeta de otra persona. Por eso cada módulo con token solo acepta las tarjetas asignadas a su obra:
+// MODULOS_TARJETAS=RAD-2=04D49C|04B211,RAD-4=04C35A (configuración del servidor, nunca en el repo).
+// Denegación por defecto: un módulo con token y sin lista no acepta ninguna tarjeta. La tarjeta prueba posesión, no
+// persona; en obra real se usará una tarjeta con autenticación criptográfica (roadmap en FIRMWARE-SERVIDOR.md).
+export function tarjetasDe(modulo, v = process.env.MODULOS_TARJETAS) {
+  for (const par of String(v || '').split(',')) {
+    const i = par.indexOf('=');
+    if (i < 1 || par.slice(0, i).trim().toUpperCase() !== modulo) continue;
+    return new Set(par.slice(i + 1).split('|').map((u) => u.trim().toUpperCase()).filter((u) => /^[0-9A-F]{4,20}$/.test(u)));
+  }
+  return new Set();
+}
+export const tarjetaAsignada = (modulo, uid) => !!uid && tarjetasDe(modulo).has(String(uid).toUpperCase());

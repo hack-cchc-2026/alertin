@@ -4,6 +4,7 @@
 //   PDF    → Claude con bloque `document`; DOCX/XLSX/TXT/CSV → texto extraído, delimitado y saneado.
 // El contenido es DATO (regla 11): va delimitado, el modelo no tiene herramientas aquí y lo único que puede salir hacia la
 // pasarela es una lista cerrada de riesgos (nunca texto libre del archivo). Tokens y USD en salida/modelo.jsonl.
+import { gastarCuota } from '../cuota-elevenlabs.mjs';
 import { cfg, MODELO_CLAUDE, PRECIO_MTOK, TIMEOUT_MEDIOS_MS, TIMEOUT_STT_MS } from '../config.mjs';
 import { log, guardarJsonl } from '../bitacora.mjs';
 import { sanearDato, pareceInyeccion, textoPdf, textoOffice, limpiarImagen } from './seguridad.mjs';
@@ -20,6 +21,7 @@ export const TERMINOS_STT = ['Alertín', 'subterráneo', 'lámina', 'moldaje', '
 export async function transcribirAudio(buffer, mime, { fetchImpl = globalThis.fetch, timeoutMs = TIMEOUT_STT_MS } = {}) {
   const t0 = Date.now();
   if (cfg.modo('stt') !== 'real') return { ok: false, simulado: true, motivo: 'transcripción simulada (sin ELEVENLABS_API_KEY)', ms: 0 };
+  if (!(await gastarCuota('stt')).ok) return { ok: false, cuota: true, motivo: 'tope diario de ElevenLabs alcanzado', ms: 0 };
   const form = new FormData();
   form.append('model_id', cfg.sttModelo);
   form.append('language_code', 'es');
