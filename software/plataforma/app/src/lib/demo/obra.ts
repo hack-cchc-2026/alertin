@@ -171,7 +171,7 @@ export const ORGANIGRAMA: NodoObra[] = [
     interacciones: [{ hora: '10:31', tipo: 'radio', texto: '«Primer camión descargando, losa S-1 eje A»' }],
   },
   {
-    id: 'GRU', nombre: 'Bicho', cargo: 'Operador de grúa', equipo: true, sigla: 'GRU', area: 'grua', depende: 'JO',
+    id: 'GRU', nombre: 'Bicho', cargo: 'Operador de grúa', foto: '/equipo/bicho.webp', equipo: true, sigla: 'GRU', area: 'grua', depende: 'JO',
     radio: { id: 'RAD-14', estado: 'en_linea', senalHaceMin: 0, placaHack: false, tarjeta: '****E3' },
     canales: [CANALES.grua], software: ['whatsapp', 'llamada'],
     rol: 'Canal de grúa · avisos de viento',
