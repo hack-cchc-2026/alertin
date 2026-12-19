@@ -38,6 +38,14 @@
   #conectores .prep { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
   #conectores .prep span { font-size:13px; padding:3px 9px; border-radius:999px; border:1px dashed var(--borde); color:var(--suave); }
   .chip.por_conectar { border-style:dashed; color:var(--suave); }
+  /* Escenas (plan B del 20-dic): 5 botones grandes con estado y milisegundos */
+  #escenas button.esc { display:grid; grid-template-columns:56px 1fr auto; gap:14px; align-items:center; width:100%; margin-bottom:10px; padding:16px; font-size:22px; font-weight:700; border-width:2px; }
+  #escenas .n { width:56px; height:56px; border-radius:50%; background:var(--naranjo); color:#111; display:grid; place-items:center; font-size:28px; font-weight:900; }
+  #escenas .st { font-size:16px; font-weight:700; text-align:right; min-width:92px; } #escenas .st small { display:block; font-weight:400; color:var(--suave); }
+  #escenas .det { grid-column:2 / 4; font-size:14px; font-weight:400; color:var(--suave); }
+  #escenas button[data-estado="corriendo"] { border-color:var(--ambar); } #escenas button[data-estado="ok"] { border-color:var(--verde); } #escenas button[data-estado="fallo"] { border-color:var(--rojo); }
+  #reiniciar { width:100%; text-align:center; font-weight:700; background:#3a1f1f; border-color:#6b2e2e; }
+  #mesaLink { color:var(--suave); font-size:14px; }
 </style>
 </head>
 <body>
@@ -48,6 +56,11 @@
 </header>
 <main>
   <div>
+    <section id="escenas">
+      <h2>Escenas de la demo · plan B <a id="mesaLink" href="/mesa" target="_blank">abrir la mesa ↗</a></h2>
+      <div id="listaEscenas">—</div>
+      <button id="reiniciar">↺ Reiniciar datos</button>
+    </section>
     <section>
       <h2>Tarjeta en el módulo</h2>
       <div id="turno">Sin tarjeta</div>
@@ -175,6 +188,25 @@ async function conectores() {
   $('#reales').innerHTML = c.reales.map((x) => `<div class="con"><span>${esc(x.nombre)}<small>${esc(x.faltan.length ? 'faltan: ' + x.faltan.join(', ') : (x.respaldo ? 'respaldo: ' + x.respaldo : ''))}</small></span><span class="chip ${esc(x.modo)}">${esc(x.modo)}</span></div>`).join('');
   $('#preparados').innerHTML = c.preparados.map((x) => `<span title="${esc(x.categoria)}">${esc(x.nombre)} · por conectar</span>`).join('');
 }
+// ── Escenas ──
+const ETQ = { listo: 'listo', corriendo: 'corriendo…', ok: '✔ ok', fallo: '✖ falló' };
+const CLS = { listo: '', corriendo: 'aviso', ok: 'ok', fallo: 'error' };
+function pintarEscenas(escenas) {
+  $('#listaEscenas').innerHTML = Object.entries(escenas).map(([n, e]) => `<button class="esc" data-escena="${esc(n)}" data-estado="${esc(e.estado)}">
+    <span class="n">${esc(n)}</span><span>${esc(e.titulo)}</span>
+    <span class="st ${CLS[e.estado] || ''}">${ETQ[e.estado] || esc(e.estado)}${e.ms != null ? `<small>${e.ms} ms</small>` : ''}</span>
+    ${e.pasos?.length ? `<span class="det">${e.pasos.map((p) => `${p.ok ? '✔' : '✖'} ${esc(p.titulo)} → ${esc(p.decision)} (${p.ms} ms)`).join('<br>')}</span>` : ''}</button>`).join('');
+  document.querySelectorAll('[data-escena]').forEach((b) => b.onclick = () => correrEscena(b.dataset.escena));
+}
+async function escenas() { pintarEscenas((await (await fetch('/demo/escenas')).json()).escenas); }
+async function correrEscena(n) {
+  const b = document.querySelector(`[data-escena="${n}"]`); if (b?.dataset.estado === 'corriendo') return;
+  if (b) { b.dataset.estado = 'corriendo'; b.querySelector('.st').innerHTML = 'corriendo…'; b.querySelector('.st').className = 'st aviso'; }
+  try { await post('/demo/escena/' + n); } finally { escenas(); }
+}
+$('#reiniciar').onclick = async () => { $('#reiniciar').disabled = true; try { await post('/demo/reiniciar'); pintarTurno(null); $('#turno').textContent = 'Sin tarjeta'; $('#voz').textContent = '—'; $('#medios').innerHTML = ''; $('#secMedios').hidden = true; } finally { $('#reiniciar').disabled = false; escenas(); } };
+if (TOKEN) $('#mesaLink').href = '/mesa?token=' + encodeURIComponent(TOKEN);
+escenas(); setInterval(escenas, 5000);
 estado(); setInterval(estado, 10000); conectores(); setInterval(conectores, 30000);
 </script>
 </body>

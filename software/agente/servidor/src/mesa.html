@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alertín · mesa</title>
+<style>
+  /* Pantalla para proyectar: escenario fijo 1920×1080 que se escala a la ventana. Letra ≥ 40 px. */
+  :root { --fondo:#0b131c; --panel:#132131; --borde:#2a3d52; --texto:#f2f5f8; --suave:#9fb0c2; --naranjo:#ff6a13; --verde:#2fbf71; --ambar:#f2b134; --rojo:#ff4d4d; }
+  * { box-sizing:border-box; margin:0; }
+  html, body { width:100%; height:100%; background:#000; overflow:hidden; }
+  body { color:var(--texto); font:40px/1.2 -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; }
+  #escenario { position:absolute; left:0; top:0; width:1920px; height:1080px; background:var(--fondo); transform-origin:0 0; }
+  .caja { position:absolute; background:var(--panel); border:2px solid var(--borde); border-radius:22px; overflow:hidden; }
+  .rot { color:var(--suave); font-size:40px; }
+
+  #barra { position:absolute; left:40px; top:24px; width:1840px; height:84px; display:flex; align-items:center; gap:28px; }
+  #barra h1 { font-size:56px; font-weight:900; color:var(--naranjo); letter-spacing:.5px; }
+  #aviso { margin-left:auto; padding:10px 26px; border-radius:999px; border:3px solid var(--verde); color:var(--verde); font-weight:700; white-space:nowrap; }
+
+  /* Teléfono 9:16: queda vacío y negro para poner encima QuickTime o scrcpy. */
+  #telefono { left:40px; top:130px; width:500px; height:889px; background:#000; border:3px dashed var(--borde); display:grid; place-items:center; text-align:center; }
+  #telefono span { color:#3b4f66; padding:0 40px; }
+
+  #centro { left:580px; top:130px; width:820px; height:720px; display:flex; flex-direction:column; }
+  #escena { padding:18px 28px 10px; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #escena .n { color:var(--naranjo); }
+  #vista { flex:1; display:grid; place-items:center; padding:10px 24px; min-height:0; }
+  #vista img { max-width:100%; max-height:100%; background:#fff; border-radius:10px; }
+  #vista .tarjeta { width:100%; padding:28px; border-radius:18px; background:#1b2c40; font-size:40px; line-height:1.25; white-space:pre-line; max-height:100%; overflow:hidden; }
+  #vista .alerta { background:#3a1414; border:3px solid var(--rojo); }
+  #vista .vacio { color:#3b4f66; text-align:center; }
+  #pie { padding:8px 28px 18px; color:var(--suave); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+
+  #derecha { left:1430px; top:130px; width:450px; height:720px; display:flex; flex-direction:column; padding:24px 28px; gap:14px; }
+  #crono { font-size:150px; font-weight:900; line-height:1; font-variant-numeric:tabular-nums; letter-spacing:-3px; }
+  #crono small { font-size:60px; letter-spacing:0; }
+  #crono.corre { color:var(--ambar); } #crono.ok { color:var(--verde); } #crono.lento { color:var(--rojo); }
+  #voz { font-weight:700; overflow:hidden; flex:1; }
+
+  #franja { left:580px; top:880px; width:1300px; height:139px; display:grid; grid-template-columns:400px 400px 250px 250px; }
+  #franja > div { padding:14px 24px; border-right:2px solid var(--borde); display:flex; flex-direction:column; justify-content:center; overflow:hidden; }
+  #franja > div:last-child { border-right:0; }
+  #franja b { font-size:46px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .si { color:var(--verde); } .no { color:var(--rojo); } .med { color:var(--ambar); }
+</style>
+</head>
+<body>
+<div id="escenario">
+  <div id="barra">
+    <h1>Alertín</h1>
+    <span class="rot">obra demo · datos ficticios</span>
+    <div id="aviso">● Escucha solo con botón o canal declarado. Guarda texto, no audio.</div>
+  </div>
+
+  <div class="caja" id="telefono"><span>Teléfono<br>(QuickTime o scrcpy encima)</span></div>
+
+  <div class="caja" id="centro">
+    <div id="escena"><span class="n">·</span> Esperando la primera escena</div>
+    <div id="vista"><div class="vacio">Aquí sale la lámina<br>o el mensaje de cada acción</div></div>
+    <div id="pie">—</div>
+  </div>
+
+  <div class="caja" id="derecha">
+    <div class="rot">Reporte → acción</div>
+    <div id="crono">0.0<small> s</small></div>
+    <div class="rot">Alertín dijo</div>
+    <div id="voz">—</div>
+  </div>
+
+  <div class="caja" id="franja">
+    <div><span class="rot">Tarjeta</span><b id="fTarjeta" class="no">sin tarjeta</b></div>
+    <div><span class="rot">Cargo</span><b id="fCargo">—</b></div>
+    <div><span class="rot">Botón</span><b id="fBoton">suelto</b></div>
+    <div><span class="rot">Señal</span><b id="fSenal" class="med">…</b></div>
+  </div>
+</div>
+<script>
+// ── Escala del escenario 1920×1080 a la ventana ──
+const ESC = document.getElementById('escenario');
+function escalar() { const k = Math.min(innerWidth / 1920, innerHeight / 1080); ESC.style.transform = `translate(${(innerWidth - 1920 * k) / 2}px, ${(innerHeight - 1080 * k) / 2}px) scale(${k})`; }
+addEventListener('resize', escalar); escalar();
+
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+// En la nube se abre con /mesa?token=… (igual que el panel): el token queda en la pestaña.
+const Q = new URLSearchParams(location.search);
+const TOKEN = (() => { const q = Q.get('token'); if (q) { sessionStorage.setItem('alertin-token', q); Q.delete('token'); history.replaceState(null, '', location.pathname + (Q.toString() ? '?' + Q : '')); } return sessionStorage.getItem('alertin-token') || ''; })();
+
+// ── Cronómetro: desde el reporte (voz al módulo o tramo grave del canal) hasta la primera acción de Alertín ──
+let inicio = null, anim = null;
+const META_MS = 5000;
+function pintarCrono(ms, clase) { $('#crono').innerHTML = `${(ms / 1000).toFixed(1)}<small> s</small>`; $('#crono').className = clase; }
+function arrancar(t) { inicio = { tServ: Date.parse(t), tLocal: performance.now() }; cancelAnimationFrame(anim); const paso = () => { pintarCrono(performance.now() - inicio.tLocal, 'corre'); anim = requestAnimationFrame(paso); }; paso(); }
+function parar(t) { if (!inicio) return; cancelAnimationFrame(anim); const ms = Math.max(0, Date.parse(t) - inicio.tServ); pintarCrono(ms, ms <= META_MS ? 'ok' : 'lento'); inicio = null; }
+
+// ── Lo que se ve al centro ──
+function vista(html, pie) { $('#vista').innerHTML = html; if (pie != null) $('#pie').textContent = pie; }
+const entreComillas = (t) => (String(t).match(/«([\s\S]*)»/) || [])[1] || '';
+
+// ── Un evento de la bitácora (venga del SSE o, más adelante, de Supabase Realtime) ──
+function evento(e) {
+  if (e.reinicio) { vista('<div class="vacio">Datos reiniciados<br>Listo para empezar</div>', '—'); $('#voz').textContent = '—'; pintarCrono(0, ''); inicio = null; turno(null); $('#escena').innerHTML = '<span class="n">·</span> Esperando la primera escena'; return; }
+  if (e.escena && e.estado === 'corriendo') $('#escena').innerHTML = `<span class="n">${esc(e.escena)}</span> ${esc(String(e.texto).replace(/^🎬 Escena \d+: /, ''))}`;
+  if (e.escena && (e.estado === 'ok' || e.estado === 'fallo')) $('#escena').innerHTML = `<span class="n">${esc(e.escena)}</span> ${e.estado === 'ok' ? '<span class="si">✔</span>' : '<span class="no">✖</span>'} ${esc(e.ms)} ms`;
+  if (e.turno === true) turno(e);
+  if (e.turno === false) { turno(null); $('#fTarjeta').textContent = 'rechazada'; }
+  if (/^Botón .* apretado/.test(e.texto || '')) { $('#fBoton').textContent = 'apretado'; $('#fBoton').className = 'si'; setTimeout(() => { $('#fBoton').textContent = 'suelto'; $('#fBoton').className = ''; }, 2500); }
+  // Reporte: lo que se dijo al módulo o el tramo grave del canal → arranca el cronómetro.
+  if (/^🎙️/.test(e.texto || '')) { arrancar(e.t); vista(`<div class="tarjeta">🎙️ ${esc(entreComillas(e.texto))}</div>`, 'Consulta por el módulo (botón apretado)'); }
+  if (e.grave) { arrancar(e.t); vista(`<div class="tarjeta alerta">🚨 ${esc(e.texto.replace(/^🚨\s*/, ''))}</div>`, 'Canal declarado · se guarda solo este tramo en texto'); }
+  // Acción de Alertín → para el cronómetro y muestra lo que salió.
+  if (e.nivel === 'accion' || e.nivel === 'voz') parar(e.t);
+  if (e.imagen) vista(`<img src="${esc(e.imagen)}" alt="lámina">`, `${e.imagen.includes('/anotaciones/') ? 'Lámina anotada (propuesta)' : 'Lámina'} · WhatsApp ${e.modo || ''}`);
+  else if (e.servicio === 'whatsapp' && e.nivel === 'accion' && entreComillas(e.texto)) vista(`<div class="tarjeta">💬 ${esc(entreComillas(e.texto).replace(/^Alertín · /, ''))}</div>`, `WhatsApp ${e.modo || ''}`);
+  if (e.servicio === 'llamada' && e.nivel === 'accion') vista(`<div class="tarjeta alerta">📞 ${esc(e.texto.replace(/ \+?\d[\d\s]{7,}/g, '').replace(/:\s*«[\s\S]*$/, ''))}</div>`, 'Llamada conversacional');
+  if (e.nivel === 'voz') $('#voz').textContent = entreComillas(e.texto) || e.texto;
+  if (/Pasarela: .*denegada/.test(e.texto || '')) $('#pie').innerHTML = `<span class="no">✖</span> ${esc(e.texto.replace(/^Pasarela: /, 'Pasarela: '))}`;
+}
+function turno(e) {
+  if (!e) { $('#fTarjeta').textContent = 'sin tarjeta'; $('#fTarjeta').className = 'no'; $('#fCargo').textContent = '—'; return; }
+  $('#fTarjeta').textContent = e.persona || 'leída'; $('#fTarjeta').className = 'si'; $('#fCargo').textContent = e.cargo_nombre || '—';
+}
+function senal(ok, texto) { $('#fSenal').textContent = texto; $('#fSenal').className = ok ? 'si' : 'no'; }
+
+// ── Fuentes de eventos ──
+// SSE /demo/eventos (la que se usa). Trae primero el historial: se ignora todo lo anterior a abrir la página.
+const ABIERTA = new Date().toISOString();
+const FuenteSSE = {
+  iniciar(onEvento) {
+    const es = new EventSource('/demo/eventos' + (TOKEN ? '?token=' + encodeURIComponent(TOKEN) : ''));
+    es.onopen = () => senal(true, 'en vivo');
+    es.onerror = () => senal(false, 'sin red');
+    es.onmessage = (m) => { const e = JSON.parse(m.data); if (e.t && e.t >= ABIERTA) onEvento(e); };
+  },
+};
+// Supabase Realtime: LISTO PERO SIN ACTIVAR. Se activa con /mesa?fuente=supabase&url=<proyecto>&anon=<anon key> cuando el
+// servidor publique cada evento de la bitácora en el canal de broadcast «alertin-demo» (evento «log»). Hoy el servidor NO
+// publica ahí: no se creó proyecto ni tabla (nada irreversible sin OK). Solo broadcast: no lee ni escribe tablas.
+const FuenteSupabase = {
+  async iniciar(onEvento) {
+    const url = Q.get('url'), anon = Q.get('anon');
+    if (!url || !anon) { senal(false, 'falta url'); return; }
+    const { createClient } = await import('https://esm.sh/@supabase/supabase-js@2');
+    const sb = createClient(url, anon, { auth: { persistSession: false } });
+    sb.channel('alertin-demo').on('broadcast', { event: 'log' }, ({ payload }) => onEvento(payload))
+      .subscribe((s) => senal(s === 'SUBSCRIBED', s === 'SUBSCRIBED' ? 'en vivo (rt)' : s.toLowerCase()));
+  },
+};
+(Q.get('fuente') === 'supabase' ? FuenteSupabase : FuenteSSE).iniciar(evento);
+</script>
+</body>
+</html>
