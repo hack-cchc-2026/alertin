@@ -11,13 +11,18 @@ namespace ew {
 struct Vigilante {
   static constexpr uint32_t PLAZO_MS = 60000;
   static constexpr uint32_t PLAZO_LARGO_MS = 300000;
+  static constexpr uint32_t PLAZO_MIN_S = 30, PLAZO_MAX_S = 600;     // lo que puede pedir la plataforma web
   static constexpr int REINICIOS_ANTES_DEL_PLAZO_LARGO = 5;
   uint32_t desde = 0;           // último momento en que todo estuvo bien (o el arranque)
   int reiniciosSeguidos = 0;    // reinicios hechos por falta de servidor sin que entremedio saliera un ping bueno
+  uint32_t plazoBaseMs = PLAZO_MS;   // configurable desde la plataforma; el plazo largo (tras 5 reinicios seguidos) no cambia
+
+  // Fuera de 30 a 600 s se ignora: un valor loco no puede dejar la placa reiniciando cada segundo ni sin vigilancia.
+  bool fijarPlazoS(uint32_t s) { if (s < PLAZO_MIN_S || s > PLAZO_MAX_S) return false; plazoBaseMs = s * 1000; return true; }
 
   void arranque(uint32_t ahora, int reiniciosPrevios) { desde = ahora; reiniciosSeguidos = reiniciosPrevios < 0 ? 0 : reiniciosPrevios; }
   void bien(uint32_t ahora) { desde = ahora; reiniciosSeguidos = 0; }
-  uint32_t plazoMs() const { return reiniciosSeguidos >= REINICIOS_ANTES_DEL_PLAZO_LARGO ? PLAZO_LARGO_MS : PLAZO_MS; }
+  uint32_t plazoMs() const { return reiniciosSeguidos >= REINICIOS_ANTES_DEL_PLAZO_LARGO ? PLAZO_LARGO_MS : plazoBaseMs; }
   uint32_t sinExitoMs(uint32_t ahora) const { return ahora - desde; }
   bool debeReiniciar(uint32_t ahora) const { return sinExitoMs(ahora) >= plazoMs(); }
 };

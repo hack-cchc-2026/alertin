@@ -96,6 +96,20 @@ int main() {
   VERIFICA(!g.debeReiniciar(49998) && g.debeReiniciar(49999));     // pasaron 59.999 ms y 60.000 ms, cruzando el cero del contador
   VERIFICA(g.sinExitoMs(5) == 10006);
 
+  // Plazo configurable desde la plataforma: solo de 30 a 600 s; el plazo largo (5 reinicios seguidos) no cambia
+  {
+    pw::Vigilante h;
+    h.arranque(0, 0);
+    VERIFICA(!h.fijarPlazoS(29) && !h.fijarPlazoS(601) && !h.fijarPlazoS(0) && h.plazoMs() == 60000);
+    VERIFICA(h.fijarPlazoS(30) && h.plazoMs() == 30000 && !h.debeReiniciar(29999) && h.debeReiniciar(30000));
+    VERIFICA(h.fijarPlazoS(600) && h.plazoMs() == 600000);
+    h.fijarPlazoS(90);
+    h.arranque(0, 5);
+    VERIFICA(h.plazoMs() == 300000);                            // tras 5 seguidos manda el largo, aunque el configurado sea otro
+    h.bien(10);
+    VERIFICA(h.plazoMs() == 90000);                             // y la configuración sigue ahí
+  }
+
   printf(fallas ? "test_prueba_wifi: %d FALLAS\n" : "test_prueba_wifi: todo OK\n", fallas);
   return fallas ? 1 : 0;
 }

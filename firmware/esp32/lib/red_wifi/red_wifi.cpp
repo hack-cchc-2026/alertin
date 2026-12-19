@@ -26,14 +26,17 @@ static String textoMotivo(uint8_t r) {
 
 bool Red::wifiArriba() const { return WiFi.status() == WL_CONNECTED; }
 
-bool Red::iniciar(const Config& c) {
+bool Red::iniciar(const Config& c, const ew::ConfigRemota& guardada) {
   c_ = c;
+  cfgConocida_ = guardada;
   const bool hayCa = c.ca && c.ca[0];
   https_ = c.url && !strncmp(c.url, "https://", 8);
   permitida_ = ew::urlPermitida(c.url, hayCa);
   colaEventos_ = xQueueCreate(6, sizeof(Evento));
   colaSalidas_ = xQueueCreate(6, sizeof(ew::Salida));
-  if (!colaEventos_ || !colaSalidas_) return false;
+  colaComandos_ = xQueueCreate(4, sizeof(ew::Comando));
+  colaConfig_ = xQueueCreate(1, sizeof(ew::ConfigRemota));
+  if (!colaEventos_ || !colaSalidas_ || !colaComandos_ || !colaConfig_) return false;
   WiFi.onEvent([](arduino_event_id_t, arduino_event_info_t info) { motivoDesconexion = info.wifi_sta_disconnected.reason; },
                ARDUINO_EVENT_WIFI_STA_DISCONNECTED);
   WiFi.persistent(false);                // la clave no se guarda en la flash del wifi
@@ -61,6 +64,23 @@ bool Red::encolarTrama(uint8_t tipo, const uint8_t* payload, size_t largo) {
 }
 
 bool Red::sacarSalida(ew::Salida& s) { return xQueueReceive(colaSalidas_, &s, 0) == pdTRUE; }
+bool Red::sacarComando(ew::Comando& c) { return xQueueReceive(colaComandos_, &c, 0) == pdTRUE; }
+bool Red::sacarConfig(ew::ConfigRemota& c) { return xQueueReceive(colaConfig_, &c, 0) == pdTRUE; }
+
+// Los resultados esperan aquí hasta que una telemetría llega al servidor. Si se acumulan más de 4, se pierde el más viejo.
+void Red::informarResultado(const char* id, bool ok, const char* motivo) {
+  portENTER_CRITICAL(&candadoRes_);
+  if (nResultados_ >= ew::MAX_RESULTADOS) {
+    for (size_t i = 1; i < ew::MAX_RESULTADOS; i++) resultados_[i - 1] = resultados_[i];
+    nResultados_ = ew::MAX_RESULTADOS - 1;
+  }
+  ew::Resultado& r = resultados_[nResultados_];
+  strlcpy(r.id, id, sizeof r.id);
+  r.ok = ok;
+  strlcpy(r.motivo, motivo ? motivo : "", sizeof r.motivo);
+  nResultados_ = nResultados_ + 1;
+  portEXIT_CRITICAL(&candadoRes_);
+}
 
 // ── wifi ─────────────────────────────────────────────────────────────────────────────────────────
 
@@ -175,6 +195,14 @@ void Red::enviarTelemetria() {
   t.reconexionesWifi = reconexiones_;
   t.erroresHttp = erroresHttp_;
   t.reiniciosSeguidos = foto.reiniciosSeguidos;
+  t.configVersion = foto.configVersion;
+  ew::Resultado enviados[ew::MAX_RESULTADOS];
+  portENTER_CRITICAL(&candadoRes_);
+  const size_t nEnviados = nResultados_;
+  for (size_t i = 0; i < nEnviados; i++) enviados[i] = resultados_[i];
+  portEXIT_CRITICAL(&candadoRes_);
+  t.resultados = enviados;
+  t.nResultados = nEnviados;
   char cuerpo[ew::MAX_JSON];
   if (!ew::telemetriaJson(t, cuerpo, sizeof cuerpo)) return;
   String r;
@@ -185,6 +213,21 @@ void Red::enviarTelemetria() {
   if (codigo == 200) {
     const uint32_t s = ew::intervaloDeRespuesta(r.c_str(), r.length());
     if (s) intervaloMs_ = s * 1000;
+    // El servidor recibió los resultados: se sacan de la lista (los que se agregaron mientras tanto se quedan).
+    portENTER_CRITICAL(&candadoRes_);
+    const size_t quedan = nResultados_ > nEnviados ? nResultados_ - nEnviados : 0;
+    for (size_t i = 0; i < quedan; i++) resultados_[i] = resultados_[nEnviados + i];
+    nResultados_ = quedan;
+    portEXIT_CRITICAL(&candadoRes_);
+    // Configuración nueva (todo o nada) y comandos: pasan al loop, que es quien toca la placa.
+    ew::ConfigRemota nueva = cfgConocida_;
+    if (ew::configDeRespuesta(r.c_str(), r.length(), nueva) && nueva.version != cfgConocida_.version) {
+      cfgConocida_ = nueva;
+      xQueueOverwrite(colaConfig_, &nueva);
+    }
+    ew::Comando cm[ew::MAX_COMANDOS];
+    const int nc = ew::comandosDeRespuesta(r.c_str(), r.length(), cm, ew::MAX_COMANDOS);
+    for (int i = 0; i < nc; i++) xQueueSend(colaComandos_, &cm[i], 0);
   } else {
     Serial.printf("[RED] telemetria -> %d\n", codigo);
   }
@@ -226,7 +269,10 @@ void Red::tarea() {
       if (millis() - e.ms > VIDA_EVENTO_MS) { descartados_++; continue; }   // una tarjeta de hace 10 s no abre un turno
       enviarEvento(e.json);
     }
-    if (millis() - tTelemetria_ >= intervaloMs_) { tTelemetria_ = millis(); enviarTelemetria(); }
+    if (adelantar_ || millis() - tTelemetria_ >= intervaloMs_) {
+      adelantar_ = false;
+      if (millis() - tTelemetria_ >= 1100) { tTelemetria_ = millis(); enviarTelemetria(); }   // el servidor deja 1 por segundo
+    }
     vTaskDelay(pdMS_TO_TICKS(20));
   }
 }

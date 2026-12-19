@@ -23,6 +23,7 @@
 #include "wifi_local.h"       // generado por pruebas/cargar_wifi.py desde firmware/.env.local (ignorado por git)
 #include "red_wifi.h"
 #include "vigilante.h"
+#include <Preferences.h>
 #endif
 
 static const char *MODULO_ID = "RAD-2";   // dispositivo de la obra ficticia A (software/agente/datos/obras-ficticias)
@@ -33,6 +34,10 @@ static const uint8_t V_MAYOR = 0, V_MENOR = 1, V_PARCHE = 0;
 static red::Red enlaceRed;
 static Amarilla amarilla;
 static ew::Vigilante vigilante;
+static ew::ConfigRemota cfg;              // configuración remota (la guarda NVS: sobrevive a apagar la placa)
+static uint32_t reinicioPedidoMs = 0;     // comando «reiniciar» aceptado: se reinicia en cuanto se informe el resultado
+static void cargarConfig();
+static void mostrarConfig();
 // Memoria que sobrevive a ESP.restart() (no a cortar la energía: ahí la firma no coincide y se parte de cero).
 static const uint32_t FIRMA_RTC = 0xA1E27117;
 RTC_NOINIT_ATTR static uint32_t rtcFirma;
@@ -185,13 +190,16 @@ void setup() {
   delay(200);
   Serial.println("\nAlertin · modulo por wifi v" VERSION_TEXTO);
   amarilla.iniciar();
+  cargarConfig();
+  mostrarConfig();
   if (rtcFirma != FIRMA_RTC) { rtcFirma = FIRMA_RTC; rtcReinicios = 0; }     // arranque en frío o basura: parte de cero
   if (rtcReinicios > 1000) rtcReinicios = 0;
   vigilante.arranque(millis(), (int)rtcReinicios);
   enlaceRed.foto.reiniciosSeguidos = vigilante.reiniciosSeguidos;
   if (vigilante.reiniciosSeguidos > 0)
     Serial.printf("[VIGILANTE] arranque tras %d reinicio(s) seguido(s) por falta de servidor\n", vigilante.reiniciosSeguidos);
-  enlaceRed.iniciar({WIFI_SSID, WIFI_CLAVE, SERVIDOR_URL, TOKEN_MODULO, SERVIDOR_CA_PEM, VERSION_TEXTO, &amarilla});
+  enlaceRed.foto.configVersion = (int32_t)cfg.version;
+  enlaceRed.iniciar({WIFI_SSID, WIFI_CLAVE, SERVIDOR_URL, TOKEN_MODULO, SERVIDOR_CA_PEM, VERSION_TEXTO, &amarilla}, cfg);
 #else
   Serial.setRxBufferSize(4096);
   Serial.setTxBufferSize(2048);
@@ -223,6 +231,90 @@ static void atenderEnlace() {
 #endif
 
 #ifdef ENLACE_WIFI
+// ── configuración remota (la manda la plataforma web; ver docs/arquitectura/FIRMWARE-SERVIDOR.md) ──
+static void mostrarConfig() {
+  amarilla.fijar("CONFIG", cfg.version ? "OK" : "PEND", cfg.version ? "v" + String(cfg.version) + " vol " + String(cfg.volumenPct) + " plazo " + String(cfg.plazoReinicioS) : String("de fabrica"));
+}
+
+static void aplicarConfig() {
+  if (cfg.version == 0) return;                          // nunca configurada: valen los valores de fábrica
+  volumenPct = cfg.volumenPct;
+  vigilante.fijarPlazoS(cfg.plazoReinicioS);
+}
+
+// Lo guardado se vuelve a validar: una flash dañada no puede dejar el volumen en 255 ni el plazo en 0.
+static void cargarConfig() {
+  Preferences p;
+  if (!p.begin("alertin", true)) return;
+  ew::ConfigRemota g;
+  g.version = p.getUInt("cfgv", 0);
+  g.volumenPct = p.getUChar("vol", 25);
+  g.plazoReinicioS = p.getUInt("plz", 60);
+  p.end();
+  if (g.version > 0 && g.volumenPct <= ew::VOLUMEN_MAX && g.plazoReinicioS >= 30 && g.plazoReinicioS <= 600) cfg = g;
+  aplicarConfig();
+  Serial.printf("[CONFIG] v%u vol %u plazo %u s\n", (unsigned)cfg.version, cfg.volumenPct, (unsigned)cfg.plazoReinicioS);
+}
+
+static void guardarConfig() {
+  Preferences p;
+  if (!p.begin("alertin", false)) return;
+  p.putUChar("vol", cfg.volumenPct);
+  p.putUInt("plz", cfg.plazoReinicioS);
+  p.putUInt("cfgv", cfg.version);                       // la versión va al final: si se corta la luz a mitad, queda la anterior
+  p.end();
+}
+
+static bool ocupada() {
+  const maq::Estado e = maquina.estado();
+  return e == maq::CAPTANDO || e == maq::ESPERANDO || e == maq::HABLANDO;
+}
+
+// Comandos de la web. Lista cerrada (lib/enlace_wifi): LED, pitido, ping y reinicio. Nada de audio ni de radio.
+static void atenderComandos(uint32_t ms) {
+  ew::ConfigRemota nueva;
+  if (enlaceRed.sacarConfig(nueva)) {
+    cfg = nueva;
+    aplicarConfig();
+    guardarConfig();
+    enlaceRed.foto.configVersion = (int32_t)cfg.version;   // recién ahora se confirma a la web
+    mostrarConfig();
+    Serial.printf("[CONFIG] aplicada v%u vol %u plazo %u s\n", (unsigned)cfg.version, cfg.volumenPct, (unsigned)cfg.plazoReinicioS);
+  }
+  static char vistos[8][17];                              // ids ya ejecutados: un comando repetido no se ejecuta dos veces
+  static uint8_t siguiente = 0;
+  ew::Comando c;
+  while (enlaceRed.sacarComando(c)) {
+    bool repetido = false;
+    for (auto& v : vistos) if (!strcmp(v, c.id)) repetido = true;
+    if (repetido) continue;
+    strlcpy(vistos[siguiente++ & 7], c.id, sizeof vistos[0]);
+    Serial.printf("[CMD] %s tipo %u param %u\n", c.id, c.tipo, c.param);
+    ew::Salida s;
+    switch (c.tipo) {
+      case ew::CMD_PING: enlaceRed.adelantarTelemetria(); enlaceRed.informarResultado(c.id, true, nullptr); break;
+      case ew::CMD_LED: case ew::CMD_SONIDO:
+        if (ew::tramaDeComando(c, s)) { proto::Trama t{s.tipo, 0, s.largo, s.payload}; maquina.recibir(t, ms); enlaceRed.informarResultado(c.id, true, nullptr); }
+        else enlaceRed.informarResultado(c.id, false, "parametro");
+        break;
+      case ew::CMD_REINICIAR:
+        if (ocupada()) enlaceRed.informarResultado(c.id, false, "ocupado");
+        else { enlaceRed.informarResultado(c.id, true, nullptr); reinicioPedidoMs = ms ? ms : 1; }
+        break;
+      default: enlaceRed.informarResultado(c.id, false, "no entiendo"); break;
+    }
+  }
+  // El reinicio pedido espera a que el resultado llegue a la web (o 8 s) y a que la máquina siga en reposo.
+  if (reinicioPedidoMs && !ocupada() && (enlaceRed.resultadosPendientes() == 0 || ms - reinicioPedidoMs > 8000)) {
+    Serial.println("[CMD] reiniciando por pedido de la web");
+    amarilla.avisar("AD|SERVIDOR|AVISO|reinicio pedido por la web");
+    rtcReinicios = 0;                                    // no es una falla de conexión: no cuenta para el plazo largo
+    Serial.flush();
+    delay(300);
+    ESP.restart();
+  }
+}
+
 // Lo que contestó el servidor llega como tramas ya traducidas; cada respuesta suya también prueba que el enlace vive.
 static void atenderRed(uint32_t ms) {
   static uint32_t okVisto = 0;
@@ -280,6 +372,7 @@ void loop() {
   const uint32_t ms = millis();
 #ifdef ENLACE_WIFI
   atenderRed(ms);
+  atenderComandos(ms);
   vigilarConexion(ms);
   amarilla.paso(ms);
 #else

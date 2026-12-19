@@ -30,14 +30,23 @@ struct Foto {
   volatile uint8_t maquina = 0, led = 0;
   volatile bool boton = false;
   volatile uint32_t reiniciosSeguidos = 0;
+  volatile int32_t configVersion = -1;   // versión de la configuración remota guardada (-1 = no reportar)
 };
 
 class Red {
  public:
-  bool iniciar(const Config& c);
+  // `guardada`: la configuración remota que la placa tenía guardada en NVS (versión 0 = nunca configurada).
+  bool iniciar(const Config& c, const ew::ConfigRemota& guardada);
   bool encolarTrama(uint8_t tipo, const uint8_t* payload, size_t largo);
   bool sacarSalida(ew::Salida& s);
   Foto foto;
+
+  // Control remoto: lo que la plataforma web mandó en la respuesta a la telemetría.
+  bool sacarComando(ew::Comando& c);
+  bool sacarConfig(ew::ConfigRemota& c);
+  void informarResultado(const char* id, bool ok, const char* motivo);   // viaja en la siguiente telemetría
+  uint32_t resultadosPendientes() const { return nResultados_; }
+  void adelantarTelemetria() { adelantar_ = true; }
 
   uint32_t okCuenta() const { return okCuenta_; }
   bool wifiArriba() const;
@@ -57,7 +66,12 @@ class Red {
 
   Config c_{};
   bool https_ = false, permitida_ = false;
-  QueueHandle_t colaEventos_ = nullptr, colaSalidas_ = nullptr;
+  QueueHandle_t colaEventos_ = nullptr, colaSalidas_ = nullptr, colaComandos_ = nullptr, colaConfig_ = nullptr;
+  portMUX_TYPE candadoRes_ = portMUX_INITIALIZER_UNLOCKED;
+  ew::Resultado resultados_[ew::MAX_RESULTADOS];
+  volatile uint32_t nResultados_ = 0;
+  volatile bool adelantar_ = false;
+  ew::ConfigRemota cfgConocida_;
   volatile uint32_t okCuenta_ = 0;
   // El loop escribe el HOLA una vez y después enciende `holaValido_`; la tarea lo manda tras cada (re)conexión.
   char holaJson_[ew::MAX_JSON] = {0};

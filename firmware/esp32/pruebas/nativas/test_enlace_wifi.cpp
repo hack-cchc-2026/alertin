@@ -143,6 +143,96 @@ int main() {
   VERIFICA(ew::intervaloDeRespuesta("{}", strlen("{}")) == 0);
   VERIFICA(ew::intervaloDeRespuesta("basura", strlen("basura")) == 0);
 
+  // ── Configuración remota: todo o nada, con rangos ──────────────────────────────────────────
+  {
+    ew::ConfigRemota c;
+    auto cfg = [&](const char* j) { return ew::configDeRespuesta(j, strlen(j), c); };
+    VERIFICA(cfg("{\"config\":{\"version\":3,\"volumen_pct\":40,\"plazo_reinicio_s\":120}}") && c.version == 3 && c.volumenPct == 40 && c.plazoReinicioS == 120);
+    VERIFICA(cfg("{\"config\":{\"version\":4,\"volumen_pct\":0}}") && c.version == 4 && c.volumenPct == 0 && c.plazoReinicioS == 120);   // parcial: lo demás queda
+    VERIFICA(cfg("{\"config\":{\"version\":5,\"volumen_pct\":60,\"plazo_reinicio_s\":30}}") && c.volumenPct == 60 && c.plazoReinicioS == 30);   // los bordes valen
+    VERIFICA(cfg("{\"config\":{\"version\":6,\"plazo_reinicio_s\":600}}") && c.plazoReinicioS == 600);
+    const ew::ConfigRemota antes = c;
+    const char* malas[] = {
+      "{\"config\":{\"version\":7,\"volumen_pct\":61}}", "{\"config\":{\"version\":7,\"volumen_pct\":-1}}", "{\"config\":{\"version\":7,\"volumen_pct\":30.5}}",
+      "{\"config\":{\"version\":7,\"volumen_pct\":\"30\"}}", "{\"config\":{\"version\":7,\"volumen_pct\":true}}", "{\"config\":{\"version\":7,\"plazo_reinicio_s\":29}}",
+      "{\"config\":{\"version\":7,\"plazo_reinicio_s\":601}}", "{\"config\":{\"version\":7,\"plazo_reinicio_s\":0}}", "{\"config\":{\"version\":7,\"plazo_reinicio_s\":99999999999}}",
+      "{\"config\":{\"version\":7,\"volumen_pct\":30,\"plazo_reinicio_s\":9999}}",          // un campo malo anula también el bueno
+      "{\"config\":{\"version\":0,\"volumen_pct\":30}}", "{\"config\":{\"version\":-1,\"volumen_pct\":30}}", "{\"config\":{\"version\":\"7\",\"volumen_pct\":30}}",
+      "{\"config\":{\"volumen_pct\":30}}", "{\"config\":5}", "{\"config\":null}", "{\"config\":[]}", "{}", "[]", "basura", "",
+    };
+    for (const char* m : malas) {
+      bool ok = ew::configDeRespuesta(m, strlen(m), c);
+      if (ok || c.version != antes.version || c.volumenPct != antes.volumenPct || c.plazoReinicioS != antes.plazoReinicioS) { printf("FALLA config mala aceptada o cambió algo: %s\n", m); fallas++; }
+    }
+  }
+
+  // ── Comandos: lista cerrada ────────────────────────────────────────────────────────────────
+  {
+    ew::Comando cm[ew::MAX_COMANDOS];
+    const char* j = "{\"comandos\":[{\"id\":\"a1b2c3d4\",\"tipo\":\"led\",\"param\":\"parpadeo_rapido\"},{\"id\":\"00ff\",\"tipo\":\"sonido\",\"param\":\"aceptada\"},"
+                    "{\"id\":\"beef\",\"tipo\":\"reiniciar\"}]}";
+    int n = ew::comandosDeRespuesta(j, strlen(j), cm, ew::MAX_COMANDOS);
+    VERIFICA(n == 3);
+    VERIFICA(!strcmp(cm[0].id, "a1b2c3d4") && cm[0].tipo == ew::CMD_LED && cm[0].param == 3);
+    VERIFICA(!strcmp(cm[1].id, "00ff") && cm[1].tipo == ew::CMD_SONIDO && cm[1].param == 2);
+    VERIFICA(!strcmp(cm[2].id, "beef") && cm[2].tipo == ew::CMD_REINICIAR);
+    const char* p = "{\"comandos\":[{\"id\":\"a1\",\"tipo\":\"ping\"}]}";
+    VERIFICA(ew::comandosDeRespuesta(p, strlen(p), cm, ew::MAX_COMANDOS) == 1 && cm[0].tipo == ew::CMD_PING);
+    // Todo lo que no está en la lista se descarta, sin adivinar
+    const char* raros[] = {
+      "{\"comandos\":[{\"id\":\"a1\",\"tipo\":\"transmitir\"}]}", "{\"comandos\":[{\"id\":\"a1\",\"tipo\":\"ptt\"}]}", "{\"comandos\":[{\"id\":\"a1\",\"tipo\":\"audio\"}]}",
+      "{\"comandos\":[{\"id\":\"a1\",\"tipo\":\"led\"}]}", "{\"comandos\":[{\"id\":\"a1\",\"tipo\":\"led\",\"param\":\"rojo\"}]}", "{\"comandos\":[{\"id\":\"a1\",\"tipo\":\"sonido\",\"param\":2}]}",
+      "{\"comandos\":[{\"id\":\"a1\",\"tipo\":\"ping\",\"param\":\"x\"}]}", "{\"comandos\":[{\"id\":\"a1\",\"tipo\":\"reiniciar\",\"param\":\"ya\"}]}",
+      "{\"comandos\":[{\"id\":\"A1\",\"tipo\":\"ping\"}]}", "{\"comandos\":[{\"id\":\"\",\"tipo\":\"ping\"}]}", "{\"comandos\":[{\"id\":\"a1b2c3d4e5f6a7b8c\",\"tipo\":\"ping\"}]}",
+      "{\"comandos\":[{\"id\":\"a 1\",\"tipo\":\"ping\"}]}", "{\"comandos\":[{\"id\":\"g1\",\"tipo\":\"ping\"}]}", "{\"comandos\":[{\"tipo\":\"ping\"}]}", "{\"comandos\":[{\"id\":\"a1\"}]}",
+      "{\"comandos\":[{\"id\":5,\"tipo\":\"ping\"}]}", "{\"comandos\":\"ping\"}", "{\"comandos\":[1,null,\"ping\"]}", "{}", "basura",
+    };
+    for (const char* m : raros) {
+      int k = ew::comandosDeRespuesta(m, strlen(m), cm, ew::MAX_COMANDOS);
+      if (k != 0) { printf("FALLA comando raro aceptado: %s\n", m); fallas++; }
+    }
+    // Un malo entre buenos no tapa a los buenos, y el tope de la lista se respeta
+    const char* mezcla = "{\"comandos\":[{\"id\":\"zz\",\"tipo\":\"ptt\"},{\"id\":\"a1\",\"tipo\":\"ping\"},{\"id\":\"a2\",\"tipo\":\"ping\"},{\"id\":\"a3\",\"tipo\":\"ping\"},{\"id\":\"a4\",\"tipo\":\"ping\"}]}";
+    VERIFICA(ew::comandosDeRespuesta(mezcla, strlen(mezcla), cm, ew::MAX_COMANDOS) == 3 && !strcmp(cm[0].id, "a1") && !strcmp(cm[2].id, "a3"));
+    // Comando → trama que la máquina entiende
+    ew::Salida s;
+    ew::Comando l; l.tipo = ew::CMD_LED; l.param = 3;
+    VERIFICA(ew::tramaDeComando(l, s) && s.tipo == proto::LED && s.largo == 1 && s.payload[0] == 3);
+    ew::Comando so; so.tipo = ew::CMD_SONIDO; so.param = 1;
+    VERIFICA(ew::tramaDeComando(so, s) && s.tipo == proto::ACUSE && s.payload[0] == 1);
+    ew::Comando pi; pi.tipo = ew::CMD_PING;
+    VERIFICA(!ew::tramaDeComando(pi, s));
+    ew::Comando re; re.tipo = ew::CMD_REINICIAR;
+    VERIFICA(!ew::tramaDeComando(re, s));                       // el reinicio nunca es una trama: lo decide el programa principal en reposo
+    l.param = 9; so.param = 9;
+    VERIFICA(!ew::tramaDeComando(l, s) && !ew::tramaDeComando(so, s));
+    // Volumen: con tope aunque pidan más
+    VERIFICA(ew::tramaDeVolumen(30).payload[0] == 30 && ew::tramaDeVolumen(100).payload[0] == ew::VOLUMEN_MAX && ew::tramaDeVolumen(30).tipo == proto::VOLUMEN);
+  }
+
+  // ── Telemetría con versión de configuración y resultados de comandos ───────────────────────
+  {
+    ew::Telemetria t;
+    t.version = "0.1.0"; t.configVersion = 3;
+    ew::Resultado r[3];
+    strcpy(r[0].id, "a1b2"); r[0].ok = true;
+    strcpy(r[1].id, "c3d4"); r[1].ok = false; strcpy(r[1].motivo, "ocupado");
+    strcpy(r[2].id, "e5f6"); r[2].ok = false;
+    t.resultados = r; t.nResultados = 3;
+    char buf[ew::MAX_JSON];
+    VERIFICA(ew::telemetriaJson(t, buf, sizeof buf) > 0);
+    VERIFICA(strstr(buf, "\"config_version\":3"));
+    VERIFICA(strstr(buf, "\"resultados\":[{\"id\":\"a1b2\",\"ok\":true},{\"id\":\"c3d4\",\"ok\":false,\"motivo\":\"ocupado\"},{\"id\":\"e5f6\",\"ok\":false}]"));
+    ew::Telemetria v;
+    VERIFICA(ew::telemetriaJson(v, buf, sizeof buf) > 0 && !strstr(buf, "config_version") && !strstr(buf, "resultados"));   // sin dato, no se inventa
+    // Con el máximo de resultados y todos los contadores sigue cabiendo con holgura
+    ew::Resultado cuatro[4];
+    for (int i = 0; i < 4; i++) { strcpy(cuatro[i].id, "0123456789abcdef"); strcpy(cuatro[i].motivo, "motivo de 23 caracteres"); }
+    ew::Telemetria g; g.version = "999.999.999"; g.uptimeS = 4000000000u; g.heap = 4000000000u; g.seq = 4000000000u; g.rssi = -100; g.hayRtt = true; g.rttMs = 4000000000u; g.configVersion = 2000000000;
+    g.wifiConexionMs = 4000000000u; g.reconexionesWifi = 4000000000u; g.erroresHttp = 4000000000u; g.reiniciosSeguidos = 4000000000u; g.resultados = cuatro; g.nResultados = 4; g.boton = true; g.led = 4; g.maquina = 6;
+    VERIFICA(ew::telemetriaJson(g, buf, sizeof buf) > 0);
+  }
+
   // ── Qué URLs se aceptan (el token no viaja en claro fuera de la red local) ─────────────────
   VERIFICA(ew::urlPermitida("http://10.237.238.63:8790", false));
   VERIFICA(ew::urlPermitida("http://192.168.1.20:8790", false));

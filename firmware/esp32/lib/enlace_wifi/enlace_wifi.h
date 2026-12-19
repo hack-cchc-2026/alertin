@@ -15,7 +15,7 @@
 
 namespace ew {
 
-constexpr size_t MAX_JSON = 384;            // cuerpo de un evento o de una telemetría (el servidor acepta hasta 4 KB)
+constexpr size_t MAX_JSON = 640;            // cuerpo de un evento o de una telemetría (el servidor acepta hasta 4 KB)
 constexpr size_t MAX_SALIDAS = 4;           // tramas que se sacan de una respuesta
 constexpr size_t MAX_CARGO = 40, MAX_NOMBRE = 60;
 
@@ -86,6 +86,14 @@ inline size_t eventoDeTrama(uint8_t tipo, const uint8_t* p, size_t n, char* sali
   return escribir(d, salida, capacidad);
 }
 
+// Resultado de un comando recibido de la web, que viaja en la siguiente telemetría.
+struct Resultado {
+  char id[17] = {0};
+  bool ok = false;
+  char motivo[24] = {0};           // ASCII corto: «ocupado», «no entiendo»…
+};
+constexpr size_t MAX_RESULTADOS = 4;
+
 // Lo que la placa reporta cada `intervalo_s` en POST /modulo/telemetria. Todo es opcional para el servidor.
 struct Telemetria {
   const char* version = "0.0.0";
@@ -97,6 +105,9 @@ struct Telemetria {
   uint8_t led = 0;                 // maq::Patron
   bool boton = false;
   uint32_t reconexionesWifi = 0, reiniciosSeguidos = 0, wifiConexionMs = 0, erroresHttp = 0;
+  int32_t configVersion = -1;      // versión de la configuración remota que tiene la placa (-1 = no reportar)
+  const Resultado* resultados = nullptr;
+  size_t nResultados = 0;
 };
 
 inline size_t telemetriaJson(const Telemetria& t, char* salida, size_t capacidad) {
@@ -114,6 +125,13 @@ inline size_t telemetriaJson(const Telemetria& t, char* salida, size_t capacidad
   d["contadores"]["reconexiones_wifi"] = t.reconexionesWifi;
   d["contadores"]["errores_http"] = t.erroresHttp;
   d["contadores"]["reinicios_seguidos"] = t.reiniciosSeguidos;
+  if (t.configVersion >= 0) d["config_version"] = t.configVersion;
+  for (size_t i = 0; i < t.nResultados && i < MAX_RESULTADOS; i++) {
+    JsonObject o = d["resultados"].add<JsonObject>();
+    o["id"] = t.resultados[i].id;
+    o["ok"] = t.resultados[i].ok;
+    if (!t.resultados[i].ok && t.resultados[i].motivo[0]) o["motivo"] = t.resultados[i].motivo;
+  }
   return escribir(d, salida, capacidad);
 }
 
@@ -163,6 +181,102 @@ inline uint32_t intervaloDeRespuesta(const char* json, size_t n) {
   if (deserializeJson(d, json, n)) return 0;
   int v = d["intervalo_s"] | 0;
   return (v >= 1 && v <= 60) ? (uint32_t)v : 0;
+}
+
+// ── Configuración remota y comandos (los manda la plataforma web en la respuesta a la telemetría) ──────────────────────────
+// Todo se vuelve a validar aquí: el servidor tiene sus topes, pero la placa no confía en que no se salte ninguno.
+constexpr uint8_t VOLUMEN_MAX = 60;                       // el parlante es de 5 W y va pegado al cuerpo
+struct ConfigRemota {
+  uint32_t version = 0;            // 0 = nunca configurada desde la web
+  uint8_t volumenPct = 25;
+  uint32_t plazoReinicioS = 60;
+};
+
+// `config` de la respuesta. TODO O NADA: si algún campo viene fuera de rango o no es entero, no se aplica ninguno.
+// Devuelve true si había una configuración válida y ya está en `c`.
+inline bool configDeRespuesta(const char* json, size_t n, ConfigRemota& c) {
+  JsonDocument d;
+  if (deserializeJson(d, json, n)) return false;
+  JsonVariantConst o = d["config"];
+  if (!o.is<JsonObjectConst>()) return false;
+  if (!o["version"].is<uint32_t>() || o["version"].as<uint32_t>() < 1) return false;
+  ConfigRemota nueva = c;
+  nueva.version = o["version"].as<uint32_t>();
+  if (!o["volumen_pct"].isNull()) {
+    if (!o["volumen_pct"].is<int>()) return false;
+    int v = o["volumen_pct"].as<int>();
+    if (v < 0 || v > VOLUMEN_MAX) return false;
+    nueva.volumenPct = (uint8_t)v;
+  }
+  if (!o["plazo_reinicio_s"].isNull()) {
+    if (!o["plazo_reinicio_s"].is<int>()) return false;
+    int v = o["plazo_reinicio_s"].as<int>();
+    if (v < 30 || v > 600) return false;
+    nueva.plazoReinicioS = (uint32_t)v;
+  }
+  c = nueva;
+  return true;
+}
+
+enum TipoComando : uint8_t { CMD_PING = 1, CMD_LED = 2, CMD_SONIDO = 3, CMD_REINICIAR = 4 };
+constexpr size_t MAX_COMANDOS = 3;
+struct Comando {
+  char id[17] = {0};
+  uint8_t tipo = 0;
+  uint8_t param = 0;               // patrón del LED (0 a 4) o sonido (0 a 3)
+};
+
+inline int indiceDe(const char* const* lista, size_t n, const char* v) {
+  if (!v) return -1;
+  for (size_t i = 0; i < n; i++) if (!strcmp(lista[i], v)) return (int)i;
+  return -1;
+}
+
+// `comandos` de la respuesta. Lista CERRADA: lo que no se reconoce se descarta, no se intenta adivinar. Ids de 1 a 16 caracteres [0-9a-f].
+// Devuelve cuántos comandos válidos puso en `salida`.
+inline int comandosDeRespuesta(const char* json, size_t n, Comando* salida, size_t max) {
+  static const char* const LEDS[] = {"apagado", "fijo", "parpadeo_lento", "parpadeo_rapido", "doble_destello"};
+  static const char* const SONIDOS[] = {"escuche", "error", "aceptada", "rechazada"};
+  JsonDocument d;
+  if (deserializeJson(d, json, n)) return 0;
+  size_t k = 0;
+  for (JsonVariantConst m : d["comandos"].as<JsonArrayConst>()) {
+    if (k >= max) break;
+    const char* id = m["id"] | (const char*)nullptr;
+    const char* tipo = m["tipo"] | (const char*)nullptr;
+    if (!id || !tipo) continue;
+    size_t li = strlen(id);
+    bool idOk = li >= 1 && li <= 16;
+    for (size_t i = 0; idOk && i < li; i++) idOk = (id[i] >= '0' && id[i] <= '9') || (id[i] >= 'a' && id[i] <= 'f');
+    if (!idOk) continue;
+    Comando c;
+    memcpy(c.id, id, li);
+    c.id[li] = 0;
+    const char* param = m["param"] | (const char*)nullptr;
+    if (!strcmp(tipo, "ping") && !param) c.tipo = CMD_PING;
+    else if (!strcmp(tipo, "reiniciar") && !param) c.tipo = CMD_REINICIAR;
+    else if (!strcmp(tipo, "led")) { int i = indiceDe(LEDS, 5, param); if (i < 0) continue; c.tipo = CMD_LED; c.param = (uint8_t)i; }
+    else if (!strcmp(tipo, "sonido")) { int i = indiceDe(SONIDOS, 4, param); if (i < 0) continue; c.tipo = CMD_SONIDO; c.param = (uint8_t)i; }
+    else continue;
+    salida[k++] = c;
+  }
+  return (int)k;
+}
+
+// Comando → trama que la máquina ya entiende (LED o ACUSE). PING y REINICIAR no son tramas: los atiende el programa principal.
+inline bool tramaDeComando(const Comando& c, Salida& s) {
+  if (c.tipo == CMD_LED && c.param < 5) { s.tipo = proto::LED; s.payload[0] = c.param; s.largo = 1; return true; }
+  if (c.tipo == CMD_SONIDO && c.param < 4) { s.tipo = proto::ACUSE; s.payload[0] = c.param; s.largo = 1; return true; }
+  return false;
+}
+
+// El volumen como trama VOLUMEN (la máquina ya tiene tope en el firmware).
+inline Salida tramaDeVolumen(uint8_t pct) {
+  Salida s;
+  s.tipo = proto::VOLUMEN;
+  s.payload[0] = pct > VOLUMEN_MAX ? VOLUMEN_MAX : pct;
+  s.largo = 1;
+  return s;
 }
 
 // ¿Se puede hablar con esta URL? El token viaja en una cabecera, así que:
