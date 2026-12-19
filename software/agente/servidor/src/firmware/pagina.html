@@ -434,6 +434,7 @@ html[data-vista="monitor"] .toolbar .nav-badge{margin-left:2px;width:7px;height:
 html[data-vista="monitor"] .hero{padding:24px 26px 20px}
 html[data-vista="monitor"] .version{font-size:88px;margin:12px 0 8px}
 html[data-vista="monitor"] .split{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
+html[data-vista="monitor"] .por-mod{display:none} /* un solo dispositivo: la lista por módulo sobra */
 html[data-vista="monitor"][data-tema="oscuro"] .toolbar .nav{background:rgba(255,255,255,.07)}
 @media (max-width:900px){html[data-vista="monitor"] .toolbar .nav a span{display:none}html[data-vista="monitor"] .toolbar .nav a{padding:0 10px}}
 
@@ -865,7 +866,7 @@ function pintarVoz(m) {
     <div class="voz-lado"><button type="button" class="play" data-id="${esc(c.salida || '')}" ${c.salida ? '' : 'disabled'} title="${c.salida ? 'Escuchar la respuesta (el mismo WAV de la ESP)' : 'Sin audio de respuesta'}" aria-label="Escuchar respuesta">${ICON.play}</button>
       <h3>TEXTO A VOZ · ${ms(c.ms_tts)}</h3><p class="${c.texto_respuesta ? '' : 'nd'}">${esc(c.texto_respuesta || 'Sin respuesta')}</p></div>
     <div class="voz-pie"><span>${hora(c.t)}</span><span>audio <b>${ms(c.ms_audio)}</b></span><span>agente <b>${ms(c.ms_agente)}</b></span><span>total <b>${ms(c.ms_total)}</b></span>${c.respaldo ? '<span>respaldo</span>' : ''}<span class="dec">${esc(c.decision || '')}</span></div></li>`).join('')
-    : `<li class="empty"><p class="empty-t">Todavía no hay consultas</p><p class="empty-s">Pasa una tarjeta y manda audio a <code>POST /modulo/audio</code>, o usa «Probar».</p></li>`;
+    : `<li class="empty"><p class="empty-t">Todavía no hay consultas</p><p class="empty-s">${MONITOR ? 'Aparecen aquí cuando alguien consulte por voz desde este módulo.' : 'Pasa una tarjeta y manda audio a <code>POST /modulo/audio</code>, o usa «Probar».'}</p></li>`;
   $('#voz-lista').querySelectorAll('.play:not([disabled])').forEach((b) => (b.onclick = () => reproducir(b, b.dataset.id)));
 }
 
