@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { BotonTema } from './Cromo';
 
 type Props = { numeroAlertin: string | null; ejemplo: boolean };
 
@@ -57,7 +58,10 @@ export function Onboarding({ numeroAlertin, ejemplo }: Props) {
       <div className="onb-caja">
         <header className="onb-cabeza">
           <div className="marca"><span className="marca-punto" aria-hidden /><span className="marca-nombre">Alertín</span></div>
-          <span className="onb-ejemplo">Demo: no se crea ninguna cuenta ni se envía nada</span>
+          <span className="onb-cabeza-der">
+            <span className="onb-ejemplo">Demo: no se crea ninguna cuenta ni se envía nada</span>
+            <BotonTema />
+          </span>
         </header>
         <ol className="onb-pasos" aria-label="Pasos">
           {pasos.map((p, i) => <li key={p} className={i === paso ? 'onb-paso-actual' : i < paso ? 'onb-paso-hecho' : undefined}><span>{i + 1}</span>{p}</li>)}

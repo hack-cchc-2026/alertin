@@ -1,8 +1,9 @@
 import Link from 'next/link';
 import type { Obra } from '@/lib/tipos';
-import { SECCIONES, puedeVer, type Seccion } from '@/lib/demo/roles';
+import { SECCIONES, nombreRol, puedeVer, type Seccion } from '@/lib/demo/roles';
 import { rolDemo } from '@/lib/demo/rol-servidor';
 import { SelectorRol } from './SelectorRol';
+import { BotonMenu, BotonTema, Velo } from './Cromo';
 
 type Props = {
   activo: Seccion;  // /franja no usa este encabezado: es la vista limpia para proyectar
@@ -12,6 +13,26 @@ type Props = {
   correo: string | null;
 };
 
+// Íconos de línea, 24 px, dibujados aquí (sin librería).
+const ICONO: Record<string, string> = {
+  monitor: 'M3 5h18v11H3zM8 20h8M12 16v4',
+  organigrama: 'M10 3h4v4h-4zM3 17h4v4H3zM10 17h4v4h-4zM17 17h4v4h-4zM12 7v5M5 17v-5h14v5M12 12v5',
+  comunicaciones: 'M4 5h16v10H9l-5 4z',
+  dispositivos: 'M8 3h8v18H8zM8 7h8M12 17h.01',
+  asistencia: 'M4 5h16v15H4zM4 9h16M8 3v4M16 3v4M8 14l2.5 2.5L16 12',
+  automatizaciones: 'M13 3 5 14h6l-1 7 8-11h-6z',
+  conectores: 'M9 7V3M15 7V3M7 7h10v4a5 5 0 0 1-10 0zM12 16v5',
+  franja: 'M3 6h18v12H3zM7 10h10M7 14h6',
+  bitacora: 'M6 3h12v18H6zM9 7h6M9 11h6M9 15h4',
+  propuestas: 'M5 12l4 4 10-10',
+  consola: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',
+  onboarding: 'M12 3a4 4 0 1 1 0 8 4 4 0 0 1 0-8zM4 21a8 8 0 0 1 16 0',
+};
+
+function Icono({ id }: { id: string }) {
+  return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={ICONO[id]} /></svg>;
+}
+
 export async function Encabezado({ activo, modo, obra, obras, correo }: Props) {
   const rol = await rolDemo();
   const porDefecto = obras[0]?.id === obra.id && modo === 'ejemplo';
@@ -19,54 +40,74 @@ export async function Encabezado({ activo, modo, obra, obras, correo }: Props) {
   const visibles = SECCIONES.filter((s) => puedeVer(rol, s.id));
   const principales = visibles.filter((s) => s.principal);
   const otras = visibles.filter((s) => !s.principal);
+  const otrasObras = obras.filter((o) => o.id !== obra.id);
+  const iniciales = nombreRol(rol).split(' ').filter((p) => p.length > 2).slice(0, 2).map((p) => p[0]).join('').toUpperCase();
+
+  const obraYRol = (
+    <>
+      <span className="al-obra">
+        <span className="al-obra-nombre">{obra.nombre}</span>
+        {otrasObras.map((o) => (
+          <Link key={o.id} className="al-obra-otra" href={`/?obra=${encodeURIComponent(o.id)}`}>{o.nombre}{o.estado === 'pasada' ? ' (pasada)' : ''}</Link>
+        ))}
+      </span>
+      <SelectorRol rol={rol} />
+    </>
+  );
+
   return (
     <>
-      {modo === 'ejemplo' ? (
-        <div className="franja-ejemplo" role="status">
-          MODO EJEMPLO · datos ficticios · Supabase sin configurar (ver software/plataforma/app/README.md)
+      <header className="g-top al-top">
+        <div className="al-top-izq">
+          <BotonMenu />
+          <Link href={conObra('/')} className="g-top__brand"><span className="marca-punto" aria-hidden />Alertín</Link>
         </div>
-      ) : null}
-      {obra.pausada ? (
-        <div className="franja-pausa" role="status">Alertín está en pausa en esta obra: no responde por radio ni WhatsApp.</div>
-      ) : null}
-      <header className="encabezado">
-        <div className="marca">
-          <span className="marca-punto" aria-hidden />
-          <span className="marca-nombre">Alertín</span>
-        </div>
-        <div className="obra">
-          <span className="obra-nombre">{obra.nombre}</span>
-          {obras.length > 1 ? (
-            <span className="obra-otras">
-              {obras.filter((o) => o.id !== obra.id).map((o) => (
-                <Link key={o.id} href={`/?obra=${encodeURIComponent(o.id)}`}>{o.nombre}{o.estado === 'pasada' ? ' (pasada)' : ''}</Link>
-              ))}
+        <div className="al-pildora">{obraYRol}</div>
+        <div className="g-top__acts">
+          {modo === 'ejemplo' ? (
+            <span className="g-est is-warn al-ejemplo" role="status" title="Supabase sin configurar: ver software/plataforma/app/README.md">
+              <span className="al-ejemplo-largo">Modo ejemplo · datos ficticios</span><span className="al-ejemplo-corto">Ejemplo</span>
             </span>
           ) : null}
-        </div>
-        <div className="encabezado-der">
-          <SelectorRol rol={rol} />
+          <BotonTema />
           {correo ? (
-            <form action="/salir" method="post" className="usuario">
-              <span className="usuario-correo">{correo}</span>
-              <button className="boton boton-texto" type="submit">Salir</button>
+            <form action="/salir" method="post" className="al-salir">
+              <button className="g-btn g-btn--sm" type="submit" title={correo}>Salir</button>
             </form>
           ) : null}
         </div>
-        <nav className="nav" aria-label="Secciones">
-          {principales.map((s) => (
-            <Link key={s.id} href={conObra(s.ruta)} className={s.id === activo ? 'nav-activo' : undefined}>{s.nombre}</Link>
-          ))}
-          <details className="nav-mas">
-            <summary className={otras.some((s) => s.id === activo) ? 'nav-activo' : undefined}>Más</summary>
-            <div className="nav-mas-lista">
-              {otras.map((s) => <Link key={s.id} href={conObra(s.ruta)}>{s.nombre}</Link>)}
-              <a href="/conectores">Consola de conectores</a>
-              <a href="/onboarding">Onboarding</a>
-            </div>
-          </details>
-        </nav>
       </header>
+
+      <div className="al-luz" aria-hidden />
+      <aside className="g-side al-side" id="al-side" data-open="false" aria-label="Menú">
+        <Link href={conObra('/')} className="g-side__brand"><b>Alertín</b> obra</Link>
+        <div className="al-side-movil">{obraYRol}</div>
+        <nav className="g-nav" aria-label="Secciones">
+          {principales.map((s) => (
+            <Link key={s.id} href={conObra(s.ruta)} className="g-nav__i" aria-current={s.id === activo ? 'page' : undefined}>
+              <Icono id={s.id} /><span>{s.nombre}</span>
+            </Link>
+          ))}
+          <hr className="g-nav__sep" />
+          <p className="g-nav__t">Más</p>
+          {otras.map((s) => (
+            <Link key={s.id} href={conObra(s.ruta)} className="g-nav__i" aria-current={s.id === activo ? 'page' : undefined}>
+              <Icono id={s.id} /><span>{s.nombre}</span>
+            </Link>
+          ))}
+          <a href="/conectores" className="g-nav__i"><Icono id="consola" /><span>Consola de conectores</span></a>
+          <a href="/onboarding" className="g-nav__i"><Icono id="onboarding" /><span>Onboarding</span></a>
+        </nav>
+        <div className="g-me">
+          <span className="g-av" aria-hidden>{iniciales}</span>
+          <div><b>{nombreRol(rol)}</b><span>Vista de demo, no es acceso real</span></div>
+        </div>
+      </aside>
+      <Velo />
+
+      {obra.pausada ? (
+        <div className="franja-pausa" role="status">Alertín está en pausa en esta obra: no responde por radio ni WhatsApp.</div>
+      ) : null}
     </>
   );
 }
