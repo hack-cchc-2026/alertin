@@ -37,7 +37,34 @@ voz) y por el **módulo de cintura** (tarjeta NFC y botón CONSULTA). Detrás de
 | «Marca el pilar C12 del piso 4: revisar fisura» | Nube de revisión sobre una COPIA de la planta | Pilares del IFC; franja «propuesta · borrador · no escrita en la plataforma» |
 | «Prepara un correo a Fabián…» | Deja un **borrador** en Gmail (lo envía una persona) | Directorio de la obra |
 | «¿Qué dice el acta de la última reunión sobre el S-1?» | Busca en la carpeta de la obra y cita el documento | Drive (solo lectura) |
+| «¿A qué hora llegó Pedro Soto?» · «¿Vino Pedro hoy?» · «¿Está Pedro Soto en obra?» | Dice si **una** persona marcó entrada hoy y a qué hora, por WhatsApp (por radio solo «te mando la asistencia al WhatsApp»). Solo administrador de obra, jefe de terreno y prevención; a otro cargo: «Esa consulta la puede hacer el administrador, el jefe de terreno o prevención.» Nunca listas ni rankings. Si el nombre calza con varias personas, pregunta cuál (nombre y cargo, sin horas) | Plataforma de Alertín, `GET /api/asistencia` (datos **ficticios** de la obra demo, siempre con «datos de ejemplo de la obra demo»); si no responde en 2,5 s o no está configurada, el respaldo local `datos/asistencia-demo.json` solo con `ALERTIN_ASISTENCIA_RESPALDO=demo` |
 | Reporte de riesgo («están fumando en la bodega del S-1») | Llama al administrador de obra con el agente de voz y avisa por WhatsApp | Seguridad (C0) siempre pasa |
+
+### Asistencia (variables)
+
+Decisión del consejo (19-dic): la asistencia es **ficticia** y la sirve la plataforma de Alertín, no la plataforma de
+planos ni un sistema de remuneraciones. Código: `software/agente/servidor/src/conectores/asistencia.mjs`; pruebas sin red
+en `test/asistencia.test.mjs`.
+
+| Variable | Qué es |
+|---|---|
+| `ALERTIN_PLATAFORMA_URL` | Base de la plataforma de Alertín, https y sin barra final. El agente llama `GET <base>/api/asistencia?obra=CCHC&persona=<nombre>` |
+| `ALERTIN_ASISTENCIA_TOKEN` | Credencial compartida con la plataforma, en `Authorization: Bearer`. Nunca en la URL, el log ni el repo |
+| `ALERTIN_ASISTENCIA_RESPALDO` | `demo` = si la plataforma no está configurada o no responde, usa el respaldo local ficticio (marca `simulado`). La demo del Hack lo usa. Vacío = responde «el control de acceso no respondió» y no inventa nada (lo correcto con un control de acceso real) |
+| `ALERTIN_ASISTENCIA_TIMEOUT_MS` | Opcional. Default 2500, máximo 3000 |
+
+Contrato: 200 `{ficticio:true, obra, persona, cargo, presente, hora_entrada, fuente}` · 200 `{ambigua:true, obra,
+candidatos:[{persona,cargo}]}` · 401 credencial mala · 503 sin configurar · 404 no encontrada. Toda respuesta 200 tiene
+que traer `obra` igual a la del servidor (también la ambigua) y el dato, `ficticio:true`. 503, timeout o respuesta
+inválida → respaldo local solo con `ALERTIN_ASISTENCIA_RESPALDO=demo`. **401 → error de configuración**: el panel lo
+muestra (`/estado` › conectores › asistencia: «error: credencial (401)») y la persona recibe «el control de acceso
+rechazó la credencial», nunca el respaldo. La obra la pone el servidor, nunca el mensaje.
+
+Privacidad (Ley 21.719): `asistencia.jsonl` guarda modo, estado, tiempo y cargo de quien pregunta; `whatsapp.jsonl`,
+`conversaciones.jsonl`, la memoria de la conversación y el log del panel guardan solo «asistencia · 1 persona», nunca
+el nombre ni la hora. El conocimiento base (`npm run conocimiento`) excluye todo fragmento con datos de asistencia, y la
+conversación libre no responde nada que suene a asistencia («¿anda Pedro por la obra?», «¿quién vino hoy?»): eso pasa
+por la pasarela. Por cargo («¿llegó el ITO?») Alertín pide el nombre; «¿quién llegó tarde?» es un pedido de lista y se niega.
 
 Cómo se agrega un conector: [`CONECTORES.md`](CONECTORES.md). Permisos por cargo: [`PERMISOS.md`](PERMISOS.md).
 
@@ -91,7 +118,7 @@ Actualizar el conocimiento base: editar los documentos y correr `npm run conocim
 | Estado | Vercel Blob **privado** del proyecto (`src/almacen.mjs`): memoria, lo aprendido, bitácora por tandas, idempotencia, alertas de voz, topes, imágenes de anotaciones y audio, plantas del modelo BIM. En el PC, los mismos datos en `salida/estado/` |
 | Trabajo después de responder | `waitUntil` (`src/segundo-plano.mjs`): la función no se congela antes de mandar la respuesta tardía |
 | Archivos temporales | `/tmp` (cuarentena de medios, PNG antes de subirlos) |
-| Variables | En Vercel (nunca en el repo): Twilio, ElevenLabs, OpenRouter, plataforma de planos, Google, `WHATSAPP_ACREDITADOS`, `DEMO_TOKEN`, `ALMACEN_SAL` (≥ 32, obligatoria en la nube), `URL_PUBLICA` (obligatoria en producción: el dominio exacto que está en Twilio), `RETENCION_DIAS` |
+| Variables | En Vercel (nunca en el repo): Twilio, ElevenLabs, OpenRouter, plataforma de planos, asistencia (`ALERTIN_PLATAFORMA_URL`, `ALERTIN_ASISTENCIA_TOKEN`, `ALERTIN_ASISTENCIA_RESPALDO=demo`), Google, `WHATSAPP_ACREDITADOS`, `DEMO_TOKEN`, `ALMACEN_SAL` (≥ 32, obligatoria en la nube), `URL_PUBLICA` (obligatoria en producción: el dominio exacto que está en Twilio), `RETENCION_DIAS` |
 
 Desplegar: `cd software/agente && vercel deploy` (preview) y `vercel deploy --prod` (producción, lo decide una persona del
 equipo). Después, en Twilio: webhook del WhatsApp a `URL_PUBLICA/whatsapp/entrante` y de voz a

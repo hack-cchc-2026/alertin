@@ -1,0 +1,13 @@
+{
+  "_rotulo": "FICTICIO. Respaldo local de la asistencia de la obra demo (Obra Sede CChC, demo) para cuando la plataforma de Alertín no responde o no está configurada. Personas inventadas, sin RUT ni teléfonos. No es un registro de asistencia legal.",
+  "obra": "CCHC",
+  "fuente": "control de acceso de la obra demo (respaldo local)",
+  "registros": [
+    { "persona": "Pedro Soto", "cargo": "capataz de moldaje", "presente": true, "hora_entrada": "07:42" },
+    { "persona": "Andrés Soto", "cargo": "jefe de terreno", "presente": true, "hora_entrada": "07:15" },
+    { "persona": "Luis Paredes", "cargo": "capataz de enfierradura", "presente": true, "hora_entrada": "07:38" },
+    { "persona": "Rosa Díaz", "cargo": "maestra de enfierradura", "presente": true, "hora_entrada": "07:51" },
+    { "persona": "Jorge Muñoz", "cargo": "bodeguero", "presente": false, "hora_entrada": null },
+    { "persona": "Martina Leiva", "cargo": "practicante", "presente": true, "hora_entrada": "08:30" }
+  ]
+}

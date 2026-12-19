@@ -9,6 +9,8 @@
 import { cfg, MODELO_CLAUDE, PRECIO_MTOK, MODELO_LIBRE, MODELO_LIBRE_RESPALDO, TIMEOUT_LIBRE_MS } from './config.mjs';
 import { log, guardarJsonl } from './bitacora.mjs';
 import { tiposPermitidos, decidir } from './pasarela.mjs';
+import { pareceAsistencia } from './clasificar.mjs';
+import { CON_ASISTENCIA } from './conocimiento/texto.mjs';
 import { datos } from './datos.mjs';
 import { buscarConocimiento, bloqueConocimiento } from './conocimiento/buscar.mjs';
 import { aprendidoPara, bloqueAprendido, aprender } from './memoria/obra.mjs';
@@ -123,6 +125,11 @@ export function respuestaSinModelo(ctx) {
 export async function conversar(ctx, texto, { extra = '' } = {}) {
   const pregunta = String(texto || '').slice(0, 1500);
   const visitante = !ctx;
+  // Asistencia: la conversación libre nunca la responde (pasa por la pasarela, una persona a la vez). Segunda barrera.
+  if (pareceAsistencia(pregunta)) {
+    const puede = !visitante && decidir(ctx, 'dotacion_asistencia', 'whatsapp').decision !== 'denegada';
+    return { texto: puede ? 'Para la asistencia, dime el nombre de una persona: «¿a qué hora llegó …?».' : (visitante ? 'Eso no lo puedo contar.' : decidir(ctx, 'dotacion_asistencia', 'whatsapp').texto), fuentes: [], aprendido: null, modelo: null, asistencia: true };
+  }
   if (cfg.modo('libre') !== 'real') return { texto: respuestaSinModelo(ctx), fuentes: [], aprendido: null, modelo: null, simulado: true };
   const idTope = claveSegura(ctx?.telefono || ctx?.persona_id || 'visitante');
   if (!dentroDelTope(idTope)) {
@@ -130,7 +137,8 @@ export async function conversar(ctx, texto, { extra = '' } = {}) {
     return { texto: `Hoy ya conversamos harto. ${respuestaSinModelo(ctx)}`, fuentes: [], aprendido: null, modelo: null, tope: true };
   }
   const veMontos = !visitante && decidir(ctx, 'costo_directo', 'whatsapp').decision !== 'denegada';
-  const frags = buscarConocimiento(pregunta, { k: 4 });
+  // Ningún fragmento con datos de asistencia llega al modelo (el índice ya los excluye; esto es por si vuelven).
+  const frags = buscarConocimiento(pregunta, { k: 4 }).filter((f) => !CON_ASISTENCIA.test(f.texto || ''));
   const hechos = visitante ? [] : await aprendidoPara(ctx.obra_id, pregunta, { veMontos }).catch(() => []);
   const mem = visitante ? null : await leerConversacion(ctx).catch(() => null);
   const quien = visitante ? 'visitante no acreditado: solo información pública de Alertín y del Hack, nada de la obra' : `cargo ${ctx.cargo_nombre}, obra ${ctx.obra_nombre}`;

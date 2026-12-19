@@ -2,11 +2,12 @@
 //   npm run conocimiento   (desde software/agente/servidor)
 // Qué entra: docs/ (contexto, arquitectura, estrategia vigente, trabajo previo, avance, investigación), el README y el
 // CLAUDE.md del repo, el README del agente, los prompts y la obra demo (láminas, ejes, canales; sin costos, bodega ni
-// personas). Qué NO entra: costos, estados de pago, teléfonos, correos, Drive de la obra (eso pasa por la pasarela).
+// personas). Qué NO entra: costos, estados de pago, teléfonos, correos, Drive de la obra y todo fragmento con datos de
+// asistencia o personas con hora de llegada (eso pasa por la pasarela).
 // El índice se versiona: se revisa en el PR como cualquier otro cambio (lo que el bot «sabe» queda a la vista).
 import fs from 'node:fs';
 import path from 'node:path';
-import { sinDatosPersonales } from './texto.mjs';
+import { sinDatosPersonales, CON_ASISTENCIA } from './texto.mjs';
 import { RUTA_INDICE } from './buscar.mjs';
 
 const RAIZ = path.resolve(import.meta.dirname, '..', '..', '..', '..', '..');
@@ -40,7 +41,8 @@ export function fragmentar(md, ruta) {
     for (let i = 0; i < texto.length; i += MAX) {
       let parte = texto.slice(i, i + MAX);
       if (i + MAX < texto.length) { const corte = parte.lastIndexOf('\n'); if (corte > MAX * 0.5) { parte = parte.slice(0, corte); i -= MAX - corte; } }
-      out.push({ fuente: `${ruta}#${titulo}`, titulo, texto: parte.trim() });
+      // Datos de asistencia (personas y horas de llegada) nunca entran: se consultan por la pasarela, no por el índice.
+      if (!CON_ASISTENCIA.test(parte)) out.push({ fuente: `${ruta}#${titulo}`, titulo, texto: parte.trim() });
     }
   };
   for (const linea of md.split('\n')) {
