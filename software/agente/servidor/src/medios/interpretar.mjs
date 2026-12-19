@@ -52,8 +52,13 @@ async function cliente(inyectado) {
   if (inyectado) return inyectado;
   if (cfg.modo('vision') !== 'real') return null;
   if (!clienteCache) {
-    const { default: Anthropic } = await import('@anthropic-ai/sdk');
-    clienteCache = new Anthropic({ maxRetries: 0, timeout: TIMEOUT_MEDIOS_MS });
+    try {
+      const { default: Anthropic } = await import('@anthropic-ai/sdk');
+      clienteCache = new Anthropic({ maxRetries: 0, timeout: TIMEOUT_MEDIOS_MS });
+    } catch (e) {
+      log('aviso', `Visión sin SDK de Anthropic (falta npm install): ${e.message}`, { servicio: 'claude' });
+      return null;
+    }
   }
   return clienteCache;
 }
