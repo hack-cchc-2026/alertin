@@ -1,0 +1,130 @@
+// Servidor del agente de Alertín (demo Hack 2026 CChC). Sin framework: node:http.
+//   npm start → http://localhost:8790/demo
+// Público (lo que Twilio necesita descargar por el túnel): GET /salud, /planos/<lámina>.png, /audio/<id>.mp3
+// Solo local o con DEMO_TOKEN: el panel, /estado, /modulo/evento, /canal/transcripcion, /demo/*
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import { cfg } from './config.mjs';
+import { DIR_PLANOS } from './datos.mjs';
+import { log, bus, historial } from './bitacora.mjs';
+import { eventoModulo, estadoModulos } from './modulo.mjs';
+import { transcripcionCanal } from './canal.mjs';
+import { dirAudio } from './herramientas/llamada.mjs';
+
+export const TARJETAS_DEMO = {
+  maestro: { uid: '04D49C', etiqueta: 'Maestro · Rosa Díaz' },
+  capataz: { uid: '04C35A', etiqueta: 'Capataz · Luis Paredes' },
+  administrador: { uid: '04A17F', etiqueta: 'Administradora · Camila Rojas' },
+  revocada: { uid: '049901', etiqueta: 'Tarjeta revocada' },
+};
+export const CASOS = {
+  1: { titulo: 'Plano por WhatsApp', tarjeta: 'maestro', texto: 'Mándame el detalle del plano de la losa 8' },
+  2: { titulo: 'Borrador al proveedor', tarjeta: 'capataz', texto: 'Avísale al proveedor de hormigón que el camión de las 11 se atrasó' },
+  3: { titulo: 'Alerta del canal grúa → llamada', canal: 'grua', texto: 'Para, hay un maestro sin casco abajo de la carga en la losa 8' },
+  4: { titulo: 'Capataz pregunta un costo', tarjeta: 'capataz', texto: '¿Cuánto cuesta la partida de enfierradura del piso 8?' },
+  fumando: { titulo: 'Reporte desde el módulo: fumando', tarjeta: 'maestro', texto: 'Están fumando en la zona de acopio' },
+};
+
+const PANEL = path.join(import.meta.dirname, 'panel.html');
+const LOOPBACK = new Set(['127.0.0.1', '::1', '::ffff:127.0.0.1']);
+const PROXY = ['x-forwarded-for', 'cf-connecting-ip', 'x-real-ip', 'forwarded', 'ngrok-trace-id'];
+export function esLocal(req) {
+  if (LOOPBACK.has(req.socket.remoteAddress) && !PROXY.some((h) => req.headers[h])) return true;
+  const tok = cfg.tokenDemo;
+  return Boolean(tok) && (req.headers['x-alertin-token'] === tok || new URL(req.url, 'http://x').searchParams.get('token') === tok);
+}
+
+const json = (res, status, obj) => { res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }); res.end(JSON.stringify(obj)); };
+function leerJson(req) {
+  return new Promise((ok, mal) => {
+    let d = '';
+    req.on('data', (c) => { d += c; if (d.length > 64 * 1024) { mal(Object.assign(new Error('cuerpo muy grande'), { status: 413 })); req.destroy(); } });
+    req.on('end', () => { try { ok(d ? JSON.parse(d) : {}); } catch { mal(Object.assign(new Error('JSON inválido'), { status: 400 })); } });
+    req.on('error', mal);
+  });
+}
+function archivo(res, file, tipo) {
+  if (!fs.existsSync(file)) return json(res, 404, { error: 'no existe' });
+  res.writeHead(200, { 'Content-Type': tipo, 'Cache-Control': 'public, max-age=300', 'X-Content-Type-Options': 'nosniff' });
+  fs.createReadStream(file).pipe(res);
+}
+
+export async function correrCaso(id) {
+  const c = CASOS[id];
+  if (!c) return { error: 'caso desconocido' };
+  log('info', `▶ Caso ${id} desde el panel: ${c.titulo}`);
+  if (c.canal) return { caso: id, ...(await transcripcionCanal({ canal: c.canal, texto: c.texto, forzar: true })) };
+  const tarjeta = await eventoModulo({ modulo: 'PANEL', tipo: 'tarjeta', uid: TARJETAS_DEMO[c.tarjeta].uid });
+  await eventoModulo({ modulo: 'PANEL', tipo: 'boton', boton: 'consulta', estado: 'apretado' });
+  const r = await eventoModulo({ modulo: 'PANEL', tipo: 'consulta', texto: c.texto });
+  return { caso: id, tarjeta: tarjeta.ctx, ...r };
+}
+
+export function crearServidor() {
+  return http.createServer(async (req, res) => {
+    const url = new URL(req.url, 'http://x');
+    const p = url.pathname;
+    try {
+      // ── públicos ──
+      if (req.method === 'GET' && p === '/salud') return json(res, 200, { ok: true });
+      if (req.method === 'GET' && p.startsWith('/planos/')) {
+        const f = decodeURIComponent(p.slice(8));
+        if (!/^[A-Z]-\d{2}-rev[A-Z]\.(png|svg)$/.test(f)) return json(res, 404, { error: 'no existe' });
+        return archivo(res, path.join(DIR_PLANOS, f), f.endsWith('.png') ? 'image/png' : 'image/svg+xml');
+      }
+      if (req.method === 'GET' && p.startsWith('/audio/')) {
+        const f = p.slice(7);
+        if (!/^[0-9a-f]{16}\.mp3$/.test(f)) return json(res, 404, { error: 'no existe' });
+        return archivo(res, path.join(dirAudio(), f), 'audio/mpeg');
+      }
+      // ── solo local / token ──
+      if (!esLocal(req)) return json(res, 403, { error: 'solo desde el PC de la demo (o con DEMO_TOKEN)' });
+      if (req.method === 'GET' && (p === '/' || p === '/demo')) {
+        res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
+        return res.end(fs.readFileSync(PANEL));
+      }
+      if (req.method === 'GET' && p === '/estado') return json(res, 200, { servicios: cfg.estado(), ...estadoModulos(), casos: CASOS, tarjetas: TARJETAS_DEMO });
+      if (req.method === 'GET' && p === '/demo/eventos') {
+        res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-store', Connection: 'keep-alive' });
+        const enviar = (e) => res.write(`data: ${JSON.stringify(e)}\n\n`);
+        historial().slice(-60).forEach(enviar);
+        bus.on('log', enviar);
+        const latido = setInterval(() => res.write(': latido\n\n'), 15000);
+        req.on('close', () => { bus.off('log', enviar); clearInterval(latido); });
+        return;
+      }
+      if (req.method === 'POST' && p === '/modulo/evento') {
+        const r = await eventoModulo(await leerJson(req));
+        return json(res, r.error ? 400 : 200, r);
+      }
+      if (req.method === 'POST' && p === '/canal/transcripcion') {
+        const r = await transcripcionCanal(await leerJson(req));
+        return json(res, r.status || 200, r);
+      }
+      if (req.method === 'POST' && p.startsWith('/demo/caso/')) {
+        const r = await correrCaso(p.slice(11));
+        return json(res, r.error ? 404 : 200, r);
+      }
+      if (req.method === 'POST' && p === '/demo/tarjeta') {
+        const { quien } = await leerJson(req);
+        const t = TARJETAS_DEMO[quien];
+        if (!t) return json(res, 404, { error: 'tarjeta desconocida' });
+        return json(res, 200, await eventoModulo({ modulo: 'PANEL', tipo: 'tarjeta', uid: t.uid }));
+      }
+      return json(res, 404, { error: 'ruta desconocida' });
+    } catch (e) {
+      log('error', `${req.method} ${p}: ${e.message}`);
+      if (!res.headersSent) json(res, e.status || 500, { error: e.message });
+    }
+  });
+}
+
+if (import.meta.url === `file://${process.argv[1]}`) {
+  const srv = crearServidor();
+  srv.listen(cfg.puerto, () => {
+    log('ok', `Alertín escuchando en http://localhost:${cfg.puerto}/demo`);
+    const e = cfg.estado();
+    log('info', `Motor ${e.motor} · WhatsApp ${e.whatsapp} · llamada ${e.llamada} · voz ${e.voz} · correo ${e.correo} · URL pública ${e.url_publica}`);
+  });
+}
