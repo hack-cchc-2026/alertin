@@ -2,6 +2,8 @@
 // la conversación la lleva el agente de voz de ElevenLabs (register-call devuelve el TwiML <Connect><Stream>).
 //   POST /voz/entrante?k=VOZ_SECRETO          → alguien llama al número de la obra
 //   POST /voz/saliente?k=VOZ_SECRETO&id=<id>   → Twilio pide qué decir en la llamada de alerta que hicimos
+//   POST /voz/estado?k=VOZ_SECRETO&id=<id>     → Twilio avisa cómo terminó la llamada de alerta; si dio «ocupado»,
+//                                                 se vuelve a llamar de inmediato una sola vez (19-dic, pedido de Rodrigo)
 //   llamarConAlerta()                          → la llamada de alerta (API key restringida de la cuenta principal)
 // Twilio firma estos webhooks con el auth token de la cuenta principal, que no tenemos (solo una API key restringida):
 // por eso la URL lleva VOZ_SECRETO (≥ 24 caracteres, comparación en tiempo constante). Los datos de la alerta NO van en
@@ -14,6 +16,7 @@ import { resolverTelefono } from './pasarela.mjs';
 
 export const TOPES_VOZ = { diaNumero: 5, diaTotal: 60 };
 const VIGENCIA_ALERTA_MS = 10 * 60 * 1000;
+export const MAX_INTENTOS_OCUPADO = 2; // 1.ª llamada + 1 reintento inmediato si el teléfono devuelve «ocupado»
 const env = (k) => (process.env[k] || '').trim();
 const normalizar = (t) => String(t || '').replace(/^whatsapp:/, '').replace(/[^\d+]/g, '');
 const enmascarar = (t) => normalizar(t).replace(/\d(?=\d{4})/g, '•');
@@ -56,22 +59,26 @@ export async function twimlElevenLabs({ desde, hacia, direccion, variables, prim
 export const twimlDecir = (t) => `<?xml version="1.0" encoding="UTF-8"?><Response><Say language="es-MX">${String(t).replace(/[<>&]/g, '')}</Say><Hangup/></Response>`;
 
 /** Llamada de alerta (C0). Sin montos ni datos personales en el texto (regla 5): eso lo arma quien llama. */
-export async function llamarConAlerta({ destino, alerta, canal = '', hora = '' }, fetchImpl = fetch) {
+export async function llamarConAlerta({ destino, alerta, canal = '', hora = '', intento = 1 }, fetchImpl = fetch) {
   if (!vozLista()) throw new Error('faltan variables de voz');
   if (!cfg.urlPublica) throw new Error('falta URL_PUBLICA');
   const to = normalizar(destino);
   if (!/^\+\d{8,15}$/.test(to)) throw new Error('destino inválido');
   const id = crypto.randomUUID();
-  await almacen.escribir(`voz/alertas/${id}.json`, { alerta: String(alerta).slice(0, 300), canal: String(canal || '').slice(0, 80), hora: String(hora || '').slice(0, 20), destino: to, vence: Date.now() + VIGENCIA_ALERTA_MS }, { ttlDias: 1 });
-  const form = new URLSearchParams({ To: to, From: env('TWILIO_VOICE_FROM'), Url: `${cfg.urlPublica}/voz/saliente?k=${encodeURIComponent(env('VOZ_SECRETO'))}&id=${id}`, Method: 'POST', Timeout: '30', TimeLimit: '300' });
+  await almacen.escribir(`voz/alertas/${id}.json`, { alerta: String(alerta).slice(0, 300), canal: String(canal || '').slice(0, 80), hora: String(hora || '').slice(0, 20), destino: to, intento, vence: Date.now() + VIGENCIA_ALERTA_MS }, { ttlDias: 1 });
+  const k = encodeURIComponent(env('VOZ_SECRETO'));
+  const form = new URLSearchParams({
+    To: to, From: env('TWILIO_VOICE_FROM'), Url: `${cfg.urlPublica}/voz/saliente?k=${k}&id=${id}`, Method: 'POST', Timeout: '30', TimeLimit: '300',
+    StatusCallback: `${cfg.urlPublica}/voz/estado?k=${k}&id=${id}`, StatusCallbackMethod: 'POST', StatusCallbackEvent: 'completed',
+  });
   const res = await fetchImpl(`https://api.twilio.com/2010-04-01/Accounts/${env('TWILIO_PARENT_SID')}/Calls.json`, {
     method: 'POST', body: form, signal: AbortSignal.timeout(8000),
     headers: { Authorization: 'Basic ' + Buffer.from(`${env('TWILIO_VOZ_KEY_SID')}:${env('TWILIO_VOZ_KEY_SECRET')}`).toString('base64'), 'Content-Type': 'application/x-www-form-urlencoded' },
   });
   const j = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(`Twilio ${res.status}: ${j.message || 'sin detalle'}`);
-  guardarJsonl('llamadas.jsonl', { herramienta: 'voz.alerta', modo: 'real', para: enmascarar(to), call_sid: j.sid, estado: j.status, canal });
-  return { call_sid: j.sid, estado: j.status };
+  guardarJsonl('llamadas.jsonl', { herramienta: 'voz.alerta', modo: 'real', para: enmascarar(to), call_sid: j.sid, estado: j.status, canal, intento });
+  return { call_sid: j.sid, estado: j.status, intento };
 }
 
 const leerForm = (req) => new Promise((ok, mal) => {
@@ -115,5 +122,33 @@ export async function rutaVozSaliente(req, res, url) {
   } catch (e) {
     log('error', `Voz saliente: ${e.message}`, { servicio: 'voz' });
     return xml(res, twimlDecir(`${primer.replace('¿Quieres que te diga dónde es y qué hago?', '')} Te mando el detalle por WhatsApp.`));
+  }
+}
+
+/**
+ * Twilio avisa cómo terminó la llamada de alerta (StatusCallback «completed»). Si el teléfono devolvió «ocupado»
+ * (pasa con algunos operadores aunque el teléfono esté libre), se llama de nuevo de inmediato, una sola vez.
+ * El registro de la alerta se toma con soloSiNoExiste para que un aviso repetido de Twilio no duplique el reintento.
+ */
+export async function rutaVozEstado(req, res, url, fetchImpl = fetch) {
+  if (!secretoOk(url)) { res.writeHead(403); return res.end(); }
+  const p = await leerForm(req).catch(() => ({}));
+  const id = String(url.searchParams.get('id') || '');
+  const fin = (r) => { res.writeHead(204); res.end(); return r; };
+  if (p.CallStatus !== 'busy' || !/^[0-9a-f-]{36}$/.test(id)) return fin({ reintento: false });
+  const a = await almacen.leer(`voz/alertas/${id}.json`).catch(() => null);
+  if (!a || a.vence < Date.now() || (a.intento || 1) >= MAX_INTENTOS_OCUPADO) {
+    log('aviso', `Llamada de alerta a ${enmascarar(a?.destino || p.To)} dio ocupado y no se reintenta${a ? ' (ya se reintentó)' : ''}`, { servicio: 'voz' });
+    return fin({ reintento: false });
+  }
+  if (!(await almacen.escribir(`voz/reintentos/${id}.json`, { t: Date.now() }, { ttlDias: 1, soloSiNoExiste: true }).catch(() => true))) return fin({ reintento: false });
+  await almacen.borrar(`voz/alertas/${id}.json`).catch(() => {});
+  try {
+    const r = await llamarConAlerta({ destino: a.destino, alerta: a.alerta, canal: a.canal, hora: a.hora, intento: (a.intento || 1) + 1 }, fetchImpl);
+    log('accion', `Llamada de alerta a ${enmascarar(a.destino)} dio ocupado: reintento inmediato (${r.estado})`, { servicio: 'voz' });
+    return fin({ reintento: true, ...r });
+  } catch (e) {
+    log('error', `Reintento de llamada de alerta falló: ${e.message}`, { servicio: 'voz' });
+    return fin({ reintento: false, error: e.message });
   }
 }
