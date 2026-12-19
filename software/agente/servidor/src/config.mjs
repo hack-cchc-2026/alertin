@@ -11,6 +11,9 @@ cargarEnv(path.join(AQUI, '..', 'whatsapp', '.env'));   // kit de WhatsApp ya co
 export const MODELO_CLAUDE = 'claude-sonnet-5-5';
 export const PRECIO_MTOK = { entrada: 2.0, salida: 10.0 };
 export const TIMEOUT_MODELO_MS = 4000;
+/** Medios por WhatsApp (siempre por la vía tardía, con acuse inmediato): visión/documento y transcripción. */
+export const TIMEOUT_MEDIOS_MS = 25_000;
+export const TIMEOUT_STT_MS = 20_000;
 
 const env = (k) => (process.env[k] || '').trim();
 const forzado = (s) => { const v = env('SIMULAR').toLowerCase(); return v === 'todo' || v.split(',').map((x) => x.trim()).includes(s); };
@@ -40,6 +43,8 @@ export const cfg = {
   get bimObra() { return env('BIM_OBRA') || 'cchc'; },
   get bimTimeoutMs() { return Math.min(Math.max(Number(env('BIM_TIMEOUT_MS')) || 3500, 500), 8000); },
   get driveCarpeta() { return env('DRIVE_CARPETA_ID'); },
+  /** Modelo de Speech-to-Text de ElevenLabs (Scribe). */
+  get sttModelo() { return env('ELEVENLABS_STT_MODEL') || 'scribe_v2'; },
   /** real | simulado por servicio */
   modo(servicio) {
     if (forzado(servicio)) return 'simulado';
@@ -51,6 +56,8 @@ export const cfg = {
       bim: ['BIM_API_BASE', 'BIM_ALERTIN_TOKEN'],
       correo: [],
       drive: ['DRIVE_CARPETA_ID'],
+      stt: ['ELEVENLABS_API_KEY'],
+      vision: ['ANTHROPIC_API_KEY'],
     }[servicio];
     if (!req || !tiene(...req)) return 'simulado';
     if ((servicio === 'correo' || servicio === 'drive') && !credGoogle()) return 'simulado';
@@ -62,6 +69,7 @@ export const cfg = {
       motor: this.motor, modelo: MODELO_CLAUDE, claude: this.modo('claude'),
       whatsapp: this.modo('whatsapp'), llamada: this.modo('llamada'), voz: this.modo('voz'), correo: this.modo('correo'),
       bim: this.modo('bim'), drive: this.modo('drive'),
+      stt: this.modo('stt'), vision: this.modo('vision'),
       url_publica: this.urlPublica ? 'definida' : 'falta', planos: 'real (solo lectura, datos ficticios)',
     };
   },
