@@ -1,6 +1,7 @@
 // Servidor del agente de Alertín (demo Hack 2026 CChC). Sin framework: node:http.
 //   npm start → http://localhost:8790/demo
 // Público (lo que Twilio necesita descargar por el túnel): GET /salud, /planos/<lámina>.png, /audio/<id>.mp3
+// Público con firma X-Twilio-Signature: POST /whatsapp/entrante y /whatsapp/estado (ver whatsapp-entrante.mjs)
 // Solo local o con DEMO_TOKEN: el panel, /estado, /modulo/evento, /canal/transcripcion, /demo/*
 import http from 'node:http';
 import fs from 'node:fs';
@@ -11,6 +12,7 @@ import { log, bus, historial } from './bitacora.mjs';
 import { eventoModulo, estadoModulos } from './modulo.mjs';
 import { transcripcionCanal } from './canal.mjs';
 import { dirAudio } from './herramientas/llamada.mjs';
+import { rutaEntrante, rutaEstado } from './whatsapp-entrante.mjs';
 
 export const TARJETAS_DEMO = {
   maestro: { uid: '04D49C', etiqueta: 'Maestro · Rosa Díaz' },
@@ -83,6 +85,8 @@ export function crearServidor() {
         if (!/^[0-9a-f]{16}\.mp3$/.test(f)) return json(res, 404, { error: 'no existe' });
         return archivo(res, path.join(dirAudio(), f), 'audio/mpeg');
       }
+      if (req.method === 'POST' && p === '/whatsapp/entrante') return await rutaEntrante(req, res);
+      if (req.method === 'POST' && p === '/whatsapp/estado') return await rutaEstado(req, res);
       // ── solo local / token ──
       if (!esLocal(req)) return json(res, 403, { error: 'solo desde el PC de la demo (o con DEMO_TOKEN)' });
       if (req.method === 'GET' && (p === '/' || p === '/demo')) {

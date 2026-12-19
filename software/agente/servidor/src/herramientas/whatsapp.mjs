@@ -1,10 +1,25 @@
 // whatsapp.enviar: reusa el kit de software/agente/whatsapp/twilio.mjs. SIMULADO si faltan variables.
 // La imagen del plano viaja por MediaUrl: Twilio la descarga desde URL_PUBLICA (túnel), por eso /planos es público.
+import { AsyncLocalStorage } from 'node:async_hooks';
 import { enviarWhatsApp } from '../../../whatsapp/twilio.mjs';
 import { cfg, esTelefonoFicticio } from '../config.mjs';
 import { log, guardarJsonl } from '../bitacora.mjs';
 
+/**
+ * Mientras se atiende un WhatsApp entrante, lo que el agente «manda al WhatsApp» se junta aquí
+ * y sale como respuesta TwiML al mismo número (sin segundo envío por API ni WHATSAPP_DESTINO).
+ */
+export const respuestaEntrante = new AsyncLocalStorage();
+export const urlPlano = (archivo) => (archivo && cfg.urlPublica ? `${cfg.urlPublica}/planos/${encodeURIComponent(archivo)}` : null);
+
 export async function whatsappEnviar({ para, texto, archivoPlano = null }) {
+  const enCurso = respuestaEntrante.getStore();
+  if (enCurso) {
+    const r = { herramienta: 'whatsapp.enviar', modo: 'respuesta', para: enCurso.para, texto, media: urlPlano(archivoPlano), archivoPlano };
+    enCurso.salientes.push(r);
+    guardarJsonl('whatsapp.jsonl', r);
+    return { ok: true, ...r };
+  }
   const destino = cfg.whatsappDestino || para;
   const media = archivoPlano && cfg.urlPublica ? `${cfg.urlPublica}/planos/${encodeURIComponent(archivoPlano)}` : null;
   const real = cfg.modo('whatsapp') === 'real' && destino && !esTelefonoFicticio(destino);

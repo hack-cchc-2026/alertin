@@ -50,9 +50,22 @@ npm start          # → http://localhost:8790/demo
 | `POST /canal/transcripcion` | Oyente de canal | Ídem |
 | `POST /demo/caso/<1\|2\|3\|4\|fumando>` y `POST /demo/tarjeta` | Botones del panel | Ídem |
 | `GET /planos/<lámina>.png`, `GET /audio/<id>.mp3`, `GET /salud` | Twilio descarga la imagen y el audio | **Públicas** (por el túnel) |
+| `POST /whatsapp/entrante`, `POST /whatsapp/estado` | Webhook de Twilio (mensaje que llega y su estado) | **Públicas solo con firma** `X-Twilio-Signature` válida (`TWILIO_AUTH_TOKEN` + `URL_PUBLICA`); sin eso, 403 |
 
-Lo que llega por el túnel (con `x-forwarded-for` u otra cabecera de proxy) solo ve las tres rutas públicas: nadie de
-afuera puede disparar una llamada.
+Lo que llega por el túnel (con `x-forwarded-for` u otra cabecera de proxy) solo ve las rutas públicas: nadie de
+afuera puede disparar una llamada sin pasar por la firma de Twilio y por la pasarela.
+
+### WhatsApp entrante
+
+Twilio manda `From`, `Body`, `ProfileName` y `MessageSid` a `POST /whatsapp/entrante`. El servidor identifica a la
+persona **por su número** (regla 3: la obra y el cargo los fija el servidor, no el mensaje), pasa el texto por la misma
+pasarela que la radio con `canal: 'whatsapp'` y contesta con TwiML: el texto y, si es un plano, `<Media>` con
+`URL_PUBLICA/planos/<lámina>.png`. Si el número no está acreditado: «Este número no está registrado en la obra». Si la
+respuesta pasa de 10 s, el webhook se cierra vacío y el mensaje sale después por la API (Twilio corta a los 15 s).
+
+Los números reales de la demo van **solo en `.env.local`**: `WHATSAPP_ACREDITADOS=+569…=P01,+569…=P04,+569…=P08`
+(P01 administradora, P03 jefe de terreno, P04 capataz, P05 maestro, P08 prevencionista). En la consola de Twilio:
+webhook de entrada `URL_PUBLICA/whatsapp/entrante` y de estado `URL_PUBLICA/whatsapp/estado`, ambos POST.
 
 ### Contrato con el puente del firmware
 
