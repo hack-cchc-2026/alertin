@@ -1,0 +1,30 @@
+# Secretos
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+credenciales*.json
+
+# Dependencias y compilados
+node_modules/
+.next/
+out/
+dist/
+build/
+.vercel/
+.pio/
+__pycache__/
+*.pyc
+.venv/
+
+# Sistema y editor
+.DS_Store
+*.swp
+.vscode/
+.idea/
+
+# Pesados de trabajo
+*.blend1
+*.mov
+*.MOV
