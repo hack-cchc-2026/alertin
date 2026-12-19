@@ -9,9 +9,21 @@
 | `/bitacora` | Consultas con su decisión, clase, herramienta, fuente y costo; acciones (WhatsApp, llamada, borrador de correo) |
 | `/propuestas` | Lo reportado con REPORTE, con **Aprobar / Rechazar** (decide la base, no el navegador) |
 | `/conectores` | La consola de conectores estática de [`../frontend/`](../frontend/) (trabajo previo), servida **tal cual** |
+| `/organigrama` | Organigrama de la obra demo (CCHC): cargo, radio, permisos, canales y software de cada persona; ficha lateral al hacer clic. Datos de ejemplo |
+| `/comunicaciones` | Lo hablado hoy por canal, resumen cada 2 h y registro de acciones de Alertín (filtrable). Datos de ejemplo |
+| `/dispositivos` | Radios activas, señal, batería «sin medir», tabla de radios por persona y los módulos reales (pizarra) |
+| `/asistencia` | Asistencia de hoy por tarjeta (ejemplo) y cómo la consulta el agente |
+| `/automatizaciones` | Resumen cada 2 h, alerta por palabra clave, viento, plano nuevo (interruptores que no se guardan) |
+| `/conectores-obra` | Drive, Gmail, Calendar, plataforma de planos, asistencia y WhatsApp: quién los usa y con qué permiso |
+| `/onboarding` | Pública. Crear cuenta: Google → WhatsApp, cargo y obra → consentimiento (7 puntos) → primer mensaje de Alertín. No envía nada |
+| `/api/asistencia` | `GET ?obra=CCHC&persona=<nombre o cargo>` con `Authorization: Bearer $ALERTIN_ASISTENCIA_TOKEN`. Una persona por consulta |
 | `/entrar` | Login de oficina con Google (Supabase Auth). Terreno no entra aquí: usa la tarjeta o WhatsApp |
 
 Con varias obras, `?obra=B` cambia de obra (solo las que RLS te deja ver).
+
+**«Vista de demo como…»** (selector del encabezado): simula qué menú y qué datos ve cada cargo (administrador, jefe de terreno,
+prevención, capataz, operador de grúa). Es una cookie de preferencia, **no control de acceso**: con Supabase, lo que cada
+persona ve lo sigue decidiendo la base con su sesión.
 
 ## Correr
 

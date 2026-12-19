@@ -33,7 +33,7 @@ const config: NextConfig = {
   async headers() {
     return [
       {
-        source: '/((?!conectores).*)',
+        source: '/((?!conectores(?:/|$)|logos/).*)',
         headers: esProduccion ? [...comunes, { key: 'Content-Security-Policy', value: cspApp }] : comunes,
       },
       { source: '/(conectores|logos)/:path*', headers: [...comunes, { key: 'Content-Security-Policy', value: cspConectores }] },
