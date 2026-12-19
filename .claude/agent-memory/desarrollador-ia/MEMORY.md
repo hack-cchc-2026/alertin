@@ -1,0 +1,1 @@
+- [Servidor demo Alertín](reference_alertin_servidor_demo.md) — ruta, cómo probar, gotchas qlmanage y captura con SSE

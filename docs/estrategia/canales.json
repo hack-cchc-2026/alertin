@@ -1,0 +1,253 @@
+[
+  {
+    "canal": "Grúa",
+    "subtitulo": "Operador de grúa torre ↔ rigger / señalero",
+    "actores": [
+      "Operador de grúa (maestro N5 o personal de subcontrato N5 si la grúa viene con operador)",
+      "Rigger / señalero (maestro N5)",
+      "Capataz de obra gruesa (N4)",
+      "Jefe de terreno (N3)"
+    ],
+    "contexto": "Canal exclusivo, abierto toda la jornada. Decenas de maniobras por día: fierro, moldajes, balde de hormigón, carga suspendida sobre frentes con gente. El operador muchas veces no ve el punto de descarga y depende 100 % de la voz del rigger.",
+    "riesgos": [
+      "Malentendido de orden corta con ruido y viento («baja» vs «para») mientras la carga está arriba",
+      "Aviso de viento o de carga pendulando que el capataz no escucha porque no está en el canal, y se sigue izando por presión de plazo",
+      "Gente bajo la carga suspendida (o sin casco) que se nombra por radio y nadie escala; la orden de seguir queda sin registro"
+    ],
+    "P": 4,
+    "E": 5,
+    "Cplata": 4,
+    "Cseg": 5,
+    "A": 4,
+    "riesgo": 100,
+    "prioridad": 400,
+    "accion_alertin": "Alerta + LLAMADA al administrador y al jefe de terreno ante palabra de riesgo (viento, pendula, gente bajo la carga); propone suspender el próximo izaje y avisar al proveedor de hormigón si se cae el vaciado. No puede frenar un balanceo en curso (ventana de segundos): actúa sobre la siguiente maniobra.",
+    "marca": "I"
+  },
+  {
+    "canal": "Prevención de riesgos",
+    "subtitulo": "Prevencionista ↔ capataces ↔ jefe de terreno",
+    "actores": [
+      "Prevencionista de riesgos (N3)",
+      "Capataces (N4)",
+      "Jefe de terreno (N3)",
+      "Supervisor de subcontrato (N5)",
+      "Administrador de obra (N2)"
+    ],
+    "contexto": "Uso medio todo el día, con picos ante hallazgos. Detenciones de faena, permisos de trabajo en altura, condiciones inseguras (falta baranda, fumar en zona no habilitada, sin casco).",
+    "riesgos": [
+      "La orden de detener una faena llega a un capataz pero no al subcontrato que trabaja en el mismo frente",
+      "Hallazgo reportado por radio que nunca queda registrado: sin trazabilidad ante la DT o la mutualidad",
+      "Permiso de trabajo vencido o cerrado que sigue usándose porque el cierre se dijo de palabra"
+    ],
+    "P": 3,
+    "E": 4,
+    "Cplata": 5,
+    "Cseg": 5,
+    "A": 5,
+    "riesgo": 60,
+    "prioridad": 300,
+    "accion_alertin": "LLAMADA al administrador y aviso al prevencionista ante reporte grave; incidencia propuesta con hora y fuente; WhatsApp con la ficha del hallazgo; C0 llega a todos los del frente (regla 4).",
+    "marca": "I"
+  },
+  {
+    "canal": "Administración y jefe de terreno",
+    "subtitulo": "Administrador ↔ jefe de terreno ↔ oficina técnica ↔ capataces",
+    "actores": [
+      "Administrador de obra (N2)",
+      "Jefe de terreno (N3)",
+      "Jefe de oficina técnica (N3)",
+      "Encargado de calidad (N3)",
+      "Capataces (N4)"
+    ],
+    "contexto": "Uso medio todo el día. Cambios de secuencia, coordinación de subcontratos, llegada de la ITO, «¿qué revisión tiene la lámina?». Mucho se complementa por celular.",
+    "riesgos": [
+      "Orden que cambia el programa sin registro: dos días después nadie sabe quién la dio",
+      "Se ejecuta con una lámina de revisión anterior porque la nueva se avisó solo por radio",
+      "Encargo formal (a un subcontrato, a la ITO, a un proveedor) que se acuerda de palabra y nunca se manda por escrito"
+    ],
+    "P": 3,
+    "E": 4,
+    "Cplata": 4,
+    "Cseg": 2,
+    "A": 5,
+    "riesgo": 48,
+    "prioridad": 240,
+    "accion_alertin": "WhatsApp con el plano y su revisión; BORRADOR DE CORREO formal al subcontrato, ITO o proveedor; bitácora de la orden con autor (cargo) y hora; «no tienes permiso» si el cargo no corresponde (montos C4).",
+    "marca": "I"
+  },
+  {
+    "canal": "Hormigonado",
+    "subtitulo": "Capataz de hormigón ↔ operador de bomba ↔ planta del proveedor",
+    "actores": [
+      "Capataz de obra gruesa / hormigón (N4)",
+      "Operador de bomba (personal de subcontrato N5)",
+      "Jefe de terreno (N3)",
+      "Encargado de calidad (N3)",
+      "Proveedor de hormigón (externo, sin tarjeta)"
+    ],
+    "contexto": "Muy intenso los días de vaciado, casi nulo el resto. Llegada de camiones mixer cada 30-60 min, cono aceptado o rechazado, parar la bomba, pedir o cancelar camiones, junta de hormigonado.",
+    "riesgos": [
+      "«Que no despachen más» dicho por radio en obra, pero la planta no se entera y el camión sale igual",
+      "Camión esperando afuera sin que nadie lo reciba: pierde trabajabilidad y descuadra la frecuencia",
+      "Cono rechazado o junta fría sin registro: después nadie puede reconstruir qué pasó en esa losa"
+    ],
+    "P": 4,
+    "E": 3,
+    "Cplata": 3,
+    "Cseg": 3,
+    "A": 5,
+    "riesgo": 36,
+    "prioridad": 180,
+    "accion_alertin": "BORRADOR DE CORREO / WhatsApp al proveedor para reprogramar o cancelar el camión (persona aprueba); alerta al jefe de terreno si un camión lleva más de X min esperando; registro del rechazo con hora.",
+    "marca": "I"
+  },
+  {
+    "canal": "Moldaje y carpintería",
+    "subtitulo": "Capataz de carpintería ↔ maestros ↔ jefe de terreno",
+    "actores": [
+      "Capataz de carpintería (N4)",
+      "Jefe de cuadrilla / maestro (N5)",
+      "Jefe de terreno (N3)",
+      "Encargado de calidad (N3)"
+    ],
+    "contexto": "Uso medio. «Moldaje listo eje 4», «descimbre losa 6», pedidos de grúa. Libera el frente para hormigonar y decide cuándo se retira el alzaprimado.",
+    "riesgos": [
+      "Descimbre anticipado: se entiende «losa 6» por «losa 5» o se descimbra antes del plazo",
+      "«Moldaje listo» sin recepción de calidad, y se hormigona igual",
+      "Pedido de grúa que compite con otro frente y nadie prioriza"
+    ],
+    "P": 3,
+    "E": 3,
+    "Cplata": 4,
+    "Cseg": 4,
+    "A": 4,
+    "riesgo": 36,
+    "prioridad": 144,
+    "accion_alertin": "Alerta si se habla de descimbre antes del plazo registrado; WhatsApp con el protocolo de recepción a calidad; propuesta de avance con aprobación.",
+    "marca": "I"
+  },
+  {
+    "canal": "Bodega y portería",
+    "subtitulo": "Bodeguero ↔ portería/guardia ↔ capataz",
+    "actores": [
+      "Bodeguero (N4)",
+      "Portero o guardia (personal de subcontrato N5)",
+      "Capataz (N4)",
+      "Proveedores y transportistas (externos, sin tarjeta)"
+    ],
+    "contexto": "Uso medio todo el día. Ingreso de camiones (mixer, fierro), despachos, dónde se descarga, dónde se bota el despunte. Es la bisagra entre los proveedores y la faena.",
+    "riesgos": [
+      "Despunte o excedente botado en zona no designada (caso relatado en la mentoría: el terreno cedió y se rehízo una etapa entregada)",
+      "Llegada del mixer que no se avisa al capataz de hormigón",
+      "Maniobra de camión en el acceso sin señalero coordinado"
+    ],
+    "P": 4,
+    "E": 2,
+    "Cplata": 3,
+    "Cseg": 4,
+    "A": 4,
+    "riesgo": 32,
+    "prioridad": 128,
+    "accion_alertin": "Alerta cuando se ordena descargar o botar en una zona no designada; aviso al capataz por WhatsApp de la llegada del camión; registro de ingresos.",
+    "marca": "I"
+  },
+  {
+    "canal": "Enfierradura",
+    "subtitulo": "Capataz de enfierradores ↔ jefe de terreno ↔ calidad",
+    "actores": [
+      "Capataz de enfierradores (N4, a menudo de subcontrato)",
+      "Jefe de cuadrilla / maestro (N5)",
+      "Jefe de terreno (N3)",
+      "Encargado de calidad (N3)"
+    ],
+    "contexto": "Uso medio. «Listo para recibir», «faltan estribos», «necesito la grúa para el fierro del muro». Recepción de armaduras antes de hormigonar.",
+    "riesgos": [
+      "Armadura recibida de palabra sin protocolo, y se hormigona con un error",
+      "Detalle de plano consultado por radio y contestado de memoria",
+      "Pedido de grúa no coordinado con el canal de la grúa"
+    ],
+    "P": 3,
+    "E": 3,
+    "Cplata": 3,
+    "Cseg": 3,
+    "A": 4,
+    "riesgo": 27,
+    "prioridad": 108,
+    "accion_alertin": "WhatsApp con el detalle del plano y su revisión (caso 1 de la demo); protocolo de recepción a calidad; propuesta de avance con aprobación.",
+    "marca": "I"
+  },
+  {
+    "canal": "Emergencia",
+    "subtitulo": "Canal prioritario de toda la obra",
+    "actores": [
+      "Todos los cargos activos",
+      "Prevencionista de riesgos (N3, conduce)",
+      "Jefe de terreno (N3)",
+      "Administrador de obra (N2)"
+    ],
+    "contexto": "Uso muy raro pero absoluto: accidente, evacuación, incendio. Lo conduce prevención o el jefe de terreno según el plan de emergencia.",
+    "riesgos": [
+      "Saturación: todos hablan a la vez y la instrucción de evacuar no se entiende",
+      "Ubicación del accidentado mal dicha (piso, eje) y el rescate llega tarde",
+      "Nadie anota la hora ni la secuencia: después no se puede reconstruir para la investigación"
+    ],
+    "P": 2,
+    "E": 5,
+    "Cplata": 5,
+    "Cseg": 5,
+    "A": 2,
+    "riesgo": 50,
+    "prioridad": 100,
+    "accion_alertin": "Nada en el canal (nunca habla ni aprieta PTT, regla 9). Solo registra hora y secuencia y, si el administrador no está en el canal, lo llama en paralelo. Nunca reemplaza el protocolo.",
+    "marca": "I"
+  },
+  {
+    "canal": "Instalaciones (subcontratos)",
+    "subtitulo": "Supervisor de subcontrato ↔ jefe de terreno ↔ capataz",
+    "actores": [
+      "Supervisor de subcontrato eléctrico, sanitario o clima (N5 para Alertín)",
+      "Jefe de terreno (N3)",
+      "Capataz de obra gruesa (N4)"
+    ],
+    "contexto": "Uso bajo a medio; mucho va por celular. Pasadas en losa antes de hormigonar, cortes de energía o agua por piso.",
+    "riesgos": [
+      "Pasada olvidada antes de hormigonar: hay que picar la losa",
+      "Corte de energía no coordinado: alguien trabaja con un circuito que creía desenergizado",
+      "Acuerdo entre subcontratos sin registro"
+    ],
+    "P": 3,
+    "E": 2,
+    "Cplata": 3,
+    "Cseg": 4,
+    "A": 3,
+    "riesgo": 24,
+    "prioridad": 72,
+    "accion_alertin": "Alerta al jefe de terreno si se anuncia un vaciado con pasadas pendientes; registro de cortes; WhatsApp de confirmación.",
+    "marca": "I"
+  },
+  {
+    "canal": "Terminaciones (subcontratos)",
+    "subtitulo": "Capataces de subcontrato ↔ jefe de terreno",
+    "actores": [
+      "Supervisor de subcontrato de terminaciones (N5 para Alertín)",
+      "Capataz de terminaciones (N4)",
+      "Jefe de terreno (N3)"
+    ],
+    "contexto": "Uso bajo por radio; la mayoría va por celular o WhatsApp. Entregas parciales de departamentos, faltantes de material.",
+    "riesgos": [
+      "Entrega de un departamento que se da por hecha de palabra",
+      "Faltante de material que no llega a bodega",
+      "Observación de posventa que se pierde"
+    ],
+    "P": 2,
+    "E": 2,
+    "Cplata": 2,
+    "Cseg": 2,
+    "A": 3,
+    "riesgo": 8,
+    "prioridad": 24,
+    "accion_alertin": "Registro de entregas propuestas con aprobación; WhatsApp con la lista de observaciones.",
+    "marca": "I"
+  }
+]
