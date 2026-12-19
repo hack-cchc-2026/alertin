@@ -1,12 +1,12 @@
 # CLAUDE.md · Alertín
 
 Contexto para cualquier agente de IA que programe en este repo. Léelo entero antes de escribir código.
-Versión 18-dic-2026. Si algo aquí choca con un documento más nuevo, manda [`docs/contexto/DECISIONES.md`](docs/contexto/DECISIONES.md).
+Versión 19-dic-2026. Si algo aquí choca con un documento más nuevo, manda [`docs/contexto/DECISIONES.md`](docs/contexto/DECISIONES.md).
 
 ## Qué es Alertín
 
 Agente de obra del equipo Alertín (Rodrigo, Vicente, Martín) para el Hack 2026 CChC, track «Agentes para la obra».
-Un **módulo de cintura** (ESP32, lector NFC RC522, micrófono, audífono, botones CONSULTA y REPORTE) va junto al
+Un **módulo de cintura** (ESP32, lector NFC RC522, micrófono, parlante, botón CONSULTA y LED) va junto al
 walkie-talkie. La persona pasa su tarjeta, aprieta un botón y pregunta por voz. Detrás hay una pasarela de permisos por
 cargo y un agente que responde por voz y actúa por **WhatsApp**, **llamada telefónica** o **borrador de correo**.
 
@@ -24,7 +24,7 @@ de terceros que nos asesoraron. La plataforma de planos se llama «la plataforma
 6. **Solo lectura del software de obra.** Ninguna herramienta escribe en él. El correo queda como **borrador**: lo envía una persona.
 7. **Alertín propone; una persona decide.** Todo lo que cambia la obra queda como `propuesta` hasta un «sí».
 8. **Lo que Alertín dice que hace es lo que hace.** Hay dos modos y los dos se avisan en la obra:
-   - *Módulo*: solo capta mientras se aprieta CONSULTA o REPORTE.
+   - *Módulo*: solo capta mientras se aprieta el botón (hoy solo CONSULTA).
    - *Oyente de canal* (decidido el 18-dic para el caso 3 de la demo): escucha solo los canales declarados en la obra,
      **solo genera alertas** (no responde por radio, no da órdenes) y guarda la transcripción del tramo que disparó la
      alerta, no el audio del canal. Si cambia cómo escucha, cambia el aviso y el pitch el mismo día.
@@ -59,3 +59,5 @@ de terceros que nos asesoraron. La plataforma de planos se llama «la plataforma
 - **La demo manda.** Todo lo que se construya debe poder dispararse a mano desde el panel de demo si algo falla.
 - Modelos con ID exacto en una sola constante. Guarda tokens y costo por respuesta.
 - Español de Chile neutro en textos al usuario. Respuesta por voz de 15 palabras o menos.
+- **Contexto.** El pinout real es `firmware/plano-conexiones.csv`, no `hardware/`. Para firmware lee `firmware/CONTEXTO.md`; para lo demás
+  busca con `python3 docs/contexto/rag/ctx.py buscar "<pregunta>"` (devuelve ruta:línea y estado) en vez de abrir documentos enteros.
