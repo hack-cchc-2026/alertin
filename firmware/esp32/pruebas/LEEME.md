@@ -86,3 +86,38 @@ Pruebas de la lógica sin placa: `firmware/esp32/pruebas/nativas/correr.sh` (pro
 - **Todo lo que suena, junto y guiado:** `python3 -I firmware/puente/prueba_sonido.py` (pasos 1 a 5: pitidos, volumen, tarjeta aceptada y
   rechazada, botón con tarjeta, botón sin tarjeta). Te pregunta qué oíste y entrega un resumen. `--solo 1,2` corre solo esos pasos.
   Sus pruebas sin placa: `python3 -I firmware/puente/test_prueba_sonido.py`.
+
+## Probar el wifi (placa ↔ PC, sin USB de datos)
+
+Comprueba que la placa llega por wifi a un servidor del PC, de forma estable, y que puede mandarle un `.wav` completo. No usa
+micrófono, parlante ni lector: solo wifi. El cable USB solo da energía y sirve para grabar.
+
+**Qué necesitas:** la placa con el `prueba_wifi` grabado, el PC en la **misma red** (la placa solo usa **2,4 GHz**) y, si quieres ver el
+resultado en una pantalla, la placa amarilla: `D32` de esta placa → `IO27` del CN1 de la amarilla, y `GND` con `GND`.
+
+1. **El wifi, fuera del repo.** `cp firmware/.env.example firmware/.env.local` y completa `WIFI_SSID` y `WIFI_CLAVE`. Ese archivo no se
+   sube a git. Al compilar, `pruebas/cargar_wifi.py` lo convierte en `include/wifi_local.h` (también ignorado).
+2. **El servidor, en el PC:** `python3 -I firmware/puente/servidor_prueba_wifi.py`. Imprime la IP del PC y cada pedido que llega.
+   Si el PC tiene un firewall, abre los puertos `5000/tcp` y `5001/udp` solo mientras pruebas.
+3. **La placa:** `cd firmware/esp32 && pio run -e prueba_wifi -t upload`.
+
+**Qué pasa y cómo se lee** (en la placa amarilla y en el log del servidor):
+
+| Dónde | Qué ves | Qué significa |
+|---|---|---|
+| Amarilla, `WIFI` | `OK 10.67.20.77 -61 dBm` | conectada, con esa IP y señal |
+| | `FALLA no ve la red (2,4 GHz?)` | la placa no encuentra ese nombre: ¿red solo de 5 GHz o nombre mal escrito? |
+| | `FALLA clave mala?` · `FALLA sin wifi en .env.local` | la clave no sirve · falta el archivo del paso 1 |
+| Amarilla, `SERVIDOR` | `OK ping 12ms perd 0/20 \| wav OK 85ms` | lo bueno: ping rápido, sin pérdidas, `.wav` entero (CRC igual) |
+| | `AVISO …` | llegó, pero se perdieron 3 o más de los últimos 20 pings |
+| | `FALLA no encuentro el servidor` | nadie contestó al UDP 5001 y no hay `SERVIDOR_IP` en el `.env.local` |
+| | `FALLA ping FALLA (-1)` | no hay conexión TCP (−1 = sin respuesta; 404, etc. = respondió otra cosa) |
+| | `FALLA … wav CRC MAL` / `wav RECHAZADO` / `wav SIN RESP` | el `.wav` llegó distinto · el PC lo rechazó (ver su log) · no hubo respuesta |
+| Servidor | `PING #7 desde 10.67.20.77 · señal -61 dBm …` | un ping cada 2 s; si falta alguno aparece «hueco» |
+| | `WAV de …: wav ok 1.00 s 16000 Hz 16 bit 1 canal ~500 Hz crc 9a8d6ad4` | el `.wav` llegó entero y con un tono de 500 Hz |
+
+El `.wav` se repite al apretar el botón CONSULTA (D27) y cada 60 s. Si la red no deja que la placa encuentre al PC sola, pon la IP que
+imprime el servidor en `SERVIDOR_IP` del `.env.local` y vuelve a grabar. Si el wifi de la sala aísla a los clientes entre sí, el ping falla
+aunque la clave sea buena: prueba con el hotspot del celular.
+
+Pruebas sin placa: `python3 -I firmware/puente/test_servidor_prueba_wifi.py` y `firmware/esp32/pruebas/nativas/correr.sh`.
