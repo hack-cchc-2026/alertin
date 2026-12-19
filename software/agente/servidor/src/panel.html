@@ -139,6 +139,9 @@ ev.onmessage = (m) => {
   const e = JSON.parse(m.data);
   $('#log').insertAdjacentHTML('afterbegin', `<div class="${esc(e.nivel)}"><span class="h">${esc(e.hora)}</span>${esc(e.texto)}</div>`);
   while ($('#log').children.length > 200) $('#log').lastChild.remove();
+  if (e.nivel === 'voz') mostrarVoz(e.texto.replace(/^🔊 «|»$/g, ''), [e.decision, e.fuente, e.motor].filter(Boolean).join(' · '));
+  if (e.turno === true) pintarTurno(e.persona, e.cargo_nombre, e.obra);
+  if (e.turno === false) pintarTurno(null);
   if (e.imagen) medio(`<figure style="margin:0"><img src="${esc(e.imagen)}" alt="lámina"><figcaption>${esc(e.imagen.split('/').pop())} · WhatsApp ${esc(e.modo)}</figcaption></figure>`);
   if (e.audio) medio(`<div>📞 Voz de la llamada<br><audio controls src="${esc(e.audio)}"></audio></div>`);
 };

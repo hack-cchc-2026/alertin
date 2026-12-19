@@ -45,11 +45,11 @@ export async function eventoModulo(ev = {}) {
       const r = resolverTarjeta(ev.uid);
       if (!r.ok) {
         turnos.delete(modulo);
-        log('aviso', `Tarjeta ${ev.uid || '(vacía)'} rechazada: ${r.motivo}`, { modulo });
+        log('aviso', `Tarjeta ${ev.uid || '(vacía)'} rechazada: ${r.motivo}`, { modulo, turno: false });
         return { mensajes: [{ tipo: 'rol', cargo: null, nombre: null, permitido: false }, { tipo: 'led', color: 'naranjo', modo: 'parpadeo' }], voz: r.texto };
       }
       turnos.set(modulo, { ctx: r.ctx, abierto: Date.now(), ultimo: Date.now() });
-      log('ok', `🪪 ${r.ctx.nombre} · ${r.ctx.cargo_nombre} · ${r.ctx.obra_nombre} (módulo ${modulo})`, { modulo, cargo: r.ctx.cargo, persona: r.ctx.nombre, turno: true });
+      log('ok', `🪪 ${r.ctx.nombre} · ${r.ctx.cargo_nombre} · ${r.ctx.obra_nombre} (módulo ${modulo})`, { modulo, cargo: r.ctx.cargo, cargo_nombre: r.ctx.cargo_nombre, obra: r.ctx.obra_nombre, persona: r.ctx.nombre, turno: true });
       return { mensajes: [{ tipo: 'rol', cargo: r.ctx.cargo_nombre, nombre: r.ctx.nombre, permitido: true }, { tipo: 'led', color: 'azul', modo: 'fijo' }], ctx: { nombre: r.ctx.nombre, cargo: r.ctx.cargo_nombre, obra: r.ctx.obra_nombre } };
     }
     case 'boton':
