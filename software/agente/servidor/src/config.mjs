@@ -1,0 +1,52 @@
+// Configuración por variables de entorno. Cada servicio es REAL solo si tiene sus variables y no está forzado a
+// simulado (SIMULAR=todo o SIMULAR=whatsapp,llamada,...). Sin variables, todo corre SIMULADO y la demo funciona igual.
+import path from 'node:path';
+import { cargarEnv } from '../../whatsapp/twilio.mjs';
+
+const AQUI = path.resolve(import.meta.dirname, '..');
+cargarEnv(path.join(AQUI, '.env.local'));               // llaves del servidor (nunca se sube)
+cargarEnv(path.join(AQUI, '..', 'whatsapp', '.env'));   // kit de WhatsApp ya configurado, si existe
+
+/** ID exacto del modelo, en una sola constante (CLAUDE.md). Precio USD por millón de tokens (entrada, salida). */
+export const MODELO_CLAUDE = 'claude-sonnet-5-5';
+export const PRECIO_MTOK = { entrada: 2.0, salida: 10.0 };
+export const TIMEOUT_MODELO_MS = 4000;
+
+const env = (k) => (process.env[k] || '').trim();
+const forzado = (s) => { const v = env('SIMULAR').toLowerCase(); return v === 'todo' || v.split(',').map((x) => x.trim()).includes(s); };
+const tiene = (...ks) => ks.every((k) => env(k));
+
+export const cfg = {
+  get puerto() { return Number(env('PORT') || 8790); },
+  get motor() { return env('MOTOR') === 'claude' ? 'claude' : 'reglas'; },
+  get urlPublica() { return env('URL_PUBLICA').replace(/\/+$/, ''); },
+  get dirSalida() { return env('SALIDA_DIR') || path.join(AQUI, 'salida'); },
+  get tokenDemo() { return env('DEMO_TOKEN'); },
+  get whatsappDestino() { return env('WHATSAPP_DESTINO'); },
+  get llamadaDestino() { return env('LLAMADA_DESTINO'); },
+  get correoDestino() { return env('CORREO_DESTINO'); },
+  get elevenVoz() { return env('ELEVENLABS_VOICE_ID'); },
+  get elevenModelo() { return env('ELEVENLABS_MODEL') || 'eleven_multilingual_v2'; },
+  /** real | simulado por servicio */
+  modo(servicio) {
+    if (forzado(servicio)) return 'simulado';
+    const req = {
+      claude: ['ANTHROPIC_API_KEY'],
+      whatsapp: ['TWILIO_ACCOUNT_SID', 'TWILIO_AUTH_TOKEN', 'TWILIO_WHATSAPP_FROM'],
+      llamada: ['TWILIO_ACCOUNT_SID', 'TWILIO_AUTH_TOKEN', 'TWILIO_VOICE_FROM'],
+      voz: ['ELEVENLABS_API_KEY', 'ELEVENLABS_VOICE_ID'],
+      correo: ['GMAIL_CLIENT_ID', 'GMAIL_CLIENT_SECRET', 'GMAIL_REFRESH_TOKEN'],
+    }[servicio];
+    return req && tiene(...req) ? 'real' : 'simulado';
+  },
+  estado() {
+    return {
+      motor: this.motor, modelo: MODELO_CLAUDE, claude: this.modo('claude'),
+      whatsapp: this.modo('whatsapp'), llamada: this.modo('llamada'), voz: this.modo('voz'), correo: this.modo('correo'),
+      url_publica: this.urlPublica ? 'definida' : 'falta', planos: 'real (solo lectura, datos ficticios)',
+    };
+  },
+};
+
+/** Teléfono ficticio del repo (+56 9 5555 xxxx): nunca se marca ni se le escribe de verdad. */
+export const esTelefonoFicticio = (t) => /^\+?569?5555\d{4}$/.test(String(t || '').replace(/\s/g, ''));
