@@ -78,9 +78,9 @@ hasta 1 s; si se vacía, reproduce silencio y manda `ERROR` pieza `dac`.
 |---|---|
 | `{mensajes:[{tipo:'rol',…}]}` | `ROL` |
 | `{tipo:'led',color,modo}` | `LED` (el módulo tiene un LED: `fijo` → 1, `parpadeo` azul → 2, `parpadeo` naranjo → 3) |
-| `{tipo:'acuse'}` | `ACUSE 0` |
+| `{tipo:'acuse'}` | no se reenvía: el módulo ya sonó al apretar el botón (un segundo pitido molesta). `ACUSE` solo sale a mano desde el monitor |
 | `voz: "…"` | texto → ElevenLabs → PCM 16 kHz → `AUDIO` × n + `AUDIO_FIN` |
-| `tarjeta` ← `TARJETA` | `{tipo:'tarjeta', uid:'<hex mayúscula>', modulo}` tras el alias de UID |
+| `tarjeta` ← `TARJETA` | `{tipo:'tarjeta', uid:'<hex mayúscula>', modulo}` con el UID **ficticio** del archivo de alias del PC (fuera de git). Sin alias sale `SIN-ALIAS` y el servidor la rechaza: el UID real no sale del PC |
 | `boton` ← `BOTON` | `{tipo:'boton', boton:'consulta', estado:'apretado'|'suelto'}` |
 | `consulta` ← `AUDIO…AUDIO_FIN` | PCM → ElevenLabs voz a texto → `{tipo:'consulta', texto}` |
 
