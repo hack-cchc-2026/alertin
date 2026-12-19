@@ -47,7 +47,7 @@ FICHA = {
         {'dia': '2026-12-17', 'hito': 'Montaje de moldaje de losa P09 con la grúa GT-1'},
         {'dia': '2026-12-18', 'hito': 'Hormigonado losa P08 sector norte (3 camiones) · cierre de tabiquería en salones S-1'},
         {'dia': '2026-12-19', 'hito': 'Sábado sin faena'},
-        {'dia': '2026-12-20', 'hito': 'Jornada extraordinaria: hormigonado losa P08 sector sur (camiones 09:00, 11:00 y 13:00), autorizada por la administradora'},
+        {'dia': '2026-12-20', 'hito': 'Jornada extraordinaria: hormigonado losa P08 sector sur (camiones 09:00, 11:00 y 13:00), autorizada por el administrador de obra'},
     ],
 }
 
@@ -182,7 +182,7 @@ INCIDENCIAS = [
     {'id': 'INC-014', 'tipo': 'seguridad', 'titulo': 'Baranda provisoria faltante en el borde de losa, ejes D-E', 'piso': 'P08', 'prioridad': 'alta', 'estado': 'abierta', 'abierta': '2026-12-11', 'cerrada': None, 'responsable': 'Prevención de riesgos (Daniela Pizarro)', 'detalle': 'Mientras falte, arnés con doble cola anclado.'},
     {'id': 'RFI-021', 'tipo': 'rfi', 'titulo': 'Reubicación de los shafts del eje C', 'piso': 'P08', 'prioridad': 'media', 'estado': 'cerrada', 'abierta': '2026-11-28', 'cerrada': '2026-12-02', 'responsable': 'Oficina técnica (Tomás Vera)', 'detalle': 'Respondida: la incorpora la E-08 rev C.'},
     {'id': 'INC-018', 'tipo': 'seguridad', 'titulo': 'Paño sur del moldaje con alzaprimas a más de 1,2 m', 'piso': 'P09', 'prioridad': 'alta', 'estado': 'cerrada', 'abierta': '2026-12-17', 'cerrada': '2026-12-17', 'responsable': 'Capataz de moldaje (Pedro Soto)', 'detalle': 'Se agregaron alzaprimas el mismo día.'},
-    {'id': 'INC-011', 'tipo': 'calidad', 'titulo': 'Recubrimiento insuficiente en la viga V-B7', 'piso': 'P07', 'prioridad': 'media', 'estado': 'cerrada', 'abierta': '2026-12-02', 'cerrada': '2026-12-04', 'responsable': 'Jefe de terreno (Andrés Soto)', 'detalle': 'Ver NC-006.'},
+    {'id': 'INC-011', 'tipo': 'calidad', 'titulo': 'Recubrimiento insuficiente en la viga V-B7', 'piso': 'P07', 'prioridad': 'media', 'estado': 'cerrada', 'abierta': '2026-12-02', 'cerrada': '2026-12-04', 'responsable': 'Jefe de terreno', 'detalle': 'Ver NC-006.'},
 ]
 
 # ── Dotación por día y por cargo (conteos, sin nombres) ──
@@ -228,7 +228,8 @@ DOTACION.append(dia('2026-12-19', 'sin_faena', {}))
 DOTACION.append(dia('2026-12-20', 'extraordinaria_hormigonado', DOMINGO, antes_8=38))
 
 # ── Asistencia con nombre: SOLO las 16 personas del organigrama (sus cuadrillas van en conteos) ──
-ORG = ['AO', 'ITOE', 'ITOI', 'JT', 'CAL', 'OT', 'PR', 'JO', 'BOD', 'CAP1', 'MAE', 'CAP2', 'PRA', 'CAP3', 'GRU', 'RIG']
+# Nodos del organigrama de la app (dev 19-dic: sin ITO externo en el organigrama; la ITO externa es un contacto).
+ORG = ['AO', 'ITOI', 'JT', 'CAL', 'OT', 'PR', 'JO', 'BOD', 'CAP1', 'MAE', 'CAP2', 'PRA', 'CAP3', 'GRU', 'RIG']
 # Domingo 20 = ASISTENCIA_HOY de la app (obra.ts), tal cual.
 HOY = {'AO': '07:42', 'ITOE': None, 'ITOI': '08:05', 'JT': '07:15', 'CAL': '08:12', 'OT': '08:20', 'PR': '07:25', 'JO': '07:18',
        'BOD': None, 'CAP1': '07:38', 'MAE': '07:51', 'CAP2': '07:42', 'PRA': '08:30', 'CAP3': '07:49', 'GRU': '07:40', 'RIG': None}

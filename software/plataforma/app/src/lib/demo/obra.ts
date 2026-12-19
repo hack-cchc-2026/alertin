@@ -65,7 +65,7 @@ export const ORGANIGRAMA: NodoObra[] = [
     interacciones: [
       { hora: '14:00', tipo: 'whatsapp', texto: 'Recibió el resumen de 12:00 a 14:00' },
       { hora: '11:47', tipo: 'llamada', texto: 'Llamada de alerta: fumando en bodega S-1 (contestada)' },
-      { hora: '10:05', tipo: 'whatsapp', texto: 'Costo partida 3.2 losa S-1 (monto por WhatsApp)' },
+      { hora: '10:05', tipo: 'whatsapp', texto: 'Costo partida 3.2 losa piso 8 (monto por WhatsApp)' },
     ],
   },
   {
@@ -96,7 +96,7 @@ export const ORGANIGRAMA: NodoObra[] = [
     rol: 'Protocolos y no conformidades',
     puede: ['Planos vigentes y anotaciones', 'Protocolos de calidad (Drive)'],
     noPuede: ['Costos', 'Asistencia de personas'],
-    interacciones: [{ hora: '10:12', tipo: 'whatsapp', texto: 'Protocolo de hormigonado losa S-1 enviado' }],
+    interacciones: [{ hora: '10:12', tipo: 'whatsapp', texto: 'Protocolo de hormigonado losa piso 8 enviado' }],
   },
   {
     id: 'OT', nombre: 'Tomás Vera', cargo: 'Oficina técnica', sigla: 'OT', area: 'tecnica', depende: 'AO',
@@ -106,7 +106,7 @@ export const ORGANIGRAMA: NodoObra[] = [
     puede: ['Subir planos y anotaciones a la plataforma de planos', 'Borradores de correo a proveedores', 'Cubicaciones'],
     noPuede: ['Enviar correos sin revisión humana'],
     interacciones: [
-      { hora: '12:18', tipo: 'plano', texto: 'Publicó lámina E-08 rev C (losa S-1)' },
+      { hora: '12:18', tipo: 'plano', texto: 'Publicó lámina E-08 rev C (losa piso 8)' },
       { hora: '08:50', tipo: 'correo', texto: 'Borrador al proveedor de fierro: entrega 13:00' },
     ],
   },
@@ -129,7 +129,7 @@ export const ORGANIGRAMA: NodoObra[] = [
     rol: 'Coordina partidas y cuadrillas',
     puede: ['Planos vigentes', 'Programa del día', 'Avisos a capataces'],
     noPuede: ['Costos', 'Asistencia de otras áreas'],
-    interacciones: [{ hora: '10:28', tipo: 'radio', texto: '«Bomba en posición, partimos hormigonado S-1»' }],
+    interacciones: [{ hora: '10:28', tipo: 'radio', texto: '«Bomba en posición, partimos hormigonado losa piso 8»' }],
   },
   {
     id: 'BOD', nombre: 'Jorge Muñoz', cargo: 'Bodeguero', sigla: 'BOD', area: 'bodega', depende: 'JT',
@@ -230,7 +230,7 @@ export const COMUNICACIONES: Comunicacion[] = [
   { id: 'k3', hora: '08:50', tipo: 'correo', canal: 'Gmail · obra', de: 'OT', para: 'Proveedor de fierro', texto: 'Borrador: entrega de fierro Ø16 a las 13:00 (revisado y enviado por oficina técnica).' },
   { id: 'k4', hora: '09:12', tipo: 'radio', canal: CANALES.terreno, de: 'CAP1', texto: '¿Qué diámetro va en la viga V-B8? → Alertín: Ø22, lámina E-08 rev B.' },
   { id: 'k5', hora: '09:55', tipo: 'radio', canal: CANALES.terreno, de: 'ITOI', texto: 'Visto bueno a enfierradura losa piso 8 eje C.' },
-  { id: 'k6', hora: '10:28', tipo: 'radio', canal: CANALES.terreno, de: 'JO', texto: 'Bomba en posición, partimos hormigonado S-1.' },
+  { id: 'k6', hora: '10:28', tipo: 'radio', canal: CANALES.terreno, de: 'JO', texto: 'Bomba en posición, partimos hormigonado losa piso 8.' },
   { id: 'k7', hora: '10:31', tipo: 'radio', canal: CANALES.terreno, de: 'CAP3', texto: 'Primer camión descargando, losa piso 8 eje A.' },
   { id: 'k8', hora: '11:46', tipo: 'radio', canal: CANALES.prevencion, de: 'MAE', texto: 'Hay gente fumando en la bodega S-1, al lado de los solventes.' },
   { id: 'k9', hora: '11:47', tipo: 'llamada', canal: 'Llamada de Alertín', de: 'Alertín', para: 'AO', texto: 'Llamada de alerta: fumando en bodega S-1. Contestada, 38 s.' },
@@ -265,7 +265,7 @@ export const REGISTRO: Registro[] = [
   { id: 'r10', hora: '12:00', tipo: 'resumen', detalle: 'Resumen 10:00-12:00 por WhatsApp', destino: 'Administrador de obra', fuente: 'Radio y mensajes del tramo', estado: 'enviado' },
   { id: 'r9', hora: '11:47', tipo: 'llamada', detalle: 'Llamada de alerta «fumando en bodega S-1»', destino: 'Administrador de obra', fuente: 'Oyente del canal 4', estado: 'contestada' },
   { id: 'r8', hora: '11:46', tipo: 'alerta', detalle: 'Palabra clave «fumando» en canal de prevención', destino: 'Prevención de riesgos', fuente: 'Oyente del canal 4', estado: 'avisada' },
-  { id: 'r7', hora: '10:05', tipo: 'mensaje', detalle: 'Costo partida 3.2 losa S-1 (monto solo por WhatsApp)', destino: 'Administrador de obra', fuente: 'Presupuesto rev 4 (ejemplo)', estado: 'enviado' },
+  { id: 'r7', hora: '10:05', tipo: 'mensaje', detalle: 'Costo partida 3.2 losa piso 8 (monto solo por WhatsApp)', destino: 'Administrador de obra', fuente: 'Presupuesto rev 4 (ejemplo)', estado: 'enviado' },
   { id: 'r6', hora: '10:00', tipo: 'resumen', detalle: 'Resumen 08:00-10:00 por WhatsApp', destino: 'Administrador de obra', fuente: 'Radio y mensajes del tramo', estado: 'enviado' },
   { id: 'r5', hora: '09:12', tipo: 'mensaje', detalle: 'Viga V-B8: Ø22 (respuesta por radio)', destino: 'Capataz de enfierradura', fuente: 'Lámina E-08 rev B', estado: 'respondida' },
   { id: 'r4', hora: '08:50', tipo: 'correo', detalle: 'Borrador al proveedor de fierro (lo envía una persona)', destino: 'Oficina técnica', fuente: 'Programa de obra (ejemplo)', estado: 'borrador listo' },

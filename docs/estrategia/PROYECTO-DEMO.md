@@ -79,5 +79,5 @@ La app de Alertín muestra todo esto en la página **Obra**:
 
 ## Pendiente de alinear
 
-- `docs/contexto/KB-OBRA-SEDE-CCHC.md` usa otra lista de personas. La app y este proyecto usan el organigrama de la app (Camila Rojas, Andrés Soto…).
+- `docs/contexto/KB-OBRA-SEDE-CCHC.md` usa otra lista de personas. La app y este proyecto usan el organigrama de la app (`software/plataforma/app/src/lib/demo/obra.ts`).
 - La credencial de Alertín para `cchc` en la plataforma de planos de producción la genera una persona del equipo.

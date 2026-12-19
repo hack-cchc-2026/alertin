@@ -68,7 +68,7 @@
    },
    {
     "dia": "2026-12-20",
-    "hito": "Jornada extraordinaria: hormigonado losa P08 sector sur (camiones 09:00, 11:00 y 13:00), autorizada por la administradora"
+    "hito": "Jornada extraordinaria: hormigonado losa P08 sector sur (camiones 09:00, 11:00 y 13:00), autorizada por el administrador de obra"
    }
   ]
  },
@@ -860,7 +860,7 @@
    "estado": "cerrada",
    "abierta": "2026-12-02",
    "cerrada": "2026-12-04",
-   "responsable": "Jefe de terreno (Andrés Soto)",
+   "responsable": "Jefe de terreno",
    "detalle": "Ver NC-006."
   }
  ],
@@ -1520,9 +1520,84 @@
      "hora_entrada": "07:44"
     },
     {
-     "nodo": "ITOE",
-     "presente": false,
-     "hora_entrada": null
+     "nodo": "ITOI",
+     "presente": true,
+     "hora_entrada": "08:02"
+    },
+    {
+     "nodo": "JT",
+     "presente": true,
+     "hora_entrada": "07:15"
+    },
+    {
+     "nodo": "CAL",
+     "presente": true,
+     "hora_entrada": "07:57"
+    },
+    {
+     "nodo": "OT",
+     "presente": true,
+     "hora_entrada": "07:59"
+    },
+    {
+     "nodo": "PR",
+     "presente": true,
+     "hora_entrada": "07:26"
+    },
+    {
+     "nodo": "JO",
+     "presente": true,
+     "hora_entrada": "07:16"
+    },
+    {
+     "nodo": "BOD",
+     "presente": true,
+     "hora_entrada": "07:36"
+    },
+    {
+     "nodo": "CAP1",
+     "presente": true,
+     "hora_entrada": "07:38"
+    },
+    {
+     "nodo": "MAE",
+     "presente": true,
+     "hora_entrada": "07:51"
+    },
+    {
+     "nodo": "CAP2",
+     "presente": true,
+     "hora_entrada": "07:45"
+    },
+    {
+     "nodo": "PRA",
+     "presente": true,
+     "hora_entrada": "08:05"
+    },
+    {
+     "nodo": "CAP3",
+     "presente": true,
+     "hora_entrada": "07:46"
+    },
+    {
+     "nodo": "GRU",
+     "presente": true,
+     "hora_entrada": "07:40"
+    },
+    {
+     "nodo": "RIG",
+     "presente": true,
+     "hora_entrada": "07:42"
+    }
+   ]
+  },
+  {
+   "fecha": "2026-12-15",
+   "marcas": [
+    {
+     "nodo": "AO",
+     "presente": true,
+     "hora_entrada": "07:40"
     },
     {
      "nodo": "ITOI",
@@ -1597,17 +1672,12 @@
    ]
   },
   {
-   "fecha": "2026-12-15",
+   "fecha": "2026-12-16",
    "marcas": [
     {
      "nodo": "AO",
      "presente": true,
-     "hora_entrada": "07:40"
-    },
-    {
-     "nodo": "ITOE",
-     "presente": false,
-     "hora_entrada": null
+     "hora_entrada": "07:41"
     },
     {
      "nodo": "ITOI",
@@ -1641,8 +1711,8 @@
     },
     {
      "nodo": "BOD",
-     "presente": true,
-     "hora_entrada": "07:38"
+     "presente": false,
+     "hora_entrada": null
     },
     {
      "nodo": "CAP1",
@@ -1682,17 +1752,12 @@
    ]
   },
   {
-   "fecha": "2026-12-16",
+   "fecha": "2026-12-17",
    "marcas": [
     {
      "nodo": "AO",
      "presente": true,
-     "hora_entrada": "07:41"
-    },
-    {
-     "nodo": "ITOE",
-     "presente": true,
-     "hora_entrada": "09:10"
+     "hora_entrada": "07:42"
     },
     {
      "nodo": "ITOI",
@@ -1726,8 +1791,8 @@
     },
     {
      "nodo": "BOD",
-     "presente": false,
-     "hora_entrada": null
+     "presente": true,
+     "hora_entrada": "07:39"
     },
     {
      "nodo": "CAP1",
@@ -1767,17 +1832,12 @@
    ]
   },
   {
-   "fecha": "2026-12-17",
+   "fecha": "2026-12-18",
    "marcas": [
     {
      "nodo": "AO",
      "presente": true,
-     "hora_entrada": "07:42"
-    },
-    {
-     "nodo": "ITOE",
-     "presente": false,
-     "hora_entrada": null
+     "hora_entrada": "07:43"
     },
     {
      "nodo": "ITOI",
@@ -1811,8 +1871,8 @@
     },
     {
      "nodo": "BOD",
-     "presente": true,
-     "hora_entrada": "07:35"
+     "presente": false,
+     "hora_entrada": null
     },
     {
      "nodo": "CAP1",
@@ -1852,101 +1912,10 @@
    ]
   },
   {
-   "fecha": "2026-12-18",
-   "marcas": [
-    {
-     "nodo": "AO",
-     "presente": true,
-     "hora_entrada": "07:43"
-    },
-    {
-     "nodo": "ITOE",
-     "presente": true,
-     "hora_entrada": "10:00"
-    },
-    {
-     "nodo": "ITOI",
-     "presente": true,
-     "hora_entrada": "08:02"
-    },
-    {
-     "nodo": "JT",
-     "presente": true,
-     "hora_entrada": "07:15"
-    },
-    {
-     "nodo": "CAL",
-     "presente": true,
-     "hora_entrada": "07:57"
-    },
-    {
-     "nodo": "OT",
-     "presente": true,
-     "hora_entrada": "07:59"
-    },
-    {
-     "nodo": "PR",
-     "presente": true,
-     "hora_entrada": "07:26"
-    },
-    {
-     "nodo": "JO",
-     "presente": true,
-     "hora_entrada": "07:16"
-    },
-    {
-     "nodo": "BOD",
-     "presente": false,
-     "hora_entrada": null
-    },
-    {
-     "nodo": "CAP1",
-     "presente": true,
-     "hora_entrada": "07:38"
-    },
-    {
-     "nodo": "MAE",
-     "presente": true,
-     "hora_entrada": "07:51"
-    },
-    {
-     "nodo": "CAP2",
-     "presente": true,
-     "hora_entrada": "07:45"
-    },
-    {
-     "nodo": "PRA",
-     "presente": true,
-     "hora_entrada": "08:05"
-    },
-    {
-     "nodo": "CAP3",
-     "presente": true,
-     "hora_entrada": "07:46"
-    },
-    {
-     "nodo": "GRU",
-     "presente": true,
-     "hora_entrada": "07:40"
-    },
-    {
-     "nodo": "RIG",
-     "presente": true,
-     "hora_entrada": "07:42"
-    }
-   ]
-  },
-  {
    "fecha": "2026-12-19",
    "marcas": [
     {
      "nodo": "AO",
-     "presente": false,
-     "hora_entrada": null,
-     "nota": "Sábado sin faena"
-    },
-    {
-     "nodo": "ITOE",
      "presente": false,
      "hora_entrada": null,
      "nota": "Sábado sin faena"
@@ -2044,12 +2013,6 @@
      "nodo": "AO",
      "presente": true,
      "hora_entrada": "07:42"
-    },
-    {
-     "nodo": "ITOE",
-     "presente": false,
-     "hora_entrada": null,
-     "nota": "Visita programada 15:00"
     },
     {
      "nodo": "ITOI",
