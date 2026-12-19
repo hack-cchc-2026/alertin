@@ -6,15 +6,27 @@
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
-import { cfg } from './config.mjs';
+import crypto from 'node:crypto';
+import { cfg, EN_NUBE } from './config.mjs';
 import { DIR_PLANOS } from './datos.mjs';
-import { log, bus, historial } from './bitacora.mjs';
+import { log, bus, historial, registrosRecientes, vaciarBitacora } from './bitacora.mjs';
+import { rutaVozEntrante, rutaVozSaliente, llamarConAlerta, vozLista } from './voz.mjs';
+import { imagenDeEnlace } from './planos-bim.mjs';
+import { leerAnotacion } from './conectores/anotacion-local.mjs';
+import { leerAudio } from './herramientas/llamada.mjs';
+import { listarConversaciones, borrarConversacionPorId } from './memoria/conversacion.mjs';
+import { hechosDeObra, borrarHecho } from './memoria/obra.mjs';
+import { cargarIndice } from './conocimiento/buscar.mjs';
+import { enSegundoPlano } from './segundo-plano.mjs';
+import { almacen } from './almacen.mjs';
+
+const TOPE_ALERTAS_DIA = 10;
+import { enviarWhatsApp } from '../../whatsapp/twilio.mjs';
 import { eventoModulo, estadoModulos } from './modulo.mjs';
 import { transcripcionCanal } from './canal.mjs';
-import { dirAudio } from './herramientas/llamada.mjs';
 import { rutaEntrante, rutaEstado } from './whatsapp-entrante.mjs';
 import { listarConectores, modosConectores } from './conectores/registro.mjs';
-import { dirAnotaciones } from './conectores/anotacion-local.mjs';
+import { rutaPortal } from './portal/rutas.mjs';
 
 export const TARJETAS_DEMO = {
   maestro: { uid: '04D49C', etiqueta: 'Maestro · Rosa Díaz' },
@@ -43,10 +55,21 @@ export const CASOS = {
 const PANEL = path.join(import.meta.dirname, 'panel.html');
 const LOOPBACK = new Set(['127.0.0.1', '::1', '::ffff:127.0.0.1']);
 const PROXY = ['x-forwarded-for', 'cf-connecting-ip', 'x-real-ip', 'forwarded', 'ngrok-trace-id'];
-export function esLocal(req) {
-  if (LOOPBACK.has(req.socket.remoteAddress) && !PROXY.some((h) => req.headers[h])) return true;
+/** Token del panel: comparación en tiempo constante. En la nube se exige de al menos 24 caracteres. */
+export function tokenOk(dado) {
   const tok = cfg.tokenDemo;
-  return Boolean(tok) && (req.headers['x-alertin-token'] === tok || new URL(req.url, 'http://x').searchParams.get('token') === tok);
+  if (!tok || (EN_NUBE && tok.length < 24) || typeof dado !== 'string') return false;
+  const a = Buffer.from(dado), b = Buffer.from(tok);
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
+}
+/**
+ * ¿Puede usar el panel y las rutas de demo? Desde el PC (loopback sin cabeceras de proxy) o con DEMO_TOKEN
+ * (cabecera x-alertin-token, o ?token= solo para abrir el panel y el SSE, que no pueden mandar cabeceras).
+ * En Vercel nunca hay loopback: siempre hace falta el token (fail-closed si no hay DEMO_TOKEN).
+ */
+export function esLocal(req) {
+  if (!EN_NUBE && LOOPBACK.has(req.socket?.remoteAddress) && !PROXY.some((h) => req.headers[h])) return true;
+  return tokenOk(req.headers['x-alertin-token']) || tokenOk(new URL(req.url, 'http://x').searchParams.get('token'));
 }
 
 const json = (res, status, obj) => { res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }); res.end(JSON.stringify(obj)); };
@@ -57,6 +80,11 @@ function leerJson(req) {
     req.on('end', () => { try { ok(d ? JSON.parse(d) : {}); } catch { mal(Object.assign(new Error('JSON inválido'), { status: 400 })); } });
     req.on('error', mal);
   });
+}
+function binario(res, buf, tipo) {
+  if (!buf) return json(res, 404, { error: 'no existe' });
+  res.writeHead(200, { 'Content-Type': tipo, 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; font-src data:; img-src data:" });
+  res.end(buf);
 }
 function archivo(res, file, tipo) {
   if (!fs.existsSync(file)) return json(res, 404, { error: 'no existe' });
@@ -75,10 +103,12 @@ export async function correrCaso(id) {
   return { caso: id, tarjeta: tarjeta.ctx, ...r };
 }
 
-export function crearServidor() {
-  return http.createServer(async (req, res) => {
+/** El router entero: lo usan `npm start` (node:http) y la función de Vercel (api/index.mjs). */
+export async function manejar(req, res) {
     const url = new URL(req.url, 'http://x');
     const p = url.pathname;
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Referrer-Policy', 'no-referrer');
     try {
       // ── públicos ──
       if (req.method === 'GET' && p === '/salud') return json(res, 200, { ok: true });
@@ -90,18 +120,22 @@ export function crearServidor() {
       if (req.method === 'GET' && p.startsWith('/audio/')) {
         const f = p.slice(7);
         if (!/^[0-9a-f]{16}\.mp3$/.test(f)) return json(res, 404, { error: 'no existe' });
-        return archivo(res, path.join(dirAudio(), f), 'audio/mpeg');
+        return binario(res, await leerAudio(f.slice(0, 16)), 'audio/mpeg');
       }
       if (req.method === 'GET' && p.startsWith('/anotaciones/')) {
         const f = p.slice(13);
         if (!/^[0-9a-f]{16}\.(png|svg)$/.test(f)) return json(res, 404, { error: 'no existe' });
-        const file = path.join(dirAnotaciones(), f);
-        if (!fs.existsSync(file)) return json(res, 404, { error: 'no existe' });
-        res.writeHead(200, { 'Content-Type': f.endsWith('.png') ? 'image/png' : 'image/svg+xml', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; font-src data:; img-src data:" });
-        return fs.createReadStream(file).pipe(res);
+        return binario(res, await leerAnotacion(f.slice(0, 16), f.slice(17)), f.endsWith('.png') ? 'image/png' : 'image/svg+xml');
       }
+      // Plantas del modelo BIM de la sede y nubes (fuera del repo): solo con el enlace aleatorio de 15 min.
+      if (req.method === 'GET' && /^\/plano\/[0-9a-f]{36}\.png$/.test(p)) return binario(res, await imagenDeEnlace(p.slice(7, 43)), 'image/png');
       if (req.method === 'POST' && p === '/whatsapp/entrante') return await rutaEntrante(req, res);
       if (req.method === 'POST' && p === '/whatsapp/estado') return await rutaEstado(req, res);
+      // Voz (número de la cuenta principal): secreto en la URL, ver voz.mjs.
+      if (req.method === 'POST' && p === '/voz/entrante') return await rutaVozEntrante(req, res, url);
+      if (req.method === 'POST' && p === '/voz/saliente') return await rutaVozSaliente(req, res, url);
+      // Portal (entrar con Google y conectar Gmail, Drive y WhatsApp propios): su propia sesión, ver portal/rutas.mjs.
+      if (p === '/portal' || p.startsWith('/portal/')) return await rutaPortal(req, res, url);
       // ── solo local / token ──
       if (!esLocal(req)) return json(res, 403, { error: 'solo desde el PC de la demo (o con DEMO_TOKEN)' });
       if (req.method === 'GET' && (p === '/' || p === '/demo')) {
@@ -113,11 +147,47 @@ export function crearServidor() {
       if (req.method === 'GET' && p === '/demo/eventos') {
         res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-store', Connection: 'keep-alive' });
         const enviar = (e) => res.write(`data: ${JSON.stringify(e)}\n\n`);
+        // En la nube cada mensaje puede caer en otra instancia: el historial sale del almacén (registros de hoy).
+        if (EN_NUBE) (await registrosRecientes(60).catch(() => [])).forEach((r) => enviar({ t: r.t, hora: r.t.slice(11, 19), nivel: r.error ? 'error' : 'info', texto: `[${r.archivo}] ${r.decision || r.estado || r.herramienta || r.evento || ''} ${r.cargo || ''} ${r.tipo || ''}`.trim() }));
         historial().slice(-60).forEach(enviar);
         bus.on('log', enviar);
         const latido = setInterval(() => res.write(': latido\n\n'), 15000);
-        req.on('close', () => { bus.off('log', enviar); clearInterval(latido); });
+        // En la nube la función no queda abierta para siempre: se corta a los 50 s y el navegador se reconecta solo.
+        const corte = EN_NUBE ? setTimeout(() => res.end(), 50_000) : null;
+        req.on('close', () => { bus.off('log', enviar); clearInterval(latido); if (corte) clearTimeout(corte); });
         return;
+      }
+      if (req.method === 'GET' && p === '/conocimiento') {
+        const i = cargarIndice();
+        return json(res, 200, { generado: i.generado, fragmentos: i.total });
+      }
+      // Memoria (Ley 21.719: minimización). Ver y borrar lo que Alertín recuerda; sin teléfonos (ids = hash).
+      if (req.method === 'GET' && p === '/memoria') {
+        const obra = url.searchParams.get('obra') || 'CCHC';
+        return json(res, 200, { retencion_dias: cfg.retencionDias, conversaciones: await listarConversaciones(), aprendido: await hechosDeObra(obra) });
+      }
+      if (req.method === 'POST' && p === '/memoria/borrar') {
+        const { conversacion, hecho, obra = 'CCHC' } = await leerJson(req);
+        const ok = conversacion ? await borrarConversacionPorId(conversacion) : hecho ? await borrarHecho(obra, hecho) : false;
+        log('info', `Memoria: borrado ${conversacion ? 'de una conversación' : 'de un hecho'} desde el panel (${ok ? 'ok' : 'no existía'})`, { servicio: 'memoria' });
+        return json(res, ok ? 200 : 404, { ok });
+      }
+      // Alerta a mano (panel): llamada conversacional + aviso por WhatsApp a LLAMADA_DESTINO. Solo con token.
+      if (req.method === 'POST' && p === '/alerta') {
+        const b = await leerJson(req);
+        const destino = (process.env.LLAMADA_DESTINO || '').trim();
+        if (!destino) return json(res, 400, { error: 'falta LLAMADA_DESTINO' });
+        const alerta = String(b.alerta || '').slice(0, 300), canal = String(b.canal || '').slice(0, 80), horaA = String(b.hora || '').slice(0, 20);
+        if (!alerta) return json(res, 400, { error: 'falta alerta' });
+        const dia = new Date().toISOString().slice(0, 10), kTope = `alerta/topes/${dia}.json`;
+        const usados = ((await almacen.leer(kTope).catch(() => null))?.n || 0);
+        if (usados >= TOPE_ALERTAS_DIA) return json(res, 429, { error: `tope de ${TOPE_ALERTAS_DIA} alertas a mano por día` });
+        await almacen.escribir(kTope, { n: usados + 1 }, { ttlDias: 2 }).catch(() => {});
+        const r = { llamada: null, whatsapp: null };
+        try { r.llamada = vozLista() ? await llamarConAlerta({ destino, alerta, canal, hora: horaA }) : { error: 'voz no configurada' }; } catch (e) { r.llamada = { error: e.message }; }
+        try { await enviarWhatsApp({ to: destino, body: `🚨 Alerta de Alertín${canal ? ` (${canal})` : ''}: ${alerta}. Te estoy llamando.` }); r.whatsapp = 'enviado'; } catch (e) { r.whatsapp = { error: e.message }; }
+        log('accion', `Alerta a mano desde el panel: llamada ${r.llamada?.call_sid ? 'ok' : 'falló'}, WhatsApp ${r.whatsapp === 'enviado' ? 'ok' : 'falló'}`, { servicio: 'llamada' });
+        return json(res, 200, r);
       }
       if (req.method === 'POST' && p === '/modulo/evento') {
         const r = await eventoModulo(await leerJson(req));
@@ -140,9 +210,14 @@ export function crearServidor() {
       return json(res, 404, { error: 'ruta desconocida' });
     } catch (e) {
       log('error', `${req.method} ${p}: ${e.message}`);
-      if (!res.headersSent) json(res, e.status || 500, { error: e.message });
+      if (!res.headersSent) json(res, e.status || 500, { error: e.status ? e.message : 'error interno' });
+    } finally {
+      enSegundoPlano(vaciarBitacora());
     }
-  });
+}
+
+export function crearServidor() {
+  return http.createServer(manejar);
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {

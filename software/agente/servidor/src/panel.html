@@ -102,6 +102,10 @@
 </main>
 <footer>Datos ficticios del Hack 2026 CChC. Las acciones en modo simulado quedan registradas en <code>salida/</code> y no salen del PC.</footer>
 <script>
+// En la nube el panel se abre con /demo?token=… : el token se guarda en la pestaña y se manda como cabecera.
+const TOKEN = (() => { const q = new URLSearchParams(location.search).get('token'); if (q) { sessionStorage.setItem('alertin-token', q); history.replaceState(null, '', location.pathname); } return sessionStorage.getItem('alertin-token') || ''; })();
+const _fetch = window.fetch.bind(window);
+window.fetch = (u, o = {}) => _fetch(u, { ...o, headers: { ...(o.headers || {}), ...(TOKEN ? { 'x-alertin-token': TOKEN } : {}) } });
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 async function post(url, body) {
@@ -150,7 +154,7 @@ $('#enviarTramo').onclick = async () => {
   else mostrarVoz(r.grave ? 'Alerta repetida' : 'Sin alerta: el tramo no se guarda');
 };
 
-const ev = new EventSource('/demo/eventos');
+const ev = new EventSource('/demo/eventos' + (TOKEN ? '?token=' + encodeURIComponent(TOKEN) : ''));
 ev.onopen = () => { $('#conexion').textContent = '● en vivo'; $('#conexion').className = 'ok'; };
 ev.onerror = () => { $('#conexion').textContent = '● sin conexión'; $('#conexion').className = 'error'; };
 ev.onmessage = (m) => {

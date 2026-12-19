@@ -4,12 +4,19 @@
   "private": true,
   "description": "Servidor del agente de Alertín para la demo del Hack 2026 CChC: pasarela de permisos, herramientas y panel de demo.",
   "type": "module",
-  "engines": { "node": ">=20" },
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "start": "node src/servidor.mjs",
-    "test": "node --test test/"
+    "test": "node --test test/",
+    "conocimiento": "node src/conocimiento/compilar.mjs",
+    "subir-planos-bim": "node scripts/subir-planos-bim.mjs"
   },
   "optionalDependencies": {
     "@anthropic-ai/sdk": "^1.23.0"
+  },
+  "dependencies": {
+    "@resvg/resvg-js": "^2.6.2"
   }
 }

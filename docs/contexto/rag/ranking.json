@@ -125,6 +125,12 @@
       "motivo": "Orden de trabajo vigente; menciona audífono"
     },
     {
+      "ruta": "firmware/esp32/**",
+      "estado": "vigente",
+      "autoridad": 0.7,
+      "motivo": "Pruebas de hardware del módulo (19-dic)"
+    },
+    {
       "ruta": "docs/arquitectura/ARQUITECTURA.md",
       "estado": "parcial",
       "autoridad": 0.7,

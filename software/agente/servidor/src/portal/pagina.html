@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Portal de Alertín</title>
+<link rel="stylesheet" href="/portal/portal.css">
+<script src="/portal/portal.js" defer></script>
+</head>
+<body>
+<header class="top">
+  <a class="marca" href="/portal"><span class="casco" aria-hidden="true"></span>Alertín <small>portal</small></a>
+  <div id="quien" class="quien" hidden>
+    <span id="quien-correo"></span>
+    <button id="salir" class="link">Salir</button>
+  </div>
+</header>
+
+<main>
+  <div id="aviso" class="aviso" role="status" hidden></div>
+
+  <section id="v-cargando" class="centro"><p class="mut">Cargando…</p></section>
+
+  <section id="v-no-configurado" class="centro" hidden>
+    <h1>El portal aún no está configurado</h1>
+    <p class="mut">Faltan estas variables en el servidor: <strong id="faltan"></strong></p>
+  </section>
+
+  <section id="v-entrar" class="centro" hidden>
+    <h1>Conecta tus cuentas a Alertín</h1>
+    <p class="lead">Entra con tu cuenta de Google. Después conectas tu Gmail, tu Drive y tu WhatsApp, y Alertín trabaja con tus cuentas cuando le hablas.</p>
+    <a class="btn grande" href="/portal/google/entrar?para=login"><span class="g" aria-hidden="true">G</span>Entrar con Google</a>
+    <p class="fino">Solo cuentas autorizadas. Alertín crea borradores (nunca envía correos) y lee solo la carpeta de Drive que elijas.</p>
+  </section>
+
+  <section id="v-portal" hidden>
+    <h1>Hola, <span id="nombre"></span></h1>
+    <p class="lead">Tus conexiones. Lo que conectes aquí lo usa Alertín cuando le escribes desde tu WhatsApp vinculado.</p>
+
+    <h2>Mis conexiones</h2>
+    <div class="tarjetas">
+      <article class="tarjeta" id="t-gmail">
+        <div class="cab"><span class="ico ico-gmail" aria-hidden="true">✉</span><div><h3>Gmail</h3><p class="mut">Solo borradores: Alertín nunca envía.</p></div><span class="estado"></span></div>
+        <p class="det"></p>
+        <div class="acciones"></div>
+      </article>
+      <article class="tarjeta" id="t-drive">
+        <div class="cab"><span class="ico ico-drive" aria-hidden="true">▲</span><div><h3>Google Drive</h3><p class="mut">Solo lectura, de una carpeta que tú eliges.</p></div><span class="estado"></span></div>
+        <p class="det"></p>
+        <form class="fila" id="f-carpeta" hidden>
+          <label class="sr" for="carpeta">Enlace o ID de la carpeta</label>
+          <input id="carpeta" name="carpeta" placeholder="Pega el enlace de la carpeta" autocomplete="off">
+          <button class="btn chico" type="submit">Usar carpeta</button>
+        </form>
+        <ul class="archivos" hidden></ul>
+        <div class="acciones"></div>
+      </article>
+      <article class="tarjeta" id="t-whatsapp">
+        <div class="cab"><span class="ico ico-wa" aria-hidden="true">☏</span><div><h3>WhatsApp</h3><p class="mut">Vincula tu número para que Alertín sepa que eres tú.</p></div><span class="estado"></span></div>
+        <p class="det"></p>
+        <form class="fila" id="f-telefono" hidden>
+          <label class="sr" for="telefono">Tu número</label>
+          <input id="telefono" name="telefono" inputmode="tel" placeholder="+56 9 1234 5678" autocomplete="tel">
+          <button class="btn chico" type="submit">Mandar código</button>
+        </form>
+        <form class="fila" id="f-codigo" hidden>
+          <label class="sr" for="codigo">Código de 6 dígitos</label>
+          <input id="codigo" name="codigo" inputmode="numeric" maxlength="6" placeholder="Código de 6 dígitos" autocomplete="one-time-code">
+          <button class="btn chico" type="submit">Vincular</button>
+        </form>
+        <div class="acciones"></div>
+      </article>
+      <article class="tarjeta" id="t-llamada">
+        <div class="cab"><span class="ico ico-voz" aria-hidden="true">◉</span><div><h3>Llamadas</h3><p class="mut">Alertín llama ante una alerta de seguridad.</p></div><span class="estado"></span></div>
+        <p class="det"></p>
+      </article>
+      <article class="tarjeta" id="t-bim">
+        <div class="cab"><span class="ico ico-bim" aria-hidden="true">▦</span><div><h3>Plataforma de planos de la obra</h3><p class="mut">Láminas y anotaciones propuestas. La conecta la obra.</p></div><span class="estado"></span></div>
+        <p class="det"></p>
+      </article>
+    </div>
+
+    <h2>Todos los demás</h2>
+    <p class="mut">Todavía no tienen conexión directa. Pide la tuya y queda registrada para el equipo.</p>
+    <div class="otros" id="otros"></div>
+
+    <section id="v-admin" hidden>
+      <h2>Administración</h2>
+      <div class="tabla-envoltura"><table class="tabla" id="tabla-usuarios">
+        <thead><tr><th>Persona</th><th>Gmail</th><th>Drive</th><th>WhatsApp</th><th>Cargo en la obra</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table></div>
+      <h3>Solicitudes de conectores</h3>
+      <ul id="solicitudes" class="lista"></ul>
+    </section>
+
+    <section class="pie">
+      <h2>Tu cuenta</h2>
+      <p class="mut">Puedes borrar todo lo que el portal guarda de ti: tus permisos de Google se revocan, se suelta tu WhatsApp y se borran tus solicitudes.</p>
+      <button id="borrar-cuenta" class="btn peligro">Borrar mi cuenta</button>
+    </section>
+  </section>
+</main>
+<footer class="fin">Alertín · Hack 2026 CChC · datos de obra ficticios</footer>
+</body>
+</html>
