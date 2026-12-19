@@ -84,11 +84,37 @@ hasta 1 s; si se vacía, reproduce silencio y manda `ERROR` pieza `dac`.
 | `boton` ← `BOTON` | `{tipo:'boton', boton:'consulta', estado:'apretado'|'suelto'}` |
 | `consulta` ← `AUDIO…AUDIO_FIN` | PCM → ElevenLabs voz a texto → `{tipo:'consulta', texto}` |
 
+## Modo wifi directo (entorno `modulo_wifi`, sin PC ni puente)
+
+La placa habla con el servidor del agente por HTTP(S) y JSON; el contrato del servidor es
+[`docs/arquitectura/FIRMWARE-SERVIDOR.md`](../docs/arquitectura/FIRMWARE-SERVIDOR.md). La **máquina de estados es la misma**: sigue
+produciendo y recibiendo las tramas de arriba, y `firmware/esp32/lib/enlace_wifi/` hace dentro de la placa lo que por USB hace el puente.
+
+| Trama del módulo | Qué se manda |
+|---|---|
+| `HOLA` | `POST /modulo/evento` `{tipo:'hola', version, bateria_mv?}`, tras cada (re)conexión al wifi |
+| `TARJETA` | `{tipo:'tarjeta', uid}` con el UID **real** (hex mayúscula). Ya no hay alias del PC en medio |
+| `BOTON` | `{tipo:'boton', boton:'consulta', estado}` |
+| `ERROR` | `{tipo:'error', pieza, codigo, detalle}` |
+| `ESTADO` | no es un evento: va como `POST /modulo/telemetria` cada `intervalo_s` que pide el servidor (5 s por defecto) |
+| `AUDIO`, `AUDIO_FIN` | todavía no se mandan (llegan con el hito de voz: `POST /modulo/audio`) |
+
+La respuesta del servidor (`mensajes[]`) vuelve a ser `ROL` y `LED`, y `acuse` no se reenvía, igual que en la tabla anterior.
+Que el servidor conteste cualquier cosa menor a 500 cuenta como «el servidor está vivo»: evita el modo local y el reinicio.
+
+**Reinicio automático:** si pasan 60 s sin una respuesta del servidor (wifi caído, servidor inalcanzable, error 5xx), la placa se reinicia
+sola, solo si está en reposo (nunca captando, esperando o hablando). Tras 5 reinicios seguidos el plazo sube a 5 min. En la placa amarilla
+se ve como `R1`, `R2`… en la línea WIFI. Un 401 (token malo) no reinicia: reiniciar no lo arregla, y se avisa en la línea SERVIDOR.
+
+**Seguridad:** el token va en `Authorization: Bearer`, nunca en la URL. `https` solo con el certificado raíz del servidor cargado
+(`SERVIDOR_CA`); `http` solo contra la red local de pruebas (la placa se niega a mandar el token en claro a otra dirección).
+
 ## Versiones
 
 | Versión | Qué cambia |
 |---|---|
 | v0 (18-dic) | Propuesta con líneas JSON. Reemplazada |
 | v1 (19-dic) | Trama binaria con CRC16, igual por USB y WebSocket |
+| v1, modo wifi (19-dic) | Sin cambio de tramas: por wifi se traducen a JSON dentro de la placa (ver arriba) |
 
 Si cambia un tipo o un campo, sube `proto` en `HOLA` y se actualizan los vectores el mismo día.
