@@ -14,7 +14,7 @@ import { bimLamina, bimAnotar, bimResumen, bimConsultaObra, claveIdempotencia } 
 import { revisionLocal, incidenciasLocal, calidadLocal, avanceLocal, diaDotacion, textoDotacion } from './conectores/obra-demo.mjs';
 import { driveBuscar } from './conectores/drive.mjs';
 import { asistenciaConsultar, dotacionConsultar, sanearPersona } from './conectores/asistencia.mjs';
-import { recordarLamina, ultimaLamina, clavePersona, recordarAnotacion, anotacionesDe, olvidarAnotaciones } from './conectores/memoria.mjs';
+import { recordarLamina, ultimaLamina, clavePersona, recordarAnotacion, anotacionesDe, olvidarAnotaciones, guardarAnotacionPendiente, tomarAnotacionPendiente, hayAnotacionPendiente, laminaEnTexto } from './conectores/memoria.mjs';
 import { anotarLocal, grillaDeSvg, grillaListas, ejeExiste, svgLamina } from './conectores/anotacion-local.mjs';
 import fs from 'node:fs';
 import { datos } from './datos.mjs';
@@ -201,6 +201,25 @@ const NUBE = /\[NUBE:([A-Z0-9]{1,4})\|([A-Z0-9]{1,5})\|([^\]]{1,80})\]/g;
  * idEvento: id del mensaje (MessageSid de WhatsApp o id del evento de radio) → Idempotency-Key de lo que se propone.
  * → { voz, decision, tipo, motor, fuente, acciones[] }
  */
+const DEICTICO_PLANO = /^\s*(alert[ií]n[,:]?\s*)?(s[ií][,.]?\s*)?(en\s+|sobre\s+|usa\s+)?(ese|esa|este|esta|el\s+[uú]ltimo|la\s+[uú]ltima|el\s+mismo|la\s+misma)(\s+mism[oa])?(\s+(plano|l[áa]mina))?(\s+que\s+(me\s+)?(enviaste|mandaste|te\s+(mand[eé]|reenvi[eé]|envi[eé])))?\s*[.!]*\s*$/i;
+const SOLO_LAMINA = /^\s*(en\s+)?(la\s+)?(l[áa]mina\s+)?([SP])-?\s?(\d{1,2})\s*[.!]*\s*$/i;
+/** Si hay una anotación esperando lámina y este mensaje la señala, la retoma. → { texto } | { voz } | null */
+export async function retomarAnotacion(ctx, texto) {
+  const deictico = DEICTICO_PLANO.test(texto);
+  const sl = String(texto).match(SOLO_LAMINA);
+  const lamTexto = sl ? { codigo: `${sl[4].toUpperCase()}${sl[5].padStart(2, '0')}`, revision: null } : null;
+  if (!deictico && !lamTexto) return null;
+  if (!(await hayAnotacionPendiente(ctx))) {
+    const mem = deictico ? await ultimaLamina(ctx) : null;
+    return mem ? { voz: `Tengo la lámina ${mem.codigo}. Dime qué anoto y en qué pilares.` } : null;
+  }
+  if (lamTexto) await recordarLamina(ctx, { ...lamTexto, origen: 'local' });
+  const mem = await ultimaLamina(ctx);
+  if (!mem) return { voz: 'No tengo ese plano. Reenvíamelo o dime la lámina, por ejemplo S01.' };
+  const p = await tomarAnotacionPendiente(ctx);
+  return p ? { texto: p.texto } : null;
+}
+
 export async function responder(ctx, texto, opciones = {}) {
   const canal = opciones.canal || 'radio';
   // Aprobación por voz (20-dic): solo por radio y solo la última propuesta de la MISMA tarjeta (propuestas.mjs).
@@ -209,6 +228,10 @@ export async function responder(ctx, texto, opciones = {}) {
   const pt = pedidoTraduccion(texto);
   // Solo si hay «que <mensaje>» y la persona está en el directorio con otro idioma; si no, sigue la consulta normal.
   if (pt?.mensaje && destinatario(ctx.obra_id, pt)) return comandoTraduccion(ctx, pt, canal, Date.now());
+  // «Ese plano» / «en la S01» después de «¿en qué lámina?»: retoma la anotación que quedó esperando (20-dic).
+  const ret = await retomarAnotacion(ctx, texto);
+  if (ret?.voz) return { tipo: 'anotacion_plano', motor: 'reglas', acciones: [], decision: 'aclarar', ...ret, ms: 0 };
+  if (ret?.texto) texto = ret.texto;
   const r = await responderConsulta(ctx, texto, opciones);
   if (canal === 'radio' && r.decision === 'propuesta') {
     const p = await registrarPropuesta(ctx, r, texto).catch(() => null);
@@ -448,7 +471,7 @@ async function responderConsulta(ctx, texto, { canal = 'radio', motor, idEvento 
       if (!unCruce && (a.items?.length > 1 || (a.cruces?.length > 1 && a.texto))) {
         const mem = await ultimaLamina(ctx);
         const lamCod = a.lamina || mem?.codigo || (a.piso != null && a.piso < 0 ? `S${String(-a.piso).padStart(2, '0')}` : a.piso != null ? `P${String(a.piso).padStart(2, '0')}` : null);
-        if (!lamCod) return fin({ decision: 'aclarar', voz: 'Primero pídeme el plano, o dime en qué lámina anoto.' });
+        if (!lamCod) { await guardarAnotacionPendiente(ctx, texto); return fin({ decision: 'aclarar', voz: '¿En qué lámina? Reenvíame el plano o dime cuál, como S01, y lo hago.' }); }
         // «Nubes rojas»: se dibujan sobre pilares REALES de esa planta (copia de la lámina, borrador), máx. 3.
         if (a.nubes && canal === 'whatsapp' && ctx.obra_id === OBRA_CONECTORES) {
           const { pilares } = await catalogoBim().catch(() => ({ pilares: {} }));
@@ -485,7 +508,7 @@ async function responderConsulta(ctx, texto, { canal = 'radio', motor, idEvento 
       if (a.lamina) { a.lamina = String(a.lamina).toUpperCase(); const l = laminaLocal(ctx, a.lamina); lam = { codigo: a.lamina, revision: mem?.codigo === a.lamina ? mem.revision : l?.revision || null, grilla: mem?.codigo === a.lamina ? mem.grilla : null, origen: mem?.codigo === a.lamina ? mem.origen : 'local' }; }
       else if (mem) lam = mem;
       else if (a.piso != null) { const p = planosBuscar(ctx, { piso: a.piso, lamina: a.piso < 0 ? `S${String(-a.piso).padStart(2, '0')}` : null }); if (p.ok) lam = { codigo: p.lamina.codigo, revision: p.lamina.revision, grilla: null, origen: 'local' }; }
-      if (!lam) return fin({ decision: 'aclarar', voz: 'Primero pídeme el plano, o dime en qué lámina anoto.' });
+      if (!lam) { await guardarAnotacionPendiente(ctx, texto); return fin({ decision: 'aclarar', voz: '¿En qué lámina? Reenvíame el plano o dime cuál, como S01, y lo hago.' }); }
       const L = String(a.eje_letra).toUpperCase(), N = String(a.eje_numero);
       // Ejes: los que trae la plataforma (grilla) o los de la lámina local. Si el cruce no existe, se aclara sin escribir.
       const local = laminaLocal(ctx, lam.codigo);

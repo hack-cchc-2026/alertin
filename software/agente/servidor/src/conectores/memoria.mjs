@@ -54,3 +54,32 @@ export async function olvidarAnotaciones(ctx) {
   anotacionesMem.delete(clavePersona(ctx));
   if (persistente()) await almacen.escribir(claveAnot(ctx), { lista: [] }, { ttlDias: 1 }).catch(() => {});
 }
+
+// Anotación que quedó esperando lámina («Primero pídeme el plano…»), 10 min. Cuando la persona reenvía el plano o
+// dice «ese plano», se retoma sin que repita el pedido (20-dic: Rodrigo pidió nubes y reenvió la lámina).
+const TTL_PENDIENTE_MS = 10 * 60 * 1000;
+const pendientes = new Map();
+const clavePendiente = (ctx) => `anotacion-pendiente/${claveSegura(clavePersona(ctx))}.json`;
+export async function guardarAnotacionPendiente(ctx, texto, ahora = Date.now()) {
+  const m = { texto: String(texto || '').slice(0, 600), t: ahora };
+  pendientes.set(clavePersona(ctx), m);
+  if (persistente()) await almacen.escribir(clavePendiente(ctx), m, { ttlDias: 1 }).catch(() => {});
+}
+export async function tomarAnotacionPendiente(ctx, ahora = Date.now()) {
+  let m = pendientes.get(clavePersona(ctx));
+  if (persistente()) { const n = await almacen.leer(clavePendiente(ctx)).catch(() => null); if (n && (!m || n.t > m.t)) m = n; }
+  pendientes.delete(clavePersona(ctx));
+  if (persistente()) await almacen.borrar(clavePendiente(ctx)).catch(() => {});
+  return m && ahora - m.t <= TTL_PENDIENTE_MS ? m : null;
+}
+export async function hayAnotacionPendiente(ctx, ahora = Date.now()) {
+  let m = pendientes.get(clavePersona(ctx));
+  if (!m && persistente()) m = await almacen.leer(clavePendiente(ctx)).catch(() => null);
+  return !!(m && ahora - m.t <= TTL_PENDIENTE_MS);
+}
+
+/** Lámina citada en un texto de Alertín reenviado («lámina S01 rev. R03») o en un pedido. → { codigo, revision } | null */
+export function laminaEnTexto(t) {
+  const m = String(t || '').match(/l[áa]mina\s+([A-Z]{1,2})-?(\d{2})\b(?:[^.\n]{0,12}?rev\.?\s*(R\d{2}))?/i);
+  return m ? { codigo: `${m[1].toUpperCase()}${m[2]}`, revision: m[3] ? m[3].toUpperCase() : null } : null;
+}

@@ -121,7 +121,7 @@ test('anotación: plataforma caída → respaldo local dibujado en el PC, y lo d
 
 test('sin lámina previa ni código: pide el plano antes de anotar', async () => {
   const r = await responder(ctx(JT), 'anota en el eje C con el eje 4 que se actualizaron las medidas');
-  assert.equal(r.decision, 'aclarar'); assert.match(r.voz, /pídeme el plano/);
+  assert.equal(r.decision, 'aclarar'); assert.match(r.voz, /¿En qué lámina\? Reenvíame el plano/);
 });
 
 test('pasarela: el maestro no puede anotar (ni se le ofrece la herramienta); el jefe de terreno sí', async () => {

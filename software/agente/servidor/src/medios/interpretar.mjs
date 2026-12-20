@@ -49,10 +49,39 @@ export async function transcribirAudio(buffer, mime, { fetchImpl = globalThis.fe
 }
 
 // ───────── Claude (visión y documentos) ─────────
+// Producción no tiene ANTHROPIC_API_KEY: el mismo Claude por OpenRouter, con la misma forma que el SDK de Anthropic
+// (messages.create → { content, usage, stop_reason }) para que describirImagen y resumirDocumento no cambien.
+export const MODELO_VISION_OPENROUTER = 'anthropic/claude-sonnet-5.5';
+export function clienteOpenRouter(fetchImpl = fetch) {
+  const aOpenAI = (b) => (b.type === 'image' ? { type: 'image_url', image_url: { url: `data:${b.source.media_type};base64,${b.source.data}` } }
+    : b.type === 'document' ? { type: 'file', file: { filename: 'documento.pdf', file_data: `data:${b.source.media_type};base64,${b.source.data}` } }
+    : { type: 'text', text: String(b.text || '') });
+  return {
+    messages: {
+      async create(p, { signal } = {}) {
+        const formato = p.output_config?.format?.schema;
+        const msgs = [{ role: 'system', content: formato ? `${p.system}\nResponde SOLO con un objeto JSON válido que cumpla este esquema, sin texto alrededor: ${JSON.stringify(formato)}` : p.system },
+          ...p.messages.map((m) => ({ role: m.role, content: Array.isArray(m.content) ? m.content.map(aOpenAI) : m.content }))];
+        const res = await fetchImpl('https://openrouter.ai/api/v1/chat/completions', {
+          method: 'POST', signal,
+          headers: { Authorization: `Bearer ${process.env.OPENROUTER_API_KEY}`, 'Content-Type': 'application/json', 'X-Title': 'Alertin medios' },
+          body: JSON.stringify({ model: MODELO_VISION_OPENROUTER, messages: msgs, max_tokens: p.max_tokens || 700, temperature: 0.2, ...(formato ? { response_format: { type: 'json_object' } } : {}), usage: { include: true } }),
+        });
+        const j = await res.json().catch(() => ({}));
+        let texto = j.choices?.[0]?.message?.content;
+        if (!res.ok || !texto) throw new Error(`OpenRouter ${res.status}: ${String(j.error?.message || '').slice(0, 120)}`);
+        texto = String(texto).trim().replace(/^```(?:json)?\s*|\s*```$/g, '');
+        return { content: [{ type: 'text', text: texto }], usage: { input_tokens: j.usage?.prompt_tokens ?? 0, output_tokens: j.usage?.completion_tokens ?? 0 }, stop_reason: j.choices[0].finish_reason === 'length' ? 'max_tokens' : 'end_turn' };
+      },
+    },
+  };
+}
+
 let clienteCache;
 async function cliente(inyectado) {
   if (inyectado) return inyectado;
   if (cfg.modo('vision') !== 'real') return null;
+  if (!clienteCache && !(process.env.ANTHROPIC_API_KEY || '').trim() && (process.env.OPENROUTER_API_KEY || '').trim()) clienteCache = clienteOpenRouter();
   if (!clienteCache) {
     try {
       const { default: Anthropic } = await import('@anthropic-ai/sdk');

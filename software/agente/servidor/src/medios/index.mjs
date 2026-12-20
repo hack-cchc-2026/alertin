@@ -4,6 +4,7 @@
 // Lo que llega a la pasarela: la transcripción del audio (lo dijo la persona) o frases fijas de riesgos de la foto.
 import { log, guardarJsonl } from '../bitacora.mjs';
 import { responder } from '../agente.mjs';
+import { recordarLamina, laminaEnTexto, tomarAnotacionPendiente, hayAnotacionPendiente, ultimaLamina } from '../conectores/memoria.mjs';
 import { clasificarIntencion } from '../clasificar.mjs';
 import { respuestaEntrante } from '../herramientas/whatsapp.mjs';
 import { descargarMedio, borrarDeCuarentena } from './descarga.mjs';
@@ -117,6 +118,23 @@ export async function atenderMedios(ctx, params, opciones = {}) {
     }
 
     if (v.categoria === 'imagen') {
+      // Plano de Alertín reenviado («lámina S01 rev. R03» en el pie): es «este plano». Se recuerda como la lámina de la
+      // persona y, si había una anotación esperando lámina, se hace ahora (20-dic). No se vuelve a mandar la ficha.
+      const lamPie = laminaEnTexto(caption);
+      if (lamPie && /alert[ií]n/i.test(caption)) {
+        await recordarLamina(ctx, { ...lamPie, origen: 'reenvio' });
+        const pend = await tomarAnotacionPendiente(ctx);
+        if (pend) {
+          const p = await pasarela(ctx, pend.texto, params.MessageSid);
+          respuesta = p.r; decision = p.r.decision;
+          p.mensajes[0] = { ...p.mensajes[0], texto: `${aviso}Uso la lámina ${lamPie.codigo} que me reenviaste.\n${p.mensajes[0].texto}` };
+          mensajes.push(...p.mensajes);
+        } else {
+          mensajes.push({ texto: `${aviso}Tomo la lámina ${lamPie.codigo}${lamPie.revision ? ` rev. ${lamPie.revision}` : ''} que me reenviaste. ¿Qué anoto y en qué pilares?` });
+          decision = 'lamina_tomada';
+        }
+        return;
+      }
       const med = medidasImagen(d.buffer, v.tipo);
       const img = await describirImagen(v, d.buffer, { ctx, caption, clienteClaude: opciones.clienteClaude });
       if (!img.ok) {
