@@ -3,7 +3,7 @@
 // Excepción: el administrador de obra, el jefe de terreno y el operador de grúa son integrantes del equipo Alertín
 // (nombre real y foto autorizada por cada uno). Sus datos de obra siguen siendo ficticios.
 // Los nombres de AO, OT, JT, capataz de enfierradura, bodega y prevención son los mismos de backend/supabase/seed.sql.
-// Solo RAD-2 y RAD-4 existen como placa física del Hack (RAD-4: el supervisor coreano de la demo 4); el resto son de ejemplo.
+// Solo RAD-2 y RAD-4 existen como placa física del Hack (RAD-4: el capataz haitiano de la demo 4); el resto son de ejemplo.
 
 export const OBRA_DEMO = { id: 'CCHC', nombre: 'Obra Sede CChC (demo)', detalle: 'Apoquindo 6750 · 22 pisos + 9 subterráneos · datos de obra ficticios' } as const;
 
@@ -180,14 +180,14 @@ export const ORGANIGRAMA: NodoObra[] = [
     interacciones: [{ hora: '13:05', tipo: 'alerta', texto: 'Aviso: viento 42 km/h, detener izaje' }],
   },
   {
-    // Demo 4 (20-dic): supervisor coreano de un subcontrato, FICTICIO. Alertín le avisa en coreano por su módulo.
-    id: 'SUPK', nombre: 'Park Ji-ho', cargo: 'Supervisor de montaje (subcontrato)', sigla: 'SUP', area: 'grua', depende: 'JT',
-    radio: { id: 'RAD-4', estado: 'en_linea', senalHaceMin: 0, placaHack: true, tarjeta: '****A1' },
-    canales: [CANALES.grua, CANALES.terreno], software: ['whatsapp'],
-    rol: 'Su partida · avisos en coreano',
-    puede: ['Recibir avisos de mando en coreano por su módulo', 'Reportar seguridad (siempre pasa)'],
+    // Demo 4 (guion v5.2, 20-dic): capataz haitiano de moldaje, FICTICIO. Alertín le avisa en creole haitiano por su radio.
+    id: 'CAPH', nombre: 'Jean Pierre Louis', cargo: 'Capataz de moldaje', sigla: 'CAP', area: 'partida', depende: 'JT',
+    radio: { id: 'RAD-4', estado: 'en_linea', senalHaceMin: 0, placaHack: true, tarjeta: '****B1' },
+    canales: [CANALES.terreno], software: ['whatsapp'],
+    rol: 'Moldaje de losas · avisos en creole',
+    puede: ['Recibir avisos de mando en creole haitiano por su radio', 'Reportar seguridad (siempre pasa)'],
     noPuede: ['Costos', 'Asistencia de otras personas', 'Dar órdenes a otras partidas'],
-    interacciones: [{ hora: '13:07', tipo: 'radio', texto: 'Aviso en coreano: se detiene el izaje hasta que baje el viento' }],
+    interacciones: [{ hora: '13:07', tipo: 'radio', texto: 'Aviso en creole: se detiene el izaje hasta que baje el viento' }],
   },
   {
     id: 'RIG', nombre: 'José Bravo', cargo: 'Rigger', sigla: 'RIG', area: 'grua', depende: 'JO',

@@ -310,7 +310,7 @@ Vicente; el servidor acepta las dos formas (WAV o PCM crudo).
 ## Avisos al módulo (demo 4, 20-dic)
 
 El servidor no le habla al módulo por su cuenta: el módulo **retira** sus avisos. Hoy el único aviso es el de la demo 4
-(«Alertín, avísale al supervisor coreano que…»): el texto en el idioma de quien lleva el módulo y su audio.
+(«Alertín, avísale a Jean, el capataz de moldaje, que…»: creole haitiano; respaldo «al supervisor coreano»): el texto en el idioma de quien lleva el módulo y su audio.
 
 | Cómo | Cuándo | Respuesta |
 |---|---|---|

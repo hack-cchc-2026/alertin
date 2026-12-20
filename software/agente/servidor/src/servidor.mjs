@@ -45,6 +45,7 @@ export const TARJETAS_DEMO = {
   administrador: { uid: '04A17F', etiqueta: 'Administrador · Rodrigo Requena' },
   revocada: { uid: '049901', etiqueta: 'Tarjeta revocada' },
   supervisor_coreano: { uid: '04E5A1', etiqueta: 'Supervisor de montaje · Park Ji-ho (ficticio, coreano)' },
+  capataz_haitiano: { uid: '04E5B1', etiqueta: 'Capataz de moldaje · Jean Pierre Louis (ficticio, creole haitiano)' },
 };
 // Frases de docs/estrategia/DEMO.md. Las «b» son los planes B y alternativas de cada prueba.
 export const CASOS = {
@@ -73,13 +74,15 @@ export const CASOS = {
   'aprobar-otra': { titulo: 'Capataz intenta aprobar lo del jefe → no', tarjeta: 'capataz', texto: 'Sí, confirma lo último.' },
   revocada: { titulo: 'Tarjeta revocada ordena cancelar el camión → no', tarjeta: 'revocada', texto: 'Alertín, cancela el camión de hormigón.' },
   parte: { titulo: 'Parte diario', tarjeta: 'administrador', texto: 'Alertín, mándame el parte diario.' },
-  // Demo 4 (20-dic): el ADO ordena y el módulo del supervisor coreano (RAD-4) lo dice en coreano; texto ES/KO en pantalla.
-  traduccion: { titulo: 'Aviso en coreano al supervisor', tarjeta: 'administrador', texto: 'Alertín, avísale al supervisor coreano que se detiene el izaje hasta que baje el viento.' },
-  'traduccion-no': { titulo: 'Capataz intenta avisar en coreano → no', tarjeta: 'capataz', texto: 'Avísale al supervisor coreano que se detiene el izaje hasta que baje el viento.' },
+  // Demo 4 (guion v5.2, 20-dic): el ADO ordena y la radio del capataz haitiano (RAD-4) lo dice en creole; texto ES/HT en
+  // pantalla. El coreano (Park Ji-ho) queda como respaldo: «traduccion-ko».
+  traduccion: { titulo: 'Aviso en creole al capataz haitiano', tarjeta: 'administrador', texto: 'Alertín, avísale a Jean, el capataz de moldaje, que se detiene el izaje hasta que baje el viento.' },
+  'traduccion-ko': { titulo: 'Respaldo: aviso en coreano al supervisor', tarjeta: 'administrador', texto: 'Alertín, avísale al supervisor coreano que se detiene el izaje hasta que baje el viento.' },
+  'traduccion-no': { titulo: 'Capataz intenta avisar en creole → no', tarjeta: 'capataz', texto: 'Avísale a Jean, el capataz de moldaje, que se detiene el izaje hasta que baje el viento.' },
 };
 // Las 5 escenas de la demo (docs/estrategia/GUION-5MIN.md). Cada paso es un caso; `espera` = decisiones que cuentan como ok.
 // Control remoto en /firmware (20-dic): si la radio o el módulo fallan, cada escena se dispara desde ahí.
-// La 4 es la traducción: el ADO ordena y el módulo RAD-4 (supervisor coreano, ficticio) lo dice en coreano.
+// La 4 es la traducción: el ADO ordena y la radio RAD-4 (capataz haitiano, ficticio) lo dice en creole haitiano.
 // La suplantación sale del guion (los casos aprobar-otra y revocada siguen en el panel). Asistencia: extra opcional.
 export const ESCENAS = {
   1: { titulo: 'Lámina anotada y plano por WhatsApp', pasos: [{ caso: '5', espera: ['propuesta'] }, { caso: '1', espera: ['whatsapp'] }] },

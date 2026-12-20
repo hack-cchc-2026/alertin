@@ -71,7 +71,7 @@ test('búsqueda ambigua devuelve candidatos sin horas ni presencia', () => {
   assert.equal(r.body.ficticio, true);
   assert.equal(r.body.obra, "CCHC"); // el agente descarta toda respuesta 200 sin la misma obra (PR #28)
   const c = r.body.candidatos as Record<string, unknown>[];
-  assert.equal(c.length, 3);
+  assert.equal(c.length, 4); // 3 capataces + Jean Pierre Louis (demo 4, creole)
   for (const x of c) {
     assert.deepEqual(Object.keys(x).sort(), ['cargo', 'persona']);
   }
