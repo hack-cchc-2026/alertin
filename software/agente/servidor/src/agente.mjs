@@ -295,6 +295,15 @@ export async function responder(ctx, texto, opciones = {}) {
 }
 
 /** La voz promete WhatsApp: «te lo mando», «te mando», «te llega»… */
+/** Correo real de una persona del equipo: CORREOS_EQUIPO="P03=correo,P01=correo" (Vercel; el repo es público, regla 14). */
+export function correoEquipo(pid, v = process.env.CORREOS_EQUIPO) {
+  for (const par of String(v || '').split(/[,;\s]+/)) {
+    const [id, correo] = par.split('=');
+    if (id && correo && id.trim().toUpperCase() === String(pid).toUpperCase() && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(correo.trim())) return correo.trim();
+  }
+  return null;
+}
+
 export const PROMETE_WHATSAPP = /\b(te\s+lo\s+mando|te\s+mando|te\s+llega|te\s+lo\s+env[ií]o)\b[^.]*whatsapp/i;
 /** ¿Salió de verdad? En la nube, «simulado» no cuenta (en el PC de laboratorio sí). */
 export const whatsappSalio = (acciones = []) => acciones.some((a) => a?.herramienta === 'whatsapp.enviar' && a.ok && (a.modo === 'real' || a.modo === 'respuesta' || (a.modo === 'simulado' && !EN_NUBE)));
@@ -664,7 +673,7 @@ async function responderConsulta(ctx, texto, { canal = 'radio', motor, idEvento 
         if (eq) break;
       }
       // El correo real del equipo no está en el repo (público): CORREO_DESTINO si existe; si no, el borrador va sin «Para».
-      const contactoEquipo = eq && eq.persona_id !== ctx.persona_id ? { nombre: eq.nombre, llamar: eq.nombre, rol: eq.cargo_nombre.toLowerCase(), empresa: ctx.obra_nombre, correo: cfg.correoDestino || '' } : null;
+      const contactoEquipo = eq && eq.persona_id !== ctx.persona_id ? { nombre: eq.nombre, llamar: eq.nombre, rol: eq.cargo_nombre.toLowerCase(), empresa: ctx.obra_nombre, correo: correoEquipo(eq.persona_id) || cfg.correoDestino || '' } : null;
       const c = await correoContacto(ctx, { texto: plan.args?.texto || texto, adjunto, contactoEquipo });
       base.acciones.push(c);
       if (!c.ok) return fin({ decision: 'aclarar', voz: c.texto || 'No pude dejar el borrador. Avísale al jefe de terreno.' });
