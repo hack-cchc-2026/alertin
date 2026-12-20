@@ -11,7 +11,8 @@ Object.assign(process.env, {
   NODE_ENV: 'test', SIMULAR: 'whatsapp,llamada,correo,claude,bim,drive,stt,vision', MOTOR: 'reglas', OBRA_DEMO: 'CCHC', ALMACEN: 'memoria',
   SALIDA_DIR: fs.mkdtempSync(path.join(os.tmpdir(), 'alertin-vozh-')), URL_PUBLICA: 'https://alertin.test', DEMO_TOKEN: '',
   TWILIO_PARENT_SID: 'ACpadre', TWILIO_VOZ_KEY_SID: 'SKvoz', TWILIO_VOZ_KEY_SECRET: 'x', VOZ_SECRETO: SECRETO, TWILIO_VOICE_FROM: '+56229144549', ELEVENLABS_API_KEY: 'x', ELEVENLABS_AGENT_ID: 'agent_x',
-  WHATSAPP_ACREDITADOS: '',
+  // Por voz solo vale la lista acreditada (auditoría #65): los teléfonos ficticios del repo no bastan.
+  WHATSAPP_ACREDITADOS: '+56955550100=P01,+56955550101=P03,+56955550113=P13',
 });
 const { _vaciarMemoria } = await import('../src/almacen.mjs');
 const vh = await import('../src/voz-herramientas.mjs');
@@ -189,4 +190,36 @@ test('el parte del día cuenta las llamadas entrantes', async () => {
   const p = await parteDiario(contextoLlamada(ADO).ctx);
   assert.ok(p.cifras.llamadas_entrantes >= 1);
   assert.match(p.texto, /Llamadas entrantes: \d+/);
+});
+
+test('auditoría #65: un teléfono ficticio del repo que NO está en la lista acreditada entra como no acreditado', async () => {
+  const FICTICIO_NO_ACREDITADO = '+56955550102';
+  const q = vh.contextoLlamada(FICTICIO_NO_ACREDITADO);
+  assert.equal(q.acreditado, false);
+  const r = await pedir(FICTICIO_NO_ACREDITADO, '¿cómo va el avance del piso 4?');
+  assert.equal(r.cuerpo.decision, 'denegada');
+});
+
+test('auditoría #65: si el agente tarda, la herramienta responde antes de que ElevenLabs corte (nunca silencio)', async () => {
+  const lento = () => new Promise((ok) => setTimeout(() => ok({ voz: 'tarde', decision: 'respondida' }), 9000).unref());
+  const t0 = Date.now();
+  const r = await vh.atenderHerramienta({ sesion: sesion(ADO), pedido: '¿cómo va el avance del piso 4?' }, { responderImpl: lento });
+  assert.ok(Date.now() - t0 < 7000);
+  assert.equal(r.cuerpo.respuesta, 'Lo busco y te llega al WhatsApp.');
+});
+
+test('auditoría #65: «sí, confírmalo» dicho como pedido confirma lo pendiente de ESTA llamada', async () => {
+  const s = sesion(JEFE);
+  const p = await vh.atenderHerramienta({ sesion: s, pedido: 'anota en la lámina S01 eje C con 4 que falta moldaje' });
+  assert.equal(p.cuerpo.decision, 'por_confirmar');
+  const r = await vh.atenderHerramienta({ sesion: s, pedido: 'Sí, confírmalo' });
+  assert.notEqual(r.cuerpo.respuesta, 'Eso lo pidió otra tarjeta. Lo confirma jefe de terreno.');
+  assert.equal(r.cuerpo.confirmado, true);
+});
+
+test('auditoría #65: tope de pedidos por sesión', async () => {
+  const s = sesion(GRUA);
+  let ult;
+  for (let i = 0; i <= vh.MAX_PEDIDOS_SESION; i++) ult = await vh.atenderHerramienta({ sesion: s, pedido: '¿qué viento hay?' }, { responderImpl: async () => ({ voz: 'ok', decision: 'respondida' }) });
+  assert.equal(ult.status, 429);
 });

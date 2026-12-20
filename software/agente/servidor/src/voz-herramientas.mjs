@@ -17,12 +17,15 @@
 import crypto from 'node:crypto';
 import { log, guardarJsonl } from './bitacora.mjs';
 import { almacen, claveSegura } from './almacen.mjs';
-import { resolverTelefono } from './pasarela.mjs';
+import { resolverTelefono, acreditadosEnv } from './pasarela.mjs';
+import { COMANDO_APROBAR_VOZ } from './propuestas.mjs';
 import { clasificarIntencion } from './clasificar.mjs';
 import { sinDatosPersonales } from './conocimiento/texto.mjs';
 import { obraDemo } from './datos.mjs';
 
-export const VIGENCIA_SESION_MS = 30 * 60 * 1000;
+export const VIGENCIA_SESION_MS = 15 * 60 * 1000; // una llamada de obra no dura más; acota el uso de un token filtrado
+export const MAX_PEDIDOS_SESION = 40;
+export const PLAZO_RESPUESTA_MS = 6000; // la herramienta de ElevenLabs corta a los 8 s: nunca silencio (regla 13)
 const VIGENCIA_PENDIENTE_MS = 3 * 60 * 1000;
 const MAX_PEDIDO = 400;
 const env = (k) => (process.env[k] || '').trim();
@@ -66,7 +69,10 @@ export function verificarSesion(s, ahora = Date.now()) {
  * No acreditado: visitante sin cargo en la política (la pasarela solo le deja pasar C0) y sin teléfono de envío.
  */
 export function contextoLlamada(tel) {
-  const q = resolverTelefono(`+${soloDigitos(tel)}`);
+  // Solo WHATSAPP_ACREDITADOS (auditoría #65): el caller ID se suplanta fácil y los teléfonos ficticios del repo son
+  // públicos, así que por voz NO vale el respaldo de personas.json que sí usa el WhatsApp.
+  const acreditado = acreditadosEnv().has(soloDigitos(tel));
+  const q = acreditado ? resolverTelefono(`+${soloDigitos(tel)}`) : { ok: false, motivo: 'no_acreditado' };
   if (q.ok) return { acreditado: true, ctx: Object.freeze({ ...q.ctx, entra_por: 'telefono' }) };
   return {
     acreditado: false,
@@ -123,6 +129,7 @@ function reglaEnUnaLinea(r, pedido) {
   return null;
 }
 
+const usosSesion = new Map(); // id de sesión → pedidos (por instancia; tope blando)
 const clavePendiente = (id) => `voz/pendientes/${claveSegura(id)}.json`;
 const segundos = (s) => (s?.inicio ? Math.max(0, Math.round((Date.now() - s.inicio) / 1000)) : null);
 
@@ -151,6 +158,13 @@ export async function atenderHerramienta(cuerpo, { responderImpl } = {}) {
   const confirmar = cuerpo?.confirmar === true || cuerpo?.confirmar === 'true';
   const cancelar = cuerpo?.cancelar === true || cuerpo?.cancelar === 'true';
   let pedido = String(cuerpo?.pedido || '').replace(/\s+/g, ' ').trim().slice(0, MAX_PEDIDO);
+  // Tope de pedidos por sesión (un token filtrado no sirve para consultas ilimitadas).
+  const n = (usosSesion.get(s.id) || 0) + 1;
+  usosSesion.set(s.id, n);
+  if (usosSesion.size > 2000) usosSesion.clear();
+  if (n > MAX_PEDIDOS_SESION) return { status: 429, cuerpo: { respuesta: 'Llevamos muchas consultas en esta llamada. Escríbeme por WhatsApp.', decision: 'tope' } };
+  // «Sí, confírmalo» dicho como pedido: es la confirmación de ESTA llamada, no la aprobación por tarjeta.
+  if (!confirmar && COMANDO_APROBAR_VOZ.test(pedido)) return atenderHerramienta({ ...cuerpo, pedido: '', confirmar: true }, { responderImpl });
   const responderFn = responderImpl || (await import('./agente.mjs')).responder;
 
   // ── No acreditado: solo seguridad e información general (regla 3 y denegación por defecto). Nunca acciones.
@@ -158,7 +172,6 @@ export async function atenderHerramienta(cuerpo, { responderImpl } = {}) {
     const tipo = pedido ? clasificarIntencion(pedido)?.tipo : null;
     const esRiesgo = tipo === 'seguridad';
     const respuesta = esRiesgo ? 'Si hay riesgo, detén la faena y avisa a prevención ahora. Queda registrado.' : 'Tu número no está acreditado en la obra: solo te doy seguridad e información general.';
-    if (esRiesgo) guardarJsonl('alertas.jsonl', { origen: 'llamada_no_acreditada', obra: q.ctx.obra_id, transcripcion: sinDatosPersonales(pedido).slice(0, 200), llamada: false });
     registrar(s, q, { pedido, tipo, decision: esRiesgo ? 'respondida' : 'denegada', regla: 'no_acreditado', ms: Date.now() - t0 });
     return { status: 200, cuerpo: { respuesta, decision: esRiesgo ? 'respondida' : 'denegada', regla_aplicada: REGLAS_EN_UNA_LINEA.no_acreditado, fuente: null } };
   }
@@ -190,7 +203,8 @@ export async function atenderHerramienta(cuerpo, { responderImpl } = {}) {
   // ── El mismo agente de siempre, con la pasarela decidiendo antes (regla 1). Canal de voz: C4/C5 al WhatsApp.
   let r;
   try {
-    r = await responderFn(q.ctx, pedido, { canal: 'radio', idEvento: `voz-${s.id}-${crypto.randomBytes(3).toString('hex')}` });
+    const plazo = new Promise((ok) => setTimeout(() => ok({ voz: 'Lo busco y te llega al WhatsApp.', decision: 'en_curso', tipo: null }), PLAZO_RESPUESTA_MS).unref?.());
+    r = await Promise.race([responderFn(q.ctx, pedido, { canal: 'radio', idEvento: `voz-${s.id}-${crypto.randomBytes(3).toString('hex')}` }), plazo]);
   } catch (e) {
     log('error', `Herramienta de voz: ${e.message}`, { servicio: 'voz' });
     registrar(s, q, { pedido, decision: 'error', ms: Date.now() - t0 });
