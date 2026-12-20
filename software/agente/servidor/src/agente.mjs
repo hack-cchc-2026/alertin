@@ -4,7 +4,7 @@
 //   claude: tool use con SOLO las herramientas que la pasarela permite al cargo. Timeout 4 s → cae a reglas.
 // La voz siempre la arma el código desde el resultado de la herramienta: ≤15 palabras, con fuente, sin montos.
 import { clasificarIntencion, clasificarGravedad, extraerLugar, normalizar, pareceAsistencia } from './clasificar.mjs';
-import { decidir, herramientasPermitidas, administradorDeObra } from './pasarela.mjs';
+import { decidir, herramientasPermitidas, administradorDeObra, telefonoReal } from './pasarela.mjs';
 import { planosBuscar, costosConsultar, bodegaConsultar } from './herramientas/lectura.mjs';
 import { whatsappEnviar, respuestaEntrante } from './herramientas/whatsapp.mjs';
 import { enSegundoPlano } from './segundo-plano.mjs';
@@ -22,6 +22,7 @@ import { llamadaHacer } from './herramientas/llamada.mjs';
 import { cfg, MODELO_CLAUDE, PRECIO_MTOK, TIMEOUT_MODELO_MS, EN_NUBE } from './config.mjs';
 import { log, guardarJsonl, hora } from './bitacora.mjs';
 import { plantaBim, marcarNubes, listaPilares, catalogoBim } from './planos-bim.mjs';
+import { anotarNubes } from './nubes.mjs';
 import { conversar, respuestaSinModelo } from './conversacion.mjs';
 import { aprender, confirmarHecho, pendientesPara, olvidarUltimo } from './memoria/obra.mjs';
 import { MONTO } from './montos.mjs';
@@ -31,6 +32,9 @@ import { proponerCorreoAlerta, avisoPropuesta, confirmarPropuesta, buscarPropues
 import { COMANDO_APROBAR_VOZ, registrarPropuesta, aprobarUltima } from './propuestas.mjs';
 import { COMANDO_PARTE, parteDiario } from './parte.mjs';
 import { pedidoTraduccion, avisarEnIdioma, destinatario } from './herramientas/traduccion.mjs';
+import { quienEs } from './herramientas/quien-es.mjs';
+import { pedidoMensaje, mensajePersona, tomarPendiente as mensajePendiente, CANCELA as CANCELA_MENSAJE } from './herramientas/mensaje-persona.mjs';
+import { pedidoEnvio, enviarPlanoA, pedidoPlanoEnCorreo, planoParaAdjuntar, buscarDestinatario, bytesDe } from './herramientas/enviar-plano.mjs';
 
 export const MAX_PALABRAS_VOZ = 15;
 /** Lo único que la bitácora y el panel guardan de una respuesta de asistencia. */
@@ -40,8 +44,16 @@ const contar = (s) => String(s).trim().split(/\s+/).filter(Boolean).length;
 /** Regla 5 y límite de 15 palabras: lo que no cabe o trae montos se deriva al WhatsApp. */
 export function vozSegura(texto) {
   const t = String(texto || '').trim();
-  if (!t || MONTO.test(t) || contar(t) > MAX_PALABRAS_VOZ) return 'Te lo mando al WhatsApp.';
-  return t;
+  if (!t || MONTO.test(t)) return 'Te lo mando al WhatsApp.';
+  if (contar(t) <= MAX_PALABRAS_VOZ) return t;
+  // Se dicen las frases completas que caben (el dato primero) y el resto va al WhatsApp; nunca una frase cortada.
+  let dicho = '';
+  for (const f of t.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || []) {
+    const prueba = `${dicho} ${f.trim()}`.trim();
+    if (contar(prueba) > MAX_PALABRAS_VOZ) break;
+    dicho = prueba;
+  }
+  return dicho || 'Te lo mando al WhatsApp.';
 }
 
 // ───────── Motor claude ─────────
@@ -104,7 +116,7 @@ export async function planificar(ctx, texto, motor = cfg.motor) {
   if (motor !== 'claude' || reglas.tipo === 'seguridad') return reglas;
   // Pedidos de plano ya identificados (piso o lámina), anotaciones con cruce y el borrador de anotaciones: deciden las
   // reglas, sin esperar al modelo (más rápido y sin «¿cuál plano?» cuando ya lo dijeron).
-  if (reglas.tipo === 'borrador_anotaciones' || (reglas.tipo === 'planos_vigentes' && (reglas.args.piso != null || reglas.args.lamina)) || (reglas.tipo === 'anotacion_plano' && reglas.args.cruces?.length && reglas.args.texto)) return reglas; // C0: un riesgo nunca lo reclasifica el modelo
+  if (reglas.tipo === 'borrador_anotaciones' || (reglas.tipo === 'planos_vigentes' && (reglas.args.piso != null || reglas.args.lamina)) || (reglas.tipo === 'anotacion_plano' && (reglas.args.nube || (reglas.args.cruces?.length && reglas.args.texto)))) return reglas; // C0: un riesgo nunca lo reclasifica el modelo
   try {
     const p = await planClaude(ctx, texto);
     if (!p) return reglas; // sin herramienta: las reglas deciden (incluida la denegación amable)
@@ -180,7 +192,7 @@ function vozLamina(ctx, codigo, revision, referencial) {
 }
 
 // ───────── Memoria de obra: comandos y lo aprendido ─────────
-const autorDe = (ctx) => ({ cargo: ctx.cargo, cargo_nombre: ctx.cargo_nombre, persona: claveSegura(ctx.telefono || ctx.persona_id), ve_montos: decidir(ctx, 'costo_directo', 'whatsapp').decision !== 'denegada' });
+const autorDe = (ctx) => ({ cargo: ctx.cargo, cargo_nombre: ctx.cargo_nombre, persona: claveSegura(ctx.persona_id || ctx.telefono), ve_montos: decidir(ctx, 'costo_directo', 'whatsapp').decision !== 'denegada' });
 /** Lo aprendido nunca rompe una respuesta: si el almacén falla, se sigue. */
 const anotarAprendido = (ctx, texto, fuente, origen) => aprender(ctx.obra_id, { texto, fuente, origen, autor: autorDe(ctx) }).catch(() => null);
 // «confirma lo último» / «qué hay por confirmar» solo MUESTRA las propuestas con su id; se confirma con «confirma a3f2».
@@ -233,6 +245,43 @@ export async function responder(ctx, texto, opciones = {}) {
   const pt = pedidoTraduccion(texto);
   // Solo si hay «que <mensaje>» y la persona está en el directorio con otro idioma; si no, sigue la consulta normal.
   if (pt?.mensaje && destinatario(ctx.obra_id, pt)) return comandoTraduccion(ctx, pt, canal, Date.now());
+  // «Mándale a Martín el plano S01 (con los pilares marcados)»: a otra persona del directorio, desde cualquier canal.
+  const qe = opciones.sinEnvio ? null : quienEs(ctx, texto);
+  if (qe) {
+    log('voz', `🔊 «${qe.voz}»`, { decision: qe.decision, cargo: ctx.cargo, tipo: qe.tipo });
+    guardarJsonl('bitacora.jsonl', { evento: 'consulta', cargo: ctx.cargo, obra: ctx.obra_id, tipo: qe.tipo, decision: qe.decision, motor: qe.motor, fuente: qe.fuente, voz: qe.voz, ms: 0, version_politica: ctx.version_politica });
+    return qe;
+  }
+  // «Envíale un mensaje a Martín: …» (pedido de T0, 20-dic): antes de la conversación libre y en todos los canales.
+  // Si quedó «¿Qué le digo a X?», este texto es el mensaje.
+  if (!opciones.sinEnvio) {
+    // Revisión Fable: el pendiente nunca se traga un riesgo (C0), otra intención ni un «no, olvídalo».
+    let pend = await mensajePendiente(ctx);
+    if (pend && CANCELA_MENSAJE.test(texto)) return { tipo: 'mensaje_persona', motor: 'reglas', acciones: [], decision: 'cancelada', voz: 'Listo, no le mando nada.', ms: 0 };
+    if (pend && clasificarIntencion(texto)?.tipo) pend = null;
+    const pm = pend ? { quien: pend.quien, texto: texto.replace(/^\s*alert[ií]n[,:]?\s*/i, '').trim() } : pedidoMensaje(texto);
+    if (pm) {
+      const t0 = Date.now();
+      const e = await mensajePersona(ctx, pm, { canal });
+      if (e) {
+        const r = { ...e, voz: vozSegura(e.voz), ms: Date.now() - t0 };
+        log('voz', `🔊 «${r.voz}»`, { decision: r.decision, cargo: ctx.cargo, tipo: r.tipo });
+        guardarJsonl('bitacora.jsonl', { evento: 'consulta', cargo: ctx.cargo, obra: ctx.obra_id, tipo: r.tipo, decision: r.decision, motor: r.motor, fuente: r.fuente, voz: r.voz, ms: r.ms, version_politica: ctx.version_politica });
+        return r;
+      }
+    }
+  }
+  const pe = opciones.sinEnvio ? null : pedidoEnvio(texto);
+  if (pe) {
+    const t0 = Date.now();
+    const e = await enviarPlanoA(ctx, texto, pe, { canal, responderFn: responder, ultimaLamina });
+    if (e) {
+      const r = { ...e, voz: vozSegura(e.voz), ms: Date.now() - t0 };
+      log('voz', `🔊 «${r.voz}»`, { decision: r.decision, cargo: ctx.cargo, tipo: r.tipo });
+      guardarJsonl('bitacora.jsonl', { evento: 'consulta', cargo: ctx.cargo, obra: ctx.obra_id, tipo: r.tipo, decision: r.decision, motor: r.motor, fuente: r.fuente || null, voz: r.voz, ms: r.ms, version_politica: ctx.version_politica });
+      return r;
+    }
+  }
   // «Ese plano» / «en la S01» después de «¿en qué lámina?»: retoma la anotación que quedó esperando (20-dic).
   const ret = await retomarAnotacion(ctx, texto);
   if (ret?.voz) return { tipo: 'anotacion_plano', motor: 'reglas', acciones: [], decision: 'aclarar', ...ret, ms: 0 };
@@ -322,7 +371,7 @@ async function comandoParte(ctx, canal, t0) {
   return fin({ decision: 'whatsapp', voz: p.voz, cifras: p.cifras, parte: p.texto, fuente: 'bitácora de Alertín de hoy', acciones: [w] });
 }
 
-async function responderConsulta(ctx, texto, { canal = 'radio', motor, idEvento = null, unCruce = false } = {}) {
+async function responderConsulta(ctx, texto, { canal = 'radio', motor, idEvento = null, unCruce = false, extra: extraCanal = null } = {}) {
   const t0 = Date.now();
   if (esComandoConfirmar(texto, canal) || (canal === 'whatsapp' && COMANDO_OLVIDAR.test(texto))) return comandoMemoria(ctx, texto, t0, canal);
   const plan = await planificar(ctx, texto, motor);
@@ -351,18 +400,22 @@ async function responderConsulta(ctx, texto, { canal = 'radio', motor, idEvento 
       if (d.decision === 'denegada') return fin({ decision: 'denegada', tipo: 'dotacion_asistencia', voz: d.texto, regla: d.regla });
       return fin({ decision: 'aclarar', tipo: 'dotacion_asistencia', voz: 'Para la asistencia, dime el nombre de una persona.' });
     }
-    if (canal !== 'whatsapp') return fin({ decision: 'aclarar', voz: 'No te entendí. Repite corto: qué necesitas, piso y eje.' });
-    // WhatsApp: nunca un «no te entendí» seco. Conversación libre, sin herramientas (la pasarela ya decidió qué ve).
-    let extra = '';
+    // Cerebro único (20-dic): radio, llamada y WhatsApp conversan con el MISMO modelo, el mismo conocimiento y la misma
+    // pasarela. Antes, por radio y voz una pregunta libre recibía «No te entendí» y por WhatsApp una respuesta: era otra
+    // bifurcación. Por voz la respuesta es de ≤ 15 palabras y el detalle va al WhatsApp.
+    const porVoz = canal !== 'whatsapp';
+    let extra = extraCanal ? String(extraCanal) : '';
     if (/pilar|nube|marc|fisura|grieta/i.test(texto) && decidir(ctx, 'planos_vigentes', canal).decision !== 'denegada') {
       const lp = await listaPilares().catch(() => null);
-      if (lp?.pilares) extra = `<nubes>Puedes proponer nubes de revisión sobre una COPIA de una planta del modelo BIM de la sede (niveles ${lp.niveles}): termina tu respuesta con [NUBE:NIVEL|PILAR|nota de máximo 60 caracteres], por ejemplo [NUBE:P04|C12|revisar fisura en cara norte]. Hasta 3, del mismo nivel. Elige el pilar por el recinto que diga la persona y di cuál marcaste y junto a qué recinto. Di que es una propuesta en borrador, no escrita en la plataforma de planos. Pilares por nivel (id y recinto más cercano):\n${lp.pilares}</nubes>`;
+      if (lp?.pilares) extra += `<nubes>Puedes proponer nubes de revisión sobre una COPIA de una planta del modelo BIM de la sede (niveles ${lp.niveles}): termina tu respuesta con [NUBE:NIVEL|PILAR|nota de máximo 60 caracteres], por ejemplo [NUBE:P04|C12|revisar fisura en cara norte]. Hasta 3, del mismo nivel. Elige el pilar por el recinto que diga la persona y di cuál marcaste y junto a qué recinto. Di que es una propuesta en borrador, no escrita en la plataforma de planos. Pilares por nivel (id y recinto más cercano):\n${lp.pilares}</nubes>`;
     }
-    const c = await conversar(ctx, texto, { extra });
+    const c = await conversar(ctx, texto, { extra, voz: porVoz });
     let cuerpo = c.texto;
     const nubes = [...cuerpo.matchAll(NUBE)].map((m) => ({ nivel: m[1], pilar: m[2], nota: m[3] }));
     cuerpo = cuerpo.replace(NUBE, '').trim() || (nubes.length ? 'Te preparo la propuesta de nube sobre la planta.' : respuestaSinModelo(ctx));
-    base.acciones.push(await whatsappEnviar({ para: ctx.telefono, texto: cuerpo }));
+    // Por voz: se dice corto; si no cabe en 15 palabras o trae montos, el texto completo va al WhatsApp (regla 5 y 13).
+    const vozCorta = porVoz ? vozSegura(cuerpo) : null;
+    if (!porVoz || vozCorta !== cuerpo || nubes.length) base.acciones.push(await whatsappEnviar({ para: ctx.telefono, texto: porVoz ? `Alertín · ${cuerpo}` : cuerpo }));
     if (nubes.length && decidir(ctx, 'planos_vigentes', canal).decision !== 'denegada') {
       const m = await marcarNubes(nubes, ctx.cargo_nombre).catch((e) => ({ ok: false, motivo: e.message }));
       if (m.ok) {
@@ -370,7 +423,8 @@ async function responderConsulta(ctx, texto, { canal = 'radio', motor, idEvento 
         await anotarAprendido(ctx, `Nube de revisión propuesta en ${m.nivel}: ${m.lista.map((n) => `pilar ${n.pilar} (${n.nota})`).join(', ')}`, `copia de la lámina ${m.nivel} (borrador)`, 'anotacion');
       } else log('aviso', `Nube pedida por el modelo no se dibujó (${m.motivo})`, { servicio: 'planos' });
     }
-    return fin({ decision: 'conversacion', voz: cuerpo, fuente: c.fuentes?.[0] || null, motor: c.modelo || 'sin modelo', aprendido: c.aprendido?.id || null });
+    const vozFinal = porVoz ? (nubes.length ? 'Te mandé la propuesta de nube al WhatsApp.' : vozCorta) : cuerpo;
+    return fin({ decision: 'conversacion', voz: vozFinal, fuente: c.fuentes?.[0] || null, motor: c.modelo || 'sin modelo', aprendido: c.aprendido?.id || null });
   }
   const d = decidir(ctx, plan.tipo === 'borrador_anotaciones' ? 'correo_contacto' : plan.tipo, canal);
   log('info', `Pasarela: ${ctx.cargo_nombre} · ${plan.tipo} → ${d.decision} (${d.regla})`, { cargo: ctx.cargo, decision: d.decision });
@@ -400,18 +454,24 @@ async function responderConsulta(ctx, texto, { canal = 'radio', motor, idEvento 
       const items = lista.map((x, i) => `${i + 1}. Lámina ${x.lamina}, ${String(x.eje).startsWith('pilar') ? x.eje : `cruce ${x.eje}`}: ${x.texto}${x.revision ? ` (rev. ${x.revision})` : ''}`).join('\n');
       const asunto = `Aprobar nueva revisión ${laminas.join(', ')}: ${lista.length} ${lista.length === 1 ? 'anotación' : 'anotaciones'} de terreno`;
       const cuerpo = `Hola ${llamar}:\n\nEn terreno se identificaron estos cambios, anotados sobre el plano en la plataforma de planos de la obra:\n\n${items}\n\nTe pido revisarlos y aprobar la nueva revisión del plano. Las anotaciones quedan pendientes hasta tu aprobación.\n\n${ctx.nombre} · ${ctx.cargo_nombre}\n(Borrador preparado por Alertín: lo envía una persona.)`;
-      const c = await borradorRedactado(ctx, { para: cfg.correoDestino || ado.correo, asunto, cuerpo, base: { contacto: ado.nombre, llamar, contacto_rol: 'Administrador de obra' } });
-      base.acciones.push(c);
-      if (!c.ok) return fin({ decision: 'sin_fuente', voz: 'No pude dejar el borrador. Avísale al administrador.' });
       let media = null;
       if (usaBim(ctx)) { const b = await bimLamina({ codigo: lista.at(-1).lamina, canal, quien: quienBim(ctx) }).catch(() => ({ ok: false })); media = b.ok ? b.imagen_url : null; }
       if (!media) media = lista.at(-1).media || null;
-      const donde = c.modo === 'real' ? 'en Gmail' : c.modo === 'respaldo' ? 'guardado en el PC' : 'de demo';
-      base.acciones.push(await whatsappEnviar({ para: ctx.telefono, texto: `Alertín · Borrador ${donde} para ${ado.nombre}, administrador de obra.\nAsunto: «${asunto}»\n${items}\nRevísalo y envíalo tú: Alertín no envía correos.`.slice(0, 1500), mediaUrl: media }));
+      // Guion v6, demo 2: «el borrador, con la lámina adjunta». La lámina anotada viaja dentro del borrador (nunca se envía).
+      const fuenteAdj = media || lista.at(-1).archivo || null; // sin URL_PUBLICA queda la ruta local de la anotación
+      const adj = fuenteAdj ? await bytesDe({ media: fuenteAdj }).catch(() => null) : null;
+      const adjunto = adj ? { ...adj, nombre: `${lista.at(-1).lamina || 'plano'}-${adj.nombre}` } : null;
+      const c = await borradorRedactado(ctx, { para: cfg.correoDestino || ado.correo, asunto, cuerpo, adjunto, base: { contacto: ado.nombre, llamar, contacto_rol: 'Administrador de obra' } });
+      base.acciones.push(c);
+      if (!c.ok) return fin({ decision: 'sin_fuente', voz: 'No pude dejar el borrador. Avísale al administrador.' });
+      const donde = c.modo === 'real' ? 'en Gmail ' : c.modo === 'respaldo' ? 'guardado en el PC ' : '';
+      base.acciones.push(await whatsappEnviar({ para: ctx.telefono, texto: `Alertín · Borrador ${donde}para ${ado.nombre}, administrador de obra.\nAsunto: «${asunto}»\n${items}\nRevísalo y envíalo tú: Alertín no envía correos.`.slice(0, 1500), mediaUrl: media }));
       // Aviso al administrador de obra (demo: LLAMADA_DESTINO es su teléfono): la propuesta espera su decisión.
-      const tAdo = cfg.llamadaDestino;
+      // Su número sale del directorio (acreditado); si no, LLAMADA_DESTINO. Fuera del contexto de respuesta: este WhatsApp
+      // va al chat del administrador, no al de quien pidió (pedido de T2, 20-dic).
+      const tAdo = (ado.id && telefonoReal(ado.id)) || cfg.llamadaDestino;
       if (tAdo && String(tAdo).replace(/\D/g, '') !== String(ctx.telefono || '').replace(/\D/g, '')) {
-        base.acciones.push(await whatsappEnviar({ para: tAdo, texto: `Alertín · ${ctx.obra_nombre}: ${ctx.nombre} (${ctx.cargo_nombre.toLowerCase()}) propone una nueva revisión de ${laminas.join(', ')}:\n${items}\nEl borrador de correo con los cambios queda para tu aprobación.`.slice(0, 1500), mediaUrl: media }));
+        base.acciones.push(await respuestaEntrante.exit(() => whatsappEnviar({ para: tAdo, texto: `Alertín · ${ctx.obra_nombre}: ${ctx.nombre} (${ctx.cargo_nombre.toLowerCase()}) propone una nueva revisión de ${laminas.join(', ')}:\n${items}\nEl borrador de correo con los cambios queda para tu aprobación.`.slice(0, 1500), mediaUrl: media })));
       }
       await olvidarAnotaciones(ctx); // la próxima tanda parte de cero (no arrastra los ensayos)
       return fin({ decision: 'propuesta', voz: `Borrador para ${llamar} con ${lista.length} ${lista.length === 1 ? 'anotación' : 'anotaciones'}. Lo envía una persona.`, fuente: `anotaciones en ${laminas.join(', ')}` });
@@ -419,7 +479,7 @@ async function responderConsulta(ctx, texto, { canal = 'radio', motor, idEvento 
     case 'seguridad': {
       const g = clasificarGravedad(texto);
       const lugar = plan.args.lugar || extraerLugar(texto).texto;
-      const r = await alertarAdministrador(ctx.obra_id, ctx.obra_nombre, { origen: `reportada por ${ctx.cargo_nombre.toLowerCase()} desde el módulo`, etiquetas: g.etiquetas, lugar, motivos: g.motivos });
+      const r = await alertarAdministrador(ctx.obra_id, ctx.obra_nombre, { origen: `del ${ctx.cargo_nombre.toLowerCase()} por su módulo`, etiquetas: g.etiquetas, lugar, motivos: g.motivos });
       base.acciones.push(r);
       guardarJsonl('alertas.jsonl', { origen: 'modulo', cargo: ctx.cargo, obra: ctx.obra_id, transcripcion: texto, motivos: g.motivos, lugar, llamada: r.ok });
       await anotarAprendido(ctx, `Reporte de seguridad: ${g.etiquetas.length ? g.etiquetas.join(' y ') : 'situación de riesgo'}${lugar ? ` en ${lugar}` : ''}`, `reporte por ${canal === 'whatsapp' ? 'WhatsApp' : 'radio'} (${hora().slice(0, 5)})`, 'reporte');
@@ -499,30 +559,18 @@ async function responderConsulta(ctx, texto, { canal = 'radio', motor, idEvento 
     }
     case 'anotacion_plano': {
       const a = plan.args || {};
+      // Nubes rojas sobre pilares reales (20-dic, C5): mismo camino por WhatsApp, radio y llamada; la imagen va al WhatsApp.
+      if (a.nube) {
+        if (ctx.obra_id !== OBRA_CONECTORES) return fin({ decision: 'sin_fuente', voz: 'Esta obra no tiene el modelo con pilares cargado.' });
+        const r = await anotarNubes(ctx, a.nube, { texto, aprendido: (t, f) => anotarAprendido(ctx, t, f, 'anotacion') });
+        base.acciones.push(...r.acciones);
+        return fin({ decision: r.decision, voz: r.voz, fuente: r.fuente, regla: r.regla });
+      }
       // Varios pilares en un mensaje («pilares C3 y C4 …»): una anotación por cruce, misma lámina y mismo texto.
       if (!unCruce && (a.items?.length > 1 || (a.cruces?.length > 1 && a.texto))) {
         const mem = await ultimaLamina(ctx);
         const lamCod = a.lamina || mem?.codigo || (a.piso != null && a.piso < 0 ? `S${String(-a.piso).padStart(2, '0')}` : a.piso != null ? `P${String(a.piso).padStart(2, '0')}` : null);
         if (!lamCod) { await guardarAnotacionPendiente(ctx, texto); return fin({ decision: 'aclarar', voz: '¿En qué lámina? Reenvíame el plano o dime cuál, como S01, y lo hago.' }); }
-        // «Nubes rojas»: se dibujan sobre pilares REALES de esa planta (copia de la lámina, borrador), máx. 3.
-        if (a.nubes && canal === 'whatsapp' && ctx.obra_id === OBRA_CONECTORES) {
-          const { pilares } = await catalogoBim().catch(() => ({ pilares: {} }));
-          const ps = pilares[lamCod] || [];
-          const its = (a.items || a.cruces).slice(0, 3);
-          if (ps.length >= its.length) {
-            const paso = Math.max(1, Math.floor(ps.length / (its.length + 1)));
-            const nubes = its.map((it, i) => ({ nivel: lamCod, pilar: ps[Math.min(ps.length - 1, paso * (i + 1))].id, nota: it.texto || a.texto || 'Detalle a revisar' }));
-            const m = await marcarNubes(nubes, ctx.cargo_nombre).catch((e) => ({ ok: false, motivo: e.message }));
-            if (m.ok) {
-              const lineas = m.lista.map((n, i) => `${i + 1}. Pilar ${n.pilar}${n.junto_a ? ` (junto a ${n.junto_a})` : ''}: ${n.nota}`).join('\n');
-              base.acciones.push(await whatsappEnviar({ para: ctx.telefono, texto: `Alertín · ${ctx.obra_nombre}: ${m.lista.length} nubes de revisión sobre la lámina ${m.nivel}:\n${lineas}\nQueda como propuesta (copia del plano) hasta que una persona la apruebe. Para mandarla al administrador: «prepara el borrador al administrador de obra con las anotaciones».`.slice(0, 1500), mediaUrl: m.mediaUrl }));
-              for (const n of m.lista) await recordarAnotacion(ctx, { lamina: m.nivel, eje: `pilar ${n.pilar}`, texto: n.nota, revision: null, origen: 'nube', media: m.mediaUrl });
-              await anotarAprendido(ctx, `Nubes de revisión propuestas en ${m.nivel}: ${m.lista.map((n) => `pilar ${n.pilar} (${n.nota})`).join(', ')}`, `copia de la lámina ${m.nivel} (borrador)`, 'anotacion');
-              return fin({ decision: 'propuesta', voz: `${m.lista.length} nubes en ${m.nivel}, sobre pilares reales. Al WhatsApp.`, fuente: `modelo BIM de la sede · ${m.nivel}` });
-            }
-            log('aviso', `Nubes no se dibujaron (${m.motivo}): sigo con anotaciones en la plataforma`, { servicio: 'planos' });
-          }
-        }
         const rs = [];
         for (const c of a.cruces.slice(0, 6)) rs.push(await responderConsulta(ctx, `anota en la lámina ${lamCod} eje ${c.letra} con ${c.numero} que ${c.texto || a.texto}`, { canal, motor: 'reglas', idEvento: idEvento ? `${idEvento}-${c.letra}${c.numero}` : null, unCruce: true }));
         const ok = rs.filter((r) => r.decision === 'propuesta').length;
@@ -573,7 +621,7 @@ async function responderConsulta(ctx, texto, { canal = 'radio', motor, idEvento 
       const an = await anotarLocal({ codigo: lam.codigo, revision: local?.revision || lam.revision, eje_letra: L, eje_numero: N, texto: a.texto, quien: ctx.cargo_nombre });
       if (!an.ok) return fin({ decision: 'sin_fuente', voz: 'No pude anotar esa lámina. Avísale a oficina técnica.' });
       await recordarLamina(ctx, { ...lam, revision: an.revision });
-      await recordarAnotacion(ctx, { lamina: lam.codigo, eje: `${L}-${N}`, texto: a.texto, revision: an.revision || null, origen: modoLocal, media: an.png ? urlAnotacion(an.id, 'png') : null });
+      await recordarAnotacion(ctx, { lamina: lam.codigo, eje: `${L}-${N}`, texto: a.texto, revision: an.revision || null, origen: modoLocal, media: an.png ? urlAnotacion(an.id, 'png') : null, archivo: an.png ? `/anotaciones/${an.id}.png` : null });
       const ext = an.png ? 'png' : 'svg';
       const nota = modoLocal === 'respaldo' ? 'guardada en el PC de la obra: la plataforma BIM no respondió' : 'anotación local de la demo';
       const w = await whatsappEnviar({
@@ -601,7 +649,18 @@ async function responderConsulta(ctx, texto, { canal = 'radio', motor, idEvento 
     }
     case 'correo_contacto': {
       if (ctx.obra_id !== OBRA_CONECTORES) return fin({ decision: 'sin_fuente', voz: 'Esta obra no tiene directorio de contactos cargado.' });
-      const c = await correoContacto(ctx, { texto: plan.args?.texto || texto });
+      // «… con el plano S01 (con los pilares marcados)»: el mismo plano que daría por WhatsApp va ADJUNTO al borrador (A4).
+      let adjunto = null;
+      if (pedidoPlanoEnCorreo(texto)) {
+        const p = await planoParaAdjuntar(ctx, texto, { responderFn: responder, ultimaLamina });
+        if (p.error) return fin({ decision: 'aclarar', voz: p.error });
+        adjunto = p.adjunto;
+      }
+      // Destinatario del equipo de la obra («a Martín»): directorio real; el correo de demo sale de CORREO_DESTINO.
+      const quienEq = String(texto).match(/\b(?:a|al|para)\s+([a-záéíóúñ]+)/i)?.[1];
+      const eq = quienEq ? buscarDestinatario(ctx.obra_id, quienEq) : null;
+      const contactoEquipo = eq && eq.persona_id !== ctx.persona_id && cfg.correoDestino ? { nombre: eq.nombre, llamar: eq.nombre, rol: eq.cargo_nombre.toLowerCase(), empresa: ctx.obra_nombre, correo: cfg.correoDestino } : null;
+      const c = await correoContacto(ctx, { texto: plan.args?.texto || texto, adjunto, contactoEquipo });
       base.acciones.push(c);
       if (!c.ok) return fin({ decision: 'aclarar', voz: c.texto || 'No pude dejar el borrador. Avísale al jefe de terreno.' });
       if (c.cuenta === 'usuario') { // Gmail propio conectado en el portal
@@ -717,7 +776,7 @@ async function comandoMemoria(ctx, texto, t0, canal = 'whatsapp') {
       return fin({ tipo: 'correo_alerta', decision: r.decision, voz: r.voz, acciones: [...(r.borrador ? [r.borrador] : []), ...(await enviar(r.texto))] });
     }
     if (puede.decision === 'denegada') { registrarIntento({ tipo: 'confirmacion_sin_permiso', cargo: ctx.cargo, obra: ctx.obra_id, canal, pedido: 'memoria_confirmar', regla: puede.regla }); return fin({ decision: 'denegada', voz: puede.texto, acciones: await enviar(`Confirmar lo aprendido no lo puede hacer tu cargo. ${puede.texto}`) }); }
-    const persona = claveSegura(ctx.telefono || ctx.persona_id);
+    const persona = claveSegura(ctx.persona_id || ctx.telefono);
     if (id) {
       const r = await confirmarHecho(ctx.obra_id, id, { cargo: ctx.cargo, cargo_nombre: ctx.cargo_nombre, persona }).catch(() => ({ motivo: 'no_existe' }));
       if (r.motivo === 'propia') return fin({ decision: 'denegada', voz: 'Lo tuyo lo confirma otra persona.', acciones: await enviar('Eso lo reportaste tú: lo tiene que confirmar otra persona con permiso.') });
@@ -737,7 +796,7 @@ async function comandoMemoria(ctx, texto, t0, canal = 'whatsapp') {
     const txt = `Pendiente de confirmar:\n${lineas.join('\n')}\nPara confirmar uno, responde «confirma ${primero}».`;
     return fin({ decision: 'pendientes', voz: 'Te mandé lo pendiente al WhatsApp.', acciones: await enviar(txt) });
   }
-  const h = await olvidarUltimo(ctx.obra_id, { persona: claveSegura(ctx.telefono || ctx.persona_id), puedeTodo: puede.decision !== 'denegada' }).catch(() => null);
+  const h = await olvidarUltimo(ctx.obra_id, { persona: claveSegura(ctx.persona_id || ctx.telefono), puedeTodo: puede.decision !== 'denegada' }).catch(() => null);
   if (!h) return fin({ decision: 'sin_fuente', voz: 'No tengo nada tuyo que olvidar.', acciones: await enviar('No tengo nada reciente tuyo que olvidar.') });
   return fin({ decision: 'olvidada', voz: 'Listo, lo olvidé.', acciones: await enviar(`Listo, olvidé: «${h.texto}».`) });
 }

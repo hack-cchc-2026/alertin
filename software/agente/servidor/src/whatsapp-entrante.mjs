@@ -10,7 +10,7 @@ import { cfg } from './config.mjs';
 import { log, guardarJsonl } from './bitacora.mjs';
 import { pareceAsistencia } from './clasificar.mjs';
 import { resolverConPortal } from './portal/vincular.mjs';
-import { responder } from './agente.mjs';
+import { entrar } from './cerebro.mjs';
 import { respuestaEntrante } from './herramientas/whatsapp.mjs';
 import { mediosDe, respuestaRapida, acuseMedios, atenderMedios } from './medios/index.mjs';
 import { almacen } from './almacen.mjs';
@@ -99,7 +99,7 @@ export async function atenderEntrante(params, opciones = {}) {
   if (!texto) return { ctx, decision: 'aclarar', mensajes: [{ texto: 'Escríbeme qué necesitas: plano, bodega, aviso o reporte de seguridad.' }] };
   if (SOLO_EMOJI.test(texto)) return { ctx, decision: 'emoji', mensajes: [{ texto: '👍 Aquí estoy. Escríbeme o mándame un audio con lo que necesitas.' }] };
   const store = { para: ctx.telefono, salientes: [] };
-  const r = await respuestaEntrante.run(store, () => responder(ctx, texto, { canal: 'whatsapp', idEvento: MessageSid }));
+  const r = await respuestaEntrante.run(store, () => entrar({ canal: 'whatsapp', ctx, texto, idEvento: MessageSid }));
   guardarJsonl('whatsapp-entrante.jsonl', { de: enmascarar(From), acreditado: true, cargo: ctx.cargo, obra: ctx.obra_id, tipo: r.tipo, decision: r.decision, ms: r.ms });
   const mensajes = mensajesDe(r, store.salientes);
   recordar(ctx, texto, mensajes, r.tipo);

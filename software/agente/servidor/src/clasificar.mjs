@@ -1,7 +1,7 @@
 // Clasificación por reglas (sin red): intención de una consulta y gravedad de un tramo de canal.
 export const normalizar = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[¿?¡!.,;:«»"]/g, ' ').replace(/\s+/g, ' ').trim();
 
-const NUMEROS = { uno: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8, nueve: 9, diez: 10, once: 11, doce: 12, trece: 13, catorce: 14 };
+const NUMEROS = { uno: 1, una: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8, nueve: 9, diez: 10, once: 11, doce: 12, trece: 13, catorce: 14 };
 const num = (s) => (/^\d+$/.test(s) ? Number(s) : NUMEROS[s] ?? null);
 
 /** Lugar dicho en la frase: «losa 8», «piso ocho», «zona de acopio», «eje B». */
@@ -39,12 +39,14 @@ export function extraerCruces(texto) {
 // Señales de gravedad (seguridad, C0). Cualquier señal grave → llamada al administrador.
 const SENALES = [
   { id: 'sin_casco', etiqueta: 'persona sin casco', re: /\bsin (el )?casco\b/ },
-  { id: 'carga_suspendida', etiqueta: 'gente bajo carga suspendida', re: /\b(abajo|bajo|debajo) (de )?(la |el )?(carga|balde|paquete)\b|carga (suspendida|colgando)|\bpendul/ },
+  { id: 'carga_suspendida', etiqueta: 'gente bajo carga suspendida', re: /\b(abajo|bajo|debajo) (de )?(la |el )?(carga|balde|paquete)\b|carga (suspendida|colgando)/ },
+  // «La carga está pendulando» no es gente bajo la carga (D3, 20-dic): señal propia, sin inventar personas.
+  { id: 'carga_pendulando', etiqueta: 'carga pendulando', re: /\bpendul\w*|\bbalance\w* (la )?carga|carga (se )?(mueve|balancea)/ },
   { id: 'marihuana', etiqueta: 'conversación sobre fumar marihuana', re: /\bfum\w*\b.{0,40}\b(pito|porro|cuete|marihuana)\b|\bmarihuana\b/ },
   { id: 'fumando', etiqueta: 'fumando en zona no habilitada', re: /\bfuma(n|r|mos|ndo|ste|ron)?\b|\bfumemos\b|cigarr|\bporro\b|marihuana|\bincendio\b|\bfuego\b|\bhumo\b/ },
   { id: 'caida', etiqueta: 'caída o riesgo de caída', re: /\bse cayo\b|\bcayo\b|\bcaida\b|\bcayendo\b|\bse va a caer\b/ },
   { id: 'sin_arnes', etiqueta: 'trabajo en altura sin arnés', re: /\bsin (el )?arnes\b|sin linea de vida/ },
-  { id: 'viento', etiqueta: 'viento fuerte en maniobra', re: /\bviento (fuerte|muy fuerte)\b|(\bviento\b|\brafaga).{0,60}\b(carga|grua|izaje|izar|maniobra|pendul\w*|balde)\b|\b(carga|grua|izaje|maniobra|balde)\b.{0,60}(\bviento\b|\brafaga)/ },
+  { id: 'viento', etiqueta: 'viento en la maniobra', re: /\bviento (fuerte|muy fuerte)\b|(\bviento\b|\brafaga).{0,60}\b(carga|grua|izaje|izar|maniobra|pendul\w*|balde)\b|\b(carga|grua|izaje|maniobra|balde)\b.{0,60}(\bviento\b|\brafaga)/ },
   { id: 'herido', etiqueta: 'persona herida', re: /\bherid|\baccidente\b|\bsangr|\binconsciente\b|\blesionad/ },
   { id: 'electrico', etiqueta: 'riesgo eléctrico', re: /electrocut|cable pelado|descarga electrica/ },
   { id: 'derrumbe', etiqueta: 'derrumbe o colapso', re: /\bderrumb|\bcolaps|se vino abajo/ },
@@ -75,7 +77,7 @@ export function pedidoPilares(texto) {
   if (!/\bpilar(es)?\b/.test(t) || !/\b(avance|avanc\w*|problema\w*|hormigon\w*|fisura\w*|falla\w*|grieta\w*|nido\w*|reporta\w*|anota\w*|marca\w*|nube\w*|detalle\w*|terminad\w*|listo\w*)\b/.test(t)) return null;
   const nTotal = num((t.match(/\b(\d|uno|dos|tres|cuatro|cinco|seis)\s+(?:pilares|anotaciones|nubes|detalles|marcas|observaciones)\b/) || [])[1] || '') || null;
   const nota = (c) => {
-    const pct = c.match(/(\d{1,3})\s*(?:%|por ciento|porciento)/) || (/\b(terminad\w*|listo\w*|completo\w*)\b/.test(c) ? [null, '100'] : null);
+    const pct = c.match(/(\d{1,3})\s*(?:%|por ciento|porciento)/) || (/\bcien\s*(?:%|por ciento|porciento)/.test(c) ? [null, '100'] : null) || (/\b(terminad\w*|listo\w*|completo\w*)\b/.test(c) ? [null, '100'] : null);
     if (/\bavance|avanc|terminad|listo|completo/.test(c) && pct) return `Avance ${pct[1]} %`;
     if (/\bavance|avanc/.test(c)) return 'Reporte de avance';
     if (/hormigon/.test(c) && /problema|falla|mal|nido|segregaci/.test(c)) return 'Problema en el hormigonado';
@@ -91,13 +93,48 @@ export function pedidoPilares(texto) {
   for (const c of partes) {
     const txt = nota(c);
     if (!txt) continue;
-    const n = num((c.match(/\b(uno|dos|tres|cuatro|\d)\s+de\s+ellos\b/) || [])[1] || '') || (/\b(otro|tercero|restante|ultimo)\b/.test(c) ? 1 : null)
+    const n = num((c.match(/\b(uno|dos|tres|cuatro|\d)\s+(?:de\s+ellos|con)\b/) || [])[1] || '') || (/\b(otro|tercero|restante|ultimo)\b/.test(c) ? 1 : null)
       || (nTotal && !items.length ? nTotal : 1);
-    for (let k = 0; k < n && i < PILARES_DEMO.length; k++, i++) items.push({ letra: PILARES_DEMO[i][0], numero: PILARES_DEMO[i][1], texto: txt });
+    const tope = Math.min(PILARES_DEMO.length, nTotal || PILARES_DEMO.length); // «tres pilares» = tres, nunca cuatro
+    for (let k = 0; k < n && i < tope; k++, i++) items.push({ letra: PILARES_DEMO[i][0], numero: PILARES_DEMO[i][1], texto: txt });
   }
   // Sin nota dicha («tres anotaciones en nubes rojas sobre los pilares»): N pilares con nota genérica, nunca «dime el cruce».
   if (!items.length) for (let k = 0; k < (nTotal || 3) && k < PILARES_DEMO.length; k++) items.push({ letra: PILARES_DEMO[k][0], numero: PILARES_DEMO[k][1], texto: 'Detalle a revisar en terreno' });
   return items;
+}
+
+/**
+ * Nubes rojas sobre pilares (20-dic): «marca con nubes rojas los pilares C3 y C4 de la S01», «marca el pilar C27 del
+ * S01 con una nube roja: revisar fisura», «pon una nube en el pilar C12 del piso 4», «tres nubes sobre los pilares».
+ * Los identificadores son los del modelo (C27, C61), NO cruces de ejes; se validan después contra pilares.json.
+ * → { pilares: ['C3','C4'], n, notas: [..], nota, codigo: 'S01'|null, piso } o null
+ */
+export function pedidoNubes(texto) {
+  const t = normalizar(texto);
+  if (!/\bnubes?\b/.test(t) || !/\b(pilar\w*|roja\w*|revision|marca\w*|anota\w*|pon\w*|dibuja\w*|haz\w*|deja\w*)\b/.test(t)) return null;
+  // Lista de pilares: solo lo que viene después de «pilar(es)», para no confundirla con la planta (S01) ni con el piso.
+  const ID = '[a-z]{1,2}\\s?-?\\s?\\d{1,3}\\b';
+  const lista = t.match(new RegExp(`\\bpilar(?:es)?\\s+((?:(?:el|y|e|pilar|pilares)\\s+)*${ID}(?:\\s+(?:(?:el|y|e|pilar)\\s+)*${ID})*)`));
+  const pilares = [];
+  let resto = t;
+  if (lista) {
+    resto = t.replace(lista[1], ' ');
+    for (const m of lista[1].matchAll(new RegExp(ID, 'g'))) {
+      const id = m[0].replace(/[\s-]/g, '').toUpperCase();
+      if (/^[SP]0\d$/.test(id)) continue; // «S01» / «P04» es la planta, no un pilar
+      if (!pilares.includes(id)) pilares.push(id);
+    }
+  }
+  const lv = resto.toUpperCase().match(/\b(?:LAMINA\s+|PLANTA\s+)?([SP])\s?-?\s?(\d{1,2})\b/) || String(texto).toUpperCase().match(/\b(?:L[ÁA]MINA|PLANTA)\s+([A-Z]{1,2})-?(\d{0,2})\b/);
+  const codigo = lv ? `${lv[1]}${lv[2] ? lv[2].padStart(2, '0') : ''}` : null;
+  const lugar = extraerLugar(resto);
+  const nTotal = num((t.match(/\b(\d|uno|una|dos|tres|cuatro|cinco|seis)\s+(?:pilares|anotaciones|nubes|detalles|marcas|observaciones)\b/) || [])[1] || '') || null;
+  const nota0 = textoAnotacion(texto);
+  const nota = nota0 && !/\bnubes?\b/i.test(nota0) ? nota0 : null; // «… con nubes rojas en el S-1» no es la nota
+  const pil = pedidoPilares(texto) || [];
+  const n = Math.min(3, pilares.length || nTotal || pil.length || 3);
+  const notas = Array.from({ length: Math.max(n, pilares.length) }, (_, i) => nota || pil[i]?.texto || pil[0]?.texto || 'Detalle a revisar en terreno');
+  return { pilares, n, notas, nota, codigo, piso: lugar.piso };
 }
 
 /** Texto de la anotación: lo que viene después de «indicando que», «diciendo que», «que diga», «con la nota»… */
@@ -212,6 +249,9 @@ export function clasificarIntencion(texto) {
     return { tipo: 'borrador_anotaciones', args: {} };
   }
   if (pideCorreo && !esProveedor) return { tipo: 'correo_contacto', args: { texto: String(texto).slice(0, 500) } };
+  // Nubes rojas sobre pilares reales del modelo: antes que «revisión de lámina» y que los cruces de ejes (20-dic, C5).
+  const nub = pedidoNubes(texto);
+  if (nub) return { tipo: 'anotacion_plano', args: { nube: nub, nubes: true, cruces: [], lamina: nub.codigo, piso: nub.piso, eje_letra: null, eje_numero: null, texto: nub.nota } };
   if (/\b(cuanto (cuesta|vale|sale|salio|cobran|se ha gastado|llevamos gastado)|costo|precio|presupuesto|monto|valor de)\b/.test(t)) {
     const partida = (t.match(/\b(enfierradura|fierro|moldaje|hormigonado|hormigon|cemento)\b/) || [])[1] || null;
     return { tipo: 'costo_directo', args: { partida, piso: lugar.piso } };

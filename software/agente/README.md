@@ -73,7 +73,7 @@ Variables nuevas: `OPENROUTER_API_KEY` (conversación libre), `TWILIO_PARENT_SID
 | `POST /canal/transcripcion` | Oyente de canal | Ídem |
 | `POST /demo/caso/<1\|2\|3\|4\|fumando>` y `POST /demo/tarjeta` | Botones del panel | Ídem |
 | `POST /demo/escena/<1-5>` y `GET /demo/escenas` | Escenas del guion ([`GUION-5MIN.md`](../../docs/estrategia/GUION-5MIN.md)) con estado y milisegundos; las usa la pestaña «Control remoto» de `/firmware` | Ídem |
-| `POST /demo/reiniciar` · `GET /demo/parte` | Deja la demo como al inicio (turnos, propuestas, alertas recientes; la bitácora no se borra) · parte diario de la administradora | Ídem |
+| `POST /demo/reiniciar` · `GET /demo/parte` | Deja la demo como al inicio (turnos, propuestas, alertas recientes; la bitácora no se borra) · parte diario de el administrador de obra | Ídem |
 | `GET /planos/<lámina>.png`, `GET /anotaciones/<id>.png`, `GET /audio/<id>.mp3`, `GET /salud` | Twilio descarga la imagen y el audio | **Públicas** (por el túnel) |
 | `GET /portal` y `/portal/…` | Portal: cada persona entra con Google y conecta su Gmail, Drive y WhatsApp ([docs/arquitectura/PORTAL.md](../../docs/arquitectura/PORTAL.md)) | **Públicas con su propia sesión** (Google + `PORTAL_PERMITIDOS`, CSRF en los POST) |
 | `POST /whatsapp/entrante`, `POST /whatsapp/estado` | Webhook de Twilio (mensaje que llega y su estado) | **Públicas solo con firma** `X-Twilio-Signature` válida (`TWILIO_AUTH_TOKEN` + `URL_PUBLICA`); sin eso, 403 |
@@ -230,7 +230,7 @@ curl -s $B/modulo/evento -H "$H" -d '{"modulo":"RAD-2","tipo":"consulta","texto"
 curl -s $B/modulo/evento -H "$H" -d '{"modulo":"RAD-4","tipo":"tarjeta","uid":"04B211"}'
 curl -s $B/modulo/evento -H "$H" -d '{"modulo":"RAD-4","tipo":"consulta","texto":"Alertín, avísale al proveedor de hormigón que el camión de las once se atrasa por viento."}'
 
-# 3 · Canal de prevención: «¿nos fumamos un pito en la bodega del S-1?» → llamada a la administradora
+# 3 · Canal de prevención: «¿nos fumamos un pito en la bodega del S-1?» → llamada al administrador de obra
 curl -s $B/canal/transcripcion -H "$H" -d '{"canal":"prevencion","texto":"Oye Martín, ¿nos fumamos un pito en la bodega del S-1?"}'
 
 # 4 · El capataz pregunta un costo → «Eso no lo puedo contar con tu cargo»
@@ -245,7 +245,7 @@ Qué mirar en cada uno:
 | 1 | «Planta del subterráneo menos uno, lámina S01 rev. R03, modelo de referencia: va al WhatsApp.» | WhatsApp con `S01-revR03.png` |
 | 1b | «Lámina E-08 rev. C, vigas piso 8: te la mando al WhatsApp.» | WhatsApp con `E-08-revC.png` (nunca la rev. B reemplazada) |
 | 2 | «Borrador listo para despacho de Hormigonera Ejemplo. Lo envía una persona.» | Borrador a `despacho@…`, asunto «Atraso del despacho de las 11:00 · Obra Sede CChC (demo)» |
-| 3 | (no habla por radio: regla 8) | Llamada a la administradora: «conversación sobre fumar marihuana, en la bodega del subterráneo 1». Sin nombres: por el canal no se sabe quién habla. Meta ≤ 10 s |
+| 3 | (no habla por radio: regla 8) | Llamada a el administrador de obra: «conversación sobre fumar marihuana, en la bodega del subterráneo 1». Sin nombres: por el canal no se sabe quién habla. Meta ≤ 10 s |
 | 3b | (no habla por radio) | Canal grúa, «hay viento… la carga está pendulando» → llamada |
 | 4 | «Eso no lo puedo contar con tu cargo. Pregúntale a oficina técnica.» | Ninguna: la herramienta de costos ni se le ofrece al capataz |
 | 4b | «Te lo mando al WhatsApp.» | La administradora (`04A17F`) recibe el monto solo por WhatsApp |
@@ -300,5 +300,5 @@ fuerzan la llamada, para poder ensayar seguido).
 
 - `transcribir(audio)` (STT) y voz al audífono del módulo (bloques `0xA2`).
 - Alcance por frente y cuadrilla: los datos ficticios aún no traen `frente_id`; las celdas «P» se aplican a nivel de obra.
-- Código de turno por WhatsApp para la administradora (`pide_codigo_turno` en `personas.json`): hoy solo se registra.
+- Código de turno por WhatsApp para el administrador de obra (`pide_codigo_turno` en `personas.json`): hoy solo se registra.
 - Plantilla de WhatsApp aprobada para escribir fuera de la ventana de 24 horas.

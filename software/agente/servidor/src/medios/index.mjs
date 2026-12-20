@@ -3,7 +3,7 @@
 // → interpretación → si corresponde, la MISMA pasarela que el texto (responder), con canal 'whatsapp'.
 // Lo que llega a la pasarela: la transcripción del audio (lo dijo la persona) o frases fijas de riesgos de la foto.
 import { log, guardarJsonl } from '../bitacora.mjs';
-import { responder } from '../agente.mjs';
+import { entrar } from '../cerebro.mjs';
 import { recordarLamina, laminaEnTexto, tomarAnotacionPendiente, hayAnotacionPendiente, ultimaLamina } from '../conectores/memoria.mjs';
 import { clasificarIntencion } from '../clasificar.mjs';
 import { respuestaEntrante } from '../herramientas/whatsapp.mjs';
@@ -48,7 +48,7 @@ const corto = (t, n = 160) => { const s = String(t || '').replace(/\s+/g, ' ').t
 /** Mensajes de la respuesta del agente (mismo criterio que el texto: lo que «mandó al WhatsApp» o su voz). */
 async function pasarela(ctx, texto, idEvento) {
   const store = { para: ctx.telefono, salientes: [] };
-  const r = await respuestaEntrante.run(store, () => responder(ctx, texto, { canal: 'whatsapp', idEvento }));
+  const r = await respuestaEntrante.run(store, () => entrar({ canal: 'whatsapp', ctx, texto, idEvento }));
   const mensajes = store.salientes.length ? store.salientes.map((s) => ({ texto: s.texto, media: s.media })) : [{ texto: r?.voz || 'No te entendí. Escribe corto: qué necesitas, piso y eje.' }];
   return { r, mensajes };
 }
@@ -120,8 +120,19 @@ export async function atenderMedios(ctx, params, opciones = {}) {
     if (v.categoria === 'imagen') {
       // Plano de Alertín reenviado («lámina S01 rev. R03» en el pie): es «este plano». Se recuerda como la lámina de la
       // persona y, si había una anotación esperando lámina, se hace ahora (20-dic). No se vuelve a mandar la ficha.
-      const lamPie = laminaEnTexto(caption);
-      if (lamPie && /alert[ií]n/i.test(caption)) {
+      let lamPie = laminaEnTexto(caption);
+      // Plano reenviado SIN pie (WhatsApp lo quita al reenviar) con una anotación esperando lámina: es ese plano. Se usa
+      // la última lámina que Alertín le mandó a esta persona (24 h); si no hay, se pregunta cuál, sin perder el pedido.
+      const sinPie = !String(caption || '').trim() && (await hayAnotacionPendiente(ctx));
+      if (sinPie && !lamPie) {
+        lamPie = await ultimaLamina(ctx, Date.now(), { ttlMs: 24 * 60 * 60 * 1000 });
+        if (!lamPie) {
+          mensajes.push({ texto: `${aviso}Recibí el plano. ¿Qué lámina es? Dime cuál, como S01, y hago lo que me pediste.` });
+          decision = 'aclarar';
+          return;
+        }
+      }
+      if (lamPie && (sinPie || /alert[ií]n/i.test(caption))) {
         await recordarLamina(ctx, { ...lamPie, origen: 'reenvio' });
         const pend = await tomarAnotacionPendiente(ctx);
         if (pend) {

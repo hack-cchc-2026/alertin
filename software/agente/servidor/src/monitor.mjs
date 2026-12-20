@@ -10,6 +10,7 @@ import { estadoModulos } from './modulo.mjs';
 import { resumen as resumenFirmware } from './firmware/telemetria.mjs';
 import { bimEstado } from './conectores/bim.mjs';
 import { vozLista } from './voz.mjs';
+import { estadoPilares } from './planos-bim.mjs';
 
 export const NUBE_URL = () => (process.env.MONITOR_NUBE_URL || 'https://alertin-agente.vercel.app').replace(/\/$/, '');
 export const PLATAFORMA_URL = () => (process.env.MONITOR_PLATAFORMA_URL || 'https://app.alertin.cl').replace(/\/$/, '');
@@ -90,12 +91,13 @@ export async function estadoMonitor({ probar = true, fetchImpl = fetch } = {}) {
   const e = cfg.estado();
   const A = (p) => actividad.get(p) || {};
   const nada = async () => null;
-  const [nube, plataforma, bim, twilio, firmware] = await Promise.all([
+  const [nube, plataforma, bim, twilio, firmware, pil] = await Promise.all([
     probar && !EN_NUBE ? sonda('nube', nubeConToken(fetchImpl)) : nada(),
     probar ? sonda('plataforma', getOk(PLATAFORMA_URL(), fetchImpl)) : nada(),
     probar && e.bim === 'real' ? sonda('bim', bimEstado) : nada(),
     probar && e.whatsapp === 'real' && process.env.TWILIO_AUTH_TOKEN ? sonda('twilio', () => twilioCuenta(fetchImpl)) : nada(),
     resumenFirmware().catch(() => ({ modulos: [] })),
+    sonda('pilares', estadoPilares), // lectura del almacén de esta instancia (catálogo de plantas y pilares.json)
   ]);
 
   // Módulo: el último «hola/estado» por el puente o la telemetría por wifi.
@@ -115,6 +117,7 @@ export async function estadoMonitor({ probar = true, fetchImpl = fetch } = {}) {
     fila('llamada', 'Llamadas (alerta y entrante)', { modo: vozLista() ? 'real' : e.llamada, act: A('llamada'), detalle: `${vozLista() ? 'conversacional (Twilio + agente de voz)' : `modo ${e.llamada}`}${entrantes.length ? ` · última entrante ${new Date(entrantes.at(-1).t).toLocaleTimeString('es-CL', { timeZone: 'America/Santiago', hour: '2-digit', minute: '2-digit' })} · ${String(entrantes.at(-1).cargo).replace(/_/g, ' ')} → ${entrantes.at(-1).decision}` : ''}`, entrantes: ultimasEntrantes(), plan_b: 'Botón «llamar ahora» del panel; audio de la escena 9' }),
     fila('bim', 'Plataforma de planos (BIM)', { modo: e.bim, sonda: bim, act: A('bim'), detalle: bim?.permisos ? `lectura ${bim.permisos.lectura ? 'sí' : 'no'} · anotar ${bim.permisos.escritura ? 'sí' : 'no'}` : null, plan_b: 'Lámina local S01 rev. R03 y anotación en el PC' }),
     fila('plataforma', 'Plataforma web (app)', { modo: 'real', sonda: plataforma, detalle: PLATAFORMA_URL().replace(/^https?:\/\//, ''), critica: false, plan_b: 'Capturas en la presentación' }),
+    { ...fila('pilares', 'Catálogo de pilares (nubes rojas)', { modo: pil?.ok ? 'real' : 'sin catálogo', detalle: pil?.ok ? `${pil.plantas} plantas · ${pil.pilares} pilares en ${pil.niveles} niveles` : pil?.motivo || pil?.error || null, critica: false, plan_b: 'npm run subir-planos-bim; sin catálogo Alertín lo dice y no marca nada' }), ...(pil && !pil.ok && !pil.error ? { motivo: pil.motivo } : {}) },
     fila('correo', 'Borradores de correo', { modo: e.correo, act: A('correo'), detalle: e.correo === 'real' ? 'Gmail de la obra' : 'archivo .eml en salida/correos', critica: false, plan_b: 'Borrador .eml + aviso por WhatsApp' }),
     modulo,
   ].filter(Boolean);
