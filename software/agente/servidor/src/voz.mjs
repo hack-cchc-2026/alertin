@@ -88,7 +88,7 @@ export function primerMensajeAlerta({ alerta, canal = '' }) {
 }
 
 /** Llamada de alerta (C0). Sin montos ni datos personales en el texto (regla 5): eso lo arma quien llama. */
-export async function llamarConAlerta({ destino, alerta, canal = '', hora = '', intento = 1 }, fetchImpl = fetch) {
+export async function llamarConAlerta({ destino, alerta, canal = '', hora = '', intento = 1, primerMensaje = null }, fetchImpl = fetch) {
   if (!vozLista()) throw new Error('faltan variables de voz');
   if (!cfg.urlPublica) throw new Error('falta URL_PUBLICA');
   const to = normalizar(destino);
@@ -101,7 +101,7 @@ export async function llamarConAlerta({ destino, alerta, canal = '', hora = '', 
   const sesion = await sesionSaliente({ destino: to, alerta, canal, hora });
   const [, twimlDirecto] = await Promise.all([
     almacen.escribir(`voz/alertas/${id}.json`, { alerta: String(alerta).slice(0, 300), canal: String(canal || '').slice(0, 80), hora: String(hora || '').slice(0, 20), destino: to, intento, vence: Date.now() + VIGENCIA_ALERTA_MS }, { ttlDias: 1 }),
-    twimlElevenLabs({ desde: env('TWILIO_VOICE_FROM'), hacia: to, direccion: 'outbound', primerMensaje: primerMensajeAlerta({ alerta, canal }), variables: { tipo_llamada: 'saliente_alerta', sesion, alerta: String(alerta).slice(0, 300), canal: canal || 'ninguno', hora_alerta: hora || 'sin hora' } }, fetchImpl)
+    twimlElevenLabs({ desde: env('TWILIO_VOICE_FROM'), hacia: to, direccion: 'outbound', primerMensaje: primerMensaje || primerMensajeAlerta({ alerta, canal }), variables: { tipo_llamada: 'saliente_alerta', sesion, alerta: String(alerta).slice(0, 300), canal: canal || 'ninguno', hora_alerta: hora || 'sin hora' } }, fetchImpl)
       .then((x) => (x.length < 3800 ? x : null)).catch((e) => { log('aviso', `TwiML directo no disponible (${e.message}): marco con URL`, { servicio: 'voz' }); return null; }),
   ]);
   const form = new URLSearchParams({
