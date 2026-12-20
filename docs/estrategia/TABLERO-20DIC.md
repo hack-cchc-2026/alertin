@@ -43,6 +43,15 @@ Contrato congelado: `/firmware/api/*` y `/modulo/*` (los usa el módulo de Vicen
 - 01:55 Revisión de #46 y #54 (arriba). Vigía `software/vigia/` primera pasada: ver `MONITOR-Y-RESPALDO.md`.
 - 01:55 **Para T1:** el monitor pinta verde el motor aunque cae a reglas; WhatsApp falló 1 vez con 63019 (adjunto); 1 conversación de voz fallida a las 00:40 (ya corregida).
 - 01:55 **Para Rodrigo:** créditos de ElevenLabs al 85 % (quedan ~20.800 caracteres; reinicia el 21-dic).
+- 01:45 **Arreglo urgente (pedido de Rodrigo, T0 toca `software/agente` por esta vez, T1 avisado aquí):** por el módulo, Martín
+  pidió el avance y la voz dijo «Te lo mando al WhatsApp» sin que saliera nada. Causa: la tarjeta usaba el teléfono ficticio
+  del repo (el envío se simula) y `vozSegura` promete WhatsApp sin mandar. Arreglo en `rodrigo/t0-whatsapp-tarjeta`:
+  `pasarela.telefonoReal` (tarjeta = mismo número que su WhatsApp, desde `WHATSAPP_ACREDITADOS`), `agente.cumplirPromesa`
+  (regla 8) y corte a 4 s con entrega tardía en `modulo.mjs` (regla 13). UID reales fuera de las pruebas del agente.
+- **Para T1:** el error 21210 sale del camino simple de llamada (`herramientas/llamada.mjs` con la subcuenta y
+  `TWILIO_VOICE_FROM`, que es de la cuenta principal). La conversacional sí funciona.
+- **Para Vicente:** quedan UID reales de tarjetas en `firmware/puente/test_protocolo.py` y `generar_vectores.py` (repo
+  público): cambiarlos por UID inventados. Si Vercel cambia el intermedio del certificado (hoy WR1), el módulo pierde https.
 
 ### T1
 
