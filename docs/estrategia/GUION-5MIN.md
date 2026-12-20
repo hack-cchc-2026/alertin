@@ -32,7 +32,7 @@ los dos de mayor impacto: primero **productividad** (plano y correo), después *
 | 1:30 | 30 s | **Demo 1 · Planos por WhatsApp** | Martín, Rodrigo | Organigrama: Martín activo | Teléfono de Martín: WhatsApp |
 | 2:00 | 30 s | **Demo 2 · Gmail** | Martín, Rodrigo | Organigrama: Martín activo y el administrador avisado | Teléfono de Martín: Gmail |
 | 2:30 | 30 s | **Demo 3 · Llamada** | Vicho, Rodrigo, Alertín | Organigrama: Vicente activo | Teléfono de Rodrigo: llamada entrante, en altavoz |
-| 3:00 | 30 s | **Demo 4 · Traducción** | Rodrigo, Alertín | Organigrama: el supervisor coreano activo | Cámara sobre el módulo de radio: el mensaje en coreano |
+| 3:00 | 30 s | **Demo 4 · Traducción** | Rodrigo, Alertín | Organigrama: el capataz haitiano activo | Cámara sobre la radio Alertín: el mensaje en creole |
 | 3:30 | 10 s | Remate: el monitor | Rodrigo | Monitor | — |
 | 3:40 | 20 s | **Escalabilidad** | Rodrigo | Presentación: conectores | — |
 | 4:00 | 20 s | **Equipo y cierre** | Rodrigo | Presentación: equipo y cierre | — |
@@ -62,15 +62,15 @@ la demo 4, no en un hueco.
 *(Radio en la mano. Suena el pitido del walkie y el ruido de canal, bajo. Dos segundos. La aprieta.)*
 
 **Rodrigo** *(por la radio):* «Canal dos, ¿me copia?» *(ruido de respuesta)*
-«Una obra en altura tiene diez canales de radio abiertos todo el día: grúa, bomba, bodega, prevención. Todo lo
-importante de la obra se dice por radio… y ahí se pierde.
-Cuando el viento para la grúa, el camión de hormigón espera y la cuadrilla espera. Eso es plata. Y quien tenía que
-decidir rápido, se entera tarde.»
+«En la obra se habla por radio. Y no es un canal: son más de diez. La grúa con el rigger, la bomba, bodega,
+prevención. Ahí pasa lo más importante de la obra… y ahí se pierde: nadie lo documenta, nadie alerta.
+Cuando el viento para la grúa, los camiones mixer esperan afuera, uno tras otro, y la cuadrilla queda parada. Eso es
+plata. Y el administrador, que no estaba en terreno, se entera tarde.»
 
 ### 0:30 · Solución (20 s) · sube
 
-**Rodrigo:** «Por eso hicimos Alertín: la radio de la obra, con cerebro. Escucha, entiende, razona y actúa: si es un
-plano, WhatsApp. Si es formal, un correo. Si es grave, te llama.»
+**Rodrigo:** «Por eso hicimos Alertín: la radio de tu obra, con cerebro. Escucha, entiende, razona y actúa. Si es
+urgente, te llama. Si es formal, te deja un borrador para que lo apruebes. Si es un detalle rápido, WhatsApp.»
 
 ### 0:50 · Demo · entrada (5 s)
 
@@ -89,9 +89,8 @@ administrador. Martín, jefe de terreno. Vicente, operador de grúa.»
 
 *(Vicho: el organigrama pasa a la mitad izquierda; a la derecha entra el teléfono de Martín por Meet.)*
 
-**Rodrigo:** «A la izquierda, la obra: quién está activo. A la derecha, el teléfono de Martín, en vivo. Una obra tiene
-tres frentes: seguridad, calidad y productividad. Investigamos, y los de mayor impacto son seguridad y productividad.
-Partimos con productividad.»
+**Rodrigo:** «A la izquierda, la obra: quién está activo. A la derecha, el teléfono de Martín, en vivo. Investigamos:
+seguridad y productividad son las dimensiones de mayor impacto en obra. Cuatro demos. Partimos con productividad.»
 
 ### 1:30 · Demo 1 · Planos por WhatsApp (30 s) · demostrar, no explicar
 
@@ -128,12 +127,17 @@ no manda un mensaje: llama.»
 
 ### 3:00 · Demo 4 · Traducción (30 s) · firme
 
-*(Vicho: la mitad derecha pasa a la cámara que enfoca el módulo de radio.)*
-**Rodrigo** *(su tarjeta, botón):* «Alertín, avísale al supervisor coreano que se detiene el izaje hasta que baje el
-viento.»
-*(El módulo del supervisor dice el mensaje en coreano; en pantalla se ve el texto en español y en coreano.)*
-**Rodrigo:** «En la obra hay cuadrillas que no hablan español. Alertín les dice lo mismo, en su idioma, por la misma
+*(Vicho: la mitad derecha pasa a la cámara que enfoca la radio Alertín del capataz.)*
+**Rodrigo** *(su tarjeta, botón):* «Alertín, avísale a Jean, el capataz de moldaje, que se detiene el izaje hasta que
+baje el viento.»
+*(La radio de Jean lo dice en creole haitiano: «Jean, nou kanpe leve chaj yo jiskaske van an bese.»; en pantalla se ve
+el texto en español y en creole.)*
+**Rodrigo:** «En las obras de Chile trabajan miles de haitianos. Alertín les dice lo mismo, en su idioma, por la misma
 radio.»
+
+> **Por qué creole y no coreano (20-dic):** en las obras chilenas hay muchos más trabajadores haitianos que coreanos.
+> «Jean Pierre Louis», capataz de moldaje, es una persona **ficticia** de la obra demo. El texto en creole lo tiene que
+> revisar alguien que lo hable antes de subir; si no se puede, se dice igual y se aclara «traducción automática».
 
 ### Remate de la demo (10 s, pegado a la demo 4)
 
@@ -170,7 +174,7 @@ de Google Meet con la persona que comparte).
 | 0:50 | Clic en «Entrar a la plataforma» (abre el escritorio 2 ya preparado) | Organigrama a pantalla completa |
 | 1:10 | Atajo de mosaico: organigrama a la izquierda, Meet a la derecha | Pantalla dividida; Martín ya está compartiendo |
 | 2:30 | En Meet: fija a Rodrigo («Fijar») apenas comparte | Teléfono de Rodrigo a la derecha |
-| 3:00 | En Meet: fija la cámara del teléfono que enfoca el módulo (lo sostiene Martín) | Módulo con el mensaje en coreano |
+| 3:00 | En Meet: fija la cámara del teléfono que enfoca la radio de Jean (la sostiene Martín) | Radio con el mensaje en creole |
 | 3:40 | Vuelve al escritorio 1, escena de conectores | Presentación |
 
 **Reglas de Meet (para que no haya acople ni ruido):**
@@ -200,8 +204,8 @@ de la presentación. La falla no se explica.
 
 | # | Pieza | Estado al 19-dic 22:45 | Dueño |
 |---|---|---|---|
-| 1 | Caso `traduccion` en el agente (orden del ADO → mensaje en coreano al módulo del supervisor) y su escena 4 | **No existe**: el control remoto lo marca «pendiente» | Rodrigo (software) |
-| 2 | Supervisor coreano en el organigrama (persona ficticia, con tarjeta) | No existe | Rodrigo |
+| 1 | Caso `traduccion` en el agente (orden del ADO → mensaje en creole haitiano a la radio del capataz) y su escena 4 | **No existe**: el control remoto lo marca «pendiente» | Rodrigo (software) |
+| 2 | Capataz haitiano en el organigrama (Jean Pierre Louis, ficticio, con tarjeta e idioma `ht`) | No existe | Rodrigo |
 | 3 | Demo 2: confirmar el destinatario del borrador (administrador de obra o arquitecto) | La pizarra dice «enviar ADO por Gmail»; las notas dicen «al arquitecto» | Equipo |
 | 4 | Sesión de Google Meet fija, con los tres teléfonos probados compartiendo pantalla | Por probar | Vicho |
 | 5 | Tarjetas NFC: que cada pasada encienda el perfil en el organigrama en menos de 1 s | Por medir en vivo | Martín y Vicho |
