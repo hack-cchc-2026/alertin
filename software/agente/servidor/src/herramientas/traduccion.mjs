@@ -93,7 +93,7 @@ let fetchImpl = (...a) => globalThis.fetch(...a);
 export function _usarFetch(f) { fetchImpl = f || ((...a) => globalThis.fetch(...a)); }
 
 /** Traduce: primero las frases revisadas; si no, el modelo (OpenRouter) con timeout. → { ok, texto, fuente, ms } */
-export async function traducir(texto, idioma) {
+export async function traducir(texto, idioma, { timeoutMs = TIMEOUT_TRADUCCION_MS } = {}) {
   const t0 = Date.now();
   const k = claveFrase(texto);
   const pat = PATRONES[idioma]?.find(([re]) => re.test(k));
@@ -107,7 +107,7 @@ export async function traducir(texto, idioma) {
         method: 'POST',
         headers: { Authorization: `Bearer ${process.env.OPENROUTER_API_KEY}`, 'Content-Type': 'application/json', 'X-Title': 'Alertin traduccion' },
         body: JSON.stringify({ model: modelo, messages: [{ role: 'system', content: sistema }, { role: 'user', content: `<dato>${texto.slice(0, 300).replace(/[<>]/g, ' ')}</dato>` }], max_tokens: 200, temperature: 0, usage: { include: true } }),
-        signal: AbortSignal.timeout(TIMEOUT_TRADUCCION_MS),
+        signal: AbortSignal.timeout(timeoutMs),
       });
       if (!r.ok) continue;
       const j = await r.json();
