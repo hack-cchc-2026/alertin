@@ -132,7 +132,7 @@ no manda un mensaje: llama.»
 baje el viento.»
 *(La radio de Jean lo dice en creole haitiano: «Jean, nou kanpe leve chaj yo jiskaske van an bese.»; en pantalla se ve
 el texto en español y en creole.)*
-**Rodrigo:** «En las obras de Chile trabajan miles de haitianos. Alertín les dice lo mismo, en su idioma, por la misma
+**Rodrigo:** «En las obras de Chile trabajan muchos haitianos. Alertín les dice lo mismo, en su idioma, por la misma
 radio.»
 
 > **Por qué creole y no coreano (20-dic):** en las obras chilenas hay muchos más trabajadores haitianos que coreanos.
