@@ -449,6 +449,13 @@
       "estado": "desconocida"
     },
     {
+      "uid_nfc": "04:13:01",
+      "membresia_id": "M-H13",
+      "estado": "activa",
+      "pide_codigo_turno": false,
+      "_nota": "Vicente, operador de grúa (equipo Alertín). La tarjeta física se asocia con MODULOS_TARJETAS."
+    },
+    {
       "uid_nfc": "04:E5:A1",
       "membresia_id": "M-H14",
       "estado": "activa",
