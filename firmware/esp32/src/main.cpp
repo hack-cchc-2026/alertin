@@ -60,6 +60,8 @@ RTC_NOINIT_ATTR static uint32_t rtcReinicios;
 
 static const uint32_t FS_HZ = 16000;         // PCM 16 kHz, 16 bits, mono (formato del protocolo)
 static const int BLOQUE = 480;            // 30 ms: una trama AUDIO
+// La voz de respuesta sale baja del servidor (TTS ~ -20 dBFS): se sube solo ella, no los pitidos. Se recorta en la mezcla, así que no desborda.
+static const float REFUERZO_VOZ = 2.5f;
 static const uint32_t SONDEO_NFC_MS = 80;
 
 // ---------- audio: una tarea en el núcleo 0 mantiene el I2S andando (micrófono y DAC comparten reloj) ----------
@@ -134,7 +136,7 @@ static void tareaAudio(void *) {
       hay &= ~(size_t)1;
       if (hay) xStreamBufferReceive(sbDac, voz, hay, 0);
     }
-    const float ganancia = volumenPct / 100.f;
+    const float ganancia = volumenPct / 100.f * REFUERZO_VOZ;
     for (int i = 0; i < BLOQUE; i++) {
       int32_t m = (int32_t)pitido.siguiente() + (int32_t)(voz[i] * ganancia);
       if (m > 32767) m = 32767; else if (m < -32768) m = -32768;
