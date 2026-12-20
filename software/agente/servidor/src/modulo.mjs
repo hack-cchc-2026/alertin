@@ -68,6 +68,12 @@ export async function turnosActivos(listaModulos) {
 }
 
 const conPlazo = (p, ms, alVencer) => Promise.race([p, new Promise((ok) => setTimeout(() => ok(alVencer), ms))]);
+/** Lo que sale en la respuesta HTTP: sin teléfonos, sin el texto completo de los WhatsApp ni la voz original (reglas 5 y 14). */
+export const resultadoPublico = (r) => {
+  if (!r || typeof r !== 'object') return r;
+  const { voz_original: _v, ...resto } = r;
+  return { ...resto, acciones: (r.acciones || []).map((a) => (a && typeof a === 'object' ? { herramienta: a.herramienta || null, ok: a.ok ?? null, modo: a.modo || null, error: a.error || null, conector: a.conector || null } : a)) };
+};
 /** Regla 13: «si el modelo pasa de 4 s: Lo busco y te llega al WhatsApp». */
 export const PLAZO_AGENTE_MS = 4000;
 /** La voz ya dijo «te llega al WhatsApp»: si la respuesta tardía no mandó nada, se manda ahora. */
@@ -126,7 +132,7 @@ export async function eventoModulo(ev = {}) {
       const pr = responder(t.ctx, texto, { canal: 'radio' });
       const r = await conPlazo(pr, PLAZO_AGENTE_MS, enCurso);
       if (r === enCurso) enSegundoPlano(pr.then((tarde) => entregarTarde(t.ctx, tarde)));
-      return { mensajes: [{ tipo: 'acuse' }], voz: r.voz, resultado: r };
+      return { mensajes: [{ tipo: 'acuse' }], voz: r.voz, resultado: resultadoPublico(r) };
     }
     default:
       return { error: `tipo desconocido: ${ev.tipo}` };

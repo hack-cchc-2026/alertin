@@ -43,3 +43,16 @@ test('por WhatsApp no se toca (la respuesta ya es el mensaje)', async () => {
   assert.equal(r.voz, 'Te lo mando al WhatsApp.');
   assert.equal(whatsappSalio([{ herramienta: 'whatsapp.enviar', ok: true, modo: 'real' }]), true);
 });
+
+test('sin respuesta larga que mandar, no reenvía la promesa: la voz lo corrige', async () => {
+  const r = await cumplirPromesa({ telefono: '+56955550001', obra_nombre: 'x' }, { voz: 'Te mando el resumen de la obra al WhatsApp.', acciones: [] }, 'radio');
+  assert.equal(r.acciones.length, 0);
+  assert.equal(r.voz, 'No pude mandarlo al WhatsApp, lo reviso.');
+});
+
+test('la respuesta HTTP del módulo no lleva teléfonos ni la voz original', async () => {
+  const { resultadoPublico } = await import('../src/modulo.mjs');
+  const p = resultadoPublico({ voz: 'a', voz_original: 'monto 1.000', acciones: [{ herramienta: 'whatsapp.enviar', ok: true, modo: 'real', para: '+56900000001', texto: 'detalle' }] });
+  assert.equal(p.voz_original, undefined);
+  assert.deepEqual(Object.keys(p.acciones[0]).sort(), ['conector', 'error', 'herramienta', 'modo', 'ok']);
+});

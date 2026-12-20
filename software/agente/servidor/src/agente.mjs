@@ -259,8 +259,9 @@ export async function cumplirPromesa(ctx, r, canal) {
   if (canal === 'whatsapp' || !r || !PROMETE_WHATSAPP.test(r.voz || '')) return r;
   r.acciones ||= [];
   const envios = r.acciones.filter((a) => a?.herramienta === 'whatsapp.enviar');
-  if (!envios.length && ctx?.telefono) {
-    const w = await whatsappEnviar({ para: ctx.telefono, texto: `Alertín · ${ctx.obra_nombre || ''}: ${r.voz_original || r.voz}`.slice(0, 1500) }).catch((e) => ({ ok: false, herramienta: 'whatsapp.enviar', error: e.message }));
+  // Solo hay algo que mandar si la voz se acortó (voz_original); mandar la misma promesa sería un mensaje vacío.
+  if (!envios.length && ctx?.telefono && r.voz_original && !PROMETE_WHATSAPP.test(r.voz_original)) {
+    const w = await whatsappEnviar({ para: ctx.telefono, texto: `Alertín · ${ctx.obra_nombre || ''}: ${r.voz_original}`.slice(0, 1500) }).catch((e) => ({ ok: false, herramienta: 'whatsapp.enviar', error: e.message }));
     r.acciones.push(w);
   }
   if (whatsappSalio(r.acciones)) return r;
@@ -656,7 +657,7 @@ async function responderConsulta(ctx, texto, { canal = 'radio', motor, idEvento 
       if (!usaBim(ctx)) return fin({ decision: 'sin_fuente', voz: 'El resumen de la obra sale de la plataforma BIM, que no está conectada.' });
       const b = await bimResumen({ canal, quien: quienBim(ctx), pregunta: texto });
       if (!b.ok) return fin({ decision: 'sin_fuente', voz: 'La plataforma BIM no respondió. Pídelo a oficina técnica.' });
-      if (b.detalle) base.acciones.push(await whatsappEnviar({ para: ctx.telefono, texto: `Alertín · ${ctx.obra_nombre}: ${b.detalle}`.slice(0, 1500) }));
+      if (b.detalle || b.voz) base.acciones.push(await whatsappEnviar({ para: ctx.telefono, texto: `Alertín · ${ctx.obra_nombre}: ${b.detalle || b.voz}`.slice(0, 1500) }));
       return fin({ decision: 'respondida', voz: b.voz && palabras(b.voz) <= MAX_PALABRAS_VOZ ? b.voz : 'Te mando el resumen de la obra al WhatsApp.', fuente: 'plataforma BIM · resumen', conector: 'bim' });
     }
     case 'rdi_cambios':
