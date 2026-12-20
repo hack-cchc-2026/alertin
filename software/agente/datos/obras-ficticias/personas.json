@@ -119,6 +119,13 @@
       "correo": "park.jiho@montaje-ficticio.cl",
       "telefono": "+56955550114",
       "idioma": "ko"
+    },
+    {
+      "id": "P15",
+      "nombre": "Jean Pierre Louis (ficticio)",
+      "correo": "jean.louis@moldajes-ficticio.cl",
+      "telefono": "+56955550115",
+      "idioma": "ht"
     }
   ],
   "membresias": [
@@ -351,6 +358,20 @@
       "idioma": "ko",
       "modulo": "RAD-4",
       "_nota": "FICTICIO. Supervisor coreano de la demo 4: Alertín le avisa en su idioma (coreano) por su módulo."
+    },
+    {
+      "id": "M-H15",
+      "persona_id": "P15",
+      "obra_id": "CCHC",
+      "rol": "capataz",
+      "estado": "activa",
+      "entra_por": "tarjeta",
+      "nombre_en_obra": "Jean Pierre Louis",
+      "cargo_visible": "Capataz de moldaje",
+      "partida": "Moldaje de losas",
+      "idioma": "ht",
+      "modulo": "RAD-4",
+      "_nota": "FICTICIO. Capataz haitiano de la demo 4 (guion v5.2): Alertín le avisa en creole haitiano por su radio."
     }
   ],
   "invitaciones": [
@@ -460,6 +481,12 @@
       "membresia_id": "M-H14",
       "estado": "activa",
       "_nota": "supervisor coreano (ficticio)"
+    },
+    {
+      "uid_nfc": "04:E5:B1",
+      "membresia_id": "M-H15",
+      "estado": "activa",
+      "_nota": "capataz haitiano (ficticio)"
     }
   ],
   "dispositivos": [

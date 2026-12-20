@@ -15,7 +15,7 @@ import type { AvisoIdioma, LecturaActivos } from '@/lib/activos';
 const POS: Record<string, [number, number]> = {
   AO: [2.5, 0],
   CAL: [1, 1], JT: [2.5, 1], OT: [4, 1], PRA: [5, 1],
-  PR: [1, 2], JO: [2.5, 2], BOD: [4, 2], SUPK: [5, 2],
+  PR: [1, 2], JO: [2.5, 2], BOD: [4, 2], CAPH: [5, 2],
   MAE: [0, 3], CAP1: [1, 3], CAP2: [2, 3], CAP3: [3, 3], GRU: [4, 3], RIG: [5, 3],
 };
 // Pensado para proyectar (1920x1080): letra grande, filas juntas y todo el árbol en una pantalla.
@@ -121,7 +121,7 @@ export function Organigrama({ rol, yo }: { rol: RolDemo; yo: string }) {
             </svg>
             {aviso ? (
               <div className="org-aviso-idioma" role="status" style={{ left: ANCHO - 360, top: 0, width: 360 }}>
-                <small>Alertín → {ORGANIGRAMA.find((x) => x.id === aviso.nodo)?.nombre ?? 'destinatario'} · {aviso.idioma === 'ko' ? 'en coreano' : aviso.idioma.toUpperCase()}</small>
+                <small>Alertín → {ORGANIGRAMA.find((x) => x.id === aviso.nodo)?.nombre ?? 'destinatario'} · {aviso.idioma === 'ko' ? 'en coreano' : aviso.idioma === 'ht' ? 'en creole haitiano' : aviso.idioma.toUpperCase()}</small>
                 <span lang="es">ES · {aviso.texto_es}</span>
                 <span lang={aviso.idioma}>{aviso.idioma.toUpperCase()} · {aviso.texto}</span>
               </div>

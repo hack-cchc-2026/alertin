@@ -1,5 +1,5 @@
-// Avisar a una persona EN SU IDIOMA (demo 4, 20-dic): «Alertín, avísale al supervisor coreano que se detiene el izaje
-// hasta que baje el viento.» → el módulo del supervisor lo dice en coreano y el monitor muestra el texto ES/KO.
+// Avisar a una persona EN SU IDIOMA (demo 4, 20-dic): «Alertín, avísale a Jean, el capataz de moldaje, que se detiene el izaje
+// hasta que baje el viento.» → su radio lo dice en creole haitiano (guion v5.2; coreano de respaldo) y el monitor muestra ES/HT.
 //
 // Reglas:
 //   - Solo cargos con mando (permiso `aviso_idioma` en politica/permisos-v1.json); la pasarela decide antes (regla 1).
@@ -17,8 +17,9 @@ import { MODELO_LIBRE } from '../config.mjs';
 import { MONTO } from '../montos.mjs';
 
 export const IDIOMAS = { ko: 'coreano', en: 'inglés', pt: 'portugués', ht: 'creole haitiano', zh: 'chino', fr: 'francés' };
-const NOMBRE_A_IDIOMA = { coreano: 'ko', coriano: 'ko', koreano: 'ko', corea: 'ko', ingles: 'en', gringo: 'en', portugues: 'pt', brasileno: 'pt', haitiano: 'ht', creole: 'ht', chino: 'zh', frances: 'fr' };
+const NOMBRE_A_IDIOMA = { coreano: 'ko', coriano: 'ko', koreano: 'ko', corea: 'ko', ingles: 'en', gringo: 'en', portugues: 'pt', brasileno: 'pt', haitiano: 'ht', creole: 'ht', criollo: 'ht', kreyol: 'ht', kreol: 'ht', chino: 'zh', frances: 'fr' };
 export const TIMEOUT_TRADUCCION_MS = 2500;
+const MODELO_TTS_IDIOMA = { ht: 'eleven_v3' };
 // Datos personales (C5) nunca por voz: teléfonos, RUT y correos dentro del mensaje.
 const DATO_PERSONAL = /(\+?56\s?9|\b9)[\s.-]?\d{4}[\s.-]?\d{4}\b|\b\d{1,2}\.?\d{3}\.?\d{3}-[\dkK]\b|[\w.+-]+@[\w-]+\.[\w.]+/;
 // Alfabeto esperado de la salida del modelo (si no calza, no se dice).
@@ -30,6 +31,14 @@ const sinTildes = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036
 
 // Traducciones revisadas para las frases del guion (no dependen de la red ni del modelo). Clave: texto ES normalizado.
 const REVISADAS = {
+  // Creole haitiano (20-dic, guion v5.2): frase del guion; la revisa alguien que hable creole antes de subir, si se puede.
+  ht: {
+    'se detiene el izaje hasta que baje el viento': 'nou kanpe leve chaj yo jiskaske van an bese.',
+    'se suspende el izaje hasta que baje el viento': 'nou kanpe leve chaj yo jiskaske van an bese.',
+    'detengan el izaje hasta que baje el viento': 'kanpe leve chaj yo jiskaske van an bese.',
+    'se retoma el izaje': 'nou rekòmanse leve chaj yo.',
+    'todos al punto de encuentro': 'tout moun ale nan pwen rasanbleman an.',
+  },
   ko: {
     'se detiene el izaje hasta que baje el viento': '바람이 잦아들 때까지 크레인 인양 작업을 중지합니다.',
     'se suspende el izaje hasta que baje el viento': '바람이 잦아들 때까지 크레인 인양 작업을 중지합니다.',
@@ -40,6 +49,10 @@ const REVISADAS = {
 };
 // La voz a texto no siempre escribe igual («isaje», «izamiento», «paren la grúa»): patrones para las frases del guion.
 const PATRONES = {
+  ht: [
+    [/\b(detien\w*|deten\w*|suspend\w*|par[ae]n?|para|corta\w*)\b.*\b(i[sz]aje|i[sz]amiento|i[sz]ado|grua|carga)\b.*\bviento\b/, 'nou kanpe leve chaj yo jiskaske van an bese.', 'Se detiene el izaje hasta que baje el viento'],
+    [/\b(retoma\w*|reanuda\w*|sigue\w*|vuelve\w*)\b.*\b(i[sz]aje|i[sz]amiento|grua)\b/, 'nou rekòmanse leve chaj yo.', 'Se retoma el izaje'],
+  ],
   ko: [
     [/\b(detien\w*|deten\w*|suspend\w*|par[ae]n?|para|corta\w*)\b.*\b(i[sz]aje|i[sz]amiento|i[sz]ado|grua|carga)\b.*\bviento\b/, '바람이 잦아들 때까지 크레인 인양 작업을 중지합니다.', 'Se detiene el izaje hasta que baje el viento'],
     [/\b(retoma\w*|reanuda\w*|sigue\w*|vuelve\w*)\b.*\b(i[sz]aje|i[sz]amiento|grua)\b/, '크레인 인양 작업을 재개합니다.', 'Se retoma el izaje'],
@@ -56,19 +69,21 @@ export function pedidoTraduccion(texto) {
   const t = sinTildes(texto);
   if (!/\b(avis\w*|dile|digale|dele|comunic\w*|informa\w*|traduc\w*|manda\w*le)\b/.test(t)) return null;
   const idioma = Object.entries(NOMBRE_A_IDIOMA).find(([k]) => new RegExp(`\\b${k}\\w*`).test(t))?.[1] || (/\ben su idioma\b/.test(t) ? '*' : null);
-  if (!idioma) return null;
+  // Sin palabra de idioma: solo vale si nombra a una persona del directorio con otro idioma (lo exige destinatario()).
+  return idioma ? { idioma, destino: t, mensaje: mensajeDe(texto) } : { idioma: '?', destino: t, mensaje: mensajeDe(texto) };
+}
+function mensajeDe(texto) {
   // El mensaje es lo que va después del primer «que» tras el destinatario.
   const m = String(texto).match(/\bque\s+(.+)$/i);
-  const mensaje = m ? m[1].trim().replace(/[.!¡¿?]+$/, '') : '';
-  return { idioma, destino: t, mensaje };
+  return m ? m[1].trim().replace(/[.!¡¿?]+$/, '') : '';
 }
 
 /** Persona destinataria desde el directorio de la obra (membresía activa con idioma). */
 export function destinatario(obraId, pedido, d = datos()) {
   const ms = d.personas.membresias.filter((m) => m.obra_id === obraId && m.estado === 'activa' && m.idioma && m.idioma !== 'es');
-  const cand = ms.filter((m) => pedido.idioma === '*' || m.idioma === pedido.idioma);
-  const porNombre = cand.find((m) => sinTildes(m.nombre_en_obra || '').split(/\s+/).some((w) => w.length > 2 && pedido.destino.includes(w)));
-  const m = porNombre || (cand.length === 1 ? cand[0] : null);
+  const cand = ms.filter((m) => pedido.idioma === '*' || pedido.idioma === '?' || m.idioma === pedido.idioma);
+  const porNombre = cand.find((m) => sinTildes(m.nombre_en_obra || '').split(/\s+/).some((w) => w.length > 2 && new RegExp(`(^|[^a-z])${w.replace(/[^a-z0-9]/g, '.')}($|[^a-z])`).test(pedido.destino)));
+  const m = porNombre || (pedido.idioma !== '?' && cand.length === 1 ? cand[0] : null);
   if (!m) return null;
   const p = d.personas.personas.find((x) => x.id === m.persona_id);
   return { persona_id: m.persona_id, nombre: m.nombre_en_obra || p?.nombre, cargo: m.cargo_visible || m.rol, idioma: m.idioma, modulo: m.modulo || null, telefono: p?.telefono || null };
@@ -148,9 +163,9 @@ export async function avisarEnIdioma(ctx, pedido) {
   let es = pedido.mensaje.charAt(0).toUpperCase() + pedido.mensaje.slice(1);
   const tr = await traducir(es, dest.idioma);
   if (!tr.ok) return { ok: false, decision: 'sin_fuente', voz: `No pude traducirlo. Avísale tú por radio a ${dest.nombre}.`, motivo: tr.motivo };
-  const texto = `${QUIEN[dest.idioma]?.[ctx.cargo] || ''} ${tr.texto}`.trim();
+  const texto = (dest.idioma === 'ht' ? `${String(dest.nombre).split(' ')[0]}, ${tr.texto}` : `${QUIEN[dest.idioma]?.[ctx.cargo] || ''} ${tr.texto}`).trim();
   if (tr.es) es = tr.es; // la frase revisada en español limpio (la voz a texto pudo escribir «isaje»)
-  const v = await hablar(texto, { cache: true });
+  const v = await hablar(texto, { cache: true, modelo: MODELO_TTS_IDIOMA[dest.idioma] || null });
   let audioModulo = null, audioPanel = null;
   if (v.ok) {
     if (dest.modulo) audioModulo = await guardarAudioUnUso(v.wav, dest.modulo);

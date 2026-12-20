@@ -76,14 +76,14 @@ test('las escenas disponibles corren en orden y quedan ok con milisegundos; la 4
   await reiniciarDemo();
   const e0 = escenasEstado();
   assert.equal(e0[4].estado, 'listo', 'la traducción (demo 4) existe');
-  assert.match(e0[4].frases[0], /Administrador · Rodrigo Requena: «Alertín, avísale al supervisor coreano/);
+  assert.match(e0[4].frases[0], /Administrador · Rodrigo Requena: «Alertín, avísale a Jean, el capataz de moldaje/);
   assert.equal(e0.asistencia.extra, true);
   assert.match(e0[1].frases[0], /Jefe de terreno · Martín: «Alertín, genera una anotación/);
   for (const n of Object.keys(ESCENAS).filter((k) => e0[k].disponible)) {
     const r = await correrEscena(n);
     assert.equal(r.estado, 'ok', `escena ${n}: ${JSON.stringify(r.pasos)}`);
     assert.equal(typeof r.ms, 'number');
-    if (n === '4') assert.match(r.pasos[0].traduccion.texto, /인양 작업을 중지합니다/);
+    if (n === '4') assert.match(r.pasos[0].traduccion.texto, /^Jean, nou kanpe leve chaj yo jiskaske van an bese\.$/);
   }
   const e = escenasEstado();
   assert.ok(Object.values(e).every((x) => x.estado === 'ok' || x.estado === 'pendiente'));
