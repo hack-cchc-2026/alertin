@@ -3,6 +3,7 @@
 import { resolverTarjeta } from './pasarela.mjs';
 import { responder } from './agente.mjs';
 import { log } from './bitacora.mjs';
+import { registrarIntento } from './intentos.mjs';
 import { leerSeguro, escribirSeguro, almacen } from './almacen.mjs';
 import { registrarMuestra, registrarError } from './firmware/telemetria.mjs';
 import { ID_MODULO } from './firmware/modulos.mjs';
@@ -71,6 +72,7 @@ export async function eventoModulo(ev = {}) {
         turnos.delete(modulo);
         if (claveTurno(modulo)) await almacen.borrar(claveTurno(modulo)).catch(() => {});
         log('aviso', `Tarjeta ${ev.uid || '(vacía)'} rechazada: ${r.motivo}`, { modulo, turno: false });
+        registrarIntento({ tipo: 'tarjeta_rechazada', motivo: r.motivo, canal: 'radio', modulo });
         return { mensajes: [{ tipo: 'rol', cargo: null, nombre: null, permitido: false }, { tipo: 'led', color: 'naranjo', modo: 'parpadeo' }], voz: r.texto };
       }
       const ahora = Date.now();

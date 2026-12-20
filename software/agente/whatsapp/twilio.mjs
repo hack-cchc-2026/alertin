@@ -35,6 +35,7 @@ export async function api(url, { method = 'GET', form, json: cuerpo } = {}) {
     method,
     headers: { Authorization: header, ...(form ? { 'Content-Type': 'application/x-www-form-urlencoded' } : {}), ...(cuerpo ? { 'Content-Type': 'application/json' } : {}) },
     body: form ? new URLSearchParams(form) : cuerpo ? JSON.stringify(cuerpo) : undefined,
+    signal: AbortSignal.timeout(8000), // sin plazo, una red colgada dejaba la respuesta esperando para siempre (regla 13)
   });
   const txt = await res.text();
   let json; try { json = JSON.parse(txt); } catch { json = { raw: txt }; }
