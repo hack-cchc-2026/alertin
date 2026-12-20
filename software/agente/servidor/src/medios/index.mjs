@@ -3,7 +3,7 @@
 // → interpretación → si corresponde, la MISMA pasarela que el texto (responder), con canal 'whatsapp'.
 // Lo que llega a la pasarela: la transcripción del audio (lo dijo la persona) o frases fijas de riesgos de la foto.
 import { log, guardarJsonl } from '../bitacora.mjs';
-import { responder } from '../agente.mjs';
+import { entrar } from '../cerebro.mjs';
 import { recordarLamina, laminaEnTexto, tomarAnotacionPendiente, hayAnotacionPendiente, ultimaLamina } from '../conectores/memoria.mjs';
 import { clasificarIntencion } from '../clasificar.mjs';
 import { respuestaEntrante } from '../herramientas/whatsapp.mjs';
@@ -48,7 +48,7 @@ const corto = (t, n = 160) => { const s = String(t || '').replace(/\s+/g, ' ').t
 /** Mensajes de la respuesta del agente (mismo criterio que el texto: lo que «mandó al WhatsApp» o su voz). */
 async function pasarela(ctx, texto, idEvento) {
   const store = { para: ctx.telefono, salientes: [] };
-  const r = await respuestaEntrante.run(store, () => responder(ctx, texto, { canal: 'whatsapp', idEvento }));
+  const r = await respuestaEntrante.run(store, () => entrar({ canal: 'whatsapp', ctx, texto, idEvento }));
   const mensajes = store.salientes.length ? store.salientes.map((s) => ({ texto: s.texto, media: s.media })) : [{ texto: r?.voz || 'No te entendí. Escribe corto: qué necesitas, piso y eje.' }];
   return { r, mensajes };
 }

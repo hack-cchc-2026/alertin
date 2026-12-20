@@ -40,8 +40,16 @@ const contar = (s) => String(s).trim().split(/\s+/).filter(Boolean).length;
 /** Regla 5 y límite de 15 palabras: lo que no cabe o trae montos se deriva al WhatsApp. */
 export function vozSegura(texto) {
   const t = String(texto || '').trim();
-  if (!t || MONTO.test(t) || contar(t) > MAX_PALABRAS_VOZ) return 'Te lo mando al WhatsApp.';
-  return t;
+  if (!t || MONTO.test(t)) return 'Te lo mando al WhatsApp.';
+  if (contar(t) <= MAX_PALABRAS_VOZ) return t;
+  // Se dicen las frases completas que caben (el dato primero) y el resto va al WhatsApp; nunca una frase cortada.
+  let dicho = '';
+  for (const f of t.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || []) {
+    const prueba = `${dicho} ${f.trim()}`.trim();
+    if (contar(prueba) > MAX_PALABRAS_VOZ) break;
+    dicho = prueba;
+  }
+  return dicho || 'Te lo mando al WhatsApp.';
 }
 
 // ───────── Motor claude ─────────
@@ -322,7 +330,7 @@ async function comandoParte(ctx, canal, t0) {
   return fin({ decision: 'whatsapp', voz: p.voz, cifras: p.cifras, parte: p.texto, fuente: 'bitácora de Alertín de hoy', acciones: [w] });
 }
 
-async function responderConsulta(ctx, texto, { canal = 'radio', motor, idEvento = null, unCruce = false } = {}) {
+async function responderConsulta(ctx, texto, { canal = 'radio', motor, idEvento = null, unCruce = false, extra: extraCanal = null } = {}) {
   const t0 = Date.now();
   if (esComandoConfirmar(texto, canal) || (canal === 'whatsapp' && COMANDO_OLVIDAR.test(texto))) return comandoMemoria(ctx, texto, t0, canal);
   const plan = await planificar(ctx, texto, motor);
@@ -351,18 +359,22 @@ async function responderConsulta(ctx, texto, { canal = 'radio', motor, idEvento 
       if (d.decision === 'denegada') return fin({ decision: 'denegada', tipo: 'dotacion_asistencia', voz: d.texto, regla: d.regla });
       return fin({ decision: 'aclarar', tipo: 'dotacion_asistencia', voz: 'Para la asistencia, dime el nombre de una persona.' });
     }
-    if (canal !== 'whatsapp') return fin({ decision: 'aclarar', voz: 'No te entendí. Repite corto: qué necesitas, piso y eje.' });
-    // WhatsApp: nunca un «no te entendí» seco. Conversación libre, sin herramientas (la pasarela ya decidió qué ve).
-    let extra = '';
+    // Cerebro único (20-dic): radio, llamada y WhatsApp conversan con el MISMO modelo, el mismo conocimiento y la misma
+    // pasarela. Antes, por radio y voz una pregunta libre recibía «No te entendí» y por WhatsApp una respuesta: era otra
+    // bifurcación. Por voz la respuesta es de ≤ 15 palabras y el detalle va al WhatsApp.
+    const porVoz = canal !== 'whatsapp';
+    let extra = extraCanal ? String(extraCanal) : '';
     if (/pilar|nube|marc|fisura|grieta/i.test(texto) && decidir(ctx, 'planos_vigentes', canal).decision !== 'denegada') {
       const lp = await listaPilares().catch(() => null);
-      if (lp?.pilares) extra = `<nubes>Puedes proponer nubes de revisión sobre una COPIA de una planta del modelo BIM de la sede (niveles ${lp.niveles}): termina tu respuesta con [NUBE:NIVEL|PILAR|nota de máximo 60 caracteres], por ejemplo [NUBE:P04|C12|revisar fisura en cara norte]. Hasta 3, del mismo nivel. Elige el pilar por el recinto que diga la persona y di cuál marcaste y junto a qué recinto. Di que es una propuesta en borrador, no escrita en la plataforma de planos. Pilares por nivel (id y recinto más cercano):\n${lp.pilares}</nubes>`;
+      if (lp?.pilares) extra += `<nubes>Puedes proponer nubes de revisión sobre una COPIA de una planta del modelo BIM de la sede (niveles ${lp.niveles}): termina tu respuesta con [NUBE:NIVEL|PILAR|nota de máximo 60 caracteres], por ejemplo [NUBE:P04|C12|revisar fisura en cara norte]. Hasta 3, del mismo nivel. Elige el pilar por el recinto que diga la persona y di cuál marcaste y junto a qué recinto. Di que es una propuesta en borrador, no escrita en la plataforma de planos. Pilares por nivel (id y recinto más cercano):\n${lp.pilares}</nubes>`;
     }
-    const c = await conversar(ctx, texto, { extra });
+    const c = await conversar(ctx, texto, { extra, voz: porVoz });
     let cuerpo = c.texto;
     const nubes = [...cuerpo.matchAll(NUBE)].map((m) => ({ nivel: m[1], pilar: m[2], nota: m[3] }));
     cuerpo = cuerpo.replace(NUBE, '').trim() || (nubes.length ? 'Te preparo la propuesta de nube sobre la planta.' : respuestaSinModelo(ctx));
-    base.acciones.push(await whatsappEnviar({ para: ctx.telefono, texto: cuerpo }));
+    // Por voz: se dice corto; si no cabe en 15 palabras o trae montos, el texto completo va al WhatsApp (regla 5 y 13).
+    const vozCorta = porVoz ? vozSegura(cuerpo) : null;
+    if (!porVoz || vozCorta !== cuerpo || nubes.length) base.acciones.push(await whatsappEnviar({ para: ctx.telefono, texto: porVoz ? `Alertín · ${cuerpo}` : cuerpo }));
     if (nubes.length && decidir(ctx, 'planos_vigentes', canal).decision !== 'denegada') {
       const m = await marcarNubes(nubes, ctx.cargo_nombre).catch((e) => ({ ok: false, motivo: e.message }));
       if (m.ok) {
@@ -370,7 +382,8 @@ async function responderConsulta(ctx, texto, { canal = 'radio', motor, idEvento 
         await anotarAprendido(ctx, `Nube de revisión propuesta en ${m.nivel}: ${m.lista.map((n) => `pilar ${n.pilar} (${n.nota})`).join(', ')}`, `copia de la lámina ${m.nivel} (borrador)`, 'anotacion');
       } else log('aviso', `Nube pedida por el modelo no se dibujó (${m.motivo})`, { servicio: 'planos' });
     }
-    return fin({ decision: 'conversacion', voz: cuerpo, fuente: c.fuentes?.[0] || null, motor: c.modelo || 'sin modelo', aprendido: c.aprendido?.id || null });
+    const vozFinal = porVoz ? (nubes.length ? 'Te mandé la propuesta de nube al WhatsApp.' : vozCorta) : cuerpo;
+    return fin({ decision: 'conversacion', voz: vozFinal, fuente: c.fuentes?.[0] || null, motor: c.modelo || 'sin modelo', aprendido: c.aprendido?.id || null });
   }
   const d = decidir(ctx, plan.tipo === 'borrador_anotaciones' ? 'correo_contacto' : plan.tipo, canal);
   log('info', `Pasarela: ${ctx.cargo_nombre} · ${plan.tipo} → ${d.decision} (${d.regla})`, { cargo: ctx.cargo, decision: d.decision });

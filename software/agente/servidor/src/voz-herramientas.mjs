@@ -24,7 +24,7 @@ import { sinDatosPersonales } from './conocimiento/texto.mjs';
 import { obraDemo } from './datos.mjs';
 
 export const VIGENCIA_SESION_MS = 15 * 60 * 1000; // una llamada de obra no dura más; acota el uso de un token filtrado
-export const MAX_PEDIDOS_SESION = 40;
+export const MAX_PEDIDOS_SESION = 120; // con el Custom LLM cada turno de la llamada cuenta (saludos incluidos)
 export const PLAZO_RESPUESTA_MS = 6000; // la herramienta de ElevenLabs corta a los 8 s: nunca silencio (regla 13)
 const VIGENCIA_PENDIENTE_MS = 3 * 60 * 1000;
 const MAX_PEDIDO = 400;
@@ -44,10 +44,10 @@ function llave() {
 const firmar = (cuerpo, k) => b64(crypto.createHmac('sha256', k).update(cuerpo).digest().subarray(0, 18));
 
 /** Sesión de una llamada: teléfono que llama (caller ID de Twilio), inicio, vencimiento y un id aleatorio. */
-export function firmarSesion(tel, ahora = Date.now()) {
+export function firmarSesion(tel, ahora = Date.now(), { saliente = false } = {}) {
   const k = llave();
   if (!k) return null;
-  const cuerpo = b64(JSON.stringify({ t: soloDigitos(tel), i: ahora, e: ahora + VIGENCIA_SESION_MS, n: crypto.randomBytes(6).toString('hex') }));
+  const cuerpo = b64(JSON.stringify({ t: soloDigitos(tel), i: ahora, e: ahora + VIGENCIA_SESION_MS, n: crypto.randomBytes(6).toString('hex'), ...(saliente ? { d: 's' } : {}) }));
   return `v1.${cuerpo}.${firmar(cuerpo, k)}`;
 }
 
@@ -61,7 +61,7 @@ export function verificarSesion(s, ahora = Date.now()) {
   let p;
   try { p = JSON.parse(Buffer.from(m[1], 'base64url').toString('utf8')); } catch { return null; }
   if (!p || typeof p.e !== 'number' || p.e < ahora || !/^\d{8,15}$/.test(String(p.t)) || !/^[0-9a-f]{12}$/.test(String(p.n))) return null;
-  return { tel: String(p.t), inicio: p.i, id: p.n };
+  return { tel: String(p.t), inicio: p.i, id: p.n, saliente: p.d === 's' };
 }
 
 /**
@@ -150,7 +150,7 @@ const hizoDe = (r) => (r.acciones || []).filter(Boolean).map((a) => a.conector |
  * El corazón de la herramienta. `responderImpl` es responder() de agente.mjs (se inyecta para probar sin red).
  * → { status, cuerpo } — el cuerpo es lo que lee el agente de voz.
  */
-export async function atenderHerramienta(cuerpo, { responderImpl } = {}) {
+export async function atenderHerramienta(cuerpo, { responderImpl, ...opciones } = {}) {
   const t0 = Date.now();
   const s = verificarSesion(cuerpo?.sesion);
   if (!s) return { status: 403, cuerpo: { error: 'sesion_invalida', respuesta: 'No puedo validar esta llamada. Escríbeme por WhatsApp.' } };
@@ -165,7 +165,9 @@ export async function atenderHerramienta(cuerpo, { responderImpl } = {}) {
   if (n > MAX_PEDIDOS_SESION) return { status: 429, cuerpo: { respuesta: 'Llevamos muchas consultas en esta llamada. Escríbeme por WhatsApp.', decision: 'tope' } };
   // «Sí, confírmalo» dicho como pedido: es la confirmación de ESTA llamada, no la aprobación por tarjeta.
   if (!confirmar && COMANDO_APROBAR_VOZ.test(pedido)) return atenderHerramienta({ ...cuerpo, pedido: '', confirmar: true }, { responderImpl });
-  const responderFn = responderImpl || (await import('./agente.mjs')).responder;
+  // El MISMO cerebro de WhatsApp y radio (cerebro.entrar: pasarela, responder() y eventos para la app).
+  const canal = s.saliente ? 'llamada_saliente' : 'llamada_entrante';
+  const responderFn = responderImpl || (async (ctx, texto, o) => (await import('./cerebro.mjs')).entrar({ canal, ctx, texto, idEvento: o.idEvento, extra: o.extra }));
 
   // ── No acreditado: solo seguridad e información general (regla 3 y denegación por defecto). Nunca acciones.
   if (!q.acreditado) {
@@ -204,7 +206,7 @@ export async function atenderHerramienta(cuerpo, { responderImpl } = {}) {
   let r;
   try {
     const plazo = new Promise((ok) => setTimeout(() => ok({ voz: 'Lo busco y te llega al WhatsApp.', decision: 'en_curso', tipo: null }), PLAZO_RESPUESTA_MS).unref?.());
-    r = await Promise.race([responderFn(q.ctx, pedido, { canal: 'radio', idEvento: `voz-${s.id}-${crypto.randomBytes(3).toString('hex')}` }), plazo]);
+    r = await Promise.race([responderFn(q.ctx, pedido, { canal: 'radio', idEvento: `voz-${s.id}-${crypto.randomBytes(3).toString('hex')}`, extra: opciones.extra || null }), plazo]);
   } catch (e) {
     log('error', `Herramienta de voz: ${e.message}`, { servicio: 'voz' });
     registrar(s, q, { pedido, decision: 'error', ms: Date.now() - t0 });
