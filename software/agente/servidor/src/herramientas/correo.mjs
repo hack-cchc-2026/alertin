@@ -170,6 +170,30 @@ export function redactarLibre(ctx, contacto, texto) {
     ? `Instrucción de detención de faena${lugar ? ` · ${lugar}` : ''} · ${ctx.obra_nombre}`
     : `Comunicación de obra · ${ctx.obra_nombre}`;
   const frase = motivo.charAt(0).toUpperCase() + motivo.slice(1);
+  // Alguien del equipo de la obra (20-dic): nota interna directa, con asunto que dice de qué se trata y firma con nombre.
+  if (contacto.empresa === ctx.obra_nombre && !detener) {
+    const urgente = /\burgent\w*/.test(n);
+    const pide = /\b(dici[eé]ndo(le)?|pidi[eé]ndo(le)?|que le digas?|para que)\s+que\b|\bpara que\b/i.test(texto);
+    const sinUrg = frase.replace(/[,\s]*\burgente(mente)?\b/i, '').trim();
+    return {
+      asunto: limpio(`${urgente ? 'Urgente: ' : ''}${sinUrg}`.slice(0, 90)),
+      cuerpo: [
+        `Hola ${contacto.llamar}:`,
+        '',
+        // «que venga» (usted) → «que vengas» (tú): primer verbo en subjuntivo, la nota es entre colegas.
+        pide ? `Te escribo para pedirte que ${sinUrg.charAt(0).toLowerCase() + sinUrg.slice(1).replace(/\.$/, '')}.`.replace(/que (\S+?[ae])(\s)/, 'que $1s$2') : `Te escribo por lo siguiente: ${sinUrg.replace(/\.$/, '')}.`,
+        urgente ? 'Es urgente, por favor confírmame apenas lo veas.' : 'Quedo atento.',
+        '',
+        'Saludos,',
+        `${ctx.nombre_portal || ctx.nombre}`,
+        `${ctx.cargo_nombre} · ${ctx.obra_nombre}`,
+        '',
+        '—',
+        'Borrador preparado por Alertín (datos ficticios del Hack 2026 CChC). Lo revisa y lo envía una persona.',
+      ].join('\r\n'),
+      motivo,
+    };
+  }
   const cuerpo = [
     `Estimado ${contacto.llamar}:`,
     '',
