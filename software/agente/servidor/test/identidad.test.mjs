@@ -110,3 +110,27 @@ test('revisión Fable: /eventos sin asistencia por radio ni montos a medias; «�
   const { necesitaConfirmacion } = await import('../src/voz-herramientas.mjs');
   assert.ok(necesitaConfirmacion('Pásale el plano S01 al jefe de terreno'));
 });
+
+test('mensaje a persona (T0): Rodrigo→Martín y Martín→administrador, por nombre y cargo; sin texto deja pendiente; desconocido', async () => {
+  const { responder } = await import('../src/agente.mjs');
+  const { pedidoMensaje } = await import('../src/herramientas/mensaje-persona.mjs');
+  const rodrigo = resolverTarjeta('04:A1:7F').ctx, martin = resolverTelefono('whatsapp:+56933334444').ctx;
+  assert.equal(pedidoMensaje('Envíale un mensaje a Martín: el hormigón llega a las once').texto, 'el hormigón llega a las once');
+  assert.equal(pedidoMensaje('dile al jefe de terreno que suba al piso 4').quien, 'jefe de terreno');
+  assert.equal(pedidoMensaje('mándale a Martín el plano S01'), null, 'plano gana enviar-plano');
+  let r = await responder(martin, 'Envíale un mensaje a Rodrigo: el hormigón llega a las once', { canal: 'whatsapp' });
+  assert.equal(r.decision, 'whatsapp', r.voz);
+  const a = r.acciones.find((x) => x.para === '+56911112222');
+  assert.match(a.texto, /^Alertín · Martín \(jefe de terreno\) te manda: el hormigón llega a las once$/);
+  r = await responder(martin, 'dile al administrador de obra que suba al piso 4', { canal: 'whatsapp' });
+  assert.ok(r.acciones.some((x) => x.para === '+56911112222'));
+  r = await responder(rodrigo, 'Necesito que le envíes un mensaje a Martín', { canal: 'radio' });
+  assert.equal(r.voz, '¿Qué le digo a Martín?');
+  r = await responder(rodrigo, 'Que revise la losa del piso 4', { canal: 'radio' });
+  assert.equal(r.tipo, 'mensaje_persona');
+  assert.ok(r.acciones.some((x) => x.para === '+56933334444' && /te manda: Que revise la losa del piso 4/.test(x.texto)));
+  r = await responder(rodrigo, 'Envíale un mensaje a Gonzalo: hola', { canal: 'whatsapp' });
+  assert.equal(r.decision, 'aclarar'); assert.match(r.voz, /No tengo a Gonzalo/);
+  r = await responder(rodrigo, 'dile a Martín que el presupuesto es $18.450.000', { canal: 'radio' });
+  assert.equal(r.decision, 'denegada', 'montos por voz no');
+});

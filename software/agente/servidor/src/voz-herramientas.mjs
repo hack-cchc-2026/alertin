@@ -15,6 +15,7 @@
 // Registro: bitácora y llamadas.jsonl con cargo, número enmascarado, qué pidió (sin datos personales), qué hizo y
 // segundos desde que empezó la llamada. Nunca audio.
 import { pedidoEnvio } from './herramientas/enviar-plano.mjs';
+import { pedidoMensaje } from './herramientas/mensaje-persona.mjs';
 import crypto from 'node:crypto';
 import { log, guardarJsonl } from './bitacora.mjs';
 import { almacen, claveSegura } from './almacen.mjs';
@@ -107,7 +108,7 @@ const VERBO_CAMBIO = /\b(m[aá]nd(a|á)le a|env[ií]ale a|anot[ae]|an[oó]tal[oa
 export function necesitaConfirmacion(pedido) {
   const t = clasificarIntencion(pedido)?.tipo;
   if (t === 'seguridad') return false; // un riesgo nunca espera
-  return TIPOS_CON_CONFIRMACION.has(t) || VERBO_CAMBIO.test(pedido) || Boolean(pedidoEnvio(pedido)); // revisión Fable: todo envío a otra persona pide «sí»
+  return TIPOS_CON_CONFIRMACION.has(t) || VERBO_CAMBIO.test(pedido) || Boolean(pedidoEnvio(pedido)) || Boolean(pedidoMensaje(pedido)); // revisión Fable: todo envío a otra persona pide «sí»
 }
 
 // Una línea cuando una regla recorta lo que se pidió (pedido de Rodrigo, 20-dic).

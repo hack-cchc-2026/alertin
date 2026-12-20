@@ -33,6 +33,7 @@ import { COMANDO_APROBAR_VOZ, registrarPropuesta, aprobarUltima } from './propue
 import { COMANDO_PARTE, parteDiario } from './parte.mjs';
 import { pedidoTraduccion, avisarEnIdioma, destinatario } from './herramientas/traduccion.mjs';
 import { quienEs } from './herramientas/quien-es.mjs';
+import { pedidoMensaje, mensajePersona, tomarPendiente as mensajePendiente } from './herramientas/mensaje-persona.mjs';
 import { pedidoEnvio, enviarPlanoA, pedidoPlanoEnCorreo, planoParaAdjuntar, buscarDestinatario, bytesDe } from './herramientas/enviar-plano.mjs';
 
 export const MAX_PALABRAS_VOZ = 15;
@@ -250,6 +251,22 @@ export async function responder(ctx, texto, opciones = {}) {
     log('voz', `🔊 «${qe.voz}»`, { decision: qe.decision, cargo: ctx.cargo, tipo: qe.tipo });
     guardarJsonl('bitacora.jsonl', { evento: 'consulta', cargo: ctx.cargo, obra: ctx.obra_id, tipo: qe.tipo, decision: qe.decision, motor: qe.motor, fuente: qe.fuente, voz: qe.voz, ms: 0, version_politica: ctx.version_politica });
     return qe;
+  }
+  // «Envíale un mensaje a Martín: …» (pedido de T0, 20-dic): antes de la conversación libre y en todos los canales.
+  // Si quedó «¿Qué le digo a X?», este texto es el mensaje.
+  if (!opciones.sinEnvio) {
+    const pend = await mensajePendiente(ctx);
+    const pm = pend ? { quien: pend.quien, texto: texto.replace(/^\s*alert[ií]n[,:]?\s*/i, '').trim() } : pedidoMensaje(texto);
+    if (pm) {
+      const t0 = Date.now();
+      const e = await mensajePersona(ctx, pm, { canal });
+      if (e) {
+        const r = { ...e, voz: vozSegura(e.voz), ms: Date.now() - t0 };
+        log('voz', `🔊 «${r.voz}»`, { decision: r.decision, cargo: ctx.cargo, tipo: r.tipo });
+        guardarJsonl('bitacora.jsonl', { evento: 'consulta', cargo: ctx.cargo, obra: ctx.obra_id, tipo: r.tipo, decision: r.decision, motor: r.motor, fuente: r.fuente, voz: r.voz, ms: r.ms, version_politica: ctx.version_politica });
+        return r;
+      }
+    }
   }
   const pe = opciones.sinEnvio ? null : pedidoEnvio(texto);
   if (pe) {
