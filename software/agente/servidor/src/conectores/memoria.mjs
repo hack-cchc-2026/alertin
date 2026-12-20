@@ -8,8 +8,9 @@ const TTL_MS = 30 * 60 * 1000;
 const MAX = 500;
 const ultimas = new Map();
 
-/** Clave por persona: su teléfono (WhatsApp) o, si no hay, su persona_id + obra. */
-export const clavePersona = (ctx) => `${ctx?.obra_id || '?'}:${ctx?.telefono || ctx?.persona_id || '?'}`;
+/** Clave por PERSONA (cerebro único, 20-dic): persona_id + obra, igual por WhatsApp, radio y teléfono. Antes era el
+ * teléfono, y la tarjeta trae otro número que el WhatsApp: la lámina pedida por WhatsApp no existía por radio. */
+export const clavePersona = (ctx) => `${ctx?.obra_id || '?'}:${ctx?.persona_id || ctx?.telefono || '?'}`;
 const claveAlmacen = (ctx) => `lamina/${claveSegura(clavePersona(ctx))}.json`;
 const persistente = () => tipoAlmacen() !== 'memoria' && tipoAlmacen() !== 'local';
 
@@ -23,14 +24,14 @@ export async function recordarLamina(ctx, lamina, ahora = Date.now()) {
   if (persistente()) await almacen.escribir(claveAlmacen(ctx), m, { ttlDias: 1 }).catch(() => {});
 }
 
-export async function ultimaLamina(ctx, ahora = Date.now()) {
+export async function ultimaLamina(ctx, ahora = Date.now(), { ttlMs = TTL_MS } = {}) {
   let m = ultimas.get(clavePersona(ctx));
   if (persistente()) {
     const n = await almacen.leer(claveAlmacen(ctx)).catch(() => null);
     if (n && (!m || n.t > m.t)) m = n;
   }
   if (!m) return null;
-  if (ahora - m.t > TTL_MS) { ultimas.delete(clavePersona(ctx)); return null; }
+  if (ahora - m.t > ttlMs) { if (ttlMs <= TTL_MS) ultimas.delete(clavePersona(ctx)); return null; }
   return m;
 }
 
@@ -83,3 +84,6 @@ export function laminaEnTexto(t) {
   const m = String(t || '').match(/l[áa]mina\s+([A-Z]{1,2})-?(\d{2})\b(?:[^.\n]{0,12}?rev\.?\s*(R\d{2}))?/i);
   return m ? { codigo: `${m[1].toUpperCase()}${m[2]}`, revision: m[3] ? m[3].toUpperCase() : null } : null;
 }
+
+/** «↺ Reiniciar» de la demo: olvida láminas, anotaciones y pendientes en memoria (el almacén lo borra reiniciarDemo). */
+export function _reiniciarMemoriaObra() { ultimas.clear(); anotacionesMem.clear(); pendientes.clear(); }

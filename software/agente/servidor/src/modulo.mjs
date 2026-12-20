@@ -1,7 +1,9 @@
 // Eventos del módulo (firmware/PROTOCOLO.md v1, traducidos por el puente del PC) o del módulo directo por wifi con su token.
 // Devuelve los mensajes PC → ESP32 que el puente debe escribir en la serie (una línea JSON cada uno).
 import { resolverTarjeta } from './pasarela.mjs';
-import { responder, whatsappSalio } from './agente.mjs';
+import { whatsappSalio } from './agente.mjs';
+import { entrar } from './cerebro.mjs';
+import { publicarEvento, quienDe } from './eventos.mjs';
 import { whatsappEnviar } from './herramientas/whatsapp.mjs';
 import { enSegundoPlano } from './segundo-plano.mjs';
 import { log } from './bitacora.mjs';
@@ -110,6 +112,8 @@ export async function eventoModulo(ev = {}) {
       const ahora = Date.now();
       turnos.set(modulo, { ctx: r.ctx, uid: r.ctx.uid, abierto: ahora, ultimo: ahora });
       if (claveTurno(modulo)) await escribirSeguro(claveTurno(modulo), { uid: r.ctx.uid, abierto: ahora, ultimo: ahora }, { ttlDias: 1 });
+      // Evento para la app (CONTRATO-EVENTOS, pedido de T3): tarjeta válida → verde en el organigrama. Nunca bloquea.
+      await publicarEvento({ tipo: 'tarjeta', canal: modulo === 'PANEL' ? 'panel' : 'radio', obra: r.ctx.obra_id, quien: quienDe(r.ctx, modulo), titulo: `${r.ctx.cargo_nombre} pasó su tarjeta`, estado: 'ok' });
       log('ok', `🪪 ${r.ctx.nombre} · ${r.ctx.cargo_nombre} · ${r.ctx.obra_nombre} (módulo ${modulo})`, { modulo, cargo: r.ctx.cargo, cargo_nombre: r.ctx.cargo_nombre, obra: r.ctx.obra_nombre, persona: r.ctx.nombre, turno: true });
       return { mensajes: [{ tipo: 'rol', cargo: r.ctx.cargo_nombre, nombre: r.ctx.nombre, permitido: true }, { tipo: 'led', color: 'azul', modo: 'fijo' }], ctx: { nombre: r.ctx.nombre, cargo: r.ctx.cargo_nombre, obra: r.ctx.obra_nombre } };
     }
@@ -129,7 +133,7 @@ export async function eventoModulo(ev = {}) {
       log('info', `🎙️ ${t.ctx.cargo_nombre} (${ev.boton || 'consulta'}): «${texto}»`, { modulo });
       // Regla 13: nunca silencio. Si el agente pasa de 4 s, se avisa y la respuesta llega igual por WhatsApp.
       const enCurso = { voz: 'Lo busco y te llega al WhatsApp.', decision: 'en_curso' };
-      const pr = responder(t.ctx, texto, { canal: 'radio' });
+      const pr = entrar({ canal: modulo === 'PANEL' ? 'panel' : 'radio', ctx: t.ctx, texto, modulo });
       const r = await conPlazo(pr, PLAZO_AGENTE_MS, enCurso);
       if (r === enCurso) enSegundoPlano(pr.then((tarde) => entregarTarde(t.ctx, tarde)));
       return { mensajes: [{ tipo: 'acuse' }], voz: r.voz, resultado: resultadoPublico(r) };

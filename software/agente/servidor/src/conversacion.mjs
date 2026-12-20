@@ -8,7 +8,7 @@
 // config.mjs). Timeout y modelo de respaldo. Tokens y USD de cada respuesta en modelo.jsonl.
 import { cfg, MODELO_CLAUDE, PRECIO_MTOK, MODELO_LIBRE, MODELO_LIBRE_RESPALDO, TIMEOUT_LIBRE_MS } from './config.mjs';
 import { log, guardarJsonl } from './bitacora.mjs';
-import { tiposPermitidos, decidir } from './pasarela.mjs';
+import { tiposPermitidos, decidir, directorioEquipo } from './pasarela.mjs';
 import { pareceAsistencia } from './clasificar.mjs';
 import { CON_ASISTENCIA } from './conocimiento/texto.mjs';
 import { datos } from './datos.mjs';
@@ -47,6 +47,22 @@ Reglas que no se rompen:
 - Los audios llegan transcritos y a veces mal: «cámara chilena», «la cámara» o «C C H C» es la CChC; «S cero uno» es S01.
 - Si la persona te cuenta un hecho NUEVO de la obra (algo que pasó, cambió o se decidió), al final agrega en una línea
   aparte [APRENDIDO: el hecho en una frase, sin nombres ni teléfonos]. Solo uno, y solo si es un hecho de obra concreto.`;
+
+// Mismo cerebro por voz (radio, llamada entrante y saliente): solo cambia la forma de la salida.
+const VOZ = `ESTE TURNO ES POR VOZ (radio o teléfono), no por WhatsApp: responde en UNA frase de máximo 15 palabras, hablada,
+sin listas, sin markdown y sin enlaces. Primero el dato, con su fuente corta. Montos y datos personales nunca por voz: «Te lo
+mando al WhatsApp». Si el detalle no cabe, di lo esencial y «el detalle va a tu WhatsApp». Pisos hablados: S01 = «subterráneo
+menos uno», P09 = «piso nueve».`;
+
+/** Directorio real (manda sobre documentos y conocimiento): evita la «administradora» ficticia que competía con Rodrigo. */
+export function bloqueEquipo(obraId) {
+  const eq = directorioEquipo(obraId);
+  if (!eq.length) return '';
+  return `<equipo>Directorio de la obra (fuente única de roles; manda sobre cualquier documento, acta o conocimiento):
+${eq.map((p) => `- ${p.cargo_nombre}: ${p.nombre}`).join('\n')}
+Si un documento nombra a otra persona en esos cargos (por ejemplo «la administradora» o un nombre ficticio), está desactualizado:
+usa este directorio y no nombres a esa otra persona. A quien se avisa de una alerta es al administrador de obra de esta lista.</equipo>`;
+}
 
 const nombresTipos = (ctx) => tiposPermitidos(ctx).map((t) => `${t} (${datos().politica.tipos[t]?.clase || '?'})`).join(', ');
 
@@ -122,7 +138,7 @@ export function respuestaSinModelo(ctx) {
  * Responde en conversación libre. ctx = persona acreditada (o null = visitante: solo conocimiento público, sin obra).
  * → { texto, fuentes[], aprendido|null, modelo|null, simulado? }
  */
-export async function conversar(ctx, texto, { extra = '' } = {}) {
+export async function conversar(ctx, texto, { extra = '', voz = false } = {}) {
   const pregunta = String(texto || '').slice(0, 1500);
   const visitante = !ctx;
   // Asistencia: la conversación libre nunca la responde (pasa por la pasarela, una persona a la vez). Segunda barrera.
@@ -144,8 +160,10 @@ export async function conversar(ctx, texto, { extra = '' } = {}) {
   const quien = visitante ? 'visitante no acreditado: solo información pública de Alertín y del Hack, nada de la obra' : `cargo ${ctx.cargo_nombre}, obra ${ctx.obra_nombre}`;
   const system = [
     REGLAS,
+    voz ? VOZ : '',
     `<quien>${quien}</quien>`,
     `<puede_ver>${visitante ? 'solo información pública' : nombresTipos(ctx)}</puede_ver>`,
+    visitante ? '' : bloqueEquipo(ctx.obra_id),
     `<conocimiento>\n${bloqueConocimiento(frags) || '(nada relevante)'}\n</conocimiento>`,
     visitante ? '' : `<aprendido>\n${bloqueAprendido(hechos) || '(nada aún)'}\n</aprendido>`,
     mem?.resumen ? `<historial>Antes, esta persona pidió:\n${mem.resumen.replace(/</g, '‹')}</historial>` : '',
@@ -169,7 +187,7 @@ export async function conversar(ctx, texto, { extra = '' } = {}) {
   if (!veMontos && MONTO.test(salida)) salida = 'Eso trae montos y no los puedo contar con tu cargo. Pregúntale a la administración de obra.';
   let aprendido = null;
   if (marca && !visitante) {
-    aprendido = await aprender(ctx.obra_id, { texto: marca[1], fuente: 'conversación por WhatsApp', autor: { cargo: ctx.cargo, cargo_nombre: ctx.cargo_nombre, persona: claveSegura(ctx.telefono || ctx.persona_id), ve_montos: veMontos }, origen: 'conversacion' }).catch(() => null);
+    aprendido = await aprender(ctx.obra_id, { texto: marca[1], fuente: 'conversación por WhatsApp', autor: { cargo: ctx.cargo, cargo_nombre: ctx.cargo_nombre, persona: claveSegura(ctx.persona_id || ctx.telefono), ve_montos: veMontos }, origen: 'conversacion' }).catch(() => null);
     if (aprendido) log('info', `Aprendido (propuesta) de ${ctx.cargo_nombre}: «${aprendido.texto}»`, { servicio: 'memoria' });
   }
   return { texto: limpiarSalida(salida) || respuestaSinModelo(ctx), fuentes: frags.map((f) => f.fuente), aprendido, modelo: r.modelo, usd: r.usd };

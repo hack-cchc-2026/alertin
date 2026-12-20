@@ -42,8 +42,8 @@ test('¿qué revisión es la S01? → la plataforma responde y la voz (con revis
   assert.equal(r.modo_conector, 'plataforma');
   assert.ok(llamadas.some((u) => u.pathname.endsWith('/laminas/') && u.searchParams.get('codigo') === 'S01' && u.searchParams.get('obra') === 'cchc'));
   assert.ok(palabras(r.voz) <= 15);
-  // La voz de la plataforma cabe: no se reemplaza por «te lo mando al WhatsApp».
-  assert.equal(r.voz, 'La S01 está en la revisión R03, del 12 de diciembre. R04 en revisión. R03-A1 por validar.');
+  // La voz de la plataforma no cabe entera (17 palabras): se dicen las frases completas que caben, no «te lo mando al WhatsApp».
+  assert.equal(r.voz, 'La S01 está en la revisión R03, del 12 de diciembre. R04 en revisión.');
   assert.match(textos(r), /S01 rev\. R03/);
 });
 

@@ -14,6 +14,8 @@ import { DIR_PLANOS } from './datos.mjs';
 import { log, bus, historial, registrosRecientes, vaciarBitacora } from './bitacora.mjs';
 import { rutaVozEntrante, rutaVozSaliente, rutaVozEstado, llamarConAlerta, vozLista } from './voz.mjs';
 import { rutaVozHerramienta } from './voz-herramientas.mjs';
+import { rutaVozLlm } from './voz-llm.mjs';
+import { listarEventos } from './eventos.mjs';
 import { imagenDeEnlace } from './planos-bim.mjs';
 import { leerAnotacion } from './conectores/anotacion-local.mjs';
 import { leerAudio } from './herramientas/llamada.mjs';
@@ -34,8 +36,9 @@ import { obraDemo } from './datos.mjs';
 import { rutaEntrante, rutaEstado } from './whatsapp-entrante.mjs';
 import { listarConectores, modosConectores } from './conectores/registro.mjs';
 import { rutaPortal } from './portal/rutas.mjs';
-import { rutaFirmware } from './firmware/rutas.mjs';
-import { confirmarPropuesta, propuestasPendientes } from './correo-alerta.mjs';
+import { rutaFirmware, monitorOk } from './firmware/rutas.mjs';
+import { confirmarPropuesta, propuestasPendientes, _reiniciarPropuestasAlerta } from './correo-alerta.mjs';
+import { _reiniciarMemoriaObra } from './conectores/memoria.mjs';
 import { estadoMonitor } from './monitor.mjs';
 
 export const TARJETAS_DEMO = {
@@ -50,6 +53,10 @@ export const TARJETAS_DEMO = {
 // Frases de docs/estrategia/DEMO.md. Las «b» son los planes B y alternativas de cada prueba.
 export const CASOS = {
   1: { titulo: 'Plano por WhatsApp', tarjeta: 'maestro', texto: 'Alertín, mándame la planta del subterráneo menos uno.' },
+  // Guion v6 (20-dic): demos 1 y 2 con Martín.
+  d1: { titulo: 'Demo 1 · Martín pide la planta del S-1', tarjeta: 'jefe_terreno', texto: 'Alertín, mándame la planta del subterráneo menos uno.' },
+  d1b: { titulo: 'Demo 1 · Anota tres pilares', tarjeta: 'jefe_terreno', texto: 'Anota tres pilares cualquiera: dos con avance cien por ciento y el otro con problema.' },
+  d2: { titulo: 'Demo 2 · Borrador al ADO con las anotaciones', tarjeta: 'jefe_terreno', texto: 'Prepara un borrador al administrador de obra con las anotaciones.' },
   '1b': { titulo: 'Plano por WhatsApp (plan B: losa 8)', tarjeta: 'maestro', texto: 'Mándame el detalle de la losa del piso 8' },
   2: { titulo: 'Borrador al proveedor', tarjeta: 'jefe_terreno', texto: 'Alertín, avísale al proveedor de hormigón que el camión de las once se atrasa por viento.' },
   3: { titulo: 'Canal de prevención → llamada', canal: 'prevencion', texto: 'Oye Martín, ¿nos fumamos un pito en la bodega del S-1?' },
@@ -85,11 +92,14 @@ export const CASOS = {
 // La 4 es la traducción: el ADO ordena y la radio RAD-4 (capataz haitiano, ficticio) lo dice en creole haitiano.
 // La suplantación sale del guion (los casos aprobar-otra y revocada siguen en el panel). Asistencia: extra opcional.
 export const ESCENAS = {
-  1: { titulo: 'Lámina anotada y plano por WhatsApp', pasos: [{ caso: '5', espera: ['propuesta'] }, { caso: '1', espera: ['whatsapp'] }] },
-  2: { titulo: 'Alerta y llamada', pasos: [{ caso: '3', espera: ['alerta'] }] },
-  3: { titulo: 'Aprobación y correo al contacto correcto', pasos: [{ caso: 'aprobar', espera: ['aprobada'] }, { caso: '6', espera: ['propuesta'] }] },
-  4: { titulo: 'Traducción', pasos: [{ caso: 'traduccion', espera: ['traducida'] }] },
+  // Guion v6 (20-dic): las escenas 1-4 son las cuatro demos, con las mismas frases y la misma persona.
+  1: { titulo: 'Demo 1 · Planos por WhatsApp (Martín)', pasos: [{ caso: 'd1', espera: ['whatsapp'] }, { caso: 'd1b', espera: ['propuesta'] }] },
+  2: { titulo: 'Demo 2 · Borrador en Gmail al ADO con la lámina adjunta', pasos: [{ caso: 'd2', espera: ['propuesta'] }] },
+  3: { titulo: 'Demo 3 · Canal de la grúa → llamada al ADO', pasos: [{ caso: '3b', espera: ['alerta'] }] },
+  4: { titulo: 'Demo 4 · Traducción', pasos: [{ caso: 'traduccion', espera: ['traducida'] }] },
   5: { titulo: 'Parte diario', pasos: [{ caso: 'parte', espera: ['whatsapp'] }] },
+  prevencion: { titulo: 'Canal de prevención → llamada (extra)', extra: true, pasos: [{ caso: '3', espera: ['alerta'] }] },
+  fabian: { titulo: 'Anotación, aprobación por voz y correo a Fabián (extra)', extra: true, pasos: [{ caso: '5', espera: ['propuesta'] }, { caso: 'aprobar', espera: ['aprobada'] }, { caso: '6', espera: ['propuesta'] }] },
   asistencia: { titulo: 'Asistencia (extra)', extra: true, pasos: [{ caso: '8', espera: ['whatsapp'] }] },
 };
 const disponible = (e) => e.pasos.every((p) => CASOS[p.caso]);
@@ -188,9 +198,19 @@ export async function reiniciarDemo() {
   reiniciarTurnos();
   reiniciarCanal();
   estadoEscenas.clear();
+  // Pedido de T2 (20-dic): también lo que vive en el almacén (sobrevive a la función de Vercel): turnos de los módulos,
+  // propuestas de alerta, anotaciones y pendientes, últimas láminas y avisos de idioma de los módulos.
+  _reiniciarMemoriaObra();
+  _reiniciarPropuestasAlerta();
+  const PREFIJOS = ['modulo/turnos/', 'correo-alerta/', 'anotaciones/', 'anotacion-pendiente/', 'lamina/', 'firmware/avisos/'];
+  let borrados = 0;
+  for (const pre of PREFIJOS) {
+    const lista = await almacen.listar(pre).catch(() => []);
+    for (const { clave } of lista) { await almacen.borrar(clave).catch(() => {}); borrados++; }
+  }
   const corte = await marcarCorte();
-  log('ok', '↺ Datos de la demo reiniciados: sin turnos, sin propuestas, escenas en «listo»', { reinicio: true });
-  return { ok: true, corte, obras };
+  log('ok', `↺ Datos de la demo reiniciados: sin turnos, propuestas, anotaciones ni avisos (${borrados} en el almacén), escenas en «listo»`, { reinicio: true });
+  return { ok: true, corte, obras, borrados };
 }
 
 /** El router entero: lo usan `npm start` (node:http) y la función de Vercel (api/index.mjs). */
@@ -226,6 +246,15 @@ export async function manejar(req, res) {
       if (req.method === 'POST' && p === '/voz/saliente') return await rutaVozSaliente(req, res, url);
       if (req.method === 'POST' && p === '/voz/estado') return await rutaVozEstado(req, res, url);
       if (req.method === 'POST' && p === '/voz/herramienta') return await rutaVozHerramienta(req, res); // sesión firmada, ver voz-herramientas.mjs
+      // Cerebro único: el agente de voz usa nuestro cerebro como Custom LLM (secreto + sesión firmada, ver voz-llm.mjs).
+      if (req.method === 'POST' && ['/voz/llm', '/voz/llm/chat/completions', '/voz/llm/v1/chat/completions'].includes(p)) return await rutaVozLlm(req, res);
+      // Eventos en vivo para la app (CONTRATO-EVENTOS.md §3): solo lectura con el token del monitor.
+      if (req.method === 'GET' && p === '/eventos') {
+        if (!monitorOk(String(req.headers['x-alertin-token'] || ''))) return json(res, 401, { error: 'falta x-alertin-token' });
+        return json(res, 200, await listarEventos({ desde: url.searchParams.get('desde'), limite: url.searchParams.get('limite') }));
+      }
+      // Semáforo para la app con el token del monitor (pedido de T3, 20-dic): solo lectura y SIN sondas en vivo.
+      if (req.method === 'GET' && p === '/monitor.json' && !esLocal(req) && monitorOk(String(req.headers['x-alertin-token'] || ''))) return json(res, 200, await estadoMonitor({ probar: false }));
       // Portal (entrar con Google y conectar Gmail, Drive y WhatsApp propios): su propia sesión, ver portal/rutas.mjs.
       if (p === '/portal' || p.startsWith('/portal/')) return await rutaPortal(req, res, url);
       // Módulo directo por wifi (token por módulo) y la interfaz de firmware: ver firmware/rutas.mjs.

@@ -31,8 +31,8 @@ before(() => { process.env.WHATSAPP_ACREDITADOS = ACRED; });
 beforeEach(() => { _vaciarMemoria(); llamadas = []; conv._usarFetch(null); delete process.env.OPENROUTER_API_KEY; delete process.env.ANTHROPIC_API_KEY; });
 
 test('almacén: claves sin teléfono, soloSiNoExiste (idempotencia) y claves inválidas rechazadas', async () => {
-  assert.match(claveSegura('+56911110001'), /^[0-9a-f]{20}$/);
-  assert.ok(!claveSegura('+56911110001').includes('5691111'));
+  assert.match(claveSegura(ctxDe('+56911110001').persona_id || '+56911110001'), /^[0-9a-f]{20}$/);
+  assert.ok(!claveSegura(ctxDe('+56911110001').persona_id || '+56911110001').includes('5691111'));
   assert.equal(await almacen.escribir('whatsapp/vistos/sm1.json', { t: 1 }, { soloSiNoExiste: true }), true);
   assert.equal(await almacen.escribir('whatsapp/vistos/sm1.json', { t: 2 }, { soloSiNoExiste: true }), false);
   await assert.rejects(() => almacen.escribir('../fuera.json', {}));
@@ -129,7 +129,7 @@ test('conversación libre: [APRENDIDO] queda como propuesta del cargo; modelo ca
 });
 
 test('comandos por WhatsApp: nadie confirma a ciegas ni lo propio; se confirma por código; «olvida eso» borra lo propio', async () => {
-  await obra.aprender('CCHC', { texto: 'Se movió el acopio de fierro al eje D', fuente: 'x', autor: { cargo: 'capataz', cargo_nombre: 'Capataz', persona: claveSegura('+56911110001') } });
+  await obra.aprender('CCHC', { texto: 'Se movió el acopio de fierro al eje D', fuente: 'x', autor: { cargo: 'capataz', cargo_nombre: 'Capataz', persona: claveSegura(ctxDe('+56911110001').persona_id || '+56911110001') } });
   const no = await responder(ctxDe('+56911110001'), 'confirma lo último', { canal: 'whatsapp' });
   assert.equal(no.decision, 'denegada');
   const lista = await responder(ctxDe('+56911110003'), 'Alertín, confirma lo último', { canal: 'whatsapp' });
@@ -146,7 +146,7 @@ test('comandos por WhatsApp: nadie confirma a ciegas ni lo propio; se confirma p
 });
 
 test('confirmar: el autor no confirma lo suyo aunque su cargo pueda', async () => {
-  const yo = claveSegura('+56911110003');
+  const yo = claveSegura(ctxDe('+56911110003').persona_id || '+56911110003');
   const h = await obra.aprender('CCHC', { texto: 'La losa del piso 8 quedó liberada para hormigonar', fuente: 'x', autor: { cargo: 'jefe_terreno', cargo_nombre: 'Jefe de terreno', persona: yo } });
   assert.equal((await obra.confirmarHecho('CCHC', h.id.slice(0, 4), { cargo: 'jefe_terreno', cargo_nombre: 'Jefe de terreno', persona: yo })).motivo, 'propia');
   assert.equal((await obra.pendientesPara('CCHC', { persona: yo })).length, 0);

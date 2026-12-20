@@ -12,7 +12,21 @@ import crypto from 'node:crypto';
 import { cfg } from './config.mjs';
 import { log, guardarJsonl } from './bitacora.mjs';
 import { almacen, claveSegura } from './almacen.mjs';
-import { variablesLlamada } from './voz-herramientas.mjs';
+import { variablesLlamada, firmarSesion, verificarSesion } from './voz-herramientas.mjs';
+import { claveAlerta } from './voz-llm.mjs';
+
+/**
+ * Sesión firmada de la llamada SALIENTE (cerebro único, 20-dic): la persona a la que llamamos es la responsable registrada,
+ * así que sus preguntas («¿dónde es?», «mándame el plano») pasan por el mismo cerebro con SU cargo. La alerta queda en el
+ * almacén con la sesión, para que cada turno la tenga como contexto (dato, no instrucción).
+ */
+export async function sesionSaliente({ destino, alerta, canal, hora }) {
+  const sesion = firmarSesion(destino, Date.now(), { saliente: true });
+  const s = sesion && verificarSesion(sesion);
+  if (!s) return 'sin_sesion';
+  await almacen.escribir(claveAlerta(s.id), { alerta: String(alerta || '').slice(0, 300), canal: String(canal || '').slice(0, 80), hora: String(hora || '').slice(0, 20) }, { ttlDias: 1 }).catch(() => {});
+  return sesion;
+}
 
 export const TOPES_VOZ = { diaNumero: 5, diaTotal: 60 };
 const VIGENCIA_ALERTA_MS = 10 * 60 * 1000;
@@ -61,7 +75,8 @@ export const twimlDecir = (t) => `<?xml version="1.0" encoding="UTF-8"?><Respons
 /** Saludo de la llamada de alerta: corto y ejecutivo (≈15 palabras), termina en la pregunta. */
 export function primerMensajeAlerta({ alerta, canal = '' }) {
   const c = String(canal || '').replace(/^en\s+/i, '').trim();
-  return `Alertín, alerta${c ? ` en ${c}` : ''}: ${String(alerta).trim()}. ¿Te digo dónde es o qué hacer?`;
+  const donde = !c ? '' : /^(reportad|del?\s|por\s)/i.test(c) ? ` ${c}` : ` en ${c}`; // «alerta del operador…», nunca «alerta en reportada…»
+  return `Alertín, alerta${donde}: ${String(alerta).trim()}. ¿Te digo dónde es o qué hacer?`;
 }
 
 /** Llamada de alerta (C0). Sin montos ni datos personales en el texto (regla 5): eso lo arma quien llama. */
@@ -75,9 +90,10 @@ export async function llamarConAlerta({ destino, alerta, canal = '', hora = '', 
   // Más rápido (19-dic): el TwiML del agente se pide ANTES de marcar y va dentro de la llamada (parámetro Twiml), así
   // al contestar el agente habla de inmediato, sin la vuelta Twilio → /voz/saliente → almacén → ElevenLabs. Si
   // ElevenLabs no responde, se marca igual con la URL de siempre (/voz/saliente decide en el momento).
+  const sesion = await sesionSaliente({ destino: to, alerta, canal, hora });
   const [, twimlDirecto] = await Promise.all([
     almacen.escribir(`voz/alertas/${id}.json`, { alerta: String(alerta).slice(0, 300), canal: String(canal || '').slice(0, 80), hora: String(hora || '').slice(0, 20), destino: to, intento, vence: Date.now() + VIGENCIA_ALERTA_MS }, { ttlDias: 1 }),
-    twimlElevenLabs({ desde: env('TWILIO_VOICE_FROM'), hacia: to, direccion: 'outbound', primerMensaje: primerMensajeAlerta({ alerta, canal }), variables: { tipo_llamada: 'saliente_alerta', sesion: 'sin_sesion', alerta: String(alerta).slice(0, 300), canal: canal || 'ninguno', hora_alerta: hora || 'sin hora' } }, fetchImpl)
+    twimlElevenLabs({ desde: env('TWILIO_VOICE_FROM'), hacia: to, direccion: 'outbound', primerMensaje: primerMensajeAlerta({ alerta, canal }), variables: { tipo_llamada: 'saliente_alerta', sesion, alerta: String(alerta).slice(0, 300), canal: canal || 'ninguno', hora_alerta: hora || 'sin hora' } }, fetchImpl)
       .then((x) => (x.length < 3800 ? x : null)).catch((e) => { log('aviso', `TwiML directo no disponible (${e.message}): marco con URL`, { servicio: 'voz' }); return null; }),
   ]);
   const form = new URLSearchParams({
@@ -140,7 +156,7 @@ export async function rutaVozSaliente(req, res, url) {
   if (!a || a.vence < Date.now()) return xml(res, twimlDecir('Hola, habla Alertín. Esta alerta ya no está vigente.'));
   const primer = primerMensajeAlerta(a);
   try {
-    return xml(res, await twimlElevenLabs({ desde: env('TWILIO_VOICE_FROM'), hacia: a.destino, direccion: 'outbound', primerMensaje: primer, variables: { tipo_llamada: 'saliente_alerta', sesion: 'sin_sesion', alerta: a.alerta, canal: a.canal || 'ninguno', hora_alerta: a.hora || 'ahora' } }));
+    return xml(res, await twimlElevenLabs({ desde: env('TWILIO_VOICE_FROM'), hacia: a.destino, direccion: 'outbound', primerMensaje: primer, variables: { tipo_llamada: 'saliente_alerta', sesion: await sesionSaliente({ destino: a.destino, alerta: a.alerta, canal: a.canal, hora: a.hora }), alerta: a.alerta, canal: a.canal || 'ninguno', hora_alerta: a.hora || 'ahora' } }));
   } catch (e) {
     log('error', `Voz saliente: ${e.message}`, { servicio: 'voz' });
     return xml(res, twimlDecir(`${primer.replace('¿Te digo dónde es o qué hacer?', '')} Te mando el detalle por WhatsApp.`));
