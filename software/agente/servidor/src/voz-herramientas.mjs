@@ -102,7 +102,7 @@ export function variablesLlamada(tel) {
 
 // Lo que cambia algo queda pendiente hasta el «sí» (regla 7). Leer y mandarse un plano a uno mismo no cambia nada.
 const TIPOS_CON_CONFIRMACION = new Set(['anotacion_plano', 'borrador_anotaciones', 'correo_contacto', 'aviso_proveedor', 'traduccion']);
-const VERBO_CAMBIO = /\b(anot[ae]|an[oó]tal[oa]|marc[ae]|m[aá]rcal[oa]|nube|borrador|correo|mail|av[ií]sal[ea]|avisa (a|al)|dile (a|al)|tradu[cz])/i;
+const VERBO_CAMBIO = /\b(m[aá]nd(a|á)le a|env[ií]ale a|anot[ae]|an[oó]tal[oa]|marc[ae]|m[aá]rcal[oa]|nube|borrador|correo|mail|av[ií]sal[ea]|avisa (a|al)|dile (a|al)|tradu[cz])/i;
 export function necesitaConfirmacion(pedido) {
   const t = clasificarIntencion(pedido)?.tipo;
   if (t === 'seguridad') return false; // un riesgo nunca espera

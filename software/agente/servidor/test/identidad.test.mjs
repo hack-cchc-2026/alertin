@@ -1,0 +1,65 @@
+// Cerebro único (20-dic, auditoría C4): la MISMA persona por tarjeta, WhatsApp y teléfono. La tarjeta usa el número real
+// acreditado de la persona (no el ficticio del repo) y la memoria va por persona, no por teléfono.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+
+Object.assign(process.env, {
+  NODE_ENV: 'test', SIMULAR: 'whatsapp,llamada,correo,claude,bim,drive,stt,vision,libre', MOTOR: 'reglas', OBRA_DEMO: 'CCHC', ALMACEN: 'memoria',
+  SALIDA_DIR: fs.mkdtempSync(path.join(os.tmpdir(), 'alertin-ident-')), DEMO_TOKEN: '',
+  WHATSAPP_ACREDITADOS: '+56911112222=P01,+56933334444=P03',
+});
+const { resolverTarjeta, resolverTelefono, directorioEquipo } = await import('../src/pasarela.mjs');
+const { recordarLamina, ultimaLamina } = await import('../src/conectores/memoria.mjs');
+const { bloqueEquipo } = await import('../src/conversacion.mjs');
+
+test('la tarjeta de Rodrigo (ADO) usa su número acreditado y es la misma persona que su WhatsApp', () => {
+  const t = resolverTarjeta('04:A1:7F').ctx, w = resolverTelefono('whatsapp:+56911112222').ctx;
+  assert.equal(t.persona_id, w.persona_id);
+  assert.equal(t.telefono, '+56911112222', 'el WhatsApp de lo que pide por radio le llega a él');
+  assert.equal(t.cargo, 'administrador_obra');
+  assert.equal(t.nombre.split(' ')[0], 'Rodrigo');
+  assert.equal(w.nombre.split(' ')[0], 'Rodrigo');
+});
+
+test('la lámina pedida por WhatsApp existe por radio (memoria por persona)', async () => {
+  const w = resolverTelefono('whatsapp:+56933334444').ctx, t = resolverTarjeta('04:B2:11').ctx;
+  await recordarLamina(w, { codigo: 'S01', revision: 'R03' });
+  assert.equal((await ultimaLamina(t))?.codigo, 'S01');
+});
+
+test('directorio de la obra: Rodrigo ADO, Martín JT, Vicente operador de grúa; sin «administradora» ficticia', () => {
+  const eq = directorioEquipo('CCHC');
+  const por = Object.fromEntries(eq.map((p) => [p.cargo, p.nombre]));
+  assert.equal(por.administrador_obra, 'Rodrigo');
+  assert.equal(por.jefe_terreno, 'Martín');
+  assert.equal(por.operador_grua, 'Vicente');
+  const b = bloqueEquipo('CCHC');
+  assert.doesNotMatch(b, /Camila|Andrés Soto|\+?56\d{6,}|@/);
+});
+
+test('«mándale a Martín el plano S01» por radio: le llega a Martín (su número acreditado) y a Rodrigo la confirmación', async () => {
+  const { responder } = await import('../src/agente.mjs');
+  const { pedidoEnvio, buscarDestinatario } = await import('../src/herramientas/enviar-plano.mjs');
+  assert.equal(pedidoEnvio('Alertín, mándale a Martín el plano S01').quien, 'Martín');
+  assert.equal(pedidoEnvio('mándale al jefe de terreno la S01 con los pilares marcados').marcar, true);
+  assert.equal(pedidoEnvio('mándame el plano S01'), null, 'a uno mismo es el pedido normal');
+  assert.equal(buscarDestinatario('CCHC', 'Martín').telefono, '+56933334444');
+  assert.equal(buscarDestinatario('CCHC', 'jefe de terreno').nombre, 'Martín');
+  const r = await responder(resolverTarjeta('04:A1:7F').ctx, 'Alertín, mándale a Martín el plano S01', { canal: 'radio' });
+  assert.equal(r.tipo, 'enviar_plano');
+  assert.equal(r.decision, 'whatsapp', r.voz);
+  assert.match(r.voz, /Martín/);
+  const aMartin = r.acciones.find((a) => a.para === '+56933334444');
+  assert.ok(aMartin?.media || aMartin?.archivoPlano, 'la imagen le llega a Martín');
+  assert.ok(r.acciones.some((a) => a.para === '+56911112222'), 'confirmación a Rodrigo');
+});
+
+test('mandar plano: la pasarela decide para los dos (un cargo sin planos no recibe)', async () => {
+  const { buscarDestinatario } = await import('../src/herramientas/enviar-plano.mjs');
+  const { responder } = await import('../src/agente.mjs');
+  const r = await responder(resolverTarjeta('04:A1:7F').ctx, 'mándale a Park el plano S01', { canal: 'whatsapp' });
+  if (buscarDestinatario('CCHC', 'Park')?.cargo === 'subcontratista') assert.equal(r.decision, 'denegada');
+});

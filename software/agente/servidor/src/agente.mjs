@@ -31,6 +31,7 @@ import { proponerCorreoAlerta, avisoPropuesta, confirmarPropuesta, buscarPropues
 import { COMANDO_APROBAR_VOZ, registrarPropuesta, aprobarUltima } from './propuestas.mjs';
 import { COMANDO_PARTE, parteDiario } from './parte.mjs';
 import { pedidoTraduccion, avisarEnIdioma, destinatario } from './herramientas/traduccion.mjs';
+import { pedidoEnvio, enviarPlanoA } from './herramientas/enviar-plano.mjs';
 
 export const MAX_PALABRAS_VOZ = 15;
 /** Lo único que la bitácora y el panel guardan de una respuesta de asistencia. */
@@ -188,7 +189,7 @@ function vozLamina(ctx, codigo, revision, referencial) {
 }
 
 // ───────── Memoria de obra: comandos y lo aprendido ─────────
-const autorDe = (ctx) => ({ cargo: ctx.cargo, cargo_nombre: ctx.cargo_nombre, persona: claveSegura(ctx.telefono || ctx.persona_id), ve_montos: decidir(ctx, 'costo_directo', 'whatsapp').decision !== 'denegada' });
+const autorDe = (ctx) => ({ cargo: ctx.cargo, cargo_nombre: ctx.cargo_nombre, persona: claveSegura(ctx.persona_id || ctx.telefono), ve_montos: decidir(ctx, 'costo_directo', 'whatsapp').decision !== 'denegada' });
 /** Lo aprendido nunca rompe una respuesta: si el almacén falla, se sigue. */
 const anotarAprendido = (ctx, texto, fuente, origen) => aprender(ctx.obra_id, { texto, fuente, origen, autor: autorDe(ctx) }).catch(() => null);
 // «confirma lo último» / «qué hay por confirmar» solo MUESTRA las propuestas con su id; se confirma con «confirma a3f2».
@@ -241,6 +242,18 @@ export async function responder(ctx, texto, opciones = {}) {
   const pt = pedidoTraduccion(texto);
   // Solo si hay «que <mensaje>» y la persona está en el directorio con otro idioma; si no, sigue la consulta normal.
   if (pt?.mensaje && destinatario(ctx.obra_id, pt)) return comandoTraduccion(ctx, pt, canal, Date.now());
+  // «Mándale a Martín el plano S01 (con los pilares marcados)»: a otra persona del directorio, desde cualquier canal.
+  const pe = pedidoEnvio(texto);
+  if (pe) {
+    const t0 = Date.now();
+    const e = await enviarPlanoA(ctx, texto, pe, { canal, responderFn: responder, ultimaLamina });
+    if (e) {
+      const r = { ...e, voz: vozSegura(e.voz), ms: Date.now() - t0 };
+      log('voz', `🔊 «${r.voz}»`, { decision: r.decision, cargo: ctx.cargo, tipo: r.tipo });
+      guardarJsonl('bitacora.jsonl', { evento: 'consulta', cargo: ctx.cargo, obra: ctx.obra_id, tipo: r.tipo, decision: r.decision, motor: r.motor, fuente: r.fuente || null, voz: r.voz, ms: r.ms, version_politica: ctx.version_politica });
+      return r;
+    }
+  }
   // «Ese plano» / «en la S01» después de «¿en qué lámina?»: retoma la anotación que quedó esperando (20-dic).
   const ret = await retomarAnotacion(ctx, texto);
   if (ret?.voz) return { tipo: 'anotacion_plano', motor: 'reglas', acciones: [], decision: 'aclarar', ...ret, ms: 0 };
@@ -730,7 +743,7 @@ async function comandoMemoria(ctx, texto, t0, canal = 'whatsapp') {
       return fin({ tipo: 'correo_alerta', decision: r.decision, voz: r.voz, acciones: [...(r.borrador ? [r.borrador] : []), ...(await enviar(r.texto))] });
     }
     if (puede.decision === 'denegada') { registrarIntento({ tipo: 'confirmacion_sin_permiso', cargo: ctx.cargo, obra: ctx.obra_id, canal, pedido: 'memoria_confirmar', regla: puede.regla }); return fin({ decision: 'denegada', voz: puede.texto, acciones: await enviar(`Confirmar lo aprendido no lo puede hacer tu cargo. ${puede.texto}`) }); }
-    const persona = claveSegura(ctx.telefono || ctx.persona_id);
+    const persona = claveSegura(ctx.persona_id || ctx.telefono);
     if (id) {
       const r = await confirmarHecho(ctx.obra_id, id, { cargo: ctx.cargo, cargo_nombre: ctx.cargo_nombre, persona }).catch(() => ({ motivo: 'no_existe' }));
       if (r.motivo === 'propia') return fin({ decision: 'denegada', voz: 'Lo tuyo lo confirma otra persona.', acciones: await enviar('Eso lo reportaste tú: lo tiene que confirmar otra persona con permiso.') });
@@ -750,7 +763,7 @@ async function comandoMemoria(ctx, texto, t0, canal = 'whatsapp') {
     const txt = `Pendiente de confirmar:\n${lineas.join('\n')}\nPara confirmar uno, responde «confirma ${primero}».`;
     return fin({ decision: 'pendientes', voz: 'Te mandé lo pendiente al WhatsApp.', acciones: await enviar(txt) });
   }
-  const h = await olvidarUltimo(ctx.obra_id, { persona: claveSegura(ctx.telefono || ctx.persona_id), puedeTodo: puede.decision !== 'denegada' }).catch(() => null);
+  const h = await olvidarUltimo(ctx.obra_id, { persona: claveSegura(ctx.persona_id || ctx.telefono), puedeTodo: puede.decision !== 'denegada' }).catch(() => null);
   if (!h) return fin({ decision: 'sin_fuente', voz: 'No tengo nada tuyo que olvidar.', acciones: await enviar('No tengo nada reciente tuyo que olvidar.') });
   return fin({ decision: 'olvidada', voz: 'Listo, lo olvidé.', acciones: await enviar(`Listo, olvidé: «${h.texto}».`) });
 }

@@ -8,8 +8,9 @@ const TTL_MS = 30 * 60 * 1000;
 const MAX = 500;
 const ultimas = new Map();
 
-/** Clave por persona: su teléfono (WhatsApp) o, si no hay, su persona_id + obra. */
-export const clavePersona = (ctx) => `${ctx?.obra_id || '?'}:${ctx?.telefono || ctx?.persona_id || '?'}`;
+/** Clave por PERSONA (cerebro único, 20-dic): persona_id + obra, igual por WhatsApp, radio y teléfono. Antes era el
+ * teléfono, y la tarjeta trae otro número que el WhatsApp: la lámina pedida por WhatsApp no existía por radio. */
+export const clavePersona = (ctx) => `${ctx?.obra_id || '?'}:${ctx?.persona_id || ctx?.telefono || '?'}`;
 const claveAlmacen = (ctx) => `lamina/${claveSegura(clavePersona(ctx))}.json`;
 const persistente = () => tipoAlmacen() !== 'memoria' && tipoAlmacen() !== 'local';
 

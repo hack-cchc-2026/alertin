@@ -7,7 +7,7 @@ import { sinDatosPersonales } from '../conocimiento/texto.mjs';
 
 export const MAX_TURNOS = 10;
 const MAX_CHARS = 600;
-const claveDe = (ctx) => `memoria/conversacion/${claveSegura(`${ctx?.obra_id}:${ctx?.telefono || ctx?.persona_id}`)}.json`;
+const claveDe = (ctx) => `memoria/conversacion/${claveSegura(`${ctx?.obra_id}:${ctx?.persona_id || ctx?.telefono}`)}.json`;
 const vacia = (ctx) => ({ cargo: ctx?.cargo_nombre || null, obra: ctx?.obra_id || null, resumen: '', turnos: [], actualizado: null });
 
 export async function leerConversacion(ctx) {

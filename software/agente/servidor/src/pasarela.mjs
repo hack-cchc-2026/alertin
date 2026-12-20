@@ -25,6 +25,9 @@ export function resolverTarjeta(uid, d = datos()) {
   const p = d.personas.personas.find((x) => x.id === m.persona_id);
   const cargo = d.politica.cargos[m.rol];
   if (!p || !cargo) return { ok: false, motivo: 'cargo_sin_politica', texto: TARJETA_NO_VALIDA };
+  // Misma persona por todos los canales: si su número real está acreditado (WHATSAPP_ACREDITADOS, fuera del repo), la
+  // tarjeta usa ESE número (antes el ficticio del repo: el WhatsApp de la radio no le llegaba a la persona).
+  const real = telefonoAcreditadoDe(p.id);
   return {
     ok: true,
     ctx: Object.freeze({
@@ -48,6 +51,9 @@ export function acreditadosEnv(v = process.env.WHATSAPP_ACREDITADOS) {
   }
   return m;
 }
+
+/** Alias de telefonoReal (T1 y T0 llegaron a lo mismo el 20-dic). */
+export const telefonoAcreditadoDe = (pid) => telefonoReal(pid);
 
 /**
  * Teléfono real de una persona según WHATSAPP_ACREDITADOS (20-dic). La tarjeta y el WhatsApp de la misma persona

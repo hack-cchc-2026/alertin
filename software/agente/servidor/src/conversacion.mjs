@@ -187,7 +187,7 @@ export async function conversar(ctx, texto, { extra = '', voz = false } = {}) {
   if (!veMontos && MONTO.test(salida)) salida = 'Eso trae montos y no los puedo contar con tu cargo. Pregúntale a la administración de obra.';
   let aprendido = null;
   if (marca && !visitante) {
-    aprendido = await aprender(ctx.obra_id, { texto: marca[1], fuente: 'conversación por WhatsApp', autor: { cargo: ctx.cargo, cargo_nombre: ctx.cargo_nombre, persona: claveSegura(ctx.telefono || ctx.persona_id), ve_montos: veMontos }, origen: 'conversacion' }).catch(() => null);
+    aprendido = await aprender(ctx.obra_id, { texto: marca[1], fuente: 'conversación por WhatsApp', autor: { cargo: ctx.cargo, cargo_nombre: ctx.cargo_nombre, persona: claveSegura(ctx.persona_id || ctx.telefono), ve_montos: veMontos }, origen: 'conversacion' }).catch(() => null);
     if (aprendido) log('info', `Aprendido (propuesta) de ${ctx.cargo_nombre}: «${aprendido.texto}»`, { servicio: 'memoria' });
   }
   return { texto: limpiarSalida(salida) || respuestaSinModelo(ctx), fuentes: frags.map((f) => f.fuente), aprendido, modelo: r.modelo, usd: r.usd };
