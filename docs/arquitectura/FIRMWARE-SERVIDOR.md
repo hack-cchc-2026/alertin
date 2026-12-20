@@ -37,6 +37,14 @@ raíz del dominio (no `setInsecure()`).
 | Errores | Sin token o token malo → `401`. Comparación en tiempo constante. |
 | Tarjetas | Cada módulo con token solo acepta las tarjetas asignadas a él: `MODULOS_TARJETAS=RAD-2=04D49C\|04B211,...` (configuración del servidor, no el repo). Sin lista, ninguna. Una tarjeta no asignada se rechaza como una revocada. |
 
+### Tarjetas físicas: UID real y alias
+
+Las personas de la demo tienen UID ficticios de 3 bytes (`04D49C`); una tarjeta MIFARE real manda 4, 7 o 10. Por USB lo resolvía el archivo
+de alias del puente. Por wifi directo lo resuelve el servidor con la misma variable: `MODULOS_TARJETAS=RAD-2=<uid real>><uid ficticio>|…`
+(inventado: `RAD-2=A1B2C3D4>04D49C|0A0B0C0D>04B211`). El UID real se cambia por el ficticio **antes** de resolver la persona, así no queda
+en la bitácora ni en el almacén. Al presentar la tarjeta solo vale el real: el ficticio es público y no abre turno. La consulta de voz
+revisa el turno con el UID ya resuelto. Los UID reales viven solo en `.env.local` o en Vercel, nunca en el repo.
+
 ### La tarjeta prueba posesión, no persona
 
 El UID lo declara el módulo y una tarjeta MIFARE común se copia. Mitigación de hoy: tarjetas asignadas por módulo,
@@ -98,6 +106,32 @@ curl -sS -X POST http://<servidor>/modulo/telemetria \
        "mic_nivel":12,"boton":0,"led":"fijo","led_color":"azul",
        "latencias":{"tarjeta_cargo_ms":420},"contadores":{"reconexiones_wifi":1}}'
 ```
+
+#### Control remoto: configuración y órdenes (en la misma respuesta)
+
+El panel `/firmware` (sección Control) puede cambiar parámetros y mandar órdenes puntuales. **No hay canal nuevo ni puerto abierto en la placa:**
+todo viaja en la respuesta a la telemetría, que el módulo ya pide cada `intervalo_s`. Código: `software/agente/servidor/src/firmware/control.mjs`.
+
+| Dirección | Campo | Qué es |
+|---|---|---|
+| módulo → servidor | `config_version` | versión de la configuración que tiene guardada (entero ≥ 0) |
+| módulo → servidor | `resultados[]` | hasta 4 `{id, ok, motivo?}` de órdenes ya cumplidas (`motivo` ASCII ≤ 24) |
+| servidor → módulo | `config` | `{version, volumen_pct, plazo_reinicio_s}`; solo si `config_version` difiere de la última |
+| servidor → módulo | `comandos[]` | hasta 3 `{id, tipo, param?}` pendientes |
+
+- **Configuración (con rangos, el módulo los vuelve a validar y es todo o nada):** `volumen_pct` 0 a 60 (el parlante es de 5 W y va pegado al cuerpo),
+  `plazo_reinicio_s` 30 a 600. Cada cambio sube `version`. El módulo la guarda en su memoria no volátil y la confirma con `config_version`; el panel
+  la muestra «pendiente» hasta entonces.
+- **Órdenes (lista cerrada):** `ping` (adelanta la telemetría), `led` (`apagado|fijo|parpadeo_lento|parpadeo_rapido|doble_destello`), `sonido`
+  (`escuche|error|aceptada|rechazada`) y `reiniciar` (solo en reposo; si no, `ok:false, motivo:"ocupado"`). Nada transmite por radio ni mete audio
+  al canal (reglas 8 y 9), ni cambia la obra.
+- **Se entregan una vez** y vencen a los 30 s: si la respuesta se pierde queda `sin_resultado`. Así un `reiniciar` viejo no se ejecuta después. La
+  placa además recuerda los últimos 8 ids y no repite uno.
+- Topes por módulo: 6 órdenes por minuto, 4 sin terminar. Todo pedido y su resultado quedan en los `eventos` del módulo.
+- Panel: `POST /firmware/api/config` `{modulo, volumen_pct?, plazo_reinicio_s?}` y `POST /firmware/api/comando` `{modulo, tipo, param?}`, con el mismo acceso
+  que el resto de `/firmware` (loopback o `DEMO_TOKEN`). **El token del módulo no sirve ahí.** `GET /firmware/api/estado` trae el esquema (`control`)
+  y, por módulo, `control.config`, `control.aplicada_version` y `control.comandos`.
+- Pendiente de decidir: permisos por cargo para quien puede configurar (hoy basta el acceso al panel), cambio remoto de credenciales wifi.
 
 ### `POST /modulo/evento`
 
@@ -173,7 +207,28 @@ consulta. `.wav` = 44 bytes de cabecera + PCM; `.pcm` = PCM crudo para escribir 
 No hay registro manual. Cada vez que un módulo reporta (HOLA del puente o `version_firmware` en la telemetría) una
 versión que no está en el historial, se agrega con la fecha y el módulo que la trajo. El panel muestra la versión de cada
 módulo contra la más nueva vista: al día, atrasado, adelantado o sin versión. Los datos simulados desde el panel no
-registran versiones. **No hay OTA ni subida de binarios** en esta versión.
+registran versiones.
+
+## Sin red: frases y consultas diferidas
+
+- `GET /modulo/frases` y `GET /modulo/frases/<id>`: frases pregrabadas (`en_cola`, `sin_tarjeta`, `lo_busco`) que la placa guarda en la MicroSD.
+- Si la consulta no llegó al servidor, la placa la guarda cifrada (AES-128-GCM, clave solo en RAM; máx. 5 y 10 min) y la manda al volver la red a
+  `POST /modulo/audio/diferida` con `X-Alertin-Id` (32 hex), `X-Alertin-Tarjeta` y `X-Alertin-Edad` (s).
+- El servidor valida que la tarjeta sea del módulo (`403`) y la edad (`410` sobre 600 s), no repite un id ya hecho y responde por WhatsApp, no por voz.
+
+## Actualización remota (OTA)
+
+Estado: probada con pruebas nativas y del servidor; **sin probar en la placa real**. Código: `lib/ota` (placa) y `src/firmware/ota.mjs`.
+
+1. `firmware/herramientas/firmar_ota.py generar-clave` deja la clave privada en `~/.alertin-ota/`, fuera del repo. La pública va en
+   `OTA_CLAVE_PUBLICA`, en `firmware/.env.local` y en el servidor. Sin ella no se acepta ninguna actualización.
+2. `firmar_ota.py firmar --bin firmware.bin --version 0.1.1` escribe el manifiesto `{placa, version, tam, sha256, firma}` (ECDSA P-256).
+3. `POST /firmware/api/ota/subir`: cuerpo = el `.bin`; manifiesto en base64 en `X-Alertin-Manifiesto`. Solo entra con firma válida.
+4. `POST /firmware/api/ota/desplegar` `{modulo, version, confirmo: true}`: una persona lo aprueba. `/cancelar` lo detiene y `GET /firmware/api/ota` lista.
+5. La orden `ota` viaja en la respuesta a la telemetría y la placa baja `GET /modulo/ota/<version>` con su token: solo la versión aprobada para ella.
+
+La placa verifica la firma antes de descargar y el SHA-256 antes de cambiar de partición, y no acepta versiones iguales o menores. La imagen nueva
+se confirma con wifi y una respuesta `200`; si no lo logra en 120 s, vuelve sola a la anterior e informa `revertida`.
 
 ## Interfaz `/firmware`
 
@@ -341,7 +396,7 @@ simulado (el panel avisa y el texto a voz devuelve un tono).
 
 ## Lo que no hace (todavía)
 
-- OTA y subida de binarios.
+- Probar el OTA en la placa real y subir versiones desde la página `/firmware` (hoy, por la API).
 - Streaming de audio mientras se habla (hoy se manda al soltar el botón).
 - Cambios en el puente o en el firmware: el puente sigue igual; si Vicente quiere que el puente también mande la
   telemetría extendida, basta reenviar el JSON a `/modulo/telemetria` con el token del módulo.

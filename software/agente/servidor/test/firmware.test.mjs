@@ -4,6 +4,7 @@
 import { test, before, after, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import crypto from 'node:crypto';
 import os from 'node:os';
 import path from 'node:path';
 
@@ -14,7 +15,7 @@ Object.assign(process.env, {
   SALIDA_DIR: fs.mkdtempSync(path.join(os.tmpdir(), 'alertin-fw-')),
   ELEVENLABS_API_KEY: 'llave-falsa', ELEVENLABS_VOICE_ID: 'voz-falsa',
   MODULOS_TOKENS: `RAD-2=${TOK_A}, RAD-4=${TOK_B}, MAL=corto`,
-  MODULOS_TARJETAS: 'RAD-2=04D49C|04B211|049901', ELEVENLABS_TOPE_DIA: '1000', DEMO_TOKEN: 'token-del-panel-de-pruebas-0123456789',
+  MODULOS_TARJETAS: 'RAD-2=04D49C|04B211|049901|a1b2c3d4>04C35A', ELEVENLABS_TOPE_DIA: '1000', DEMO_TOKEN: 'token-del-panel-de-pruebas-0123456789',
 });
 const { crearServidor } = await import('../src/servidor.mjs');
 const A = await import('../src/firmware/audio.mjs');
@@ -269,6 +270,31 @@ test('S3-3: un módulo solo acepta las tarjetas asignadas a él; sin lista, ning
   assert.deepEqual([...M.tarjetasDe('RAD-9')], []);
 });
 
+test('alias de tarjeta física: el UID real abre el turno de la persona ficticia y el audio sigue andando', async () => {
+  M._olvidarFrecuencias();
+  // El real (en minúsculas, como llegue) resuelve a la persona de la demo.
+  const ok = await tarjeta('a1b2c3d4');
+  assert.equal(ok.mensajes[0].permitido, true);
+  assert.equal(ok.mensajes[0].cargo, 'Capataz');
+  assert.equal((await audio(wav(1))).status, 200, 'el turno abierto por alias sigue valiendo para la consulta de voz');
+  assert.equal(M.tarjetaAsignada('RAD-2', '04C35A'), true, 'la asignada es la de la obra (ficticia)');
+  assert.equal(M.aliasTarjeta('RAD-2', 'a1b2c3d4'), '04C35A');
+  assert.equal(M.aliasTarjeta('RAD-2', '04D49C'), '04D49C', 'sin alias, el mismo');
+  assert.equal(M.turnoAsignado('RAD-2', '04C35A'), true);
+  assert.equal(M.turnoAsignado('RAD-4', '04C35A'), false);
+  // El UID real no queda escrito en ningún archivo de estado ni de bitácora.
+  const hallado = [];
+  const ver = (d) => { for (const e of fs.existsSync(d) ? fs.readdirSync(d, { withFileTypes: true }) : []) { const f = path.join(d, e.name); if (e.isDirectory()) ver(f); else if (/a1b2c3d4/i.test(fs.readFileSync(f, 'utf8'))) hallado.push(f); } };
+  ver(process.env.SALIDA_DIR);
+  assert.deepEqual(hallado, [], 'el UID real quedó escrito');
+});
+
+test('alias de tarjeta: sintaxis rara no rompe ni abre nada', () => {
+  const v = 'RAD-2=A1B2C3D4>04C35A|>04C35A|ZZZZ>04C35A|A1B2C3D4>|0A0B0C0D>04B2,RAD-4=04B211';
+  assert.deepEqual([...M.tarjetasDe('RAD-2', v)].sort(), ['04B2', '04C35A']);   // solo las entradas bien armadas; «>04C35A», «ZZZZ>…» y «A1B2C3D4>» se ignoran
+  assert.deepEqual([...M.tarjetasDe('RAD-4', v)], ['04B211']);
+});
+
 test('S3-1: /modulo/evento con token tiene tope de consultas por minuto', async () => {
   await tarjeta('04D49C');
   const c = () => fetch(base + '/modulo/evento', { method: 'POST', headers: { 'Content-Type': 'application/json', ...bearer(TOK_A) }, body: JSON.stringify({ tipo: 'consulta', texto: 'hola' }) });
@@ -341,4 +367,193 @@ test('voz: con FIRMWARE_AUDIO_LAB apagado no se retiene la entrada; encendido, e
   const muestra = A.tono(1000, 523).subarray(2000, 2064);
   for (const f of todo) assert.ok(!fs.readFileSync(f).includes(muestra), `la voz quedó en ${f}`);
   delete process.env.FIRMWARE_AUDIO_LAB;
+});
+
+// ───────── Control remoto: configuración con versión y comandos (control.mjs) ─────────
+const C = await import('../src/firmware/control.mjs');
+const panel = (ruta, cuerpo, h = { ...TUNEL, 'x-alertin-token': process.env.DEMO_TOKEN }) => fetch(base + ruta, { method: 'POST', headers: { 'Content-Type': 'application/json', ...h }, body: JSON.stringify(cuerpo) });
+const telJson = async (cuerpo, tok = TOK_A) => { M._olvidarFrecuencias(); const r = await tel(cuerpo, bearer(tok)); return { status: r.status, ...(await r.json()) }; };
+const controlDe = async (id) => (await T.resumen()).modulos.find((m) => m.modulo === id)?.control;
+
+test('control: sin token del panel no hay configuración ni comandos, y el token del módulo no sirve para mandárselos a sí mismo', async () => {
+  await telJson({ uptime_s: 10 });
+  assert.equal((await panel('/firmware/api/config', { modulo: 'RAD-2', volumen_pct: 30 }, TUNEL)).status, 403);
+  assert.equal((await panel('/firmware/api/comando', { modulo: 'RAD-2', tipo: 'ping' }, TUNEL)).status, 403);
+  assert.equal((await panel('/firmware/api/comando', { modulo: 'RAD-2', tipo: 'reiniciar' }, bearer(TOK_A))).status, 403);
+});
+
+test('control: la configuración valida campos y rangos, sube de versión y viaja hasta que el módulo la confirma', async () => {
+  await telJson({ uptime_s: 20 });
+  const mal = async (v) => (await panel('/firmware/api/config', { modulo: 'RAD-2', ...v })).status;
+  assert.equal(await mal({}), 400, 'vacío');
+  assert.equal(await mal({ volumen_pct: 61 }), 400, 'sobre el tope del parlante');
+  assert.equal(await mal({ volumen_pct: -1 }), 400);
+  assert.equal(await mal({ volumen_pct: 30.5 }), 400, 'no entero');
+  assert.equal(await mal({ volumen_pct: '30' }), 400, 'texto');
+  assert.equal(await mal({ plazo_reinicio_s: 29 }), 400);
+  assert.equal(await mal({ plazo_reinicio_s: 601 }), 400);
+  assert.equal(await mal({ wifi_clave: 'x' }), 400, 'campo fuera de la lista');
+  assert.equal(await mal({ volumen_pct: 30, otro: 1 }), 400, 'todo o nada: un campo malo anula el pedido');
+  assert.equal((await panel('/firmware/api/config', { modulo: 'NUNCA-1', volumen_pct: 30 })).status, 404, 'módulo que nunca reportó');
+  assert.equal((await panel('/firmware/api/config', { modulo: 'a b', volumen_pct: 30 })).status, 400);
+  assert.equal(((await controlDe('RAD-2')) || { config: { version: 0 } }).config.version, 0, 'nada de lo anterior cambió la versión');
+
+  const ok = await (await panel('/firmware/api/config', { modulo: 'rad-2', volumen_pct: 30, plazo_reinicio_s: 90 })).json();
+  assert.equal(ok.ok, true); assert.equal(ok.config.version, 1);
+  assert.equal((await (await panel('/firmware/api/config', { modulo: 'RAD-2', volumen_pct: 30 })).json()).sin_cambios, true, 'mismo valor: no sube la versión');
+
+  const a = await telJson({ uptime_s: 25 });                          // el módulo no dice qué versión tiene: se la mandan
+  assert.deepEqual(a.config, { version: 1, volumen_pct: 30, plazo_reinicio_s: 90 });
+  const b = await telJson({ uptime_s: 30, config_version: 0 });       // tiene otra: se la mandan
+  assert.equal(b.config.version, 1);
+  assert.equal((await controlDe('RAD-2')).aplicada_version, null, 'todavía no confirmó');
+  const c = await telJson({ uptime_s: 35, config_version: 1 });       // confirma
+  assert.equal(c.config, undefined, 'ya la tiene: no se repite');
+  assert.equal((await controlDe('RAD-2')).aplicada_version, 1);
+  const d = await (await panel('/firmware/api/config', { modulo: 'RAD-2', volumen_pct: 10 })).json();
+  assert.equal(d.config.version, 2);
+  assert.equal((await controlDe('RAD-2')).aplicada_version, null, 'una versión nueva vuelve a estar pendiente');
+  assert.equal((await telJson({ uptime_s: 40, config_version: 1 })).config.volumen_pct, 10);
+  // otro módulo no se entera
+  await telJson({ uptime_s: 5 }, TOK_B);
+  assert.equal((await telJson({ uptime_s: 10 }, TOK_B)).config, undefined);
+});
+
+test('control: comandos de lista cerrada, entregados una sola vez, con resultado y vencimiento', async () => {
+  await telJson({ uptime_s: 50 });
+  const pedir = (c) => panel('/firmware/api/comando', { modulo: 'RAD-2', ...c });
+  for (const mal of [{ tipo: 'transmitir' }, { tipo: 'ptt' }, { tipo: 'audio' }, { tipo: 'led' }, { tipo: 'led', param: 'rojo' }, { tipo: 'sonido', param: 7 },
+    { tipo: 'ping', param: 'x' }, { tipo: 'reiniciar', param: 1 }, {}, { tipo: '__proto__' }, { tipo: 'constructor' }]) {
+    assert.equal((await pedir(mal)).status, 400, JSON.stringify(mal));
+  }
+  assert.equal((await panel('/firmware/api/comando', { modulo: 'NUNCA-1', tipo: 'ping' })).status, 404);
+
+  const led = (await (await pedir({ tipo: 'led', param: 'parpadeo_rapido' })).json()).comando;
+  const son = (await (await pedir({ tipo: 'sonido', param: 'aceptada' })).json()).comando;
+  assert.match(led.id, /^[0-9a-f]{8}$/);
+  const r1 = await telJson({ uptime_s: 55 });
+  assert.deepEqual(r1.comandos, [{ id: led.id, tipo: 'led', param: 'parpadeo_rapido' }, { id: son.id, tipo: 'sonido', param: 'aceptada' }]);
+  assert.equal((await telJson({ uptime_s: 60 })).comandos, undefined, 'una sola entrega: no se repite aunque no haya resultado');
+
+  // resultado: solo de comandos entregados a ESTE módulo, y una sola vez
+  await telJson({ uptime_s: 65, resultados: [{ id: led.id, ok: true }, { id: son.id, ok: false, motivo: 'sin parlante <b>' }, { id: 'inventado', ok: true }] });
+  let c = await controlDe('RAD-2');
+  assert.equal(c.comandos.find((x) => x.id === led.id).estado, 'ok');
+  const s = c.comandos.find((x) => x.id === son.id);
+  assert.equal(s.estado, 'fallo'); assert.doesNotMatch(s.motivo, /[<>]/);
+  await telJson({ uptime_s: 70, resultados: [{ id: led.id, ok: false }] });
+  assert.equal((await controlDe('RAD-2')).comandos.find((x) => x.id === led.id).estado, 'ok', 'un resultado repetido no reescribe la historia');
+  // otro módulo no puede cerrar los comandos de RAD-2
+  await telJson({ uptime_s: 5 }, TOK_B);
+  const p = (await (await pedir({ tipo: 'ping' })).json()).comando;
+  await telJson({ uptime_s: 75 });
+  await telJson({ uptime_s: 10, resultados: [{ id: p.id, ok: true }] }, TOK_B);
+  assert.equal((await controlDe('RAD-2')).comandos.find((x) => x.id === p.id).estado, 'entregado');
+  const eventos = (await T.resumen()).modulos.find((m) => m.modulo === 'RAD-2').eventos.map((e) => e.tipo + ':' + e.detalle);
+  assert.ok(eventos.some((e) => /^comando:led parpadeo_rapido pedido por panel/.test(e)), 'el pedido queda en los eventos del módulo');
+});
+
+test('control: vencen los pendientes y los entregados sin resultado; topes por minuto y de pendientes', async () => {
+  const antes = Date.now();
+  await telJson({ uptime_s: 100 });
+  M._olvidarFrecuencias();
+  const t0 = antes + 1_000_000;                                       // tiempo ficticio, sin esperar de verdad
+  const a = (await C.pedirComando('RAD-2', { tipo: 'ping' }, { ahora: t0 })).comando;
+  const b = (await C.pedirComando('RAD-2', { tipo: 'ping' }, { ahora: t0 })).comando;
+  const e1 = await C.respuestaControl('RAD-2', {}, t0 + 1000);        // entrega a y b
+  assert.equal(e1.comandos.length, 2);
+  const c = (await C.pedirComando('RAD-2', { tipo: 'reiniciar' }, { ahora: t0 + 2000 })).comando;
+  const e2 = await C.respuestaControl('RAD-2', {}, t0 + C.VIDA_COMANDO_MS + 5000);   // c venció sin entregarse; a y b quedaron sin resultado
+  assert.equal(e2.comandos, undefined, 'un comando vencido nunca se entrega (un reiniciar viejo no debe ejecutarse)');
+  const estados = Object.fromEntries((await controlDe('RAD-2')).comandos.map((x) => [x.id, x.estado]));
+  assert.equal(estados[c.id], 'vencido'); assert.equal(estados[a.id], 'sin_resultado'); assert.equal(estados[b.id], 'sin_resultado');
+  // tope de pendientes
+  const t1 = t0 + 10 * 60_000;
+  const res = [];
+  for (let i = 0; i < 5; i++) res.push((await C.pedirComando('RAD-2', { tipo: 'ping' }, { ahora: t1 + i })).status);
+  assert.deepEqual(res.slice(0, 4), [undefined, undefined, undefined, undefined]);
+  assert.equal(res[4], 429, 'el quinto pendiente se rechaza');
+  // tope por minuto
+  const t2 = t1 + 10 * 60_000;
+  await C.respuestaControl('RAD-2', {}, t2);
+  const dentro = [];
+  for (let i = 0; i < 4; i++) { dentro.push((await C.pedirComando('RAD-2', { tipo: 'ping' }, { ahora: t2 + i })).ok); }
+  assert.deepEqual(dentro, [true, true, true, true]);
+  assert.equal((await C.pedirComando('RAD-2', { tipo: 'ping' }, { ahora: t2 + 10 })).status, 429);
+});
+
+test('control: el estado del panel trae el esquema de configuración y los comandos permitidos', async () => {
+  const e = await (await fetch(base + '/firmware/api/estado', { headers: { ...TUNEL, 'x-alertin-token': process.env.DEMO_TOKEN } })).json();
+  assert.deepEqual(Object.keys(e.control.config).sort(), ['plazo_reinicio_s', 'volumen_pct']);
+  assert.deepEqual(Object.keys(e.control.comandos).sort(), ['led', 'ping', 'reiniciar', 'sonido']);
+  assert.equal(e.control.config.volumen_pct.max, 60);
+});
+
+// ───────── Modo sin red: frases para la MicroSD y consulta diferida ─────────
+const idDif = () => [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, '0')).join('');
+const diferida = (buf, h = {}, tok = TOK_A) => { M._olvidarFrecuencias(); return fetch(base + '/modulo/audio/diferida', { method: 'POST', headers: { 'Content-Type': 'audio/L16;rate=16000', ...bearer(tok), ...h }, body: buf }); };
+const pcm = (seg) => A.tono(seg * 1000, 523);
+const cab = (o = {}) => ({ 'X-Alertin-Id': idDif(), 'X-Alertin-Tarjeta': 'a1b2c3d4', 'X-Alertin-Edad': '30', ...o });
+
+test('frases: lista con versión estable, WAV de cada una, y solo con token', async () => {
+  const l = await (await fetch(base + '/modulo/frases', { headers: bearer(TOK_A) })).json();
+  assert.match(l.version, /^[0-9a-f]{12}$/);
+  assert.deepEqual(l.frases.map((f) => f.id).sort(), ['en_cola', 'lo_busco', 'sin_tarjeta']);
+  for (const f of l.frases) assert.ok(f.texto.split(/\s+/).length <= 15, `${f.id} ≤ 15 palabras`);
+  assert.equal((await (await fetch(base + '/modulo/frases', { headers: bearer(TOK_B) })).json()).version, l.version, 'la versión no depende del módulo');
+  const w = await fetch(base + '/modulo/frases/en_cola', { headers: bearer(TOK_A) });
+  assert.equal(w.status, 200);
+  assert.equal(w.headers.get('content-type'), 'audio/wav');
+  assert.equal(Buffer.from(await w.arrayBuffer()).subarray(0, 4).toString(), 'RIFF');
+  assert.equal((await fetch(base + '/modulo/frases/no_existe', { headers: bearer(TOK_A) })).status, 404);
+  assert.equal((await fetch(base + '/modulo/frases/constructor', { headers: bearer(TOK_A) })).status, 404, 'ni por el prototipo');
+  assert.equal((await fetch(base + '/modulo/frases', { headers: TUNEL })).status, 401);
+});
+
+test('diferida: la tarjeta asignada fija el cargo; contesta por WhatsApp y repetir el id no repite la acción', async () => {
+  sttTexto = 'mándame el plano de la losa 8';
+  const h = cab();
+  const r = await diferida(pcm(1), h);
+  assert.equal(r.status, 200);
+  const j = await r.json();
+  assert.equal(j.ok, true); assert.equal(j.texto_oido, sttTexto);
+  assert.ok(llamadas.some((u) => u.includes('speech-to-text')), 'transcribió');
+  assert.ok(!llamadas.some((u) => u.includes('text-to-speech')), 'no gasta texto a voz: la respuesta va por WhatsApp');
+  llamadas = [];
+  const r2 = await diferida(pcm(1), h);
+  assert.equal(r2.status, 200);
+  assert.equal((await r2.json()).repetida, true);
+  assert.equal(llamadas.length, 0, 'el mismo id no vuelve a transcribir ni a actuar');
+});
+
+test('diferida: rechaza lo que no debe (tarjeta ajena, vencida, sin id, sin token, ficticia)', async () => {
+  assert.equal((await diferida(pcm(1), cab({ 'X-Alertin-Tarjeta': 'DEADBEEF' }))).status, 403, 'tarjeta no asignada al módulo');
+  assert.equal((await diferida(pcm(1), cab({ 'X-Alertin-Tarjeta': 'a1b2c3d4' }), TOK_B)).status, 403, 'tarjeta de otro módulo');
+  const v = await diferida(pcm(1), cab({ 'X-Alertin-Edad': '601' }));
+  assert.equal(v.status, 410); assert.equal((await v.json()).decision, 'vencida');
+  assert.equal((await diferida(pcm(1), cab({ 'X-Alertin-Edad': '-1' }))).status, 400);
+  assert.equal((await diferida(pcm(1), cab({ 'X-Alertin-Edad': 'abc' }))).status, 400);
+  assert.equal((await diferida(pcm(1), cab({ 'X-Alertin-Id': 'corto' }))).status, 400);
+  assert.equal((await diferida(pcm(1), cab(), 'tok-equivocado-0123456789abcdef')).status, 401);
+  assert.equal((await diferida(Buffer.alloc(0), cab())).status, 400, 'vacío');
+  assert.equal(llamadas.length, 0, 'nada de eso gastó créditos');
+});
+
+test('diferida: si la voz a texto falla no se marca como hecha (el módulo puede reintentar con el mismo id)', async () => {
+  const h = cab();
+  const D = await import('../src/firmware/diferida.mjs');
+  D._usarTranscripcion(async () => ({ ok: false, motivo: 'caído', ms: 5 }));
+  assert.equal((await diferida(pcm(1), h)).status, 503);
+  D._usarTranscripcion(null);
+  assert.equal((await diferida(pcm(1), h)).status, 200, 'con el mismo id ahora sí');
+});
+
+test('alerta grave: además de la llamada, el administrador recibe el mismo texto por WhatsApp (y sin llamada también)', async () => {
+  const { alertarAdministrador } = await import('../src/agente.mjs');
+  const r = await alertarAdministrador('CCHC', 'Obra de prueba', { origen: 'reportada por maestro desde el módulo', etiquetas: ['consumo de drogas'], lugar: 'bodega', motivos: [] });
+  assert.equal(r.ok, true);
+  assert.ok(r.aviso_whatsapp?.ok, 'salió el WhatsApp de la alerta');
+  assert.match(r.aviso_whatsapp.texto, /ALERTA GRAVE/);
+  assert.match(r.aviso_whatsapp.texto, /bodega/);
+  assert.equal(r.aviso_whatsapp.para, r.para, 'al mismo administrador al que se llama');
 });

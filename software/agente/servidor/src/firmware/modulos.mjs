@@ -101,3 +101,5 @@ export function aliasTarjeta(modulo, uid, v = process.env.MODULOS_TARJETAS) {
   return e ? e[1] : u;
 }
 export const tarjetaAsignada = (modulo, uid) => !!uid && tarjetasDe(modulo).has(String(uid).toUpperCase());
+/** ¿Este UID del turno (ya traducido a la obra) pertenece a una tarjeta asignada a este módulo? El audio lo revisa con el UID del turno. */
+export const turnoAsignado = (modulo, uidDelTurno) => tarjetaAsignada(modulo, uidDelTurno);

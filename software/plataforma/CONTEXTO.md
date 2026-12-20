@@ -21,14 +21,14 @@ Cada hecho lleva `[alias:línea «ancla»]` (alias: `ALIAS` en `ctx.py`) que `py
 - La semilla generada ya trae la obra CCHC y copia los módulos de A en ella [sem:185 «'obra_id': 'CCHC'»].
 
 ## App web (Next 16)
-- Vercel, Root Directory `software/plataforma/app`; sin variables corre en modo ejemplo [apr:50 «Root Directory = `software/plataforma/app`»] [apr:26 «MODO EJEMPLO»]. Lee con la sesión, sin llave de servidor [apr:31 «La app **no usa ni necesita** la llave de servidor»].
+- Vercel, Root Directory `software/plataforma/app`; sin variables corre en modo ejemplo [apr:62 «Root Directory = `software/plataforma/app`»] [apr:38 «MODO EJEMPLO»]. Lee con la sesión, sin llave de servidor [apr:43 «La app **no usa ni necesita** la llave de servidor»].
 - `/` y `/franja` comparten `useModulo`: Realtime de `eventos_modulo` y `estado_modulo`, relee al reconectar [umo:23 «export function useModulo»] [umo:90 «if (!primera) void releer();»]. El monitor guarda 40 hechos [mon:25 «const MAX = 40»].
 - «En línea» se calcula: más de 15 s sin señal = sin señal; meta de latencia < 1 s [mdl:6 «LIMITE_SIN_SENAL_MS = 15_000»] [mdl:8 «META_LATENCIA_MS = 1_000»]. Lo no medido dice «sin medir»; la placa no mide batería [I].
 
 ## Contrato con el agente (solo lectura)
-- `POST /modulo/evento` recibe `hola`, `estado`, `error`, `tarjeta`, `boton`, `audio_fin`, `consulta` [mod:36 «case 'hola'»] [mod:41 «case 'error'»].
-- El módulo se identifica por el texto `modulo` del evento, sin lista que lo valide [mod:34 «const modulo = String(ev.modulo»] [I]. `RAD-2` es el id de la placa, fijo en el firmware, sin relación con la tarjeta [I].
-- Turno de 30 min; sin turno: «Pasa tu tarjeta primero.» [mod:7 «const TURNO_MS»] [mod:66 «Pasa tu tarjeta primero.»].
+- `POST /modulo/evento` recibe `hola`, `estado`, `error`, `tarjeta`, `boton`, `audio_fin`, `consulta` [mod:73 «case 'hola'»] [mod:80 «case 'error'»].
+- El módulo se identifica por el texto `modulo` del evento, sin lista que lo valide [mod:71 «const modulo = String(ev.modulo»] [I]. `RAD-2` es el id de la placa, fijo en el firmware, sin relación con la tarjeta [I].
+- Turno de 30 min; sin turno: «Pasa tu tarjeta primero.» [mod:11 «const TURNO_MS»] [mod:110 «Pasa tu tarjeta primero.»].
 - `OBRA_DEMO=CCHC` mueve las tarjetas de la obra A a Sede CChC con el mismo cargo [adat:29 «export const obraDemo»].
 - El protocolo v1 (`estado`: `maquina`, `heap`, `uptime_s`, `wifi_rssi`) está en el PR #26 de `vicente/firmware`; `dev` tiene el v0 [I]. El puente manda el UID como alias ficticio o `SIN-ALIAS`, y aún no manda `latencia_tarjeta_ms` ni `capturas` [I].
 

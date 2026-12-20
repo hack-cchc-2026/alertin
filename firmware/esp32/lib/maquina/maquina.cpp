@@ -1,4 +1,5 @@
 #include "maquina.h"
+#include <stdio.h>
 #include <string.h>
 
 namespace maq {
@@ -256,8 +257,10 @@ void Maquina::paso(uint32_t ms) {
       }
       break;
     case ESPERANDO:
-      if ((uint32_t)(ms - tEstado_) >= ESPERA_PC_MS) {
-        enviarError(proto::P_ENLACE, E_SIN_RESPUESTA, "el PC no respondio en 8 s");
+      if ((uint32_t)(ms - tEstado_) >= esperaPcMs_) {
+        char detalle[40];
+        snprintf(detalle, sizeof detalle, "el PC no respondio en %u s", (unsigned)(esperaPcMs_ / 1000));
+        enviarError(proto::P_ENLACE, E_SIN_RESPUESTA, detalle);
         p_.sonar(S_ERROR);
         siguiente(ms);
       }

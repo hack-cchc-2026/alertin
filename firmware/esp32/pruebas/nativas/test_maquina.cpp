@@ -182,6 +182,25 @@ static void prueba_pc_calla() {
   VERIFICAR(w.m.estado() == CON_TARJETA, "vuelve a con tarjeta (el turno sigue)");
 }
 
+static void prueba_espera_configurable() {
+  Mundo w; w.consultaLista();
+  VERIFICAR(!w.m.fijarEsperaPc(1999) && !w.m.fijarEsperaPc(60001) && !w.m.fijarEsperaPc(0), "fuera de 2 a 60 s se ignora");
+  VERIFICAR(w.m.fijarEsperaPc(25000), "25 s vale");
+  w.apretar(); w.avanzar(150); w.hablar(900); w.soltar();
+  w.avanzar(20000);
+  VERIFICAR(w.m.estado() == ESPERANDO && w.f.ultima(proto::ERROR) == nullptr, "a los 20 s sigue esperando (por wifi la voz tarda 5 a 12 s)");
+  w.pc(proto::AUDIO_BAJADA, Bytes(960, 1));
+  VERIFICAR(w.m.estado() == HABLANDO, "una respuesta que llega a los 20 s se reproduce");
+  Mundo v; v.consultaLista();
+  v.m.fijarEsperaPc(25000);
+  v.apretar(); v.avanzar(150); v.hablar(900); v.soltar();
+  v.avanzar(25500);
+  const Enviada* e = v.f.ultima(proto::ERROR);
+  VERIFICAR(e && e->payload[1] == E_SIN_RESPUESTA && v.m.estado() == CON_TARJETA, "pasado el plazo configurado, error y vuelve a con tarjeta");
+  std::string det(e ? (const char*)e->payload.data() + 2 : "", e ? e->payload.size() - 2 : 0);
+  VERIFICAR(det.find("25 s") != std::string::npos, "el detalle dice el plazo real («%s»)", det.c_str());
+}
+
 static void prueba_voz_cortada() {
   Mundo w; w.consultaLista();
   w.apretar(); w.avanzar(150); w.hablar(900); w.soltar();
@@ -253,6 +272,18 @@ static void prueba_modo_local() {
   VERIFICAR(w.f.pitidos.size() == 1 && w.f.pitidos[0].s == S_ACEPTADA, "sin PC, la tarjeta se acepta con pitido local");
   w.pc(proto::PING);
   VERIFICAR(!w.m.modoLocal(), "el PC vuelve: sale del modo local");
+}
+
+static void prueba_vivo_por_wifi() {
+  Mundo w; w.iniciar();
+  for (int i = 0; i < 20; i++) { w.avanzar(2000); w.m.vivo(w.t); }                       // 40 s con el servidor contestando la telemetría
+  VERIFICAR(!w.m.modoLocal(), "con el servidor vivo no entra al modo local");
+  w.avanzar(31000);
+  VERIFICAR(w.m.modoLocal(), "si deja de contestar, 30 s después sí");
+  int estados = w.f.contar(proto::ESTADO);
+  w.m.vivo(w.t);
+  VERIFICAR(!w.m.modoLocal(), "vivo() lo saca del modo local");
+  VERIFICAR(w.f.contar(proto::ESTADO) == estados, "vivo() no manda nada (un PING respondería ESTADO)");
 }
 
 static void prueba_turno() {
@@ -346,6 +377,7 @@ int main() {
   prueba_toque_corto();
   prueba_tope();
   prueba_pc_calla();
+  prueba_espera_configurable();
   prueba_voz_cortada();
   prueba_voz_sin_audio();
   prueba_mic_mudo();
@@ -353,6 +385,7 @@ int main() {
   prueba_ping();
   prueba_estado_periodico();
   prueba_modo_local();
+  prueba_vivo_por_wifi();
   prueba_turno();
   prueba_led();
   prueba_acuse_y_volumen();

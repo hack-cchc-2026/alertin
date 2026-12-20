@@ -280,6 +280,20 @@ select.btn-secondary{padding-right:28px;background-image:linear-gradient(45deg,t
 .field:focus{box-shadow:inset 0 0 0 1px rgba(var(--acc-rgb),.6),0 0 0 3px rgba(var(--acc-rgb),.16)}
 select.field{flex:none;padding-right:12px}
 .hint{font-size:12px;color:var(--ink-3)}
+.ctl-card{padding:22px 24px 24px}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px}
+.ctl h3{font:650 14px var(--display);margin-bottom:10px}
+.ctl-fila{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin-bottom:10px}
+.ctl-fila label{font-size:13px;color:var(--ink-2);min-width:230px}
+.ctl-fila input,.ctl-fila select{height:32px;border-radius:8px;border:.5px solid var(--ink-3);background:var(--fill);color:var(--ink);padding:0 8px;width:96px}
+.ctl-fila select{width:auto}
+.ctl-cola{list-style:none;padding:0;display:flex;flex-direction:column;gap:6px;max-height:260px;overflow-y:auto}
+.ctl-cola li{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;font-size:12.5px}
+.ctl-cola code{font:12px var(--mono)}
+.ctl-peligro{color:var(--red)}
+.ctl-cola .tag{background:var(--fill);color:var(--ink-2)}
+.ctl-cola .tag.atrasado{background:var(--amber-soft);color:var(--amber-ink)}
+.ctl-cola .tag.al_dia{background:rgba(52,199,89,.16);color:var(--green-ink)}
 .hint b{font:600 12px var(--mono);color:var(--ink)}
 
 /* consola (eventos) y contrato */
@@ -470,7 +484,7 @@ html[data-vista="monitor"][data-tema="oscuro"] .toolbar .nav{background:rgba(255
   .hero{padding:22px 20px 18px}
   .version{font-size:76px;margin:14px 0 8px}
   .desc{font-size:15px}
-  .versions,.sensors,.voz,.probar,.console-card{padding:18px 16px}
+  .versions,.sensors,.voz,.probar,.console-card,.ctl-card{padding:18px 16px}
   .sensor-grid{gap:10px}
   .sensor{padding:12px 12px 10px}
   .s-read > b{font-size:27px}
@@ -540,6 +554,26 @@ html[data-vista="monitor"][data-tema="oscuro"] .toolbar .nav{background:rgba(255
      <div class="c-escenas" id="c-escenas"><p class="hint">Cargando escenas…</p></div>
      <div class="c-franja" id="c-franja" aria-live="polite"><span class="vacio">Toca una escena: aquí aparece lo que se dijo y lo que respondió Alertín.</span></div>
     </article>
+    <article class="card glass ctl-card">
+     <header class="card-head"><div><h2>Ajustes del módulo</h2><p>Parámetros y órdenes puntuales. Llegan al módulo en la respuesta a su próxima telemetría; no hay otro canal.</p></div></header>
+     <p class="hint" id="ctl-vacio">Elige un módulo que ya haya reportado.</p>
+     <div class="ctl" id="ctl-cuerpo" hidden>
+      <div>
+       <h3>Configuración</h3>
+       <div class="ctl-fila"><label for="ctl-volumen_pct" id="ctl-l-volumen_pct"></label><input id="ctl-volumen_pct" type="number" inputmode="numeric" step="1"></div>
+       <div class="ctl-fila"><label for="ctl-plazo_reinicio_s" id="ctl-l-plazo_reinicio_s"></label><input id="ctl-plazo_reinicio_s" type="number" inputmode="numeric" step="1"></div>
+       <div class="ctl-fila"><button type="button" class="btn-secondary" id="ctl-aplicar">Aplicar</button><span class="hint" id="ctl-cfg-estado"></span></div>
+       <p class="hint">El módulo la guarda en su memoria y la confirma al reportar; sigue valiendo si se apaga. Intervalo de envío: selector de arriba.</p>
+      </div>
+      <div>
+       <h3>Órdenes</h3>
+       <div class="ctl-fila" id="ctl-cmds"></div>
+       <p class="hint">Vencen a los 30 s si el módulo no las recibe. «Reiniciar» solo se cumple en reposo. Ninguna orden transmite por radio.</p>
+       <h3>Historial</h3>
+       <ol class="ctl-cola" id="ctl-cola"></ol>
+      </div>
+     </div>
+    </article>
    </section>
 
    <section class="sec" id="firmware" aria-label="Firmware">
@@ -596,7 +630,8 @@ html[data-vista="monitor"][data-tema="oscuro"] .toolbar .nav{background:rgba(255
     </section>
     </div>
     <div class="col">
-    <section class="sec" id="probar" aria-label="Probar">
+
+   <section class="sec" id="probar" aria-label="Probar">
      <article class="card glass probar">
       <header class="card-head"><div><h2>Probar</h2><p>Lo mismo que recibe la ESP, como el módulo «PANEL»</p></div></header>
       <div class="bloque">
@@ -892,11 +927,62 @@ function pintarContrato() {
   $('#eps').querySelectorAll('.copy').forEach((b) => (b.onclick = () => navigator.clipboard.writeText(eps[b.dataset.i][3]).then(() => toast('Copiado', eps[b.dataset.i][1]))));
 }
 
+
+// ── control remoto: configuración y órdenes (control.mjs) ──
+const ETQ_CMD = { pendiente: 'esperando al módulo', entregado: 'enviada', ok: 'cumplida', fallo: 'falló', vencido: 'venció sin llegar', sin_resultado: 'sin respuesta' };
+let ctlMod = null, ctlSucio = false;
+function armarControl() {
+  const esq = estado.control;
+  for (const [k, d] of Object.entries(esq.config)) {
+    $('#ctl-l-' + k).textContent = `${d.texto} (${d.min} a ${d.max})`;
+    const i = $('#ctl-' + k); i.min = d.min; i.max = d.max;
+    i.oninput = () => (ctlSucio = true);
+  }
+  const caja = $('#ctl-cmds');
+  caja.innerHTML = Object.entries(esq.comandos).map(([t, d]) => {
+    const sel = d.param ? `<select data-p="${esc(t)}" aria-label="${esc(d.texto)}">${d.param.map((v) => `<option>${esc(v)}</option>`).join('')}</select>` : '';
+    return `<span class="ctl-fila" style="margin:0"><button type="button" class="btn-secondary${t === 'reiniciar' ? ' ctl-peligro' : ''}" data-t="${esc(t)}" title="${esc(d.texto)}">${esc(t)}</button>${sel}</span>`;
+  }).join('');
+  caja.querySelectorAll('button').forEach((b) => (b.onclick = () => ordenar(b.dataset.t, caja.querySelector(`select[data-p="${b.dataset.t}"]`)?.value)));
+  caja.dataset.listo = '1';
+}
+async function ordenar(tipo, param) {
+  const m = sigM(); if (!m) return;
+  if (tipo === 'reiniciar' && !confirm(`¿Reiniciar ${m.modulo}? Se corta lo que esté haciendo si no está en reposo; si está ocupado, no se reinicia.`)) return;
+  const r = await api('/firmware/api/comando', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ modulo: m.modulo, tipo, ...(param ? { param } : {}) }) });
+  const j = await r.json().catch(() => ({}));
+  toast(r.ok ? `${tipo}${param ? ' ' + param : ''} en cola` : 'No se pudo', r.ok ? 'Llega en la próxima telemetría de ' + m.modulo : j.error || '', r.ok ? 'ok' : 'err');
+  refrescar();
+}
+$('#ctl-aplicar').onclick = async () => {
+  const m = sigM(); if (!m) return;
+  const cuerpo = { modulo: m.modulo };
+  for (const k of Object.keys(estado.control.config)) { const v = $('#ctl-' + k).value; if (v !== '') cuerpo[k] = Number(v); }
+  const r = await api('/firmware/api/config', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cuerpo) });
+  const j = await r.json().catch(() => ({}));
+  if (r.ok) ctlSucio = false;
+  toast(r.ok ? (j.sin_cambios ? 'Ya estaba así' : `Configuración v${j.config.version} guardada`) : 'No se aplicó', r.ok ? 'El módulo la toma en su próxima telemetría' : j.error || '', r.ok ? 'ok' : 'err');
+  refrescar();
+};
+function pintarControl(m) {
+  const c = m?.control;
+  $('#ctl-vacio').hidden = !!m; $('#ctl-cuerpo').hidden = !m;
+  if (!m || !estado.control) return;
+  if (!$('#ctl-cmds').dataset.listo) armarControl();
+  const cfg = c?.config || { version: 0 };
+  if (ctlMod !== m.modulo) { ctlMod = m.modulo; ctlSucio = false; }
+  if (!ctlSucio && document.activeElement?.closest?.('.ctl') == null) for (const k of Object.keys(estado.control.config)) $('#ctl-' + k).value = cfg[k] ?? estado.control.config[k].def;
+  const ap = c?.aplicada_version;
+  $('#ctl-cfg-estado').textContent = !cfg.version ? 'De fábrica: nunca se ha configurado desde aquí' : ap === cfg.version ? `v${cfg.version} aplicada en el módulo` : `v${cfg.version} pendiente: esperando que el módulo la confirme`;
+  const cola = (c?.comandos || []).slice().reverse();
+  $('#ctl-cola').innerHTML = cola.length ? cola.map((x) => `<li><code>${esc(x.id)}</code><b>${esc(x.tipo)}${x.param ? ' ' + esc(x.param) : ''}</b><span class="tag ${x.estado === 'ok' ? 'al_dia' : x.estado === 'fallo' ? 'atrasado' : ''}">${esc(ETQ_CMD[x.estado] || x.estado)}</span>${x.motivo ? `<span class="hint">${esc(x.motivo)}</span>` : ''}<span class="hint">${esc(hace(new Date(x.creado_ms).toISOString()))}</span></li>`).join('') : '<li class="hint">Sin órdenes todavía.</li>';
+}
+
 function pintar() {
   if (!estado) return;
   elegirModulo();
   const m = sigM();
-  pintarCabecera(m); pintarFirmware(m); pintarSensores(); pintarVoz(m); pintarEventos(m); pintarContrato(); spy();
+  pintarCabecera(m); pintarFirmware(m); pintarSensores(); pintarVoz(m); pintarControl(m); pintarEventos(m); pintarContrato(); spy();
 }
 
 // ── sondeo ──
