@@ -31,7 +31,7 @@ no hay código todavía.
 - El módulo real se conecta a un servidor local por wifi, aparece en `/firmware`, valida tarjetas por alias, y se reinicia solo si pierde el servidor.
   Probado en la placa el 19-dic.
 - Control remoto (configuración y órdenes): probado con el servidor real y la traducción real de la placa en el PC (`bash firmware/pruebas-pc.sh`).
-  La prueba en la placa física está pendiente (se anota aquí cuando salga).
+  Probado en la placa física el 20-dic: configuración (volumen y plazo) aplicada y confirmada en unos 8 s, órdenes `led`, `sonido` y `ping` cumplidas, `reiniciar` en reposo, y la configuración sobrevive al reinicio (leída del log de arranque). El LED físico no se pudo verificar (el patrón sí cambia en la telemetría); el sonido y el botón sí funcionan.
 
 ## Qué no sé (y no voy a adivinar)
 
