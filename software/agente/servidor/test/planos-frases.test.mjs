@@ -34,3 +34,13 @@ test('borrador al administrador con las anotaciones', () => {
   assert.equal(clasificarIntencion('Prepara un borrador al administrador de obra con las anotaciones para que apruebe el nuevo plano').tipo, 'borrador_anotaciones');
   assert.equal(clasificarIntencion('Prepara un correo a Fabián diciéndole que tiene que detener la faena hasta recibir la lámina actualizada.').tipo, 'correo_contacto');
 });
+
+test('tarjetas físicas: alias UID real>ficticio en MODULOS_TARJETAS', async () => {
+  const { tarjetasDe, aliasTarjeta, } = await import('../src/firmware/modulos.mjs');
+  const v = 'RAD-2=B140081D>04D49C|700AC212>04B211|73084495>04C35A|04D49C,RAD-4=04C35A';
+  assert.deepEqual([...tarjetasDe('RAD-2', v)].sort(), ['04B211', '04C35A', '04D49C']);
+  assert.equal(aliasTarjeta('RAD-2', 'b140081d', v), '04D49C');
+  assert.equal(aliasTarjeta('RAD-2', '04B211', v), '04B211');
+  assert.equal(aliasTarjeta('RAD-4', 'B140081D', v), 'B140081D', 'el alias es por módulo');
+  assert.equal(tarjetasDe('RAD-4', v).has('B140081D'), false);
+});

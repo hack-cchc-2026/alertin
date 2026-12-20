@@ -72,8 +72,8 @@ export function extraerEjes(texto) {
 const PILARES_DEMO = [['C', '4'], ['E', '6'], ['G', '8'], ['D', '9'], ['F', '3'], ['B', '7']];
 export function pedidoPilares(texto) {
   const t = normalizar(texto);
-  if (!/\bpilar(es)?\b/.test(t) || !/\b(avance|avanc\w*|problema\w*|hormigon\w*|fisura\w*|falla\w*|grieta\w*|nido\w*|reporta\w*|anota\w*|marca\w*|terminad\w*|listo\w*)\b/.test(t)) return null;
-  const nTotal = num((t.match(/\b(\d|uno|dos|tres|cuatro|cinco|seis)\s+pilares\b/) || [])[1] || '') || null;
+  if (!/\bpilar(es)?\b/.test(t) || !/\b(avance|avanc\w*|problema\w*|hormigon\w*|fisura\w*|falla\w*|grieta\w*|nido\w*|reporta\w*|anota\w*|marca\w*|nube\w*|detalle\w*|terminad\w*|listo\w*)\b/.test(t)) return null;
+  const nTotal = num((t.match(/\b(\d|uno|dos|tres|cuatro|cinco|seis)\s+(?:pilares|anotaciones|nubes|detalles|marcas|observaciones)\b/) || [])[1] || '') || null;
   const nota = (c) => {
     const pct = c.match(/(\d{1,3})\s*(?:%|por ciento|porciento)/) || (/\b(terminad\w*|listo\w*|completo\w*)\b/.test(c) ? [null, '100'] : null);
     if (/\bavance|avanc|terminad|listo|completo/.test(c) && pct) return `Avance ${pct[1]} %`;
@@ -95,8 +95,9 @@ export function pedidoPilares(texto) {
       || (nTotal && !items.length ? nTotal : 1);
     for (let k = 0; k < n && i < PILARES_DEMO.length; k++, i++) items.push({ letra: PILARES_DEMO[i][0], numero: PILARES_DEMO[i][1], texto: txt });
   }
-  // Si dijeron N pilares y sobró alguno sin nota, se le pone la última nota dicha solo si no hubo ninguna otra.
-  return items.length ? items : null;
+  // Sin nota dicha («tres anotaciones en nubes rojas sobre los pilares»): N pilares con nota genérica, nunca «dime el cruce».
+  if (!items.length) for (let k = 0; k < (nTotal || 3) && k < PILARES_DEMO.length; k++) items.push({ letra: PILARES_DEMO[k][0], numero: PILARES_DEMO[k][1], texto: 'Detalle a revisar en terreno' });
+  return items;
 }
 
 /** Texto de la anotación: lo que viene después de «indicando que», «diciendo que», «que diga», «con la nota»… */
@@ -241,7 +242,7 @@ export function clasificarIntencion(texto) {
   const ejes = extraerEjes(texto);
   const cruces0 = extraerCruces(texto);
   const pil = cruces0.length ? null : pedidoPilares(texto);
-  if (pil) return { tipo: 'anotacion_plano', args: { cruces: pil, items: pil, lamina: null, piso: lugar.piso, eje_letra: pil[0].letra, eje_numero: pil[0].numero, texto: pil[0].texto } };
+  if (pil) return { tipo: 'anotacion_plano', args: { cruces: pil, items: pil, nubes: /\bnube/.test(t), lamina: null, piso: lugar.piso, eje_letra: pil[0].letra, eje_numero: pil[0].numero, texto: pil[0].texto } };
   if (/\banot\w*/.test(t) || (/\b(marca\w*|nota)\b/.test(t) && ejes.letra && ejes.numero)) {
     const lam = String(texto).toUpperCase().match(/\b(?:LAMINA|LÁMINA)\s+([A-Z]{1,2}-?\d{2})\b/);
     return { tipo: 'anotacion_plano', args: { cruces: extraerCruces(texto), lamina: lam ? lam[1] : (String(texto).toUpperCase().match(/\b([SP])\s?-?\s?0?(\d{1,2})\b/) ? (([, l, n]) => `${l}${n.padStart(2, '0')}`)(String(texto).toUpperCase().match(/\b([SP])\s?-?\s?0?(\d{1,2})\b/)) : null), piso: lugar.piso, eje_letra: ejes.letra, eje_numero: ejes.numero, texto: textoAnotacion(texto) } };

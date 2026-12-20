@@ -80,12 +80,24 @@ export function leerCuerpo(req, max) {
 // MODULOS_TARJETAS=RAD-2=04D49C|04B211,RAD-4=04C35A (configuración del servidor, nunca en el repo).
 // Denegación por defecto: un módulo con token y sin lista no acepta ninguna tarjeta. La tarjeta prueba posesión, no
 // persona; en obra real se usará una tarjeta con autenticación criptográfica (roadmap en FIRMWARE-SERVIDOR.md).
-export function tarjetasDe(modulo, v = process.env.MODULOS_TARJETAS) {
+// Alias (19-dic): «UID real>UID ficticio» deja usar la tarjeta física sin que el UID real llegue a los datos de la obra:
+// MODULOS_TARJETAS=RAD-2=B140081D>04D49C|04B211. La asignada es la ficticia; el UID real solo sirve para traducir.
+function entradasDe(modulo, v) {
   for (const par of String(v || '').split(',')) {
     const i = par.indexOf('=');
     if (i < 1 || par.slice(0, i).trim().toUpperCase() !== modulo) continue;
-    return new Set(par.slice(i + 1).split('|').map((u) => u.trim().toUpperCase()).filter((u) => /^[0-9A-F]{4,20}$/.test(u)));
+    return par.slice(i + 1).split('|').map((u) => u.trim().toUpperCase().split('>').map((x) => x.trim()))
+      .filter((xs) => xs.every((u) => /^[0-9A-F]{4,20}$/.test(u)) && xs.length <= 2);
   }
-  return new Set();
+  return [];
+}
+export function tarjetasDe(modulo, v = process.env.MODULOS_TARJETAS) {
+  return new Set(entradasDe(modulo, v).map((xs) => xs.at(-1)));
+}
+/** UID que manda el módulo → UID con que lo conoce el servidor (el ficticio si hay alias; si no, el mismo). */
+export function aliasTarjeta(modulo, uid, v = process.env.MODULOS_TARJETAS) {
+  const u = String(uid || '').toUpperCase();
+  const e = entradasDe(modulo, v).find((xs) => xs.length === 2 && xs[0] === u);
+  return e ? e[1] : u;
 }
 export const tarjetaAsignada = (modulo, uid) => !!uid && tarjetasDe(modulo).has(String(uid).toUpperCase());
