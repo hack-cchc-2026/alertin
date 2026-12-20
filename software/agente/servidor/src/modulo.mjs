@@ -52,7 +52,7 @@ export async function turnoVigente(modulo) {
 
 /**
  * Quién tiene turno abierto ahora (organigrama «en verde»), SIN renovar el turno. Lee el almacén (la verdad entre
- * instancias de la nube). → [{ modulo, nombre, cargo, desde }] · Sin teléfono, correo ni UID.
+ * instancias de la nube). → [{ modulo, nombre, cargo }] · Sin hora, teléfono, correo ni UID.
  */
 export async function turnosActivos(listaModulos) {
   const unicos = [...new Set(listaModulos.map((m) => String(m).toUpperCase()).filter((m) => ID_MODULO.test(m)))];
@@ -60,7 +60,7 @@ export async function turnosActivos(listaModulos) {
     const g = await leerSeguro(claveTurno(m));
     if (!g?.uid || Date.now() - (g.ultimo || 0) > TURNO_MS) return null;
     const r = resolverTarjeta(g.uid);
-    return r.ok ? { modulo: m, nombre: r.ctx.nombre, cargo: r.ctx.cargo_nombre, desde: g.abierto || g.ultimo } : null;
+    return r.ok ? { modulo: m, nombre: r.ctx.nombre, cargo: r.ctx.cargo_nombre } : null; // sin hora: no es registro de asistencia
   }));
   return filas.filter(Boolean);
 }

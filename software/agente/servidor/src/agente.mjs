@@ -30,7 +30,7 @@ import { cargoAfirmado, esOrdenIgnorar, registrarIntento, VOZ_SUPLANTACION } fro
 import { proponerCorreoAlerta, avisoPropuesta, confirmarPropuesta, buscarPropuesta, propuestasPendientes } from './correo-alerta.mjs';
 import { COMANDO_APROBAR_VOZ, registrarPropuesta, aprobarUltima } from './propuestas.mjs';
 import { COMANDO_PARTE, parteDiario } from './parte.mjs';
-import { pedidoTraduccion, avisarEnIdioma } from './herramientas/traduccion.mjs';
+import { pedidoTraduccion, avisarEnIdioma, destinatario } from './herramientas/traduccion.mjs';
 
 export const MAX_PALABRAS_VOZ = 15;
 /** Lo único que la bitácora y el panel guardan de una respuesta de asistencia. */
@@ -207,7 +207,8 @@ export async function responder(ctx, texto, opciones = {}) {
   if (canal === 'radio' && COMANDO_APROBAR_VOZ.test(texto)) return aprobarPorVoz(ctx, Date.now());
   if (COMANDO_PARTE.test(texto)) return comandoParte(ctx, canal, Date.now());
   const pt = pedidoTraduccion(texto);
-  if (pt) return comandoTraduccion(ctx, pt, canal, Date.now());
+  // Solo si hay «que <mensaje>» y la persona está en el directorio con otro idioma; si no, sigue la consulta normal.
+  if (pt?.mensaje && destinatario(ctx.obra_id, pt)) return comandoTraduccion(ctx, pt, canal, Date.now());
   const r = await responderConsulta(ctx, texto, opciones);
   if (canal === 'radio' && r.decision === 'propuesta') {
     const p = await registrarPropuesta(ctx, r, texto).catch(() => null);

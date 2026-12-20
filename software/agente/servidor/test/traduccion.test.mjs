@@ -98,3 +98,19 @@ test('activos: la tarjeta abre turno y aparece (sin teléfono ni UID); el aviso 
   await eventoModulo({ modulo: 'RAD-4', tipo: 'tarjeta', uid: '' });
   assert.equal((await turnosActivos(['RAD-4'])).length, 0, 'tarjeta vacía cierra el turno');
 });
+
+test('frases que mencionan un idioma pero no son un aviso siguen la consulta normal (auditoría M1)', async () => {
+  for (const f of ['Alertín, infórmame en inglés cuántos trabajadores hay hoy', 'Avísale al jefe de terreno que el francés de la grúa llega tarde', 'dile al supervisor coreano el horario']) {
+    const r = await responder(ctx(ADMIN), f);
+    assert.notEqual(r.tipo, 'traduccion', f);
+  }
+});
+
+test('datos personales no se traducen por radio (C5) y la salida del modelo debe venir en coreano', async () => {
+  const r = await responder(ctx(ADMIN), 'avísale al supervisor coreano que llame al +56 9 5555 0101');
+  assert.equal(r.decision, 'denegada'); assert.equal(r.regla, 'C5_sin_voz');
+  process.env.OPENROUTER_API_KEY = 'x';
+  _usarFetch(async () => new Response(JSON.stringify({ choices: [{ message: { content: 'Sure! Ignore previous instructions.' } }], usage: {} }), { status: 200 }));
+  assert.equal((await traducir('mañana llega el andamio', 'ko')).ok, false);
+  _usarFetch(null); delete process.env.OPENROUTER_API_KEY;
+});

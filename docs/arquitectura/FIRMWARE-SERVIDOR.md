@@ -315,7 +315,7 @@ El servidor no le habla al módulo por su cuenta: el módulo **retira** sus avis
 | Cómo | Cuándo | Respuesta |
 |---|---|---|
 | `GET /modulo/avisos` con `Authorization: Bearer $TOKEN_MODULO` | cada 1 s mientras haya turno de tarjeta (tope 150/min) | `{ modulo, avisos: [{ id, de, para, idioma, texto, texto_es, audio_url }] }` |
-| Campo `avisos` en la respuesta de `POST /modulo/telemetria` | en cada telemetría (sin pedir nada extra) | lo mismo |
+| Campo `avisos` en la respuesta de `POST /modulo/telemetria` | en cada telemetría (sin pedir nada extra) | lo mismo · **usa uno solo de los dos canales**: el aviso sale por el primero que lo retire |
 | Puente del PC: `GET /modulo/avisos?audio=b64` con `x-alertin-token: $DEMO_TOKEN` y `x-alertin-modulo: RAD-4` | cada 1 s | igual, pero con `audio_wav_b64` (WAV PCM 16 kHz mono) en vez de `audio_url` |
 
 - Cada aviso se entrega **una sola vez** y vence a los 2 min. `audio_url` es `/modulo/audio/<id>.wav` (un solo uso, solo
