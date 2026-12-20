@@ -274,10 +274,11 @@ export async function manejar(req, res) {
         const dia = new Date().toISOString().slice(0, 10), kTope = `alerta/topes/${dia}.json`;
         const usados = ((await almacen.leer(kTope).catch(() => null))?.n || 0);
         if (usados >= TOPE_ALERTAS_DIA) return json(res, 429, { error: `tope de ${TOPE_ALERTAS_DIA} alertas a mano por día` });
-        await almacen.escribir(kTope, { n: usados + 1 }, { ttlDias: 2 }).catch(() => {});
+        const tope = almacen.escribir(kTope, { n: usados + 1 }, { ttlDias: 2 }).catch(() => {}); // en paralelo con la llamada
         const r = { llamada: null, whatsapp: null };
         try { r.llamada = vozLista() ? await llamarConAlerta({ destino, alerta, canal, hora: horaA }) : { error: 'voz no configurada' }; } catch (e) { r.llamada = { error: e.message }; }
         try { await enviarWhatsApp({ to: destino, body: `🚨 Alerta de Alertín${canal ? ` (${canal})` : ''}: ${alerta}. Te estoy llamando.` }); r.whatsapp = 'enviado'; } catch (e) { r.whatsapp = { error: e.message }; }
+        await tope;
         log('accion', `Alerta a mano desde el panel: llamada ${r.llamada?.call_sid ? 'ok' : 'falló'}, WhatsApp ${r.whatsapp === 'enviado' ? 'ok' : 'falló'}`, { servicio: 'llamada' });
         return json(res, 200, r);
       }

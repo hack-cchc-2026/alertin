@@ -35,3 +35,22 @@ export async function ultimaLamina(ctx, ahora = Date.now()) {
 }
 
 export const _olvidarTodo = () => ultimas.clear();
+
+// Anotaciones de la sesión (24 h, máx. 12 por persona): sirven para «prepara el borrador al administrador de obra con
+// las anotaciones». Solo lámina, cruce, texto y revisión; nunca teléfono ni nombre (la clave es un hash).
+const anotacionesMem = new Map();
+const claveAnot = (ctx) => `anotaciones/${claveSegura(clavePersona(ctx))}.json`;
+export async function recordarAnotacion(ctx, a, ahora = Date.now()) {
+  const lista = (await anotacionesDe(ctx, ahora)).concat([{ ...a, t: ahora }]).slice(-12);
+  anotacionesMem.set(clavePersona(ctx), lista);
+  if (persistente()) await almacen.escribir(claveAnot(ctx), { lista }, { ttlDias: 1 }).catch(() => {});
+}
+export async function anotacionesDe(ctx, ahora = Date.now()) {
+  let l = anotacionesMem.get(clavePersona(ctx)) || [];
+  if (persistente()) { const n = await almacen.leer(claveAnot(ctx)).catch(() => null); if (n?.lista?.length >= l.length) l = n.lista; }
+  return l.filter((x) => ahora - x.t < 24 * 60 * 60 * 1000);
+}
+export async function olvidarAnotaciones(ctx) {
+  anotacionesMem.delete(clavePersona(ctx));
+  if (persistente()) await almacen.escribir(claveAnot(ctx), { lista: [] }, { ttlDias: 1 }).catch(() => {});
+}
