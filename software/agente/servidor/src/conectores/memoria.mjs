@@ -24,14 +24,14 @@ export async function recordarLamina(ctx, lamina, ahora = Date.now()) {
   if (persistente()) await almacen.escribir(claveAlmacen(ctx), m, { ttlDias: 1 }).catch(() => {});
 }
 
-export async function ultimaLamina(ctx, ahora = Date.now()) {
+export async function ultimaLamina(ctx, ahora = Date.now(), { ttlMs = TTL_MS } = {}) {
   let m = ultimas.get(clavePersona(ctx));
   if (persistente()) {
     const n = await almacen.leer(claveAlmacen(ctx)).catch(() => null);
     if (n && (!m || n.t > m.t)) m = n;
   }
   if (!m) return null;
-  if (ahora - m.t > TTL_MS) { ultimas.delete(clavePersona(ctx)); return null; }
+  if (ahora - m.t > ttlMs) { if (ttlMs <= TTL_MS) ultimas.delete(clavePersona(ctx)); return null; }
   return m;
 }
 

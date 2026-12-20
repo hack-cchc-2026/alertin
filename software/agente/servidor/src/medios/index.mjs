@@ -120,8 +120,19 @@ export async function atenderMedios(ctx, params, opciones = {}) {
     if (v.categoria === 'imagen') {
       // Plano de Alertín reenviado («lámina S01 rev. R03» en el pie): es «este plano». Se recuerda como la lámina de la
       // persona y, si había una anotación esperando lámina, se hace ahora (20-dic). No se vuelve a mandar la ficha.
-      const lamPie = laminaEnTexto(caption);
-      if (lamPie && /alert[ií]n/i.test(caption)) {
+      let lamPie = laminaEnTexto(caption);
+      // Plano reenviado SIN pie (WhatsApp lo quita al reenviar) con una anotación esperando lámina: es ese plano. Se usa
+      // la última lámina que Alertín le mandó a esta persona (24 h); si no hay, se pregunta cuál, sin perder el pedido.
+      const sinPie = !String(caption || '').trim() && (await hayAnotacionPendiente(ctx));
+      if (sinPie && !lamPie) {
+        lamPie = await ultimaLamina(ctx, Date.now(), { ttlMs: 24 * 60 * 60 * 1000 });
+        if (!lamPie) {
+          mensajes.push({ texto: `${aviso}Recibí el plano. ¿Qué lámina es? Dime cuál, como S01, y hago lo que me pediste.` });
+          decision = 'aclarar';
+          return;
+        }
+      }
+      if (lamPie && (sinPie || /alert[ií]n/i.test(caption))) {
         await recordarLamina(ctx, { ...lamPie, origen: 'reenvio' });
         const pend = await tomarAnotacionPendiente(ctx);
         if (pend) {
