@@ -2,6 +2,8 @@
 #include <HTTPClient.h>
 #include <WiFi.h>
 #include <WiFiClientSecure.h>
+#include <SD.h>
+#include <freertos/stream_buffer.h>
 #include <time.h>
 
 namespace red {
@@ -36,7 +38,8 @@ bool Red::iniciar(const Config& c, const ew::ConfigRemota& guardada) {
   colaSalidas_ = xQueueCreate(6, sizeof(ew::Salida));
   colaComandos_ = xQueueCreate(4, sizeof(ew::Comando));
   colaConfig_ = xQueueCreate(1, sizeof(ew::ConfigRemota));
-  if (!colaEventos_ || !colaSalidas_ || !colaComandos_ || !colaConfig_) return false;
+  sbVoz_ = xStreamBufferCreate(16384, 1);        // la respuesta de voz espera aquí a que el loop la entregue a la máquina (0,5 s de audio)
+  if (!colaEventos_ || !colaSalidas_ || !colaComandos_ || !colaConfig_ || !sbVoz_) return false;
   WiFi.onEvent([](arduino_event_id_t, arduino_event_info_t info) { motivoDesconexion = info.wifi_sta_disconnected.reason; },
                ARDUINO_EVENT_WIFI_STA_DISCONNECTED);
   WiFi.persistent(false);                // la clave no se guarda en la flash del wifi
@@ -64,6 +67,92 @@ bool Red::encolarTrama(uint8_t tipo, const uint8_t* payload, size_t largo) {
 }
 
 bool Red::sacarSalida(ew::Salida& s) { return xQueueReceive(colaSalidas_, &s, 0) == pdTRUE; }
+bool Red::pedirConsulta(const char* rutaSD) {
+  if (estadoVoz_ != V_NADA || consultaPendiente_) return false;
+  strlcpy(rutaVoz_, rutaSD, sizeof rutaVoz_);
+  xStreamBufferReset(sbVoz_);
+  estadoVoz_ = V_SUBIENDO;
+  sdOcupada_ = true;                              // desde ya: el loop no toca el bus SPI hasta que la tarea termine de leer
+  consultaPendiente_ = true;
+  return true;
+}
+
+size_t Red::leerVoz(uint8_t* destino, size_t max) { return xStreamBufferReceive(sbVoz_, destino, max, 0); }
+
+// Manda el audio guardado y entrega la respuesta a medida que llega. Siempre termina en FIN o FALLA y siempre borra el archivo.
+void Red::hacerConsulta() {
+  consultaPendiente_ = false;
+  File f = SD.open(rutaVoz_, FILE_READ);
+  const size_t bytes = f ? f.size() : 0;
+  if (!f || bytes < 2) { if (f) f.close(); SD.remove(rutaVoz_); sdOcupada_ = false; estadoVoz_ = V_FALLA; return; }
+
+  bool ok = https_ ? (clienteHttps.setCACert(c_.ca), http.begin(clienteHttps, String(c_.url) + "/modulo/audio")) : http.begin(clienteHttp, String(c_.url) + "/modulo/audio");
+  if (!ok) { f.close(); SD.remove(rutaVoz_); sdOcupada_ = false; estadoVoz_ = V_FALLA; return; }
+  http.setReuse(true);
+  http.setConnectTimeout(5000);
+  http.setTimeout(20000);                         // voz a texto + agente + texto a voz: el servidor corta solo a los 6 s con su frase de respaldo
+  http.addHeader("Authorization", String("Bearer ") + c_.token);
+  http.addHeader("Content-Type", "audio/L16;rate=16000");
+  http.addHeader("Accept", "audio/wav");
+  const char* claves[] = {"Content-Type", "X-Alertin-Ms-Total", "X-Alertin-Respaldo"};
+  http.collectHeaders(claves, 3);
+  const uint32_t t0 = millis();
+  const int codigo = http.sendRequest("POST", &f, bytes);
+  f.close();
+  SD.remove(rutaVoz_);                            // el audio de la consulta no se conserva
+  sdOcupada_ = false;
+  const uint32_t msSubida = millis() - t0;
+  notarRespuesta(codigo);
+
+  const String tipo = codigo > 0 ? http.header("Content-Type") : String();
+  if (codigo != 200 || tipo.indexOf("audio/wav") < 0) {
+    Serial.printf("[VOZ] %d (%u bytes enviados, %u ms)\n", codigo, (unsigned)bytes, (unsigned)msSubida);
+    http.end();
+    estadoVoz_ = V_FALLA;
+    return;
+  }
+  WiFiClient* flujo = http.getStreamPtr();
+  const int total = http.getSize();
+  uint8_t cab[ew::WAV_CABECERA];
+  size_t leidos = 0;
+  uint32_t ultimo = millis();
+  while (leidos < sizeof cab && millis() - ultimo < 5000) {
+    const int n = flujo->readBytes(cab + leidos, sizeof cab - leidos);
+    if (n > 0) { leidos += n; ultimo = millis(); } else vTaskDelay(pdMS_TO_TICKS(5));
+  }
+  const uint32_t datos = leidos == sizeof cab ? ew::wavDatos(cab, leidos) : 0;
+  if (!datos || (total > 0 && (uint32_t)total != ew::WAV_CABECERA + datos)) {
+    Serial.println("[VOZ] la respuesta no es el WAV esperado");
+    http.end();
+    estadoVoz_ = V_FALLA;
+    return;
+  }
+  estadoVoz_ = V_LLEGANDO;
+  uint8_t trozo[960];
+  uint32_t faltan = datos;
+  ultimo = millis();
+  size_t sobra = 0;                               // un byte suelto si el trozo leído salió impar: las muestras son de 2 bytes
+  while (faltan > 0 && millis() - ultimo < 5000) {
+    const size_t quiere = faltan < sizeof trozo - sobra ? faltan : sizeof trozo - sobra;
+    const int n = flujo->readBytes(trozo + sobra, quiere);
+    if (n <= 0) { vTaskDelay(pdMS_TO_TICKS(5)); continue; }
+    ultimo = millis();
+    faltan -= n;
+    size_t util = (sobra + n) & ~(size_t)1;
+    size_t enviados = 0;
+    while (enviados < util && millis() - ultimo < 5000) {     // el loop la va vaciando a la velocidad del parlante
+      const size_t k = xStreamBufferSend(sbVoz_, trozo + enviados, util - enviados, pdMS_TO_TICKS(100));
+      if (k) { enviados += k; ultimo = millis(); }
+    }
+    if (enviados < util) break;
+    sobra = sobra + n - util;
+    if (sobra) trozo[0] = trozo[util];
+  }
+  http.end();
+  Serial.printf("[VOZ] ok: %u bytes de respuesta, subida+respuesta %u ms\n", (unsigned)(datos - faltan), (unsigned)(millis() - t0));
+  estadoVoz_ = faltan == 0 ? V_FIN : V_FALLA;
+}
+
 bool Red::sacarComando(ew::Comando& c) { return xQueueReceive(colaComandos_, &c, 0) == pdTRUE; }
 bool Red::sacarConfig(ew::ConfigRemota& c) { return xQueueReceive(colaConfig_, &c, 0) == pdTRUE; }
 
@@ -264,6 +353,7 @@ void Red::tarea() {
       enviarEvento(holaJson_);
       holaEnviado_ = okCuenta_ != antes;     // si el servidor contestó (aunque sea con error de cliente), no se insiste
     }
+    if (consultaPendiente_) hacerConsulta();
     Evento e;
     while (xQueueReceive(colaEventos_, &e, 0) == pdTRUE) {
       if (millis() - e.ms > VIDA_EVENTO_MS) { descartados_++; continue; }   // una tarjeta de hace 10 s no abre un turno

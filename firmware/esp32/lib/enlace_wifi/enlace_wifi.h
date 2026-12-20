@@ -279,6 +279,22 @@ inline Salida tramaDeVolumen(uint8_t pct) {
   return s;
 }
 
+// ── Voz: la respuesta de POST /modulo/audio con `Accept: audio/wav` es un WAV PCM s16 mono de 16 kHz (44 bytes de cabecera) ──────────────
+// Se valida la cabecera ANTES de mandar un solo byte al parlante: un cuerpo que no sea ese WAV (un error en JSON, una página de un proxy)
+// sonaría como ruido a todo volumen. Devuelve cuántos bytes de audio trae (el campo `data`), o 0 si no es lo esperado.
+constexpr size_t WAV_CABECERA = 44;
+constexpr uint32_t MAX_VOZ_BYTES = 16000u * 2u * 20u;     // 20 s: más que cualquier respuesta de 15 palabras
+inline uint32_t wavDatos(const uint8_t* h, size_t n) {
+  if (!h || n < WAV_CABECERA) return 0;
+  auto u32 = [&](size_t i) { return (uint32_t)h[i] | ((uint32_t)h[i + 1] << 8) | ((uint32_t)h[i + 2] << 16) | ((uint32_t)h[i + 3] << 24); };
+  auto u16 = [&](size_t i) { return (uint16_t)(h[i] | (h[i + 1] << 8)); };
+  if (memcmp(h, "RIFF", 4) || memcmp(h + 8, "WAVE", 4) || memcmp(h + 12, "fmt ", 4) || memcmp(h + 36, "data", 4)) return 0;
+  if (u32(16) != 16 || u16(20) != 1 || u16(22) != 1 || u32(24) != 16000 || u16(34) != 16) return 0;   // PCM, mono, 16 kHz, 16 bits
+  const uint32_t datos = u32(40);
+  if (datos < 2 || (datos & 1) || datos > MAX_VOZ_BYTES) return 0;
+  return datos;
+}
+
 // ¿Se puede hablar con esta URL? El token viaja en una cabecera, así que:
 //   · https:// solo si hay certificado raíz cargado (nunca se acepta cualquier certificado).
 //   · http:// solo contra la red local de pruebas: localhost o una IPv4 privada (10.x, 172.16-31.x, 192.168.x, 127.x).

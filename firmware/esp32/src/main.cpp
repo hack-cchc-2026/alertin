@@ -24,6 +24,8 @@
 #include "red_wifi.h"
 #include "vigilante.h"
 #include <Preferences.h>
+#include <freertos/stream_buffer.h>
+#include "voz_sd.h"
 #endif
 
 static const char *MODULO_ID = "RAD-2";   // dispositivo de la obra ficticia A (software/agente/datos/obras-ficticias)
@@ -36,6 +38,10 @@ static Amarilla amarilla;
 static ew::Vigilante vigilante;
 static ew::ConfigRemota cfg;              // configuración remota (la guarda NVS: sobrevive a apagar la placa)
 static uint32_t reinicioPedidoMs = 0;     // comando «reiniciar» aceptado: se reinicia en cuanto se informe el resultado
+static vz::Captura capturaSD;             // la consulta en curso, en la MicroSD (no cabe en RAM)
+static StreamBufferHandle_t sbDac = nullptr;   // PCM s16 de la respuesta que espera turno en el parlante (0,5 s)
+static bool vozFalloLocal = false;        // la consulta no pudo salir (sin SD, muy corta…): suena el error y se cierra el turno de voz
+static const size_t VOZ_MIN_BYTES = 8000;      // 0,25 s: lo mínimo que acepta el servidor
 static void cargarConfig();
 static void mostrarConfig();
 // Memoria que sobrevive a ESP.restart() (no a cortar la energía: ahí la firma no coincide y se parte de cero).
@@ -44,7 +50,7 @@ RTC_NOINIT_ATTR static uint32_t rtcFirma;
 RTC_NOINIT_ATTR static uint32_t rtcReinicios;
 #endif
 
-static const uint32_t FS = 16000;         // PCM 16 kHz, 16 bits, mono (formato del protocolo)
+static const uint32_t FS_HZ = 16000;         // PCM 16 kHz, 16 bits, mono (formato del protocolo)
 static const int BLOQUE = 480;            // 30 ms: una trama AUDIO
 static const uint32_t SONDEO_NFC_MS = 80;
 
@@ -65,7 +71,7 @@ static bool arrancarI2S() {
   cc.auto_clear_after_cb = true;          // sin datos que enviar, el DAC recibe ceros (silencio)
   if (i2s_new_channel(&cc, &i2sTx, &i2sRx) != ESP_OK) return false;
   i2s_std_config_t sc = {};
-  sc.clk_cfg = I2S_STD_CLK_DEFAULT_CONFIG(FS);
+  sc.clk_cfg = I2S_STD_CLK_DEFAULT_CONFIG(FS_HZ);
   sc.slot_cfg = I2S_STD_PHILIPS_SLOT_DEFAULT_CONFIG(I2S_DATA_BIT_WIDTH_32BIT, I2S_SLOT_MODE_STEREO);
   sc.gpio_cfg.mclk = I2S_GPIO_UNUSED;
   sc.gpio_cfg.bclk = (gpio_num_t)PIN_I2S_BCLK;
@@ -85,21 +91,21 @@ struct Pitido {
   bool activo() const { return notas != nullptr; }
   void iniciar(maq::Sonido s) {
     notas = maq::tonos(s, &n); i = 0; k = 0; fase = 0;
-    total = notas ? (uint32_t)notas[0].ms * FS / 1000 : 0;
+    total = notas ? (uint32_t)notas[0].ms * FS_HZ / 1000 : 0;
   }
   int16_t siguiente() {
     if (!notas) return 0;
     while (k >= total) {                  // pasa a la nota que sigue
       if (++i >= n) { notas = nullptr; return 0; }
-      k = 0; fase = 0; total = (uint32_t)notas[i].ms * FS / 1000;
+      k = 0; fase = 0; total = (uint32_t)notas[i].ms * FS_HZ / 1000;
     }
     const maq::Nota &nota = notas[i];
     float env = 1.f;
-    const uint32_t rampa = FS / 200;
+    const uint32_t rampa = FS_HZ / 200;
     if (k < rampa) env = (float)k / rampa; else if (total - k < rampa) env = (float)(total - k) / rampa;
     float a = 32767.f * 0.5f * (volumenPct / 100.f) * env;
     int16_t v = nota.hz ? (int16_t)(sinf((float)fase) * a) : 0;
-    fase += 2.0 * M_PI * nota.hz / FS;
+    fase += 2.0 * M_PI * nota.hz / FS_HZ;
     k++;
     return v;
   }
@@ -111,7 +117,25 @@ static void tareaAudio(void *) {
   bool captandoAntes = false;
   for (;;) {
     if (!pitido.activo()) { uint8_t s; if (xQueueReceive(colaSonidos, &s, 0) == pdTRUE) pitido.iniciar((maq::Sonido)s); }
+#ifdef ENLACE_WIFI
+    int16_t voz[BLOQUE] = {0};                // respuesta de voz del servidor, si hay; el resto del bloque queda en silencio
+    if (sbDac) {
+      const size_t quiere = sizeof voz;
+      size_t hay = xStreamBufferBytesAvailable(sbDac);
+      if (hay > quiere) hay = quiere;
+      hay &= ~(size_t)1;
+      if (hay) xStreamBufferReceive(sbDac, voz, hay, 0);
+    }
+    const float ganancia = volumenPct / 100.f;
+    for (int i = 0; i < BLOQUE; i++) {
+      int32_t m = (int32_t)pitido.siguiente() + (int32_t)(voz[i] * ganancia);
+      if (m > 32767) m = 32767; else if (m < -32768) m = -32768;
+      const int32_t v = m << 16;
+      bufSalida[2 * i] = v; bufSalida[2 * i + 1] = v;
+    }
+#else
     for (int i = 0; i < BLOQUE; i++) { int32_t v = (int32_t)pitido.siguiente() << 16; bufSalida[2 * i] = v; bufSalida[2 * i + 1] = v; }
+#endif
     size_t n = 0;
     if (i2s_channel_write(i2sTx, bufSalida, sizeof bufSalida, &n, 300) != ESP_OK ||
         i2s_channel_read(i2sRx, bufEntrada, sizeof bufEntrada, &n, 300) != ESP_OK) {
@@ -139,10 +163,26 @@ static void tareaAudio(void *) {
 static uint8_t seqTx = 0;
 #endif
 
+#ifdef ENLACE_WIFI
+// Terminó la captura (botón suelto, tope de 15 s o error): la consulta está en la SD y se manda; si no se puede, suena el error.
+static void alTerminarCaptura(const uint8_t* payload, size_t largo) {
+  const uint8_t motivo = largo >= 1 ? payload[0] : 1;
+  const uint32_t bytes = capturaSD.cerrar();
+  if (motivo != 0 || vozFalloLocal || bytes < VOZ_MIN_BYTES) {
+    capturaSD.borrar();
+    if (motivo == 0 && bytes > 0 && bytes < VOZ_MIN_BYTES) vozFalloLocal = true;    // la máquina espera respuesta: se la damos (un error)
+    return;
+  }
+  if (!enlaceRed.pedirConsulta(vz::RUTA)) { capturaSD.borrar(); vozFalloLocal = true; }
+}
+#endif
+
 class PlacaPlat : public maq::Plataforma {
  public:
   void enviar(uint8_t tipo, const uint8_t *payload, size_t largo) override {
 #ifdef ENLACE_WIFI
+    if (tipo == proto::AUDIO) { capturaSD.escribir(payload, largo); return; }       // regla 8: solo llega mientras el botón está apretado
+    if (tipo == proto::AUDIO_FIN) { alTerminarCaptura(payload, largo); return; }
     enlaceRed.encolarTrama(tipo, payload, largo);
 #else
     uint8_t buf[proto::MAX_TRAMA];
@@ -152,8 +192,18 @@ class PlacaPlat : public maq::Plataforma {
   }
   void sonar(maq::Sonido s) override { uint8_t v = s; xQueueSend(colaSonidos, &v, 0); }
   void volumen(uint8_t pct) override { volumenPct = pct; }
-  void capturar(bool activo) override { compuertaMic = activo; }
-  void reproducir(const uint8_t *, size_t n) override { audioDescartado += n; }   // hito 5: cola hacia el DAC
+  void capturar(bool activo) override {
+    compuertaMic = activo;
+#ifdef ENLACE_WIFI
+    if (activo && !capturaSD.abrir()) vozFalloLocal = true;     // sin SD no hay consulta: se avisa al terminar, no se calla
+#endif
+  }
+  void reproducir(const uint8_t *p, size_t n) override {
+#ifdef ENLACE_WIFI
+    if (sbDac && xStreamBufferSend(sbDac, p, n, 0) == n) return;
+#endif
+    audioDescartado += n;
+  }
   uint32_t memoriaLibre() override { return ESP.getFreeHeap(); }
   uint32_t audioDescartado = 0;
 };
@@ -208,7 +258,13 @@ void setup() {
 #endif
 
   iniciarLector();
-  colaMic = xQueueCreate(6, sizeof(BloqueMic));
+#ifdef ENLACE_WIFI
+  pinMode(PIN_SD_CS, OUTPUT); digitalWrite(PIN_SD_CS, HIGH);
+  sbDac = xStreamBufferCreate(16384, 1);
+  if (capturaSD.iniciar(SPI, PIN_SD_CS)) { amarilla.fijar("SD", "OK", "tarjeta montada"); Serial.println("[SD] montada"); }
+  else { amarilla.fijar("SD", "FALLA", "sin tarjeta o no monta"); maquina.falla(proto::P_SD, 1, "la MicroSD no monta: sin consulta por voz", false); }
+#endif
+  colaMic = xQueueCreate(12, sizeof(BloqueMic));              // 360 ms de margen: una escritura lenta de la SD no pierde audio
   colaSonidos = xQueueCreate(4, sizeof(uint8_t));
   if (!colaMic || !colaSonidos || !arrancarI2S()) {
     maquina.falla(proto::P_MIC, 3, "no arranca el I2S: revisa BCLK, WS, DIN y DOUT", true);
@@ -271,6 +327,36 @@ static bool ocupada() {
 }
 
 // Comandos de la web. Lista cerrada (lib/enlace_wifi): LED, pitido, ping y reinicio. Nada de audio ni de radio.
+// Voz: la respuesta del servidor sube de a 960 bytes a la máquina (que la reproduce y cambia de estado) a la velocidad del parlante.
+static void atenderVoz(uint32_t ms) {
+  static uint8_t trozo[proto::MAX_AUDIO];
+  if (vozFalloLocal && maquina.estado() != maq::CAPTANDO) {   // consulta que no salió: error y fin del turno de voz (no a mitad de la captura)
+    vozFalloLocal = false;
+    uint8_t v = maq::S_ERROR; xQueueSend(colaSonidos, &v, 0);
+    proto::Trama t{proto::AUDIO_FIN_BAJADA, 0, 0, nullptr};
+    maquina.recibir(t, ms);
+    return;
+  }
+  const uint8_t ev = enlaceRed.estadoVoz();
+  if (ev == red::Red::V_NADA) return;
+  while (xStreamBufferSpacesAvailable(sbDac) >= sizeof trozo) {
+    const size_t n = enlaceRed.leerVoz(trozo, sizeof trozo);
+    if (!n) break;
+    proto::Trama t{proto::AUDIO_BAJADA, 0, (uint16_t)n, trozo};
+    maquina.recibir(t, ms);
+  }
+  if (ev == red::Red::V_FALLA) {                            // nunca silencio: el servidor no contestó con voz
+    uint8_t v = maq::S_ERROR; xQueueSend(colaSonidos, &v, 0);
+    proto::Trama t{proto::AUDIO_FIN_BAJADA, 0, 0, nullptr};
+    maquina.recibir(t, ms);
+    enlaceRed.vozListo();
+  } else if (ev == red::Red::V_FIN && !enlaceRed.vozSinLeer() && xStreamBufferIsEmpty(sbDac)) {
+    proto::Trama t{proto::AUDIO_FIN_BAJADA, 0, 0, nullptr};
+    maquina.recibir(t, ms);
+    enlaceRed.vozListo();
+  }
+}
+
 static void atenderComandos(uint32_t ms) {
   ew::ConfigRemota nueva;
   if (enlaceRed.sacarConfig(nueva)) {
@@ -354,6 +440,9 @@ static void vigilarConexion(uint32_t ms) {
 #endif
 
 static void atenderTarjeta(uint32_t ms) {
+#ifdef ENLACE_WIFI
+  if (enlaceRed.sdOcupada()) return;       // la red lee la SD por el mismo bus SPI
+#endif
   if (!lectorOk || ms - tNfc < SONDEO_NFC_MS) return;
   tNfc = ms;
   if (!lector.PICC_IsNewCardPresent() || !lector.PICC_ReadCardSerial()) return;
@@ -373,6 +462,7 @@ void loop() {
 #ifdef ENLACE_WIFI
   atenderRed(ms);
   atenderComandos(ms);
+  atenderVoz(ms);
   vigilarConexion(ms);
   amarilla.paso(ms);
 #else

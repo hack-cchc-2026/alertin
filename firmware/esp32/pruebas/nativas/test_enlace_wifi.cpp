@@ -233,6 +233,33 @@ int main() {
     VERIFICA(ew::telemetriaJson(g, buf, sizeof buf) > 0);
   }
 
+  // ── WAV de la respuesta de voz: solo se acepta el formato exacto ───────────────────────────
+  {
+    auto wav = [](uint32_t datos, uint16_t canales, uint32_t tasa, uint16_t bits, uint16_t fmt, uint8_t* h) {
+      memset(h, 0, 44);
+      memcpy(h, "RIFF", 4); memcpy(h + 8, "WAVE", 4); memcpy(h + 12, "fmt ", 4); memcpy(h + 36, "data", 4);
+      auto p32 = [&](int i, uint32_t v) { for (int k = 0; k < 4; k++) h[i + k] = (uint8_t)(v >> (8 * k)); };
+      auto p16 = [&](int i, uint16_t v) { h[i] = (uint8_t)v; h[i + 1] = (uint8_t)(v >> 8); };
+      p32(4, 36 + datos); p32(16, 16); p16(20, fmt); p16(22, canales); p32(24, tasa); p32(28, tasa * canales * bits / 8); p16(32, canales * bits / 8); p16(34, bits); p32(40, datos);
+    };
+    uint8_t h[44];
+    wav(64000, 1, 16000, 16, 1, h);
+    VERIFICA(ew::wavDatos(h, 44) == 64000);
+    VERIFICA(ew::wavDatos(h, 43) == 0 && ew::wavDatos(nullptr, 44) == 0);                       // corto o nulo
+    wav(64000, 2, 16000, 16, 1, h); VERIFICA(ew::wavDatos(h, 44) == 0);                         // estéreo
+    wav(64000, 1, 44100, 16, 1, h); VERIFICA(ew::wavDatos(h, 44) == 0);                         // otra tasa: sonaría a otra velocidad
+    wav(64000, 1, 16000, 8, 1, h); VERIFICA(ew::wavDatos(h, 44) == 0);                          // 8 bits
+    wav(64000, 1, 16000, 16, 3, h); VERIFICA(ew::wavDatos(h, 44) == 0);                         // no PCM entero
+    wav(0, 1, 16000, 16, 1, h); VERIFICA(ew::wavDatos(h, 44) == 0);                             // sin audio
+    wav(63999, 1, 16000, 16, 1, h); VERIFICA(ew::wavDatos(h, 44) == 0);                         // medio sample
+    wav(ew::MAX_VOZ_BYTES + 2, 1, 16000, 16, 1, h); VERIFICA(ew::wavDatos(h, 44) == 0);         // más de 20 s
+    wav(ew::MAX_VOZ_BYTES, 1, 16000, 16, 1, h); VERIFICA(ew::wavDatos(h, 44) == ew::MAX_VOZ_BYTES);
+    wav(64000, 1, 16000, 16, 1, h); h[0] = 'X'; VERIFICA(ew::wavDatos(h, 44) == 0);             // no es RIFF
+    wav(64000, 1, 16000, 16, 1, h); memcpy(h + 36, "LIST", 4); VERIFICA(ew::wavDatos(h, 44) == 0);   // otro trozo antes de data
+    const uint8_t json[] = "{\"error\":\"sin_turno\",\"texto_respuesta\":\"Pasa tu tarjeta primero.\"}  padding padding padding";
+    VERIFICA(ew::wavDatos(json, sizeof json) == 0);                                              // un error en JSON no suena
+  }
+
   // ── Qué URLs se aceptan (el token no viaja en claro fuera de la red local) ─────────────────
   VERIFICA(ew::urlPermitida("http://10.237.238.63:8790", false));
   VERIFICA(ew::urlPermitida("http://192.168.1.20:8790", false));

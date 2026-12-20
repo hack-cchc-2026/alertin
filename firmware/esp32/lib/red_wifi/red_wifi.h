@@ -48,6 +48,16 @@ class Red {
   uint32_t resultadosPendientes() const { return nResultados_; }
   void adelantarTelemetria() { adelantar_ = true; }
 
+  // Consulta por voz: el loop guardó el audio en la SD y pide mandarlo. La respuesta (WAV de 16 kHz) llega como PCM por `leerVoz`.
+  //   NADA → SUBIENDO → LLEGANDO → FIN, o FALLA en cualquier punto. `vozListo()` vuelve a NADA cuando el loop ya lo atendió.
+  enum EstadoVoz : uint8_t { V_NADA = 0, V_SUBIENDO, V_LLEGANDO, V_FIN, V_FALLA };
+  bool pedirConsulta(const char* rutaSD);
+  size_t leerVoz(uint8_t* destino, size_t max);
+  uint8_t estadoVoz() const { return estadoVoz_; }
+  bool vozSinLeer() const { return sbVoz_ && !xStreamBufferIsEmpty(sbVoz_); }
+  void vozListo() { estadoVoz_ = V_NADA; }
+  bool sdOcupada() const { return sdOcupada_; }     // el loop no sondea el lector mientras la red lee la SD (mismo bus SPI)
+
   uint32_t okCuenta() const { return okCuenta_; }
   bool wifiArriba() const;
 
@@ -59,6 +69,7 @@ class Red {
   int enviar(const char* ruta, const char* cuerpo, String& respuesta, uint32_t& ms);
   void enviarEvento(const char* json);
   void enviarTelemetria();
+  void hacerConsulta();
   void notarRespuesta(int codigo);
   void servidor(const char* estado, const String& detalle) { if (c_.pantalla) c_.pantalla->fijar("SERVIDOR", estado, detalle); }
 
@@ -71,6 +82,10 @@ class Red {
   ew::Resultado resultados_[ew::MAX_RESULTADOS];
   volatile uint32_t nResultados_ = 0;
   volatile bool adelantar_ = false;
+  StreamBufferHandle_t sbVoz_ = nullptr;
+  volatile uint8_t estadoVoz_ = V_NADA;
+  volatile bool consultaPendiente_ = false, sdOcupada_ = false;
+  char rutaVoz_[24] = {0};
   ew::ConfigRemota cfgConocida_;
   volatile uint32_t okCuenta_ = 0;
   // El loop escribe el HOLA una vez y después enciende `holaValido_`; la tarea lo manda tras cada (re)conexión.
