@@ -455,7 +455,7 @@ async function responderConsulta(ctx, texto, { canal = 'radio', motor, idEvento 
     case 'seguridad': {
       const g = clasificarGravedad(texto);
       const lugar = plan.args.lugar || extraerLugar(texto).texto;
-      const r = await alertarAdministrador(ctx.obra_id, ctx.obra_nombre, { origen: `reportada por ${ctx.cargo_nombre.toLowerCase()} desde el módulo`, etiquetas: g.etiquetas, lugar, motivos: g.motivos });
+      const r = await alertarAdministrador(ctx.obra_id, ctx.obra_nombre, { origen: `del ${ctx.cargo_nombre.toLowerCase()} por su módulo`, etiquetas: g.etiquetas, lugar, motivos: g.motivos });
       base.acciones.push(r);
       guardarJsonl('alertas.jsonl', { origen: 'modulo', cargo: ctx.cargo, obra: ctx.obra_id, transcripcion: texto, motivos: g.motivos, lugar, llamada: r.ok });
       await anotarAprendido(ctx, `Reporte de seguridad: ${g.etiquetas.length ? g.etiquetas.join(' y ') : 'situación de riesgo'}${lugar ? ` en ${lugar}` : ''}`, `reporte por ${canal === 'whatsapp' ? 'WhatsApp' : 'radio'} (${hora().slice(0, 5)})`, 'reporte');

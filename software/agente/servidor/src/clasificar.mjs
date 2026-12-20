@@ -39,12 +39,14 @@ export function extraerCruces(texto) {
 // Señales de gravedad (seguridad, C0). Cualquier señal grave → llamada al administrador.
 const SENALES = [
   { id: 'sin_casco', etiqueta: 'persona sin casco', re: /\bsin (el )?casco\b/ },
-  { id: 'carga_suspendida', etiqueta: 'gente bajo carga suspendida', re: /\b(abajo|bajo|debajo) (de )?(la |el )?(carga|balde|paquete)\b|carga (suspendida|colgando)|\bpendul/ },
+  { id: 'carga_suspendida', etiqueta: 'gente bajo carga suspendida', re: /\b(abajo|bajo|debajo) (de )?(la |el )?(carga|balde|paquete)\b|carga (suspendida|colgando)/ },
+  // «La carga está pendulando» no es gente bajo la carga (D3, 20-dic): señal propia, sin inventar personas.
+  { id: 'carga_pendulando', etiqueta: 'carga pendulando', re: /\bpendul\w*|\bbalance\w* (la )?carga|carga (se )?(mueve|balancea)/ },
   { id: 'marihuana', etiqueta: 'conversación sobre fumar marihuana', re: /\bfum\w*\b.{0,40}\b(pito|porro|cuete|marihuana)\b|\bmarihuana\b/ },
   { id: 'fumando', etiqueta: 'fumando en zona no habilitada', re: /\bfuma(n|r|mos|ndo|ste|ron)?\b|\bfumemos\b|cigarr|\bporro\b|marihuana|\bincendio\b|\bfuego\b|\bhumo\b/ },
   { id: 'caida', etiqueta: 'caída o riesgo de caída', re: /\bse cayo\b|\bcayo\b|\bcaida\b|\bcayendo\b|\bse va a caer\b/ },
   { id: 'sin_arnes', etiqueta: 'trabajo en altura sin arnés', re: /\bsin (el )?arnes\b|sin linea de vida/ },
-  { id: 'viento', etiqueta: 'viento fuerte en maniobra', re: /\bviento (fuerte|muy fuerte)\b|(\bviento\b|\brafaga).{0,60}\b(carga|grua|izaje|izar|maniobra|pendul\w*|balde)\b|\b(carga|grua|izaje|maniobra|balde)\b.{0,60}(\bviento\b|\brafaga)/ },
+  { id: 'viento', etiqueta: 'viento en la maniobra', re: /\bviento (fuerte|muy fuerte)\b|(\bviento\b|\brafaga).{0,60}\b(carga|grua|izaje|izar|maniobra|pendul\w*|balde)\b|\b(carga|grua|izaje|maniobra|balde)\b.{0,60}(\bviento\b|\brafaga)/ },
   { id: 'herido', etiqueta: 'persona herida', re: /\bherid|\baccidente\b|\bsangr|\binconsciente\b|\blesionad/ },
   { id: 'electrico', etiqueta: 'riesgo eléctrico', re: /electrocut|cable pelado|descarga electrica/ },
   { id: 'derrumbe', etiqueta: 'derrumbe o colapso', re: /\bderrumb|\bcolaps|se vino abajo/ },

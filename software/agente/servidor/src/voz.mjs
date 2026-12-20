@@ -75,7 +75,8 @@ export const twimlDecir = (t) => `<?xml version="1.0" encoding="UTF-8"?><Respons
 /** Saludo de la llamada de alerta: corto y ejecutivo (≈15 palabras), termina en la pregunta. */
 export function primerMensajeAlerta({ alerta, canal = '' }) {
   const c = String(canal || '').replace(/^en\s+/i, '').trim();
-  return `Alertín, alerta${c ? ` en ${c}` : ''}: ${String(alerta).trim()}. ¿Te digo dónde es o qué hacer?`;
+  const donde = !c ? '' : /^(reportad|del?\s|por\s)/i.test(c) ? ` ${c}` : ` en ${c}`; // «alerta del operador…», nunca «alerta en reportada…»
+  return `Alertín, alerta${donde}: ${String(alerta).trim()}. ¿Te digo dónde es o qué hacer?`;
 }
 
 /** Llamada de alerta (C0). Sin montos ni datos personales en el texto (regla 5): eso lo arma quien llama. */
