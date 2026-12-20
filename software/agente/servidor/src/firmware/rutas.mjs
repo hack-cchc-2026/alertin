@@ -15,7 +15,7 @@ import fs from 'node:fs';
 import crypto from 'node:crypto';
 import path from 'node:path';
 import { log } from '../bitacora.mjs';
-import { eventoModulo } from '../modulo.mjs';
+import { eventoModulo, turnosActivos } from '../modulo.mjs';
 import { moduloDeToken, traeBearer, dentroDeFrecuencia, leerCuerpo, modulosPermitidos, ID_MODULO, tarjetaAsignada, aliasTarjeta } from './modulos.mjs';
 import { estadoCuota } from '../cuota-elevenlabs.mjs';
 import { registrarMuestra, resumen, estadoVersion, listarVersiones, UMBRAL_SIN_SENAL_MS, fijarIntervalo, intervaloDe } from './telemetria.mjs';
@@ -23,7 +23,7 @@ import { leerLab, labActivo, LAB_MS } from './lab.mjs';
 import { EN_NUBE } from '../config.mjs';
 import { consultaPorVoz, tomarAudioUnUso, hablar, tono, pcmAWav, MAX_BYTES_AUDIO, ID_AUDIO } from './audio.mjs';
 import { cfg } from '../config.mjs';
-import { tomarAvisos } from '../herramientas/traduccion.mjs';
+import { tomarAvisos, ultimoAviso } from '../herramientas/traduccion.mjs';
 import { rutaEsquema, ANCESTROS_MONITOR } from './esquema/rutas.mjs';
 export { ANCESTROS_MONITOR };
 
@@ -46,7 +46,7 @@ const ABRIR_MONITOR = new Set(['/firmware', '/firmware/', '/firmware/esquema']);
 const esMonitor = (req, url) => monitorOk(req.headers['x-alertin-token']) || (req.method === 'GET' && ABRIR_MONITOR.has(url.pathname) && monitorOk(url.searchParams.get('token')));
 /** Lo único que abre el token del monitor: lectura. Sin frecuencia, tts, simular, /modulo/*, /demo/* ni el panel. */
 export const LECTURA_MONITOR = (metodo, p) => metodo === 'GET' && (
-  ['/firmware', '/firmware/', '/firmware/api/estado', '/firmware/api/ping', '/firmware/api/modulos', '/firmware/esquema'].includes(p)
+  ['/firmware', '/firmware/', '/firmware/api/estado', '/firmware/api/ping', '/firmware/api/modulos', '/firmware/api/activos', '/firmware/esquema'].includes(p)
   || p.startsWith('/firmware/esquema/') || /^\/firmware\/api\/audio\/[0-9a-f]{24}\.wav$/.test(p));
 // Quién puede incrustar la vista de monitor (ANCESTROS_MONITOR, en esquema/rutas.mjs). La vista normal sigue con 'none'.
 const CSP_FIRMWARE = "default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' blob: data:; font-src 'self'; connect-src 'self'";
@@ -135,6 +135,13 @@ export async function rutaFirmware(req, res, url, { esLocal, leerJson }) {
       return true;
     }
     if (metodo === 'GET' && p === '/firmware/api/modulos') return json(res, 200, { modulos: await resumenModulos() }), true;
+    // Quién está activo ahora (organigrama en verde): turnos abiertos por tarjeta y quién recibió el último aviso (90 s).
+    if (metodo === 'GET' && p === '/firmware/api/activos') {
+      const lista = [...(await resumen()).modulos.map((m) => m.modulo), ...modulosPermitidos(), 'PANEL', 'RAD-2', 'RAD-4'];
+      const [activos, av] = await Promise.all([turnosActivos(lista), ultimoAviso()]);
+      const aviso = av && Date.now() - av.t < 90_000 ? { nombre: av.para, modulo: av.modulo, idioma: av.idioma, texto_es: av.texto_es, texto: av.texto, t: av.t } : null;
+      return json(res, 200, { activos, aviso, ahora: Date.now() }), true;
+    }
     if (metodo === 'GET' && p === '/firmware/api/estado' && monitor) {
       // El monitor ve lo del dispositivo; sin cuota de la cuenta, lista de módulos permitidos ni URL base.
       const r = await resumen(), mod = String(url.searchParams.get('modulo') || '').toUpperCase();

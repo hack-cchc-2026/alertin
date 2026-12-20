@@ -79,3 +79,22 @@ test('la bandeja guarda máximo 5 y descarta lo vencido', async () => {
   const l = await tomarAvisos('RAD-9');
   assert.equal(l.length, 5); assert.equal(l.at(-1).id, 'a7');
 });
+
+test('la voz a texto escribe distinto («coriano», «isaje»): igual se traduce y en pantalla sale el español limpio', async () => {
+  await tomarAvisos('RAD-4');
+  const r = await responder(ctx(ADMIN), 'Alertín, avísale al supervisor coriano que se detiene el isaje hasta que baje el viento');
+  assert.equal(r.decision, 'traducida');
+  assert.equal(r.traduccion.es, 'Se detiene el izaje hasta que baje el viento');
+  assert.match(r.traduccion.texto, /인양 작업을 중지합니다/);
+});
+
+test('activos: la tarjeta abre turno y aparece (sin teléfono ni UID); el aviso marca al destinatario', async () => {
+  const { eventoModulo, turnosActivos } = await import('../src/modulo.mjs');
+  await eventoModulo({ modulo: 'RAD-4', tipo: 'tarjeta', uid: SUPERVISOR });
+  const a = await turnosActivos(['RAD-4', 'RAD-2']);
+  const s = a.find((x) => x.modulo === 'RAD-4');
+  assert.equal(s.nombre, 'Park Ji-ho');
+  assert.ok(!/\+56|@|04E5A1/.test(JSON.stringify(a)), 'sin datos personales ni UID');
+  await eventoModulo({ modulo: 'RAD-4', tipo: 'tarjeta', uid: '' });
+  assert.equal((await turnosActivos(['RAD-4'])).length, 0, 'tarjeta vacía cierra el turno');
+});

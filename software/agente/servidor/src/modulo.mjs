@@ -50,6 +50,21 @@ export async function turnoVigente(modulo) {
   return t;
 }
 
+/**
+ * Quién tiene turno abierto ahora (organigrama «en verde»), SIN renovar el turno. Lee el almacén (la verdad entre
+ * instancias de la nube). → [{ modulo, nombre, cargo, desde }] · Sin teléfono, correo ni UID.
+ */
+export async function turnosActivos(listaModulos) {
+  const unicos = [...new Set(listaModulos.map((m) => String(m).toUpperCase()).filter((m) => ID_MODULO.test(m)))];
+  const filas = await Promise.all(unicos.map(async (m) => {
+    const g = await leerSeguro(claveTurno(m));
+    if (!g?.uid || Date.now() - (g.ultimo || 0) > TURNO_MS) return null;
+    const r = resolverTarjeta(g.uid);
+    return r.ok ? { modulo: m, nombre: r.ctx.nombre, cargo: r.ctx.cargo_nombre, desde: g.abierto || g.ultimo } : null;
+  }));
+  return filas.filter(Boolean);
+}
+
 const conPlazo = (p, ms, alVencer) => Promise.race([p, new Promise((ok) => setTimeout(() => ok(alVencer), ms))]);
 
 export async function eventoModulo(ev = {}) {
