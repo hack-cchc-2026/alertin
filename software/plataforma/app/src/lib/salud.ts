@@ -82,7 +82,7 @@ export function estadoConector(s: Salud, conector: string): Vivo | null {
   const id = PIEZA_DE_CONECTOR[conector];
   if (!id) return null;
   const p = s.piezas.find((x) => limpio(x.id) === id);
-  if (!p || p.color === 'gris') return { estado: 'sin_medir', texto: 'Sin medir', motivo: s.conectado ? 'el monitor no informa esta pieza' : 'sin conexión con el monitor del agente' };
+  if (!p || p.color === 'gris') return { estado: 'sin_medir', texto: 'Sin verificar', motivo: s.conectado ? 'el monitor no informa esta pieza' : 'sin conexión con el monitor del agente: no se sabe si está vivo' };
   if (p.modo && p.modo !== 'real') return { estado: 'simulado', texto: 'Simulado', motivo: p.motivo || `modo ${p.modo}` };
   if (p.color === 'rojo') return { estado: 'caido', texto: 'Caído', motivo: p.motivo };
   if (p.color === 'amarillo') return { estado: 'atento', texto: 'Con aviso', motivo: p.motivo };
