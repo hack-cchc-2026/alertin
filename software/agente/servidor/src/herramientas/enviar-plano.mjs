@@ -30,11 +30,11 @@ export function pedidoEnvio(texto) {
   if (!VERBO.test(t) || !OBJETO.test(t)) return null;
   // Un correo es borrador (otra herramienta) y un riesgo va primero (C0): nunca se toman como envío de plano.
   if (/\b(correo|mail|borrador)\b/i.test(t) || clasificarIntencion(t)?.tipo === 'seguridad') return null;
-  const m = t.match(/\b(?:a|al|a la)\s+([a-záéíóúñ]+(?:\s+de\s+(?:terreno|obra|la\s+gr[uú]a|gr[uú]a))?|jef[ea] de terreno|oficina t[eé]cnica)\b/i);
-  if (!m) return null;
-  const quien = m[1].trim();
-  if (/^(el|la|los|las|whatsapp|wsp|mi|m[ií]|correo)$/i.test(quien)) return null;
-  return { quien, marcar: MARCAR.test(t) };
+  // Todas las «a / al / a la + palabra» con bordes de espacio (\b de JS no entiende tildes: «Envía a…» daba «a»).
+  const RE = /(?:^|\s)(?:a|al|a la)\s+(jef[ea] de terreno|oficina t[eé]cnica|administrador(?:a)? de obra|operador de (?:la )?gr[uú]a|[a-záéíóúñ]+)(?=[\s.,;:!?¿¡]|$)/gi;
+  const candidatos = [...t.matchAll(RE)].map((m) => m[1].trim()).filter((q) => !/^(el|la|los|las|whatsapp|wsp|mi|m[ií]|correo|plano|l[aá]mina|planta)$/i.test(q));
+  if (!candidatos.length) return null;
+  return { quien: candidatos[0], candidatos, marcar: MARCAR.test(t) };
 }
 
 /** Persona del directorio de la obra por nombre de pila o cargo dicho. → { persona_id, nombre, cargo, cargo_nombre, telefono } | null */
@@ -53,10 +53,17 @@ export function buscarDestinatario(obraId, quien, d = datos()) {
   return null;
 }
 
-/** Quita «mándale a X» del pedido para armar la imagen con el mismo cerebro. */
-const sinEnvio = (t, quien) => String(t)
-  .replace(new RegExp(`${VERBO.source}\\s+(?:a|al|a la)\\s+${quien.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i'), '')
-  .replace(/^\s*(alert[ií]n[,:]?\s*)/i, '').replace(/\s+/g, ' ').trim();
+/** Lámina dicha: «S01», «S-1», «subterráneo menos uno», «piso 4» → código, o null. */
+function laminaDicha(t) {
+  const n = normalizar(t);
+  const m = String(t).match(/\b([SP])-?\s?(\d{1,2})\b/i);
+  if (m) return `${m[1].toUpperCase()}${m[2].padStart(2, '0')}`;
+  if (/subterraneo (menos )?(uno|1)\b/.test(n)) return 'S01';
+  const p = n.match(/\bpiso (\d{1,2})\b/);
+  return p ? `P${p[1].padStart(2, '0')}` : null;
+}
+/** Pilares dichos («los pilares C3 y C4», «el pilar C27»). */
+const pilaresDichos = (t) => (String(t).match(/\bpilar(?:es)?\s+(.+?)(?:\s+(?:de|del|en)\s+(?:la|el)\b|[.:;]|$)/i)?.[1].match(/\b[A-Z]{1,2}-?\d{1,3}\b/gi) || []);
 
 /**
  * Ejecuta el envío. `responderFn` es responder() de agente.mjs (se inyecta para no crear un ciclo de imports).
@@ -65,21 +72,23 @@ const sinEnvio = (t, quien) => String(t)
 export async function enviarPlanoA(ctx, texto, pedido, { canal, responderFn, ultimaLamina }) {
   const base = { tipo: 'enviar_plano', motor: 'reglas', acciones: [] };
   if (decidir(ctx, 'planos_vigentes', canal).decision === 'denegada') return { ...base, decision: 'denegada', voz: 'Tu cargo no puede mandar planos.', regla: 'denegacion_por_defecto' };
-  const dest = buscarDestinatario(ctx.obra_id, pedido.quien);
+  const dest = (pedido.candidatos || [pedido.quien]).map((q) => buscarDestinatario(ctx.obra_id, q)).find(Boolean);
   if (!dest) return { ...base, decision: 'aclarar', voz: `No tengo a ${pedido.quien} en el directorio de la obra.` };
   if (dest.persona_id === ctx.persona_id) return null; // «mándamelo a mí»: es el pedido normal de plano
   const ctxDest = { ...ctx, cargo: dest.cargo, persona_id: dest.persona_id };
   if (decidir(ctxDest, 'planos_vigentes', 'whatsapp').decision === 'denegada') return { ...base, decision: 'denegada', voz: `${dest.nombre} no tiene acceso a planos por su cargo.`, regla: 'denegacion_por_defecto' };
   // La imagen: lo que se pidió marcar (nubes/anotación) o la lámina; si no se dijo lámina, la última que vio quien pide.
-  let interno = sinEnvio(texto, pedido.quien);
-  if (!/\b[SP]-?\s?\d{1,2}\b|l[aá]mina|planta|piso|subterr/i.test(interno)) {
-    const mem = await ultimaLamina(ctx).catch(() => null);
-    if (!mem) return { ...base, decision: 'aclarar', voz: '¿Qué plano le mando? Dime la lámina, por ejemplo S01.' };
-    interno = `${interno} ${mem.codigo}`.trim();
-  }
-  if (!pedido.marcar && !/^m[aá]nd/i.test(interno)) interno = `mándame ${interno}`;
+  // El pedido interno se arma DE CERO (revisión Fable: antes, con «el plano S01 a Martín», volvía a ser un envío y se
+  // llamaba a sí mismo sin fin) y va con `sinEnvio`, que responder() respeta para no volver a entrar aquí.
+  let codigo = laminaDicha(texto);
+  if (!codigo) codigo = (await ultimaLamina(ctx).catch(() => null))?.codigo || null;
+  if (!codigo) return { ...base, decision: 'aclarar', voz: '¿Qué plano le mando? Dime la lámina, por ejemplo S01.' };
+  const ids = pilaresDichos(texto);
+  const interno = pedido.marcar
+    ? `marca con nubes rojas ${ids.length ? `los pilares ${ids.join(' y ')}` : 'tres pilares'} de la ${codigo}`
+    : `mándame el plano ${codigo}`;
   const captura = { para: ctx.telefono, salientes: [] };
-  const r = await respuestaEntrante.run(captura, () => responderFn(ctx, interno, { canal: 'whatsapp' }));
+  const r = await respuestaEntrante.run(captura, () => responderFn(ctx, interno, { canal: 'whatsapp', sinEnvio: true }));
   const conImagen = captura.salientes.filter((s) => s.media || s.archivoPlano).at(-1);
   if (!conImagen) return { ...base, decision: r?.decision === 'denegada' ? 'denegada' : 'sin_fuente', voz: r?.decision === 'aclarar' ? r.voz : `No pude armar el plano para ${dest.nombre}. ${r?.voz || ''}`.trim(), fuente: r?.fuente || null };
   const desc = pedido.marcar ? 'el plano con lo marcado' : 'el plano';
@@ -134,7 +143,7 @@ export async function planoParaAdjuntar(ctx, texto, { responderFn, ultimaLamina 
   const marca = MARCAR.test(texto) ? (String(texto).match(/(marca\w*[^.]*?)(?:\s+y\s+(?:d[eé]ja|m[aá]nda)|$)/i)?.[1] || `marca los pilares de la ${codigo}`) : `mándame el plano ${codigo}`;
   const interno = MARCAR.test(texto) && !new RegExp(codigo, 'i').test(marca) ? `${marca} de la ${codigo}` : marca;
   const captura = { para: ctx.telefono, salientes: [] };
-  const r = await respuestaEntrante.run(captura, () => responderFn(ctx, interno, { canal: 'whatsapp' }));
+  const r = await respuestaEntrante.run(captura, () => responderFn(ctx, interno, { canal: 'whatsapp', sinEnvio: true }));
   const s = captura.salientes.filter((x) => x.media || x.archivoPlano).at(-1);
   if (!s) return { error: r?.voz || 'No pude armar el plano para el borrador.' };
   const adjunto = await bytesDe(s).catch(() => null);

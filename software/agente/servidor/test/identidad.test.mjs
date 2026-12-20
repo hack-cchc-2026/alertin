@@ -91,3 +91,22 @@ test('«↺ Reiniciar» borra también la memoria de láminas y anotaciones del 
   assert.ok(r.ok);
   assert.equal(await ultimaLamina(t), null);
 });
+
+test('revisión Fable: «el plano S01 a Martín» en cualquier orden, sin recursión; tilde en «Envía»; nubes a Martín', async () => {
+  const { responder } = await import('../src/agente.mjs');
+  const rodrigo = resolverTarjeta('04:A1:7F').ctx;
+  for (const f of ['Mándale el plano S01 a Martín', 'Envíale el plano S01 a Martín', 'Pásale el plano S01 al jefe de terreno', 'Envía la lámina S01 a Martín', 'Envía a Martín el plano S01', 'Mándale la planta del subterráneo menos uno a Martín']) {
+    const r = await responder(rodrigo, f, { canal: 'radio' });
+    assert.equal(r.tipo, 'enviar_plano', f);
+    assert.ok(r.acciones.some((a) => a.para === '+56933334444'), `${f}: le llega a Martín`);
+  }
+});
+
+test('revisión Fable: /eventos sin asistencia por radio ni montos a medias; «¿quién es el gruero sin casco?» es C0', async () => {
+  const { limpio } = await import('../src/eventos.mjs');
+  assert.equal(limpio('presupuesto $18.450.000, precio unitario $1.450/kg', 280), '[contiene montos: solo por WhatsApp]');
+  const { quienEs } = await import('../src/herramientas/quien-es.mjs');
+  assert.equal(quienEs(resolverTarjeta('04:A1:7F').ctx, '¿Quién es el gruero sin casco?'), null);
+  const { necesitaConfirmacion } = await import('../src/voz-herramientas.mjs');
+  assert.ok(necesitaConfirmacion('Pásale el plano S01 al jefe de terreno'));
+});

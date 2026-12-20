@@ -245,13 +245,13 @@ export async function responder(ctx, texto, opciones = {}) {
   // Solo si hay «que <mensaje>» y la persona está en el directorio con otro idioma; si no, sigue la consulta normal.
   if (pt?.mensaje && destinatario(ctx.obra_id, pt)) return comandoTraduccion(ctx, pt, canal, Date.now());
   // «Mándale a Martín el plano S01 (con los pilares marcados)»: a otra persona del directorio, desde cualquier canal.
-  const qe = quienEs(ctx, texto);
+  const qe = opciones.sinEnvio ? null : quienEs(ctx, texto);
   if (qe) {
     log('voz', `🔊 «${qe.voz}»`, { decision: qe.decision, cargo: ctx.cargo, tipo: qe.tipo });
     guardarJsonl('bitacora.jsonl', { evento: 'consulta', cargo: ctx.cargo, obra: ctx.obra_id, tipo: qe.tipo, decision: qe.decision, motor: qe.motor, fuente: qe.fuente, voz: qe.voz, ms: 0, version_politica: ctx.version_politica });
     return qe;
   }
-  const pe = pedidoEnvio(texto);
+  const pe = opciones.sinEnvio ? null : pedidoEnvio(texto);
   if (pe) {
     const t0 = Date.now();
     const e = await enviarPlanoA(ctx, texto, pe, { canal, responderFn: responder, ultimaLamina });

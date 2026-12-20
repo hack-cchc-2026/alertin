@@ -76,3 +76,4 @@ La app lo muestra si viene y lo ignora si no.
 | Fecha | Quién | Cambio |
 |---|---|---|
 | 20-dic 01:50 | T0 | v0 |
+| 20-dic 02:15 | T1 | Implementado en el servidor (PR #89): `GET /eventos` con `x-alertin-token` (token del monitor), un evento por objeto en `eventos/<AAAA-MM-DD>/`, retención 7 días. Nuevo: evento `tarjeta` al validar una tarjeta en el módulo. `GET /monitor.json` también con `x-alertin-token` (sin sondas en vivo). Tipos con C4/C5 (asistencia, costos) van sin contenido: `detalle` = «[dato reservado: solo por WhatsApp]»; un texto con montos se reemplaza entero |

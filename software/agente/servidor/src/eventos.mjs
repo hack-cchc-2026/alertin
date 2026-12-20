@@ -6,7 +6,7 @@ import crypto from 'node:crypto';
 import { almacen } from './almacen.mjs';
 import { bus, log } from './bitacora.mjs';
 import { MONTO } from './montos.mjs';
-import { obraDemo } from './datos.mjs';
+import { obraDemo, datos } from './datos.mjs';
 
 export const TIPOS = new Set(['tarjeta', 'consulta', 'alerta', 'propuesta', 'borrador', 'whatsapp', 'llamada', 'anotacion', 'aviso_idioma']);
 export const CANALES = new Set(['radio', 'whatsapp', 'llamada_entrante', 'llamada_saliente', 'panel', 'terminal']);
@@ -19,7 +19,7 @@ const CORREO = /[\w.+-]+@[\w-]+\.[\w.-]+/g;
 export function limpio(t, n) {
   if (t == null) return null;
   let s = String(t).replace(/\s+/g, ' ').trim().replace(TELEFONO, '[teléfono]').replace(CORREO, '[correo]');
-  if (MONTO.test(s)) s = s.replace(new RegExp(MONTO.source, 'gi'), '[monto]');
+  if (MONTO.test(s)) return '[contiene montos: solo por WhatsApp]'; // revisión Fable: el reemplazo parcial dejaba cifras a medias
   return s.length > n ? `${s.slice(0, n - 1)}…` : s;
 }
 
@@ -87,8 +87,17 @@ const tituloConsulta = (r) => {
 };
 
 /** Eventos que deja una respuesta del agente (consulta + lo que hizo). Lo llama cerebro.entrar() para todos los canales. */
+// Tipos con C4 (montos) o C5 (datos personales): a la app va que pasó, nunca el contenido (reglas 5 y 15).
+const SIN_DETALLE = (tipo) => {
+  try { const k = datos().politica.tipos?.[tipo]?.clase; if (k === 'C4' || k === 'C5') return true; } catch {}
+  return /asistencia|costo|monto|precio|presupuesto|sueldo|bodega/.test(String(tipo || ''));
+};
+
 export async function eventosDeRespuesta({ canal, ctx, modulo, texto, r }) {
   const quien = quienDe(ctx, modulo);
+  if (SIN_DETALLE(r.tipo)) {
+    r = { ...r, voz: '[dato reservado: solo por WhatsApp]', acciones: (r.acciones || []).map((a) => (a?.herramienta === 'whatsapp.enviar' ? { ...a, texto: null, redactar: '[dato reservado]' } : a)) };
+  }
   const obra = ctx?.obra_id || null;
   const lista = [{ tipo: 'consulta', canal, obra, quien, titulo: tituloConsulta(r), detalle: r.voz, fuente: r.fuente || null, estado: r.decision === 'error' ? 'error' : 'ok' }];
   if (r.tipo === 'seguridad') lista.push({ tipo: 'alerta', canal, obra, quien, severidad: 'critica', titulo: 'Reporte de seguridad', detalle: texto, fuente: r.fuente || null });
