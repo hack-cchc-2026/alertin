@@ -128,8 +128,9 @@ test('eventos: se publican al almacén y se leen desde una marca de tiempo, sin 
   assert.equal(await ev.publicarEvento({ tipo: 'inventado' }), null, 'tipo fuera del contrato no se publica');
   const { eventos, ahora } = await ev.listarEventos({ desde });
   assert.equal(eventos.length, 2);
-  assert.doesNotMatch(eventos[0].detalle, /5555|1\.200/);
-  assert.equal(eventos[1].quien, null, 'alerta de canal sin identidad');
-  assert.equal(eventos[1].severidad, 'critica');
+  const w = eventos.find((e) => e.tipo === 'whatsapp'), al = eventos.find((e) => e.tipo === 'alerta');
+  assert.doesNotMatch(w.detalle, /5555|1\.200/);
+  assert.equal(al.quien, null, 'alerta de canal sin identidad');
+  assert.equal(al.severidad, 'critica');
   assert.equal((await ev.listarEventos({ desde: ahora })).eventos.length, 0);
 });
