@@ -1,5 +1,8 @@
 # Alertín
 
+![Prototipo de walkie-talkie Alertín (ESP32, pantalla, lector NFC, batería)](docs/fotos/alertin-prototipo-walkie-talkie.jpg)
+
+
 **La radio de la obra, con cerebro.** Equipo **Alertín** · Hack 2026 CChC (18 al 20 de diciembre de 2026) · track *Agentes para la obra*.
 
 Alertín es un módulo que va en la cintura, junto al walkie-talkie. El trabajador pasa su tarjeta, aprieta un botón y pregunta
