@@ -79,18 +79,18 @@ export function tono(ms = 400, hz = 880) {
 }
 
 // ───────── Texto a voz ─────────
-const claveCache = (t) => `firmware/tts/${crypto.createHash('sha256').update(`${cfg.elevenVoz}|${modeloTts()}|${t}`).digest('hex').slice(0, 32)}.wav`;
+const claveCache = (t, modelo = null) => `firmware/tts/${crypto.createHash('sha256').update(`${cfg.elevenVoz}|${modelo || modeloTts()}|${t}`).digest('hex').slice(0, 32)}.wav`;
 
 /**
  * Texto → WAV PCM 16 kHz con ElevenLabs. cache=true guarda el resultado (frases fijas). → { ok, wav, ms, cache?, simulado? }
  */
-export async function hablar(textoVoz, { cache = false } = {}) {
+export async function hablar(textoVoz, { cache = false, modelo = null } = {}) {
   const t = String(textoVoz || '').trim().slice(0, 400);
   const t0 = Date.now();
   if (!t) return { ok: false, motivo: 'sin texto', ms: 0 };
   if (cfg.modo('voz') !== 'real') return { ok: false, simulado: true, motivo: 'voz simulada (sin ELEVENLABS_API_KEY o ELEVENLABS_VOICE_ID)', ms: 0 };
   if (cache) {
-    const c = await almacen.leerBinario(claveCache(t)).catch(() => null);
+    const c = await almacen.leerBinario(claveCache(t, modelo)).catch(() => null);
     if (c) return { ok: true, wav: c, ms: Date.now() - t0, cache: true };
   }
   if (!(await gastarCuota('tts')).ok) return { ok: false, cuota: true, motivo: 'tope diario de ElevenLabs alcanzado', ms: Date.now() - t0 };
@@ -98,15 +98,15 @@ export async function hablar(textoVoz, { cache = false } = {}) {
     const r = await fetchImpl(URL_TTS(cfg.elevenVoz), {
       method: 'POST',
       headers: { 'xi-api-key': (process.env.ELEVENLABS_API_KEY || '').trim(), 'Content-Type': 'application/json', Accept: 'audio/pcm' },
-      body: JSON.stringify({ text: t, model_id: modeloTts() }),
+      body: JSON.stringify({ text: t, model_id: modelo || modeloTts() }),
       signal: AbortSignal.timeout(TIMEOUT_TTS_MS),
     });
     if (!r.ok) return { ok: false, motivo: `ElevenLabs respondió ${r.status}`, ms: Date.now() - t0 };
     const pcm = Buffer.from(await r.arrayBuffer());
     if (pcm.length < 2) return { ok: false, motivo: 'ElevenLabs devolvió audio vacío', ms: Date.now() - t0 };
     const wav = pcmAWav(pcm.length % 2 ? pcm.subarray(0, pcm.length - 1) : pcm);
-    guardarJsonl('tts.jsonl', { proveedor: 'elevenlabs', modelo: modeloTts(), formato: 'pcm_16000', ms: Date.now() - t0, caracteres: t.length, bytes: wav.length });
-    if (cache) await almacen.escribirBinario(claveCache(t), wav, { tipo: 'audio/wav', ttlDias: 30 }).catch(() => {});
+    guardarJsonl('tts.jsonl', { proveedor: 'elevenlabs', modelo: modelo || modeloTts(), formato: 'pcm_16000', ms: Date.now() - t0, caracteres: t.length, bytes: wav.length });
+    if (cache) await almacen.escribirBinario(claveCache(t, modelo), wav, { tipo: 'audio/wav', ttlDias: 30 }).catch(() => {});
     return { ok: true, wav, ms: Date.now() - t0 };
   } catch (e) {
     return { ok: false, motivo: e.name === 'TimeoutError' || e.name === 'AbortError' ? `ElevenLabs pasó de ${TIMEOUT_TTS_MS / 1000} s` : e.message, ms: Date.now() - t0 };

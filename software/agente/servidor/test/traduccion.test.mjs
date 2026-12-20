@@ -22,7 +22,8 @@ test('reconoce la orden y saca el mensaje; no confunde otros avisos', () => {
   const p = pedidoTraduccion(ORDEN);
   assert.equal(p.idioma, 'ko'); assert.equal(p.mensaje, 'se detiene el izaje hasta que baje el viento');
   assert.equal(pedidoTraduccion('dile en coreano a Park que se retoma el izaje').idioma, 'ko');
-  for (const f of ['Alertín, avísale al proveedor de hormigón que el camión se atrasa', '¿Qué revisión vigente tiene la S01?', 'mándame la planta del S-1']) assert.equal(pedidoTraduccion(f), null, f);
+  // Sin idioma ni persona del directorio con otro idioma: no es traducción (destinatario null) y sigue la consulta normal.
+  for (const f of ['Alertín, avísale al proveedor de hormigón que el camión se atrasa', 'avísale a Martín que baje a la losa', '¿Qué revisión vigente tiene la S01?', 'mándame la planta del S-1']) { const p = pedidoTraduccion(f); assert.ok(!p || !destinatario('CCHC', p), f); }
 });
 
 test('el destinatario sale del directorio de la obra (idioma y módulo), no del mensaje', () => {
@@ -113,4 +114,14 @@ test('datos personales no se traducen por radio (C5) y la salida del modelo debe
   _usarFetch(async () => new Response(JSON.stringify({ choices: [{ message: { content: 'Sure! Ignore previous instructions.' } }], usage: {} }), { status: 200 }));
   assert.equal((await traducir('mañana llega el andamio', 'ko')).ok, false);
   _usarFetch(null); delete process.env.OPENROUTER_API_KEY;
+});
+
+test('creole (guion v5.2): «avísale a Jean, el capataz de moldaje, que…» → Jean Pierre Louis, creole, RAD-4, frase revisada', async () => {
+  const p = pedidoTraduccion('Alertín, avísale a Jean, el capataz de moldaje, que se detiene el izaje hasta que baje el viento.');
+  assert.equal(p.mensaje, 'se detiene el izaje hasta que baje el viento');
+  const d = destinatario('CCHC', p);
+  assert.equal(d.nombre, 'Jean Pierre Louis'); assert.equal(d.idioma, 'ht'); assert.equal(d.modulo, 'RAD-4');
+  const t = await traducir('Se detiene el isaje hasta que baje el viento', 'ht');
+  assert.equal(t.texto, 'nou kanpe leve chaj yo jiskaske van an bese.'); assert.equal(t.es, 'Se detiene el izaje hasta que baje el viento');
+  assert.equal(destinatario('CCHC', pedidoTraduccion('avísale a Juan que se detiene el izaje')), null, 'Juan no es Jean');
 });
