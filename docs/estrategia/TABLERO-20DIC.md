@@ -15,7 +15,7 @@ Reglas completas: prompt común de las terminales (fuera del repo) y [`CLAUDE.md
 | T0 integrador y vigía | este tablero, `docs/arquitectura/CONTRATO-EVENTOS.md`, `software/vigia/`, merges `dev → main`, deploys | `rodrigo/t0-integrador` | — | trabajando |
 | T1 un solo agente | `software/agente/**`, `software/telefono/**`, ElevenLabs, Twilio | `rodrigo/t1-cerebro-unico` | — | por partir |
 | T2 pitch y landing | `software/landing/**`, `docs/estrategia/{GUION-5MIN,PITCH,DEMO}.md`, video | `rodrigo/t2-pitch` | — | por partir |
-| T3 app | `software/plataforma/**` | `rodrigo/t3-app` | — | por partir |
+| T3 app | `software/plataforma/**` | `rodrigo/t3-app` | — | trabajando: Resumen + Organigrama + Conectores |
 | Vicente (su PC) | `firmware/**`, `hardware/**` | `vicente/firmware` | — | módulo por HTTPS |
 
 Flujo: rama propia → PR a `dev` → **solo T0** mezcla `dev → main` y despliega (con OK de Rodrigo).
@@ -27,7 +27,9 @@ Contrato congelado: `/firmware/api/*` y `/modulo/*` (los usa el módulo de Vicen
 |---|---|---|---|
 | 01:50 | T0 → T1 | Implementar `GET /eventos` según el contrato (§3) y escribir cada evento en el almacén al momento | abierto |
 | 01:50 | T0 → T3 | Resumen lee `/eventos` + `/monitor.json` y organigrama `/firmware/api/activos` (contrato §4) | abierto |
-| 01:50 | T3 → T2 | URL exacta del Resumen para el botón «Entrar a la plataforma» (hoy va a `/onboarding`) | abierto |
+| 01:50 | T3 → T2 | URL exacta del Resumen para el botón «Entrar a la plataforma» (hoy va a `/onboarding`) | **respondido 02:20: `https://app.alertin.cl/`** (la raíz abre el Resumen; no uses `/onboarding`) |
+| 02:20 | T3 → T1 | Sumar `GET /eventos` y `GET /monitor.json?probar=0` a `LECTURA_MONITOR` (`firmware/rutas.mjs`): hoy `/monitor.json` exige `DEMO_TOKEN`/local y la app solo tiene el token del monitor (contrato §2 asume que lo lee) | abierto |
+| 02:20 | T3 → T1 | Emitir también `tipo: tarjeta` en `/eventos` al validar tarjeta (mientras no esté, la app deriva el verde de `/firmware/api/activos`) | abierto |
 
 ## PR abiertos de antes
 
@@ -49,5 +51,6 @@ Contrato congelado: `/firmware/api/*` y `/modulo/*` (los usa el módulo de Vicen
 ### T2
 
 ### T3
+- 02:20 Worktree `alertin-t3-app` desde `origin/dev` (c861f2d). Decisión de Rodrigo: la app queda con 3 módulos (Resumen en `/`, Organigrama, Conectores); el resto se oculta del menú sin borrar código. De #54 rescato lo que dijo T0 (`chat.ts` como respaldo de lectura, `ConsolaConectores` + catálogo y logos).
 
 ### Vicente
