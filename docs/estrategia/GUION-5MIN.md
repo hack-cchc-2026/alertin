@@ -9,9 +9,9 @@ Versión 20-dic-2026, madrugada. Reemplaza a la v5.2. Qué cambió y por qué:
    guion. Cada escena de abajo dice **qué se dice**, **qué pasa de verdad**, **de qué depende** y **su plan B**.
 3. **Decisiones de Rodrigo (02:20):** D3 = Vicho reporta **con tarjeta y botón** (no hay oyente de canal); D2 = **Gmail
    real** con el plano adjunto (T1 conecta el OAuth).
-4. **Presentación y landing separadas:** las láminas están en `alertin.cl/presentacion`; la landing pública en
-   `alertin.cl`. «Ir a la demo» abre el Resumen de la app y deja la presentación esperando en escalabilidad: al volver no
-   se repite nada (tecla **C** o `?desde=demo`).
+4. **alertin.cl sigue siendo la presentación**, ahora con Alertín de primera escena. «Entrar a la plataforma» / «Ir a la
+   demo» abren el Resumen de la app y dejan la presentación esperando en escalabilidad: al volver no se repite nada
+   (tecla **C** o `?desde=demo`).
 
 **Tesis:** Alertín **es** la radio de la obra, con cerebro. La demo muestra primero productividad (plano y correo) y
 después seguridad (llamada y traducción).
@@ -79,7 +79,7 @@ llama.»
 ### 0:55 · Entrada (5 s)
 
 **Rodrigo:** «Vamos a simular un día en la obra.»
-*(Vicho: clic en «Ir a la demo». Se abre el Resumen de la app en el escritorio 2; la presentación queda esperando en
+*(Vicho: clic en «Entrar a la plataforma». Se abre el Resumen de la app en el escritorio 2; la presentación queda esperando en
 escalabilidad.)*
 
 ### 1:00 · La pantalla (15 s) · calmado
@@ -182,13 +182,13 @@ Absorbe cambios de pantalla, el reintento de la llamada o una falla. Si llega en
 
 ## Orquestación de pantallas (la maneja Vicho)
 
-Un computador al proyector, **dos escritorios**: escritorio 1 = presentación (`alertin.cl/presentacion?presentar`,
+Un computador al proyector, **dos escritorios**: escritorio 1 = presentación (`alertin.cl/?presentar`,
 pantalla completa); escritorio 2 = demo (Chrome con dos ventanas lado a lado: izquierda el Resumen de la app, derecha
 Google Meet con quien comparte).
 
 | Momento | Gesto de Vicho | Qué queda proyectado |
 |---|---|---|
-| 0:55 | Clic en «Ir a la demo» (abre el Resumen; la presentación salta sola a escalabilidad) y pasa al escritorio 2 | Resumen |
+| 0:55 | Clic en «Entrar a la plataforma» (abre el Resumen; la presentación salta sola a escalabilidad) y pasa al escritorio 2 | Resumen |
 | 1:00 | Atajo de mosaico: Resumen a la izquierda, Meet a la derecha | Pantalla dividida; Martín ya comparte |
 | 2:15 | En Meet: fija a Rodrigo apenas comparte | Teléfono de Rodrigo |
 | 2:20 | Pasa su tarjeta y reporta por la radio (D3) | — |
@@ -228,7 +228,7 @@ antes que apretar un botón que muestra otra cosa.
 5. T0 confirma `WHATSAPP_DESTINO`, `LLAMADA_DESTINO`, `CORREO_DESTINO` y que la planta S01 con pilares está en
    producción.
 6. Martín con sesión de Google iniciada en su Gmail (D2).
-7. La presentación abierta en `alertin.cl/presentacion?presentar`; el Resumen precargado en el escritorio 2.
+7. La presentación abierta en `alertin.cl/?presentar`; el Resumen precargado en el escritorio 2.
 
 ## Lo que falta para que esto corra
 

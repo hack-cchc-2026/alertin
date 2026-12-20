@@ -21,4 +21,3 @@ Extraídos con ffmpeg del master del video «Alertín, la practicante» (`alerti
 | `3d-credencial-nfc.webp` | 34,6 s | Fran con la credencial NFC en la estación |
 | `3d-ubicacion-s2.webp` | 61,3 s | Fran en el subterráneo S-2, eje 4 |
 | `3d-losa-fierro.webp` | 151,8 s | Fran revisando el fierro de la losa |
-| `alertin-heroe.webp`, `alertin-heroe-movil.webp` | Retrato de Alertín entregado por el equipo (20-dic), reencuadrado con IA de imagen (fondo negro, luz de borde, mirada en sombra) | Equipo Alertín | propio | personaje de Alertín |

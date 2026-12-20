@@ -3,356 +3,1085 @@
 <head>
 <meta charset="utf-8">
 <script>
-// ── Configuración (cambiar aquí) ───────────────────────────────────────────
-// PLATAFORMA: el Resumen de la app (lo confirma T3 en el TABLERO). El onboarding no se muestra.
+// ── Configuración de la landing (cambiar aquí) ─────────────────────────────
+// PLATAFORMA: si app.alertin.cl todavía no apunta a Vercel, pon la URL del deploy.
+// WHATSAPP: número en formato internacional sin «+» ni espacios (ej. 569XXXXXXXX). Vacío = no se muestra.
 window.ALERTIN={
  PLATAFORMA:'https://app.alertin.cl/',
- PRESENTACION:'/presentacion',
+ RETORNO:'escala', // al volver de la demo se salta aquí (escalabilidad, equipo, cierre)
+ PLATAFORMA_INICIO:'https://app.alertin.cl',
+ CONECTORES:'https://conectores.alertin.cl',
+ PORTAL:'https://alertin-agente.vercel.app/portal',
+ WHATSAPP:'',
+ WHATSAPP_TEXTO:'Hola Alertín',
  REPO:'https://github.com/hack-cchc-2026/alertin',
  ONEPAGER:'/alertin-one-pager.pdf'
 };
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Alertín · la radio de la obra, con cerebro</title>
-<meta name="description" content="Alertín es la radio de la obra, con cerebro. Pasas tu tarjeta, aprietas el botón y pides: te manda el plano anotado al WhatsApp, te deja el correo en borrador o te llama si es grave.">
+<meta name="description" content="Alertín es la radio de la obra, con cerebro: escucha, entiende, razona y actúa. Si es urgente, te llama; si es formal, te deja un borrador para aprobar; si es un detalle rápido, WhatsApp.">
 <meta property="og:title" content="Alertín · la radio de la obra, con cerebro">
-<meta property="og:description" content="Toda obra necesita una radio. Alertín le pone cerebro.">
-<meta property="og:image" content="/img/alertin-heroe.webp">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23F26B1D'/%3E%3Ccircle cx='24' cy='38' r='6' fill='%23120d09'/%3E%3Cpath d='M34 30a12 12 0 0 1 0 16M40 22a21 21 0 0 1 0 32' stroke='%23120d09' stroke-width='6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<meta property="og:description" content="La radio de la obra, con cerebro. Escucha, entiende, razona y actúa.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23F26B1D'/%3E%3Ccircle cx='24' cy='38' r='6' fill='%23120d09'/%3E%3Cpath d='M34 30a12 12 0 0 1 0 16M40 24a20 20 0 0 1 0 28' stroke='%23120d09' stroke-width='5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#050403;--bg2:#0e0a07;--ink:#fff8ee;--mut:#e9ddcb;--dim:#b3a28a;--or:#F26B1D;--hat:#FFC629;--vest:#c8f13a;--ok:#5bd98a;--no:#ff5a4e;--gl:rgba(255,248,238,.06);--gl2:rgba(255,248,238,.12);--r:22px}
-*{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth}
-body{background:var(--bg);color:var(--ink);font:400 17px/1.55 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
-h1,h2,h3,.m{font-family:Montserrat,sans-serif;letter-spacing:-.02em}
-a{color:inherit}
-.wrap{width:min(1180px,92vw);margin:0 auto}
-.glass{background:linear-gradient(160deg,rgba(255,248,238,.09),rgba(255,248,238,.03));border:1px solid var(--gl2);border-radius:var(--r);backdrop-filter:blur(18px) saturate(1.2);-webkit-backdrop-filter:blur(18px) saturate(1.2);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
-.btn{display:inline-flex;align-items:center;gap:.6em;padding:15px 26px;border-radius:999px;font:700 16px Montserrat,sans-serif;text-decoration:none;transition:transform .2s,background .2s,box-shadow .2s}
-.btn.pri{background:var(--or);color:#120d09;box-shadow:0 10px 40px -10px rgba(242,107,29,.7)}
-.btn.pri:hover{transform:translateY(-2px);box-shadow:0 16px 50px -10px rgba(242,107,29,.9)}
-.btn.sec{border:1px solid var(--gl2);background:rgba(255,248,238,.06);color:var(--ink)}
-.btn.sec:hover{background:rgba(255,248,238,.12)}
-.btn svg{width:16px;height:16px}
-.eti{display:inline-block;font:700 12px Montserrat,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--or);margin-bottom:14px}
+:root{color-scheme:dark;--bg:#120d09;--bg2:#1b140e;--ink:#fff8ee;--mut:#e3d6c4;--dim:#a8977f;--or:#F26B1D;--hat:#FFC629;--ok:#5bd98a;--no:#ff5a4e;--sky:#8fd3ff;--gl:rgba(255,248,238,.07);--gl2:rgba(255,248,238,.13);--edge:rgba(255,248,238,.16);--blur:saturate(160%) blur(18px);--ease:cubic-bezier(.2,.8,.2,1)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:17px/1.5 Inter,system-ui,sans-serif;overflow:hidden}
+h1,h2,h3{font-family:Montserrat,sans-serif;font-weight:800;line-height:1.04;margin:0;letter-spacing:-.02em}
+h1{font-size:clamp(44px,8.6vw,132px)}
+h2{font-size:clamp(34px,5.2vw,76px)}
+h3{font-size:clamp(18px,1.6vw,24px);font-weight:700;letter-spacing:0}
+p{margin:0}
+img{display:block;max-width:100%}
+#fondo{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.grano{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.07;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+#deck{position:relative;z-index:2;height:100svh;overflow-y:auto;scroll-snap-type:y mandatory;scroll-behavior:smooth;scrollbar-width:none}
+#deck::-webkit-scrollbar{display:none}
+.s{position:relative;min-height:100svh;scroll-snap-align:start;scroll-snap-stop:always;display:grid;align-items:center;padding:clamp(24px,5vw,80px) clamp(20px,6vw,110px);overflow:hidden}
+.full{position:absolute;inset:0;z-index:-1}
+.full img{width:100%;height:100%;object-fit:cover}
+.full::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(18,13,9,.94) 0%,rgba(18,13,9,.7) 45%,rgba(18,13,9,.25) 100%)}
+.or{color:var(--or)}.hat{color:var(--hat)}.ok{color:var(--ok)}.no{color:var(--no)}
+.sub{font-family:Montserrat;font-weight:600;font-size:clamp(18px,2vw,28px);color:var(--mut);margin-top:18px;max-width:30ch}
+.glass{background:var(--gl);border:1px solid var(--edge);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);border-radius:24px;box-shadow:0 30px 80px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.08)}
+.chip{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;background:var(--gl2);border:1px solid var(--edge);font:600 14px Montserrat;white-space:nowrap}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--or);flex:none}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(24px,5vw,80px);align-items:center;width:100%;max-width:1400px;margin:0 auto}
+.wrap{width:100%;max-width:1400px;margin:0 auto}
+/* 3D y fotos reales (v3) */
+#tres{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;opacity:0;transition:opacity .8s}
+.tres-ok #tres{opacity:1}
+.tres-ok .heroe img,.tres-ok #explFb{visibility:hidden}
+#etq{position:fixed;inset:0;z-index:3;pointer-events:none;opacity:0;transition:opacity .5s}
+#etq.v{opacity:1}
+#etq div{position:absolute;left:0;top:0;display:flex;align-items:center;gap:10px;font:700 clamp(13px,1.05vw,16px) Montserrat;color:var(--ink);white-space:nowrap;will-change:transform}
+#etq div::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--hat);box-shadow:0 0 0 5px rgba(255,198,41,.22);flex:none}
+#etq div span{padding:6px 12px;border-radius:999px;background:rgba(18,13,9,.72);border:1px solid var(--edge);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur)}
+#etq div.izq{flex-direction:row-reverse}
+.full{overflow:hidden;transform:translate3d(calc(var(--px,0)*-14px),calc(var(--py,0)*-10px),0) scale(1.05);transition:transform .8s var(--ease)}
+.on .full img{animation:kb 20s ease-out both}
+@keyframes kb{from{transform:scale(1.16) translate(1.6%,1.2%)}to{transform:scale(1.02) translate(0,0)}}
+.full.tenue::after{background:linear-gradient(180deg,rgba(18,13,9,.92),rgba(18,13,9,.83) 50%,rgba(18,13,9,.94))}
+.cine{position:absolute;inset:0;z-index:-1;overflow:hidden;opacity:0;transition:opacity 1.2s var(--ease)}
+.cine video{width:100%;height:100%;object-fit:cover;display:block}
+.cine::after{content:"";position:absolute;inset:0;background:var(--velo);transition:opacity .8s}
+.cine.d3{--velo:linear-gradient(90deg,rgba(18,13,9,.9) 0%,rgba(18,13,9,.5) 42%,rgba(18,13,9,.08) 100%),linear-gradient(0deg,rgba(18,13,9,.75),transparent 38%)}
+.cine.d2{--velo:linear-gradient(90deg,rgba(18,13,9,.9),rgba(18,13,9,.7))}
+.on .cine.listo{opacity:1}
+.on .cine.d2.listo{opacity:0}
+.on .cine.d3.listo~.full{opacity:0}
+.intro .cine{z-index:8;opacity:1!important}.intro .cine::after{opacity:0}
+.intro>:not(.cine):not(.full){opacity:0!important;transition:opacity .3s}
+#saltar{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:25;display:none}
+body.cine-on #saltar.v{display:inline-flex}
+@media (prefers-reduced-motion:reduce){.cine{display:none}}
+.full.retrato img{object-position:50% 28%}
+.full.retrato::after{background:radial-gradient(60% 75% at 50% 40%,transparent 35%,rgba(5,4,3,.6) 65%,#050403 92%),linear-gradient(0deg,#050403 0,rgba(5,4,3,.7) 22%,transparent 50%)}
+#apertura .sub{margin-left:auto;margin-right:auto}
+#apertura .centro{text-align:center;align-self:end;padding-bottom:9vh}
+#apertura h1{font-size:clamp(64px,11vw,160px);line-height:.9;letter-spacing:-.045em;text-shadow:0 10px 60px #000}
+.ir-demo-g{display:inline-flex;align-items:center;gap:12px;margin-top:26px;padding:18px 30px;border-radius:999px;background:linear-gradient(135deg,var(--or),#ff8a3d);color:#120d09;font:800 20px Montserrat;text-decoration:none;box-shadow:0 16px 44px rgba(242,107,29,.45)}
+.full.abajo::after{background:linear-gradient(90deg,rgba(18,13,9,.95) 0%,rgba(18,13,9,.62) 48%,rgba(18,13,9,.12) 100%),linear-gradient(0deg,rgba(18,13,9,.9),transparent 40%)}
+.tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:30px;height:min(50svh,520px)}
+.tri figure{margin:0;position:relative;border-radius:24px;overflow:hidden;border:1px solid var(--edge);clip-path:inset(100% 0 0 0 round 24px);transition:clip-path 1.2s var(--ease);transition-delay:calc(var(--d,0)*160ms)}
+.on .tri figure{clip-path:inset(0 0 0 0 round 24px)}
+.tri img{width:100%;height:100%;object-fit:cover;transform:scale(1.3);transition:transform 3s var(--ease);transition-delay:calc(var(--d,0)*160ms)}
+.on .tri img{transform:scale(1.03)}
+.tri figure::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(18,13,9,.85),transparent 55%)}
+.tri figcaption{position:absolute;left:16px;bottom:16px;z-index:1}
+.w{display:inline-block;white-space:nowrap}
+.ch{display:inline-block;opacity:0;transform:translateY(.55em) rotate(4deg);filter:blur(8px);transition:opacity .6s var(--ease),transform .9s var(--ease),filter .6s;transition-delay:calc(var(--i)*24ms + 120ms)}
+.on .ch{opacity:1;transform:none;filter:none}
+.sale .wrap,.sale .two{transform:scale(.96);opacity:.4;transition:transform .6s var(--ease),opacity .6s}
+#cursor{position:fixed;left:0;top:0;width:520px;height:520px;margin:-260px 0 0 -260px;border-radius:50%;background:radial-gradient(circle,rgba(242,107,29,.13),transparent 62%);z-index:1;pointer-events:none;transform:translate3d(var(--mx,-999px),var(--my,-999px),0);transition:transform .25s ease-out}
+#por-dentro .wrap{align-self:start;padding-top:2svh}
+#explFb{width:min(70%,900px);margin:2svh auto 0}
+#cierre .wrap{align-self:start;padding-top:6svh}
+#cierre .equipo{position:absolute;left:0;right:0;bottom:7svh;justify-content:center}
+@media(max-width:900px){.tri{grid-template-columns:minmax(0,1fr);height:auto}.tri figure{height:22svh}#etq div{font-size:11px}}
+@media(prefers-reduced-motion:reduce){.ch{opacity:1;transform:none;filter:none}.tri figure{clip-path:none}#cursor{display:none}}
 
-/* barra */
-#barra{position:fixed;inset:0 0 auto;z-index:20;display:flex;justify-content:space-between;align-items:center;padding:18px 4vw;transition:background .3s,backdrop-filter .3s}
-#barra.sol{background:rgba(5,4,3,.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--gl)}
-.marca{display:flex;align-items:center;gap:10px;font:800 20px Montserrat,sans-serif;text-decoration:none}
-.marca i{width:34px;height:34px;border-radius:10px;background:var(--or);display:grid;place-items:center}
-.marca i svg{width:22px;height:22px}
-#barra nav{display:flex;gap:10px;align-items:center}
-#barra nav a.l{color:var(--mut);text-decoration:none;font-weight:500;padding:8px 12px}
-#barra nav a.l:hover{color:var(--ink)}
-#barra .btn{padding:11px 20px;font-size:14px}
+/* entrada */
+.a{opacity:0;transform:translateY(34px);transition:opacity .9s var(--ease),transform .9s var(--ease);transition-delay:calc(var(--d,0)*120ms)}
+.on .a{opacity:1;transform:none}
+.zoom{transform:scale(1.12);transition:transform 6s ease-out}
+.on .zoom{transform:scale(1)}
 
-/* portada */
-#heroe{position:relative;min-height:100svh;display:grid;align-items:end;overflow:hidden;isolation:isolate}
-#heroe picture,#heroe img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%;z-index:-2}
-#heroe img{animation:respira 14s ease-in-out infinite alternate;transform-origin:50% 35%}
-@keyframes respira{from{transform:scale(1.04)}to{transform:scale(1.1)}}
-#heroe::before{content:"";position:absolute;inset:0;z-index:-1;background:
- radial-gradient(60% 70% at 50% 38%,transparent 30%,rgba(5,4,3,.55) 62%,var(--bg) 92%),
- linear-gradient(180deg,rgba(5,4,3,.35) 0,transparent 22%,transparent 50%,rgba(5,4,3,.85) 78%,var(--bg) 100%)}
-#humo{position:absolute;inset:-10%;z-index:-1;pointer-events:none;opacity:.5;background:
- radial-gradient(35% 25% at 20% 70%,rgba(242,107,29,.16),transparent 70%),
- radial-gradient(30% 30% at 82% 60%,rgba(255,198,41,.08),transparent 70%);filter:blur(30px);animation:humo 18s ease-in-out infinite alternate}
-@keyframes humo{to{transform:translate3d(3%,-2%,0) scale(1.08)}}
-.heroe-tx{padding:0 0 9vh;text-align:center}
-.heroe-tx h1{font-size:clamp(56px,11vw,150px);font-weight:900;line-height:.9;letter-spacing:-.045em;text-shadow:0 10px 60px rgba(0,0,0,.8)}
-.heroe-tx h1 span{color:var(--or)}
-.heroe-tx p{font-size:clamp(19px,2.2vw,26px);color:var(--mut);max-width:30ch;margin:18px auto 30px;text-shadow:0 4px 20px #000}
-.heroe-tx .acc{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
-.baja{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);color:var(--dim);font-size:13px;letter-spacing:.14em;text-transform:uppercase;display:flex;flex-direction:column;align-items:center;gap:6px}
-.baja::after{content:"";width:1px;height:28px;background:linear-gradient(var(--dim),transparent);animation:baja 1.8s infinite}
-@keyframes baja{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+/* 1 gancho */
+#inicio{text-align:left}
+.ondas{display:flex;align-items:center;gap:4px;height:90px;margin:26px 0}
+.ondas i{width:6px;border-radius:3px;background:var(--or);height:8px;opacity:.85}
+.on .ondas i{animation:vu 1.1s ease-in-out infinite;animation-delay:calc(var(--k)*-73ms)}
+@keyframes vu{0%,100%{height:8px}50%{height:calc(12px + var(--h)*1px)}}
+.tx{display:grid;gap:12px;margin-top:10px;max-width:720px}
+.tx div{font:600 clamp(16px,1.6vw,22px) Montserrat;color:var(--mut);display:flex;gap:12px;align-items:baseline}
+.tx b{font-size:13px;letter-spacing:.02em;color:var(--hat);min-width:88px;font-weight:700}
+.tx .x{text-decoration:line-through;text-decoration-color:var(--no);color:var(--dim)}
 
-section.s{padding:120px 0;position:relative}
-.cab{max-width:760px;margin-bottom:56px}
-.cab h2{font-size:clamp(34px,4.6vw,58px);font-weight:800;line-height:1.04}
-.cab h2 em{font-style:normal;color:var(--or)}
-.cab p{color:var(--mut);font-size:19px;margin-top:18px;max-width:60ch}
+/* 2 red de actores */
+.mapa{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:28px;align-items:center;margin-top:18px}
+.red2 svg{width:100%;height:auto;max-height:66svh;overflow:visible;display:block}
+.red2 .e{stroke:rgba(255,248,238,.2);stroke-width:1.6;fill:none;transition:stroke .5s,stroke-width .5s}
+.red2 .e.tel{stroke-dasharray:5 6}
+.red2 .e.v{stroke:var(--or);stroke-width:3.4;stroke-dasharray:8 7;animation:flujo 1s linear infinite}
+.red2 .e.v.tel{stroke:var(--hat)}
+@keyframes flujo{to{stroke-dashoffset:-30}}
+.red2 .k rect{fill:#1d1610;stroke:var(--edge);stroke-width:1.2;transition:all .5s}
+.red2 .k text{fill:var(--mut);font:700 17px Montserrat;text-anchor:middle;dominant-baseline:central;transition:fill .5s}
+.red2 .k.v rect{fill:#3a2010;stroke:var(--or);stroke-width:2}
+.red2 .k.v text{fill:var(--ink)}
+.red2 .k.jt rect{stroke:var(--hat);stroke-width:2.4}
+.red2 .k.jt text{fill:var(--hat);font-size:19px}
+.red2 .k.ext rect{stroke-dasharray:4 4;fill:transparent}
+.red2 .halo{fill:none;stroke:var(--hat);opacity:.5;transform-box:fill-box;transform-origin:center}
+.on .red2 .halo{animation:halo 2.4s ease-out infinite}
+@keyframes halo{0%{transform:scale(.85);opacity:.6}100%{transform:scale(1.4);opacity:0}}
+.red2 .tag{fill:var(--hat);font:600 14px Inter;text-anchor:middle}
+.ficha{padding:22px;display:grid;gap:14px;align-content:start}
+.chans{display:flex;flex-wrap:wrap;gap:8px}
+.chans button{min-height:38px;padding:6px 14px;border-radius:999px;border:1px solid var(--edge);background:transparent;color:var(--mut);font:600 13px Montserrat;cursor:pointer}
+.chans button[aria-selected=true]{background:var(--or);border-color:var(--or);color:#120d09}
+.chans button:focus-visible{outline:2px solid var(--hat);outline-offset:2px}
+.cn{font:800 clamp(24px,2.4vw,34px)/1.1 Montserrat}
+.cr{font:600 clamp(17px,1.5vw,21px)/1.35 Montserrat;color:var(--mut);min-height:2.8em}
+#cAcc{justify-self:start;color:var(--hat)}
+/* 3 costo */
+.costos{display:flex;gap:12px;flex-wrap:wrap;margin-top:30px}
+.costos .chip{font-size:16px;padding:12px 18px}
+.costos .chip .dot{background:var(--no);box-shadow:0 0 0 0 rgba(255,90,78,.6)}
+.on .costos .chip .dot{animation:late 1.6s infinite}
+@keyframes late{to{box-shadow:0 0 0 14px rgba(255,90,78,0)}}
 
-/* radio */
-#radio .grid{display:grid;grid-template-columns:1.05fr .95fr;gap:48px;align-items:center}
-#radio figure{position:relative;border-radius:28px;overflow:hidden;aspect-ratio:4/5;box-shadow:0 40px 100px -30px rgba(0,0,0,.9)}
-#radio figure img{width:100%;height:100%;object-fit:cover;filter:saturate(.85) contrast(1.05)}
-#radio figure::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 50%,rgba(5,4,3,.85))}
-#radio figcaption{position:absolute;left:22px;bottom:20px;z-index:1;font:700 15px Montserrat;color:var(--mut)}
-.canales{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
-.canales span{padding:9px 15px;border-radius:999px;border:1px solid var(--gl2);background:var(--gl);font-weight:600;font-size:14px;color:var(--mut)}
-.canales span.on{border-color:rgba(242,107,29,.6);color:var(--ink);background:rgba(242,107,29,.14)}
-.cita{margin-top:30px;padding:22px 24px;font-size:18px;color:var(--mut)}
-.cita b{color:var(--ink)}
+/* 4 alertín */
+.heroe{position:relative;display:grid;place-items:center}
+.heroe img{width:min(100%,640px);-webkit-mask:radial-gradient(ellipse 48% 50% at 52% 50%,#000 62%,transparent 100%);mask:radial-gradient(ellipse 48% 50% at 52% 50%,#000 62%,transparent 100%);filter:drop-shadow(0 40px 60px rgba(0,0,0,.6));transform:perspective(1000px) rotateY(var(--ry,0deg)) rotateX(var(--rx,0deg));transition:transform .3s ease-out}
+.heroe::before{content:"";position:absolute;width:70%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(242,107,29,.45),transparent 65%);filter:blur(20px)}
+.marca{font-size:clamp(64px,11vw,170px);letter-spacing:-.04em}
+.marca span{color:var(--or)}
 
-/* cuatro salidas */
-.salidas{display:grid;grid-template-columns:repeat(2,1fr);gap:22px}
-.sal{padding:30px;display:grid;grid-template-columns:1fr 210px;gap:26px;align-items:center;min-height:330px;overflow:hidden;position:relative}
-.sal h3{font-size:26px;font-weight:800;margin:6px 0 10px}
-.sal p{color:var(--mut);font-size:16px}
-.sal .k{font:700 12px Montserrat;letter-spacing:.14em;text-transform:uppercase;color:var(--hat)}
-.sal .pie{margin-top:16px;font-size:13px;color:var(--dim)}
+/* 5 cómo */
+.flujo{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) 40px minmax(0,1.3fr);gap:14px;align-items:center;margin-top:50px;position:relative}
+.paso{padding:22px 16px;text-align:center;display:grid;gap:12px;justify-items:center}
+.paso svg{width:44px;height:44px}
+.paso b{font:700 15px Montserrat}
+.flecha{height:2px;background:linear-gradient(90deg,var(--or),transparent);position:relative}
+.salidas{display:grid;gap:12px}
+.salida{display:flex;align-items:center;gap:14px;padding:14px 18px}
+.salida svg{width:38px;height:38px;flex:none}
+.salida b{font:700 16px Montserrat;display:block}
+.salida small{color:var(--dim);font:500 13px Inter}
+.pulso{position:absolute;top:50%;left:0;width:14px;height:14px;margin-top:-7px;border-radius:50%;background:var(--hat);box-shadow:0 0 22px var(--hat);opacity:0}
+.on .pulso{animation:viaja 3.4s var(--ease) infinite 1s}
+@keyframes viaja{0%{left:0;opacity:0}8%{opacity:1}70%{left:72%;opacity:1}85%,100%{left:74%;opacity:0}}
+
+/* demo portada */
+#demo{text-align:center}
+.rec{display:inline-flex;align-items:center;gap:12px;font:800 15px Montserrat;color:var(--no);letter-spacing:.04em}
+.rec i{width:14px;height:14px;border-radius:50%;background:var(--no);animation:late 1.2s infinite}
+.cuatro{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:46px}
+.cuatro .glass{padding:26px 18px;display:grid;gap:14px;justify-items:center}
+.cuatro svg{width:52px;height:52px}
+.cuatro b{font:700 17px Montserrat}
+
 /* teléfono */
-.tel{width:210px;height:300px;border-radius:30px;background:#0b0907;border:1px solid var(--gl2);padding:10px;box-shadow:0 30px 60px -20px #000,inset 0 0 0 4px #17120d;position:relative;font-size:11px}
-.tel .sc{height:100%;border-radius:22px;overflow:hidden;background:#0d1512;display:flex;flex-direction:column}
-.tel .top{display:flex;gap:8px;align-items:center;padding:9px 10px;background:#13201b;font-weight:600}
-.tel .av{width:22px;height:22px;border-radius:50%;background:var(--or);display:grid;place-items:center;color:#120d09;font:800 11px Montserrat}
-.tel .ch{flex:1;padding:9px;display:flex;flex-direction:column;gap:7px}
-.b{max-width:88%;padding:7px 9px;border-radius:10px;line-height:1.35}
-.b.yo{align-self:flex-end;background:#1f4d3a}
-.b.al{align-self:flex-start;background:#1c2622}
-.plano{position:relative;height:86px;border-radius:7px;background:#f2efe8;margin-bottom:5px;overflow:hidden}
-.plano svg{width:100%;height:100%}
-/* llamada */
-.tel.call .sc{background:radial-gradient(120% 80% at 50% 0,#2a160b,#0b0907 70%);align-items:center;justify-content:space-between;padding:26px 12px 22px;text-align:center}
-.call .ava{width:64px;height:64px;border-radius:50%;background:var(--or);display:grid;place-items:center;font:900 28px Montserrat;color:#120d09;margin:8px auto;box-shadow:0 0 0 0 rgba(242,107,29,.6);animation:ring 1.6s infinite}
-@keyframes ring{70%{box-shadow:0 0 0 18px rgba(242,107,29,0)}100%{box-shadow:0 0 0 0 rgba(242,107,29,0)}}
-.call .nm{font:800 17px Montserrat}
-.call .es{color:var(--dim)}
-.call .dice{font-size:11.5px;color:var(--mut);background:rgba(255,255,255,.05);border-radius:10px;padding:8px}
-.call .bt{display:flex;gap:40px}
-.call .bt i{width:40px;height:40px;border-radius:50%;display:block}
+.tel{width:min(100%,360px);aspect-ratio:9/18.5;margin:auto;border-radius:46px;padding:12px;background:#0a0a0a;border:1px solid #333;box-shadow:0 50px 100px rgba(0,0,0,.6),0 0 0 2px #1d1d1d,inset 0 0 0 2px #222;position:relative}
+.pant{width:100%;height:100%;border-radius:36px;overflow:hidden;position:relative;display:flex;flex-direction:column}
+.isla{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:96px;height:26px;border-radius:20px;background:#000;z-index:5}
+/* whatsapp */
+.wa{background:#0b141a}
+.wa .top{background:#1f2c34;padding:44px 14px 10px;display:flex;align-items:center;gap:10px}
+.wa .av{width:36px;height:36px;border-radius:50%;background:var(--or);display:grid;place-items:center;font:800 16px Montserrat;color:#120d09;flex:none}
+.wa .nm{font:600 15px Inter;color:#e9edef}
+.wa .es{font:400 12px Inter;color:#8696a0}
+.wa .chat{flex:1;padding:14px 10px;display:flex;flex-direction:column;gap:8px;justify-content:flex-end;background:#0b141a radial-gradient(rgba(255,255,255,.03) 1px,transparent 1px) 0 0/14px 14px}
+.bb{max-width:82%;padding:7px 9px 18px;border-radius:9px;font:400 13.5px/1.35 Inter;color:#e9edef;position:relative;opacity:0;transform:translateY(12px) scale(.96);transition:all .45s var(--ease)}
+.bb.v{opacity:1;transform:none}
+.bb.in{background:#1f2c34;align-self:flex-start;border-top-left-radius:2px}
+.bb.out{background:#005c4b;align-self:flex-end;border-top-right-radius:2px}
+.bb .h{position:absolute;right:8px;bottom:4px;font-size:10.5px;color:#8696a0}
+.bb .h em{color:#53bdeb;font-style:normal}
+.voz{display:flex;align-items:center;gap:8px;min-width:200px}
+.voz .pl{width:0;height:0;border-left:10px solid #8696a0;border-top:6px solid transparent;border-bottom:6px solid transparent}
+.voz .w{flex:1;height:22px;background:repeating-linear-gradient(90deg,#8696a0 0 2px,transparent 2px 5px);mask:linear-gradient(transparent 30%,#000 30% 70%,transparent 70%);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 20' preserveAspectRatio='none'%3E%3Cpath d='M0 9h100v2H0z M5 6h3v8H5z M15 3h3v14h-3z M25 7h3v6h-3z M35 2h3v16h-3z M45 5h3v10h-3z M55 8h3v4h-3z M65 4h3v12h-3z M75 6h3v8h-3z M85 3h3v14h-3z M95 7h3v6h-3z'/%3E%3C/svg%3E") center/100% 100%}
+.plano{width:230px;border-radius:6px;overflow:hidden;background:#f4efe6;margin-bottom:6px}
+.plano svg{width:100%;display:block}
+.wa .bar{background:#1f2c34;padding:8px 10px 16px;display:flex;gap:8px;align-items:center}
+.wa .bar div{flex:1;background:#2a3942;border-radius:20px;height:34px}
+.wa .bar span{width:38px;height:38px;border-radius:50%;background:#00a884}
+.escribe{font:italic 12px Inter;color:#00a884;opacity:0;transition:opacity .3s}
+.escribe.v{opacity:1}
 /* correo */
-.tel.mail .sc{background:#f6f3ee;color:#1d1a16}
-.mail .top{background:#fff;color:#1d1a16;border-bottom:1px solid #e7e1d8}
-.mail .f{padding:6px 10px;border-bottom:1px solid #ece6dc;color:#6b6258}
-.mail .f b{color:#1d1a16}
-.mail .cu{padding:9px 10px;line-height:1.4;flex:1}
-.mail .adj{margin:0 10px 10px;padding:7px 9px;border:1px solid #e2dacd;border-radius:8px;display:flex;gap:7px;align-items:center;font-weight:600}
-.mail .adj i{font:800 9px Montserrat;color:#fff;background:#d64a3a;border-radius:4px;padding:3px 4px;font-style:normal}
-.mail .bor{margin:0 10px 10px;text-align:center;font-weight:700;color:#8a6a10;background:#fff4cf;border-radius:8px;padding:6px}
-/* radio idioma */
-.rad{width:210px;padding:16px;border-radius:24px;background:linear-gradient(170deg,#2a211a,#120d09);border:1px solid var(--gl2)}
-.rad .lcd{background:#0d1a14;border-radius:12px;padding:12px;font-size:12.5px;line-height:1.4;color:#c9f5dc;border:1px solid rgba(91,217,138,.25)}
-.rad .lcd small{display:block;color:#6fbf93;font:700 10px Montserrat;letter-spacing:.1em;margin-bottom:6px}
-.rad .es2{margin-top:10px;font-size:12px;color:var(--dim)}
-.vu{display:flex;gap:3px;align-items:center;height:22px;margin-top:10px}
-.vu i{flex:1;background:var(--ok);border-radius:2px;animation:vu 1s ease-in-out infinite alternate}
-@keyframes vu{from{height:20%}to{height:100%}}
-
-/* plataforma */
-#plataforma .marco{padding:16px;border-radius:28px}
-.app{border-radius:18px;background:#0c0907;border:1px solid var(--gl);overflow:hidden}
-.app .tb{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--gl);color:var(--dim);font-size:13px}
-.app .tb i{width:10px;height:10px;border-radius:50%;background:#3a2f26;display:block}
-.app .tb span{margin-left:12px;padding:5px 12px;border-radius:8px;background:var(--gl)}
-.org{display:grid;grid-template-columns:1.4fr 1fr;gap:0}
-.arbol{padding:34px 26px;display:flex;flex-direction:column;align-items:center;gap:26px;border-right:1px solid var(--gl)}
-.fila{display:flex;gap:22px;justify-content:center;flex-wrap:wrap}
-.per{display:flex;flex-direction:column;align-items:center;gap:8px;width:120px;text-align:center}
-.per .ft{width:64px;height:64px;border-radius:50%;background:#2b221b;display:grid;place-items:center;font:800 20px Montserrat;color:var(--mut);border:3px solid #3a2f26;transition:border-color .4s,box-shadow .4s}
-.per.on .ft{border-color:var(--ok);box-shadow:0 0 0 6px rgba(91,217,138,.15),0 0 30px rgba(91,217,138,.35)}
-.per b{font-size:14px}
-.per small{color:var(--dim);font-size:12px}
-.bita{padding:24px}
-.bita h4{font:700 13px Montserrat;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin-bottom:14px}
-.ev{display:grid;grid-template-columns:52px 1fr;gap:10px;padding:11px 0;border-bottom:1px solid var(--gl);font-size:14px;opacity:0;transform:translateY(8px);transition:.5s}
-.ev.v{opacity:1;transform:none}
-.ev time{color:var(--dim);font-variant-numeric:tabular-nums}
-.ev em{font-style:normal;font-weight:700}
-.ev .c{display:inline-block;font:700 10px Montserrat;letter-spacing:.08em;padding:2px 7px;border-radius:5px;margin-right:6px;vertical-align:1px}
-.c.wa{background:#1f4d3a;color:#bff0d6}.c.ll{background:#4a1f12;color:#ffc9b0}.c.co{background:#3b3416;color:#ffe9a0}.c.nf{background:#163042;color:#bfe4ff}
-.plat-acc{display:flex;gap:12px;margin-top:30px;flex-wrap:wrap}
-
-/* reglas */
-.reglas{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
-.reg{padding:26px}
-.reg b{display:block;font:800 19px Montserrat;margin-bottom:8px}
-.reg p{color:var(--mut);font-size:15px}
-
+.mail{width:min(100%,640px);margin:auto;border-radius:16px;overflow:hidden;background:#fff;color:#202124;box-shadow:0 50px 100px rgba(0,0,0,.6);font:14px/1.5 Inter}
+.mail .tb{background:#404040;color:#fff;padding:10px 16px;font:500 13px Inter;display:flex;justify-content:space-between}
+.mail .f{padding:10px 18px;border-bottom:1px solid #e8eaed;display:flex;gap:10px;color:#5f6368}
+.mail .f b{color:#202124;font-weight:500}
+.mail .cu{padding:16px 18px;min-height:210px;white-space:pre-wrap}
+.mail .cu::after{content:"";display:inline-block;width:2px;height:16px;background:#1a73e8;vertical-align:-3px;animation:parp 1s steps(1) infinite}
+@keyframes parp{50%{opacity:0}}
+.mail .pie{display:flex;align-items:center;gap:12px;padding:12px 18px 18px}
+.mail .env{background:#0b57d0;color:#fff;border-radius:20px;padding:9px 22px;font:500 14px Inter}
+.sello{display:inline-flex;gap:8px;align-items:center;background:#fef7e0;color:#7a4f01;border:1px solid #f9d77e;border-radius:8px;padding:6px 10px;font:600 12px Inter}
+.cita{font:600 13px Inter;color:#5f6368;opacity:0;transition:opacity .5s}
+.cita.v{opacity:1}
+/* llamada */
+.call{background:linear-gradient(180deg,#2b1c12,#0d0907);align-items:center;text-align:center;color:#fff;padding:56px 16px 30px;justify-content:space-between}
+.call .who{display:grid;gap:8px;justify-items:center}
+.call .ava{width:78px;height:78px;border-radius:50%;background:var(--or);display:grid;place-items:center;font:900 44px Montserrat;color:#120d09;position:relative}
+.call .ava::after{content:"";position:absolute;inset:-10px;border-radius:50%;border:2px solid var(--or);opacity:0}
+.call.suena .ava::after{animation:ring 1.3s infinite}
+@keyframes ring{0%{transform:scale(.9);opacity:.9}100%{transform:scale(1.5);opacity:0}}
+.call .nm{font:600 26px Inter}
+.call .es{font:400 15px Inter;color:#cbbfb0}
+.call .btns{display:flex;justify-content:space-around;width:100%}
+.call .btns span{width:66px;height:66px;border-radius:50%;display:grid;place-items:center}
+.call .btns .r{background:#eb4d3d}.call .btns .g{background:#34c759}
+.call .btns svg{width:30px;height:30px;fill:#fff}
+.conv{display:grid;gap:8px;text-align:left;min-height:13em;align-content:end}
+.conv p{font:500 13.5px/1.35 Inter;padding:8px 11px;border-radius:14px;background:rgba(255,248,238,.1);opacity:0;transform:translateY(8px);transition:all .4s var(--ease)}
+.conv p.v{opacity:1;transform:none}
+.conv p b{display:block;font:700 10.5px Montserrat;color:var(--hat);margin-bottom:2px}
+.conv p.yo{background:rgba(52,199,89,.18);justify-self:end;max-width:80%}
+.conv p.yo b{color:#7be495}
+.call .vu{display:flex;gap:3px;height:56px;margin-bottom:8px;align-items:center;justify-content:center;opacity:0;transition:opacity .4s}
+.call.habla .vu{opacity:1}
+.call .vu i{width:4px;border-radius:2px;background:var(--hat);height:6px}
+.call.habla .vu i{animation:vu .8s ease-in-out infinite;animation-delay:calc(var(--k)*-61ms)}
+.canal{padding:20px 22px;display:grid;gap:12px;max-width:520px}
+.canal .lin{display:flex;gap:12px;align-items:baseline;font:600 16px Montserrat;color:var(--mut);opacity:0;transform:translateX(-14px);transition:all .5s var(--ease)}
+.canal .lin.v{opacity:1;transform:none}
+.canal .lin b{font-size:12px;color:var(--hat);min-width:74px}
+.canal .lin.alerta{color:var(--ink)}
+.canal .lin.alerta b{color:var(--no)}
+.marcaje{display:inline-flex;gap:8px;align-items:center;font:700 13px Montserrat;color:var(--no);opacity:0;transition:opacity .4s}
+.marcaje.v{opacity:1}
+/* identidad */
+.tarjetas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.tj{padding:22px;display:grid;gap:14px;position:relative;overflow:hidden}
+.tj .nfc{display:flex;align-items:center;gap:12px}
+.tj .cred{width:64px;height:42px;border-radius:7px;background:linear-gradient(135deg,var(--hat),var(--or));position:relative;flex:none}
+.tj .cred::after{content:"";position:absolute;right:8px;top:8px;width:12px;height:12px;border:2px solid #120d09;border-radius:50%;border-left-color:transparent;border-bottom-color:transparent;transform:rotate(45deg)}
+.tj b{font:700 17px Montserrat}
+.tj q{font:500 15px Inter;color:var(--mut);quotes:"«" "»"}
+.res{display:flex;gap:10px;align-items:center;font:700 15px Montserrat;padding:12px 14px;border-radius:14px;opacity:0;transform:scale(.96);transition:all .45s var(--ease)}
+.res.v{opacity:1;transform:none}
+.res.no{background:rgba(255,90,78,.14);border:1px solid rgba(255,90,78,.4)}
+.res.ok{background:rgba(91,217,138,.12);border:1px solid rgba(91,217,138,.4)}
+.res.ok{color:var(--ok)}.res.no{color:var(--no)}
+.falso{margin-top:18px;padding:18px 22px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+/* roles */
+.pir{display:grid;gap:10px;justify-items:center}
+.pir div{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 18px;border-radius:16px;background:var(--gl);border:1px solid var(--edge);font:700 15px Montserrat;width:var(--w)}
+.pir div span{display:flex;gap:5px}
+.pir i{width:26px;height:8px;border-radius:4px;background:var(--or);opacity:.25}
+.pir i.y{opacity:1}
+.leyenda{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px;justify-content:center}
+/* cinco */
+.cinco{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin-top:44px}
+.cinco .glass{padding:22px 18px;display:grid;gap:12px;align-content:start}
+.cinco .q{font:800 15px Montserrat;color:var(--hat)}
+.cinco p{font:600 16px/1.35 Montserrat}
+/* hecho aquí */
+.collage{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:170px;gap:12px}
+.collage img{width:100%;height:100%;object-fit:cover;border-radius:18px;border:1px solid var(--edge)}
+.collage .g{grid-row:span 2}
+.linea{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:28px}
+.linea div{padding:16px;border-left:3px solid var(--or);display:grid;gap:6px}
+.linea b{font:800 14px Montserrat;color:var(--hat)}
+.linea span{font:600 15px Montserrat}
+/* piloto */
+.sem{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:40px}
+.sem div{padding:20px 14px;border-radius:16px;background:var(--gl);border:1px solid var(--edge);font:700 15px Montserrat;display:grid;gap:8px}
+.sem div:first-child{background:rgba(255,198,41,.12);border-color:rgba(255,198,41,.4)}
+.sem small{font:500 13px Inter;color:var(--dim)}
 /* cierre */
-#fin{padding:140px 0 70px;text-align:center;overflow:hidden}
-#fin h2{font-size:clamp(40px,6vw,84px);font-weight:900;line-height:1}
-#fin h2 span{color:var(--or)}
-#fin .acc{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:34px}
-footer{border-top:1px solid var(--gl);padding:28px 0 40px;color:var(--dim);font-size:14px}
-footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
-footer a{color:var(--mut)}
-
-.rv{opacity:0;transform:translateY(26px);transition:opacity .8s ease,transform .8s cubic-bezier(.2,.7,.2,1)}
-.rv.v{opacity:1;transform:none}
-
-@media (max-width:900px){
- #radio .grid,.org{grid-template-columns:1fr}
- .salidas{grid-template-columns:1fr}
- .reglas{grid-template-columns:1fr 1fr}
- .arbol{border-right:0;border-bottom:1px solid var(--gl)}
+#cierre{text-align:center}
+.equipo{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:34px}
+/* v5.2 (20-dic): dolor, demo 1 con nubes, adjunto, traducción, monitor, escalabilidad y cierre */
+.tarde{display:inline-flex;align-items:center;gap:12px;margin-top:22px;font:700 clamp(17px,1.6vw,23px) Montserrat;color:var(--ink)}
+.tarde .dot{background:var(--no)}
+.on .tarde .dot{animation:late 1.6s infinite}
+.elenco{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:24px}
+.elenco .chip{font-weight:500}.elenco .chip b{color:var(--hat);font-weight:800}
+.cuatro .nro{font:700 12px Montserrat;color:var(--hat);letter-spacing:.06em;text-transform:uppercase}
+.wa .chat{overflow:hidden}
+.wa .bb{display:none}.wa .bb.v{display:block;animation:bbIn .45s var(--ease)}
+@keyframes bbIn{from{opacity:0;transform:translateY(12px) scale(.96)}to{opacity:1;transform:none}}
+.plano{width:100%;max-width:230px}
+.mail .adj{margin:0 18px 4px;display:inline-flex;align-items:center;gap:10px;padding:8px 12px;border:1px solid #dadce0;border-radius:8px;font:500 13px Inter;color:#202124;opacity:0;transform:translateY(6px);transition:all .45s var(--ease)}
+.mail .adj.v{opacity:1;transform:none}
+.mail .adj i{font:800 10px Montserrat;font-style:normal;background:#EA4335;color:#fff;border-radius:4px;padding:3px 5px}
+.mail .cu{min-height:180px}
+.trad{display:grid;gap:14px;width:min(100%,560px);margin:auto}
+.trad .msj{padding:20px 22px;display:grid;gap:12px}
+.trad .quien{display:flex;align-items:center;gap:12px}
+.trad .quien b{font:700 17px Montserrat;display:block}
+.trad .quien small{font:500 13px Inter;color:var(--dim)}
+.trad .cred{width:52px;height:34px;border-radius:6px;background:linear-gradient(135deg,var(--hat),var(--or));flex:none}
+.trad .radio{width:34px;height:52px;border-radius:8px;background:#2a2019;border:2px solid var(--or);flex:none;position:relative;margin:0 9px}
+.trad .radio::before{content:"";position:absolute;left:8px;top:-12px;width:4px;height:12px;border-radius:2px;background:var(--or)}
+.trad .radio i{position:absolute;left:5px;right:5px;top:7px;height:14px;border-radius:3px;background:#3a2a1d;transition:background .4s}
+.trad .ht.v .radio i{background:var(--hat);box-shadow:0 0 12px var(--hat)}
+.trad p{font:600 clamp(17px,1.5vw,21px)/1.4 Montserrat;min-height:2.8em;quotes:"«" "»"}
+.trad .ht{border-color:rgba(255,198,41,.25);transition:border-color .5s,background .5s}
+.trad .ht.v{border-color:rgba(255,198,41,.7);background:rgba(255,198,41,.08)}
+.trad .ht p{color:var(--hat)}
+.trad .vu{display:flex;gap:3px;height:34px;align-items:center;opacity:0;transition:opacity .4s}
+.trad .ht.habla .vu{opacity:1}
+.trad .vu i{width:4px;border-radius:2px;background:var(--hat);height:5px}
+.trad .ht.habla .vu i{animation:vu .8s ease-in-out infinite;animation-delay:calc(var(--k)*-61ms)}
+.enlace{display:flex;align-items:center;gap:8px;padding-left:34px;font:700 12px Montserrat;color:var(--dim);letter-spacing:.04em}
+.enlace i{width:8px;height:8px;border-radius:50%;background:var(--hat);opacity:.25}
+.trad.pasa .enlace i{animation:salto 1s infinite;animation-delay:calc(var(--k,0)*.15s)}
+.enlace i:nth-child(2){--k:1}.enlace i:nth-child(3){--k:2}
+@keyframes salto{0%,100%{opacity:.25}50%{opacity:1}}
+.letra{font:500 12px Inter;color:var(--dim)}
+.bita{margin-top:30px;padding:8px 0;overflow:hidden}
+.bita .fila{display:grid;grid-template-columns:70px minmax(0,1.5fr) minmax(0,1.3fr) minmax(0,1fr);gap:18px;padding:13px 24px;font:500 clamp(14px,1.05vw,16px)/1.35 Inter;color:var(--mut);border-top:1px solid rgba(255,248,238,.08);opacity:0;transform:translateX(-12px);transition:all .5s var(--ease)}
+.bita .fila.v,.bita .fila.cab{opacity:1;transform:none}
+.bita .fila.cab{border-top:0;font:700 12px Montserrat;color:var(--hat);letter-spacing:.06em;text-transform:uppercase}
+.bita .fila span:first-child{font-variant-numeric:tabular-nums;font-weight:700;color:var(--ink)}
+.bita .fila span:nth-child(3){color:var(--ink);font-weight:600}
+.bita .fila.alerta span:nth-child(3){color:var(--or)}
+.conecta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:34px;max-width:980px}
+.conecta div{padding:22px 20px;border-radius:18px;background:var(--gl);border:1px solid var(--edge);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);font:800 clamp(18px,1.6vw,24px) Montserrat;display:grid;gap:6px}
+.conecta small{font:500 14px Inter;color:var(--mut)}
+#escala .costos{margin-top:22px}
+#escala .costos .chip{white-space:normal}
+.cierre-t{font-size:clamp(34px,5.4vw,84px)}
+.somos{font:900 clamp(40px,6.4vw,104px)/1 Montserrat;letter-spacing:-.03em;margin-top:28px}
+@media(max-width:900px){
+ .bita .fila{grid-template-columns:52px minmax(0,1fr);gap:4px 12px;padding:12px 16px}
+ .bita .fila span:nth-child(n+3){grid-column:2}
+ .bita .fila.cab span:nth-child(n+2){display:none}
+ .bita .fila span:nth-child(4){font-size:13px;color:var(--dim)}
+ .conecta{grid-template-columns:minmax(0,1fr)}
+ .conecta div{padding:14px 16px}
+ .enlace{padding-left:12px}
 }
-@media (max-width:560px){
- body{font-size:16px}
- #barra nav a.l{display:none}
- #barra .btn{padding:9px 14px;font-size:13px}
- section.s{padding:84px 0}
- .sal{grid-template-columns:1fr;justify-items:center;text-align:left;padding:24px}
- .sal>div:first-child{justify-self:stretch}
- .reglas{grid-template-columns:1fr}
- .heroe-tx{padding-bottom:12vh}
- .per{width:96px}
+/* chrome */
+#barra{position:fixed;left:0;top:0;height:3px;background:linear-gradient(90deg,var(--or),var(--hat));z-index:20;width:0;transition:width .3s}
+#puntos{position:fixed;right:18px;top:50%;transform:translateY(-50%);display:grid;gap:9px;z-index:20}
+#puntos button{width:9px;height:9px;padding:0;border-radius:50%;border:0;background:rgba(255,248,238,.25);cursor:pointer;transition:all .3s}
+#puntos button[aria-current]{background:var(--or);height:24px;border-radius:6px}
+#ayuda{position:fixed;left:18px;bottom:14px;z-index:20;font:500 12px Inter;color:var(--dim);opacity:.7}
+#nav{position:fixed;right:18px;bottom:14px;z-index:20;display:flex;gap:8px}
+#nav button{width:44px;height:44px;border-radius:50%;border:1px solid var(--edge);background:var(--gl);color:var(--ink);backdrop-filter:var(--blur);font:700 18px Montserrat;cursor:pointer}
+#nav button:focus-visible,#puntos button:focus-visible{outline:2px solid var(--hat);outline-offset:3px}
+#notas{position:fixed;left:50%;bottom:16px;transform:translate(-50%,140%);width:min(940px,calc(100% - 32px));z-index:30;padding:18px 22px;transition:transform .4s var(--ease);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px;align-items:start}
+#notas.v{transform:translate(-50%,0)}
+#notas .txt{font:500 16px/1.5 Inter;color:var(--ink);max-height:30vh;overflow:auto}
+#notas .txt b{color:var(--hat)}
+#notas .reloj{text-align:right;font:800 28px Montserrat;font-variant-numeric:tabular-nums}
+#notas .reloj small{display:block;font:600 12px Inter;color:var(--dim)}
+#notas .reloj .tarde{color:var(--no)}
+#negro{position:fixed;inset:0;background:#000;z-index:40;display:none}
+#negro.v{display:block}
+@media(max-width:900px){
+ .two,.mapa{grid-template-columns:minmax(0,1fr)}
+ .flujo{grid-template-columns:repeat(2,minmax(0,1fr))}.flujo .flecha,.flujo .pulso{display:none}.salidas{grid-column:1/-1}
+ .cuatro,.cinco{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .sem{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .tarjetas{grid-template-columns:minmax(0,1fr)}
+ .collage{grid-auto-rows:120px}
+ .linea{grid-template-columns:minmax(0,1fr)}
+ #puntos,#ayuda{display:none}
+ .tel{width:min(100%,300px)}
+ .s{padding-top:56px;padding-bottom:80px}
 }
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
+
+/* landing pública (alertin.cl) */
+#entrar{position:fixed;top:16px;right:18px;z-index:26;display:inline-flex;align-items:center;gap:10px;padding:12px 20px;border-radius:999px;background:linear-gradient(135deg,var(--or),#ff8a3d);color:#120d09;font:800 15px Montserrat;text-decoration:none;box-shadow:0 12px 34px rgba(242,107,29,.38),inset 0 1px 0 rgba(255,255,255,.35);transition:transform .25s var(--ease),box-shadow .25s}
+#entrar:hover{transform:translateY(-2px);box-shadow:0 18px 44px rgba(242,107,29,.5),inset 0 1px 0 rgba(255,255,255,.35)}
+#entrar:focus-visible,.hub a:focus-visible{outline:2px solid var(--hat);outline-offset:3px}
+#entrar svg{width:16px;height:16px}
+#marca{position:fixed;top:18px;left:20px;z-index:26;display:flex;align-items:center;gap:10px;font:800 18px Montserrat;color:var(--ink);text-decoration:none;letter-spacing:-.01em}
+#marca i{width:30px;height:30px;border-radius:9px;background:var(--or);display:grid;place-items:center}
+#marca i svg{width:18px;height:18px}
+#pista{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:21;display:flex;flex-direction:column;align-items:center;gap:6px;font:600 12px Montserrat;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);opacity:0;transition:opacity .6s;pointer-events:none}
+#pista.v{opacity:.85}
+#pista span{width:22px;height:34px;border:2px solid var(--mut);border-radius:12px;position:relative}
+#pista span::after{content:"";position:absolute;left:50%;top:6px;width:4px;height:7px;margin-left:-2px;border-radius:2px;background:var(--hat);animation:rueda 1.6s ease-in-out infinite}
+@keyframes rueda{0%{transform:translateY(0);opacity:1}70%{transform:translateY(10px);opacity:0}100%{opacity:0}}
+#ayuda{display:none}
+body.presentar #ayuda{display:block}
+.hub{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:34px}
+.hub a{display:flex;flex-direction:column;gap:8px;padding:22px 22px 20px;text-decoration:none;color:var(--ink);transition:transform .3s var(--ease),border-color .3s,background .3s}
+.hub a[hidden]{display:none}
+.hub a:hover{transform:translateY(-4px);border-color:rgba(242,107,29,.55);background:rgba(255,248,238,.1)}
+.hub a.prin{background:linear-gradient(135deg,rgba(242,107,29,.28),rgba(255,198,41,.1));border-color:rgba(242,107,29,.6)}
+.hub b{font:800 20px Montserrat;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.hub b::after{content:"→";color:var(--or);transition:transform .3s}
+.hub a:hover b::after{transform:translateX(4px)}
+.hub small{font:500 15px/1.45 Inter;color:var(--mut)}
+.hub em{font:600 12px Montserrat;font-style:normal;color:var(--hat);letter-spacing:.06em;text-transform:uppercase}
+.pie{margin-top:28px;font:500 13px Inter;color:var(--dim)}
+.pie a{color:var(--mut)}
+@media(max-width:900px){
+ #deck{scroll-snap-type:y proximity}
+ .s{scroll-snap-stop:normal}
+ #entrar{top:12px;right:12px;padding:10px 15px;font-size:13px}
+ #marca{top:14px;left:14px;font-size:16px}#marca i{width:26px;height:26px}
+ .hub{grid-template-columns:minmax(0,1fr);gap:12px}
+ .hub a{padding:16px 18px}
+ #nav{display:none}
+ .s{padding-top:84px}
+}
+@media(max-width:700px){#etq div:nth-child(7){display:none}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.a{opacity:1;transform:none}}
 </style>
 </head>
 <body>
+<script>{const q=new URLSearchParams(location.search);if(q.has('presentar'))document.body.classList.add('presentar','cine-on')}</script>
+<a id="marca" href="#inicio" aria-label="Alertín, inicio"><i><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="24" cy="38" r="7" fill="#120d09"/><path d="M34 30a12 12 0 0 1 0 16M40 22a21 21 0 0 1 0 32" stroke="#120d09" stroke-width="6" fill="none" stroke-linecap="round"/></svg></i>Alertín</a>
+<a id="entrar" class="ir-demo" href="https://app.alertin.cl/" target="_blank" rel="noopener">Entrar a la plataforma<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4l4 4-4 4" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+<div id="pista" aria-hidden="true"><span></span>Desliza</div>
+<canvas id="fondo"></canvas>
+<div class="grano"></div>
+<div id="barra"></div>
 
-<header id="barra">
- <a class="marca" href="#heroe" aria-label="Alertín, inicio"><i><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="24" cy="38" r="7" fill="#120d09"/><path d="M34 30a12 12 0 0 1 0 16M40 22a21 21 0 0 1 0 32" stroke="#120d09" stroke-width="6" fill="none" stroke-linecap="round"/></svg></i>Alertín</a>
- <nav>
-  <a class="l" href="#radio">La radio</a>
-  <a class="l" href="#actua">Cómo actúa</a>
-  <a class="l" href="#plataforma">Plataforma</a>
-  <a class="btn pri" data-k="PLATAFORMA" href="https://app.alertin.cl/" rel="noopener">Entrar a la plataforma<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4l4 4-4 4" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
- </nav>
-</header>
+<canvas id="tres" aria-hidden="true"></canvas>
+<div id="cursor" aria-hidden="true"></div>
+<main id="deck">
 
-<main>
-<section id="heroe" aria-labelledby="h1">
- <picture>
-  <source media="(max-width:700px)" srcset="/img/alertin-heroe-movil.webp">
-  <img src="/img/alertin-heroe.webp" alt="Alertín, el agente de obra: casco blanco, chaleco reflectante y la mirada en la sombra del casco" fetchpriority="high">
- </picture>
- <div id="humo" aria-hidden="true"></div>
- <div class="wrap heroe-tx">
-  <h1 id="h1">Alertín<span>.</span></h1>
-  <p>La radio de la obra, con cerebro.</p>
-  <div class="acc">
-   <a class="btn pri" data-k="PLATAFORMA" href="https://app.alertin.cl/" rel="noopener">Entrar a la plataforma<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4l4 4-4 4" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-   <a class="btn sec" href="#radio">Cómo funciona</a>
-  </div>
+<!-- 0 · APERTURA: Alertín, el agente en obra -->
+<section class="s" id="apertura" data-t="0" data-n="Alertín">
+ <div class="full retrato"><img src="/img/alertin-heroe.webp" alt="Alertín, el agente de obra, con la mirada en la sombra del casco"></div>
+ <div class="wrap centro">
+  <h1 class="a" style="--d:1">Alertín<span class="or">.</span></h1>
+  <p class="sub a" style="--d:2">El agente de la obra.</p>
  </div>
- <div class="baja" aria-hidden="true">Baja</div>
+ <aside class="nota"><b>[0:00 · Apertura, 8 s · negro, aparece Alertín]</b> Silencio dos segundos. «Él es Alertín.» Pausa. «Y vive en la radio.»</aside>
 </section>
 
-<section class="s" id="radio" aria-labelledby="r-h">
- <div class="wrap grid">
+<!-- 1 · DOLOR -->
+<section class="s" id="inicio" data-t="8" data-n="La radio">
+ <div class="cine d3"><video data-src="/vid/inicio.mp4" muted playsinline preload="none" aria-hidden="true"></video></div>
+ <div class="full abajo"><img src="/img/obra-gruas-atardecer.webp" alt="Grúas torre de una obra al atardecer"></div>
+ <div class="wrap">
+  <span class="chip a"><span class="dot"></span>Canal 2 · ¿me copia?</span>
+  <div class="ondas a" style="--d:1" id="vu1"></div>
+  <h1 class="a" style="--d:2">Toda obra necesita<br>una <span class="or">radio</span>.</h1>
+  <p class="sub a" style="--d:3">Es el canal oficial de comunicación. Y no es un canal: son más de diez.</p>
+  <div class="tx" id="tx1">
+   <div class="a" style="--d:4"><b>GRÚA</b>«Rigger, ¿me copia? Se está moviendo la carga.»</div>
+   <div class="a" style="--d:5"><b>BOMBA</b>«¿Y el mixer de las once?»</div>
+   <div class="a" style="--d:6"><b>BODEGA</b>«¿Quién recibe el despacho?»</div>
+   <div class="a" style="--d:7"><b>PREVENCIÓN</b><span class="x">«Se dijo por radio. Nadie lo anotó.»</span></div>
+  </div>
+ </div>
+ <aside class="nota"><b>[0:08 · La radio y el dolor, 30 s · radio en la mano]</b> Por la radio: «Canal dos, ¿me copia?». «Toda obra necesita una radio: es el canal oficial de comunicación. Y no es un canal: <b>son más de diez</b>. La grúa con el rigger, la bomba, bodega, prevención.»</aside>
+</section>
+
+<!-- 2 · AHÍ SE PIERDE -->
+<section class="s" id="se-pierde" data-t="10" data-n="Ahí se pierde">
+ <div class="cine d2"><video data-src="/vid/se-pierde.mp4" muted playsinline preload="none" aria-hidden="true"></video></div>
+ <div class="wrap">
+  <h2 class="a">Ahí pasa lo importante.<br><span class="or">Y ahí se pierde.</span></h2>
+  <p class="sub a" style="--d:1;max-width:40ch">Nadie lo documenta. Nadie alerta.</p>
+  <div class="mapa">
+   <div class="red2 a" style="--d:1" id="red2"></div>
+   <div class="ficha glass a" style="--d:2">
+    <div class="chans" id="chans" role="tablist" aria-label="Canales de radio"></div>
+    <b class="cn" id="cNom"></b>
+    <p class="cr" id="cRie"></p>
+    <span class="chip" id="cAcc"></span>
+   </div>
+  </div>
+ </div>
+ <aside class="nota"><b>[0:10 · bajar la voz]</b> «Ahí pasa lo más importante de la obra… <b>y ahí se pierde: nadie lo documenta, nadie alerta.</b>» (Cada línea del mapa es un canal de radio; el jefe de terreno está en casi todos.)</aside>
+</section>
+
+<!-- 3 · ESO ES PLATA -->
+<section class="s" id="costo" data-t="18" data-n="Eso es plata">
+ <div class="cine d3"><video data-src="/vid/costo.mp4" muted playsinline preload="none" aria-hidden="true"></video></div>
+ <div class="wrap">
+  <h2 class="a">Cuando el viento para la grúa,<br><span class="hat">eso es plata</span>.</h2>
+  <div class="tri">
+   <figure style="--d:1"><img src="/img/grua-cielo.webp" alt="Grúa torre contra el cielo"><figcaption class="chip"><span class="dot"></span>Grúa detenida</figcaption></figure>
+   <figure style="--d:2"><img src="/img/camion-hormigon.webp" alt="Camión de hormigón descargando en obra"><figcaption class="chip"><span class="dot"></span>Mixers esperando</figcaption></figure>
+   <figure style="--d:3"><img src="/img/cuadrilla-revision.webp" alt="Cuadrilla con casco y chaleco revisando en terreno"><figcaption class="chip"><span class="dot"></span>Cuadrilla parada</figcaption></figure>
+  </div>
+  <p class="tarde a" style="--d:4"><span class="dot"></span>Y el administrador, fuera de terreno, se entera tarde.</p>
+ </div>
+ <aside class="nota"><b>[0:18 · lento, mirando al jurado]</b> «Cuando el viento para la grúa, los camiones mixer esperan afuera, uno tras otro, y la cuadrilla queda parada. <b>Eso es plata.</b> Y el administrador, que no estaba en terreno, se entera tarde.»</aside>
+</section>
+
+<!-- 4 · ALERTÍN -->
+<section class="s" id="alertin" data-t="30" data-n="Alertín">
+ <div class="two">
   <div>
-   <span class="eti rv">La radio</span>
-   <div class="cab" style="margin-bottom:0">
-    <h2 id="r-h" class="rv">Toda obra necesita una radio. <em>Es el canal oficial.</em></h2>
-    <p class="rv">Grúa con rigger, bomba, bodega, prevención: cada frente tiene su canal. Ahí pasa lo más importante de la obra, y ahí se pierde. Nadie lo documenta, nadie alerta, y quien tenía que decidir se entera tarde.</p>
+   <h1 class="marca a">Alert<span>í</span>n</h1>
+   <p class="sub a" style="--d:1">La radio de tu obra, con cerebro.</p>
+   <div class="costos"><span class="chip a" style="--d:2">Escucha</span><span class="chip a" style="--d:3">Entiende</span><span class="chip a" style="--d:4">Razona</span><span class="chip a" style="--d:5">Actúa</span></div>
+  </div>
+  <div class="heroe a" style="--d:1" id="heroe"><img src="/img/modulo-heroe.webp" alt="Radio Alertín con botones CONSULTA y REPORTE y lector de tarjeta"></div>
+ </div>
+ <aside class="nota"><b>[0:30 · Solución, 20 s · sube la energía]</b> «Por eso hicimos Alertín: <b>la radio de tu obra, con cerebro.</b> Escucha, entiende, razona y actúa.»</aside>
+</section>
+
+<!-- 4b · POR DENTRO (3D) -->
+<section class="s" id="por-dentro" data-t="36" data-n="Por dentro">
+ <div class="wrap">
+  <h2 class="a">Por <span class="or">dentro</span>.</h2>
+  <p class="sub a" style="--d:1">Cinco piezas impresas en 3D. Electrónica de catálogo.</p>
+  <img id="explFb" class="a" style="--d:2" src="/img/modulo-explotado.webp" alt="Radio Alertín con sus piezas separadas: tapa, lector de tarjeta, micrófono, ESP32, batería, botones y clip">
+ </div>
+ <aside class="nota"><b>[0:36 · de pasada, sin detenerse]</b> El 3D se abre solo. No se narra: se avanza a «Cómo funciona». Si un jurado pregunta: lector de tarjeta, micrófono, ESP32, batería para el turno y dos botones que se distinguen con guante.</aside>
+</section>
+
+<!-- 5 · CÓMO -->
+<section class="s" id="como" data-t="38" data-n="Cómo actúa">
+ <div class="cine d2"><video data-src="/vid/como.mp4" muted playsinline preload="none" aria-hidden="true"></video></div>
+ <div class="full tenue"><img src="/img/radio-chaleco.webp" alt="Radio portátil enganchada al chaleco"></div>
+ <div class="wrap">
+  <h2 class="a">Escucha. Entiende.<br>Razona. <span class="or">Actúa.</span></h2>
+  <div class="flujo">
+   <div class="paso glass a" style="--d:1"><svg viewBox="0 0 48 48" fill="none" stroke="#FFC629" stroke-width="3"><rect x="18" y="6" width="12" height="22" rx="6"/><path d="M11 22a13 13 0 0026 0M24 35v7"/></svg><b>Escucha la radio</b></div>
+   <div class="paso glass a" style="--d:2"><svg viewBox="0 0 48 48" fill="none" stroke="#FFC629" stroke-width="3"><path d="M8 14h32M8 24h24M8 34h16"/></svg><b>Entiende</b></div>
+   <div class="paso glass a" style="--d:3"><svg viewBox="0 0 48 48" fill="none" stroke="#FFC629" stroke-width="3"><circle cx="24" cy="24" r="16"/><path d="M24 14v10l7 5"/></svg><b>Razona</b></div>
+   <div class="paso glass a" style="--d:4"><svg viewBox="0 0 48 48" fill="none" stroke="#F26B1D" stroke-width="3"><circle cx="24" cy="24" r="16"/><path d="M16 24h4l3-7 4 14 3-7h4"/></svg><b>Actúa</b></div>
+   <div class="flecha a" style="--d:5"></div>
+   <div class="salidas">
+    <div class="salida glass a" style="--d:6"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="22" fill="#F26B1D"/><path d="M17 14c2 0 3 4 3 5s-2 2-2 3 4 6 6 6 2-2 3-2 5 1 5 3-2 4-4 4c-7 0-15-8-15-15 0-2 2-4 4-4z" fill="#fff"/></svg><div><b>Urgente: te llama</b><small>Conversa contigo por teléfono</small></div></div>
+    <div class="salida glass a" style="--d:7"><svg viewBox="0 0 48 48"><rect x="4" y="10" width="40" height="28" rx="5" fill="#fff"/><path d="M6 13l18 14 18-14" fill="none" stroke="#EA4335" stroke-width="4"/></svg><div><b>Formal: un borrador</b><small>Para que tú lo apruebes</small></div></div>
+    <div class="salida glass a" style="--d:8"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="22" fill="#25D366"/><path d="M15 33l1.6-5A9.5 9.5 0 1124 33.5a9.4 9.4 0 01-4.6-1.2z" fill="none" stroke="#fff" stroke-width="2.4"/></svg><div><b>Detalle rápido: WhatsApp</b><small>Planos y avisos</small></div></div>
    </div>
-   <div class="canales rv" aria-label="Canales de radio de una obra">
-    <span class="on">Grúa</span><span>Bomba de hormigón</span><span>Bodega</span><span class="on">Prevención</span><span>Oficina técnica</span><span>Moldaje</span><span>Enfierradura</span><span>Portería</span><span>Emergencia</span><span>Administración</span>
+   <span class="pulso"></span>
+  </div>
+ </div>
+ <aside class="nota"><b>[0:38 · ritmo]</b> «<b>Si es urgente, te llama.</b> Si es formal, te deja un borrador para que lo apruebes. Si es un detalle rápido, WhatsApp.»</aside>
+</section>
+
+<!-- 6 · DEMO -->
+<section class="s" id="demo" data-t="50" data-n="Un día en la obra">
+ <div class="cine d3"><video data-src="/vid/demo.mp4" muted playsinline preload="none" aria-hidden="true"></video></div>
+ <div class="full tenue"><img src="/img/estructura-obra.webp" alt="Edificio en obra gruesa con trabajadores en los pisos"></div>
+ <div class="wrap">
+  <span class="rec a"><i></i>EN VIVO</span>
+  <h2 class="a" style="--d:1;margin-top:18px">Un día en la obra.<br><span class="hat">Cuatro demos.</span></h2>
+  <div class="elenco a" style="--d:2"><span class="chip"><b>Rodrigo</b> administrador de obra</span><span class="chip"><b>Martín</b> jefe de terreno</span><span class="chip"><b>Vicente</b> operador de grúa</span></div>
+  <div class="cuatro">
+   <div class="glass a" style="--d:3"><small class="nro">1 · Productividad</small><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="22" fill="#25D366"/><path d="M15 33l1.6-5A9.5 9.5 0 1124 33.5a9.4 9.4 0 01-4.6-1.2z" fill="none" stroke="#fff" stroke-width="2.4"/></svg><b>Planos por WhatsApp</b></div>
+   <div class="glass a" style="--d:4"><small class="nro">2 · Productividad</small><svg viewBox="0 0 48 48"><rect x="4" y="10" width="40" height="28" rx="5" fill="#fff"/><path d="M6 13l18 14 18-14" fill="none" stroke="#EA4335" stroke-width="4"/></svg><b>Borrador en Gmail</b></div>
+   <div class="glass a" style="--d:5"><small class="nro">3 · Seguridad</small><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="22" fill="#F26B1D"/><path d="M17 14c2 0 3 4 3 5s-2 2-2 3 4 6 6 6 2-2 3-2 5 1 5 3-2 4-4 4c-7 0-15-8-15-15 0-2 2-4 4-4z" fill="#fff"/></svg><b>La llamada</b></div>
+   <div class="glass a" style="--d:6"><small class="nro">4 · Seguridad</small><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="22" fill="#FFC629"/><path d="M13 16h14M20 13v3M16 16c1 5 5 9 10 10M25 16c-1 5-5 9-10 11M27 35l5-12 5 12M29 31h6" fill="none" stroke="#120d09" stroke-width="2.6" stroke-linecap="round"/></svg><b>La traducción</b></div>
+  </div>
+  <a class="ir-demo ir-demo-g a" style="--d:7" href="https://app.alertin.cl/" target="_blank" rel="noopener">Ir a la demo<svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path d="M3 8h9M8.5 4l4 4-4 4" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+ </div>
+ <aside class="nota"><b>[0:50 · entrada, 5 s]</b> «Vamos a simular un día en la obra.» Vicho hace clic en «Ir a la demo» (abre el Resumen en otra pestaña; la presentación queda esperando en el cierre). <b>[0:55 · organigrama y tarjetas, 15 s]</b> Los tres pasan su tarjeta, a la vista: «Cada uno pasa su tarjeta y el organigrama sabe quién está en la obra y qué puede pedir. <b>Yo soy el administrador. Martín, jefe de terreno. Vicente, operador de grúa.</b>» <b>[1:10 · pantalla dividida, 20 s]</b> «A la izquierda, la obra: quién está activo. A la derecha, el teléfono de Martín, en vivo. Investigamos: seguridad y productividad son las dimensiones de mayor impacto en obra. Cuatro demos. Partimos con productividad.» <b>Si algo falla:</b> «Esto pasa en obra todos los días: por eso Alertín nunca te deja en silencio» y se pasa a la escena animada de esa demo.</aside>
+</section>
+
+<!-- 7 · DEMO 1 · PLANOS POR WHATSAPP -->
+<section class="s demo" id="whatsapp" data-t="90" data-n="1 · Planos">
+ <div class="cine d2"><video data-src="/vid/whatsapp.mp4" muted playsinline preload="none" aria-hidden="true"></video></div>
+ <div class="two">
+  <div>
+   <span class="chip a"><span class="dot" style="background:#25D366"></span>Demo 1 · Martín, jefe de terreno</span>
+   <h2 class="a" style="--d:1;margin-top:16px">Pide el plano.<br><span class="ok">Lo anota</span> en terreno.</h2>
+   <p class="sub a" style="--d:2">La lámina correcta, con su revisión, anotada en terreno. Nadie subió a la oficina técnica.</p>
+  </div>
+  <div class="tel a" style="--d:1"><div class="pant wa"><div class="isla"></div>
+   <div class="top"><div class="av">A</div><div><div class="nm">Alertín · Obra</div><div class="es" id="waEs">en línea</div></div></div>
+   <div class="chat" id="waChat">
+    <div class="bb out"><div class="voz"><span class="pl"></span><span class="w"></span><span style="font-size:11px;color:#8696a0">0:03</span></div><div style="margin-top:6px;color:#cfe;font-size:12.5px">Por radio: «Mándame la planta del subterráneo menos uno»</div><span class="h">07:51 <em>✓✓</em></span></div>
+    <div class="bb in"><div class="plano"><svg viewBox="0 0 230 150" role="img" aria-label="Lámina S01 rev. R03, planta del subterráneo menos uno"><rect width="230" height="150" fill="#f4efe6"/><g stroke="#c9bfae" stroke-width=".5"><path d="M22 13v110"/><path d="M49 13v110"/><path d="M76 13v110"/><path d="M103 13v110"/><path d="M130 13v110"/><path d="M157 13v110"/><path d="M184 13v110"/><path d="M211 13v110"/><path d="M14 20h205"/><path d="M14 36h205"/><path d="M14 52h205"/><path d="M14 68h205"/><path d="M14 84h205"/><path d="M14 100h205"/><path d="M14 116h205"/></g><g fill="#7a6a55" font-family="Montserrat" font-size="6" font-weight="700" text-anchor="middle"><text x="22" y="10">1</text><text x="49" y="10">2</text><text x="76" y="10">3</text><text x="103" y="10">4</text><text x="130" y="10">5</text><text x="157" y="10">6</text><text x="184" y="10">7</text><text x="211" y="10">8</text><text x="8" y="22">A</text><text x="8" y="38">B</text><text x="8" y="54">C</text><text x="8" y="70">D</text><text x="8" y="86">E</text><text x="8" y="102">F</text><text x="8" y="118">G</text></g><path d="M22 20H211V116H22z" fill="none" stroke="#2b2b2b" stroke-width="1.6"/><path d="M103 20V68M22 68H157M157 20V116" stroke="#2b2b2b" stroke-width=".9" fill="none"/><g fill="#2b2b2b"><rect x="20" y="18" width="4" height="4"/><rect x="20" y="34" width="4" height="4"/><rect x="20" y="50" width="4" height="4"/><rect x="20" y="66" width="4" height="4"/><rect x="20" y="82" width="4" height="4"/><rect x="20" y="98" width="4" height="4"/><rect x="20" y="114" width="4" height="4"/><rect x="47" y="18" width="4" height="4"/><rect x="47" y="34" width="4" height="4"/><rect x="47" y="50" width="4" height="4"/><rect x="47" y="66" width="4" height="4"/><rect x="47" y="82" width="4" height="4"/><rect x="47" y="98" width="4" height="4"/><rect x="47" y="114" width="4" height="4"/><rect x="74" y="18" width="4" height="4"/><rect x="74" y="34" width="4" height="4"/><rect x="74" y="50" width="4" height="4"/><rect x="74" y="66" width="4" height="4"/><rect x="74" y="82" width="4" height="4"/><rect x="74" y="98" width="4" height="4"/><rect x="74" y="114" width="4" height="4"/><rect x="101" y="18" width="4" height="4"/><rect x="101" y="34" width="4" height="4"/><rect x="101" y="50" width="4" height="4"/><rect x="101" y="66" width="4" height="4"/><rect x="101" y="82" width="4" height="4"/><rect x="101" y="98" width="4" height="4"/><rect x="101" y="114" width="4" height="4"/><rect x="128" y="18" width="4" height="4"/><rect x="128" y="34" width="4" height="4"/><rect x="128" y="50" width="4" height="4"/><rect x="128" y="66" width="4" height="4"/><rect x="128" y="82" width="4" height="4"/><rect x="128" y="98" width="4" height="4"/><rect x="128" y="114" width="4" height="4"/><rect x="155" y="18" width="4" height="4"/><rect x="155" y="34" width="4" height="4"/><rect x="155" y="50" width="4" height="4"/><rect x="155" y="66" width="4" height="4"/><rect x="155" y="82" width="4" height="4"/><rect x="155" y="98" width="4" height="4"/><rect x="155" y="114" width="4" height="4"/><rect x="182" y="18" width="4" height="4"/><rect x="182" y="34" width="4" height="4"/><rect x="182" y="50" width="4" height="4"/><rect x="182" y="66" width="4" height="4"/><rect x="182" y="82" width="4" height="4"/><rect x="182" y="98" width="4" height="4"/><rect x="182" y="114" width="4" height="4"/><rect x="209" y="18" width="4" height="4"/><rect x="209" y="34" width="4" height="4"/><rect x="209" y="50" width="4" height="4"/><rect x="209" y="66" width="4" height="4"/><rect x="209" y="82" width="4" height="4"/><rect x="209" y="98" width="4" height="4"/><rect x="209" y="114" width="4" height="4"/></g><text x="22" y="140" font-family="Montserrat" font-size="6.5" fill="#2b2b2b" font-weight="700">S01 · PLANTA SUBTERRÁNEO −1 · REV R03</text></svg></div>Planta del subterráneo −1, lámina S01, rev. R03. Fuente: la plataforma de planos de la obra.<span class="h">07:51</span></div>
+    <div class="bb out">Anota tres pilares cualquiera: dos con avance cien por ciento y el otro con problema.<span class="h">07:52 <em>✓✓</em></span></div>
+    <div class="bb in"><div class="plano"><svg viewBox="0 0 230 150" role="img" aria-label="Lámina S01 rev. R03, planta del subterráneo menos uno, con tres pilares anotados"><rect width="230" height="150" fill="#f4efe6"/><g stroke="#c9bfae" stroke-width=".5"><path d="M22 13v110"/><path d="M49 13v110"/><path d="M76 13v110"/><path d="M103 13v110"/><path d="M130 13v110"/><path d="M157 13v110"/><path d="M184 13v110"/><path d="M211 13v110"/><path d="M14 20h205"/><path d="M14 36h205"/><path d="M14 52h205"/><path d="M14 68h205"/><path d="M14 84h205"/><path d="M14 100h205"/><path d="M14 116h205"/></g><g fill="#7a6a55" font-family="Montserrat" font-size="6" font-weight="700" text-anchor="middle"><text x="22" y="10">1</text><text x="49" y="10">2</text><text x="76" y="10">3</text><text x="103" y="10">4</text><text x="130" y="10">5</text><text x="157" y="10">6</text><text x="184" y="10">7</text><text x="211" y="10">8</text><text x="8" y="22">A</text><text x="8" y="38">B</text><text x="8" y="54">C</text><text x="8" y="70">D</text><text x="8" y="86">E</text><text x="8" y="102">F</text><text x="8" y="118">G</text></g><path d="M22 20H211V116H22z" fill="none" stroke="#2b2b2b" stroke-width="1.6"/><path d="M103 20V68M22 68H157M157 20V116" stroke="#2b2b2b" stroke-width=".9" fill="none"/><g fill="#2b2b2b"><rect x="20" y="18" width="4" height="4"/><rect x="20" y="34" width="4" height="4"/><rect x="20" y="50" width="4" height="4"/><rect x="20" y="66" width="4" height="4"/><rect x="20" y="82" width="4" height="4"/><rect x="20" y="98" width="4" height="4"/><rect x="20" y="114" width="4" height="4"/><rect x="47" y="18" width="4" height="4"/><rect x="47" y="34" width="4" height="4"/><rect x="47" y="50" width="4" height="4"/><rect x="47" y="66" width="4" height="4"/><rect x="47" y="82" width="4" height="4"/><rect x="47" y="98" width="4" height="4"/><rect x="47" y="114" width="4" height="4"/><rect x="74" y="18" width="4" height="4"/><rect x="74" y="34" width="4" height="4"/><rect x="74" y="50" width="4" height="4"/><rect x="74" y="66" width="4" height="4"/><rect x="74" y="82" width="4" height="4"/><rect x="74" y="98" width="4" height="4"/><rect x="74" y="114" width="4" height="4"/><rect x="101" y="18" width="4" height="4"/><rect x="101" y="34" width="4" height="4"/><rect x="101" y="50" width="4" height="4"/><rect x="101" y="66" width="4" height="4"/><rect x="101" y="82" width="4" height="4"/><rect x="101" y="98" width="4" height="4"/><rect x="101" y="114" width="4" height="4"/><rect x="128" y="18" width="4" height="4"/><rect x="128" y="34" width="4" height="4"/><rect x="128" y="50" width="4" height="4"/><rect x="128" y="66" width="4" height="4"/><rect x="128" y="82" width="4" height="4"/><rect x="128" y="98" width="4" height="4"/><rect x="128" y="114" width="4" height="4"/><rect x="155" y="18" width="4" height="4"/><rect x="155" y="34" width="4" height="4"/><rect x="155" y="50" width="4" height="4"/><rect x="155" y="66" width="4" height="4"/><rect x="155" y="82" width="4" height="4"/><rect x="155" y="98" width="4" height="4"/><rect x="155" y="114" width="4" height="4"/><rect x="182" y="18" width="4" height="4"/><rect x="182" y="34" width="4" height="4"/><rect x="182" y="50" width="4" height="4"/><rect x="182" y="66" width="4" height="4"/><rect x="182" y="82" width="4" height="4"/><rect x="182" y="98" width="4" height="4"/><rect x="182" y="114" width="4" height="4"/><rect x="209" y="18" width="4" height="4"/><rect x="209" y="34" width="4" height="4"/><rect x="209" y="50" width="4" height="4"/><rect x="209" y="66" width="4" height="4"/><rect x="209" y="82" width="4" height="4"/><rect x="209" y="98" width="4" height="4"/><rect x="209" y="114" width="4" height="4"/></g><path class="nube" d="M114.0 52.0A3.6 3.6 0 0 1 111.9 58.5A3.6 3.6 0 0 1 106.4 62.5A3.6 3.6 0 0 1 99.6 62.5A3.6 3.6 0 0 1 94.1 58.5A3.6 3.6 0 0 1 92.0 52.0A3.6 3.6 0 0 1 94.1 45.5A3.6 3.6 0 0 1 99.6 41.5A3.6 3.6 0 0 1 106.4 41.5A3.6 3.6 0 0 1 111.9 45.5A3.6 3.6 0 0 1 114.0 52.0z" fill="none" stroke="#1f9d55" stroke-width="2.2"/><text x="117" y="41" font-family="Montserrat" font-size="7.5" font-weight="800" fill="#1f9d55" text-anchor="start">C-4 · 100 %</text><path class="nube" d="M168.0 84.0A3.6 3.6 0 0 1 165.9 90.5A3.6 3.6 0 0 1 160.4 94.5A3.6 3.6 0 0 1 153.6 94.5A3.6 3.6 0 0 1 148.1 90.5A3.6 3.6 0 0 1 146.0 84.0A3.6 3.6 0 0 1 148.1 77.5A3.6 3.6 0 0 1 153.6 73.5A3.6 3.6 0 0 1 160.4 73.5A3.6 3.6 0 0 1 165.9 77.5A3.6 3.6 0 0 1 168.0 84.0z" fill="none" stroke="#1f9d55" stroke-width="2.2"/><text x="171" y="73" font-family="Montserrat" font-size="7.5" font-weight="800" fill="#1f9d55" text-anchor="start">E-6 · 100 %</text><path class="nube" d="M222.0 116.0A3.6 3.6 0 0 1 219.9 122.5A3.6 3.6 0 0 1 214.4 126.5A3.6 3.6 0 0 1 207.6 126.5A3.6 3.6 0 0 1 202.1 122.5A3.6 3.6 0 0 1 200.0 116.0A3.6 3.6 0 0 1 202.1 109.5A3.6 3.6 0 0 1 207.6 105.5A3.6 3.6 0 0 1 214.4 105.5A3.6 3.6 0 0 1 219.9 109.5A3.6 3.6 0 0 1 222.0 116.0z" fill="none" stroke="#e0322b" stroke-width="2.2"/><text x="197" y="105" font-family="Montserrat" font-size="7.5" font-weight="800" fill="#e0322b" text-anchor="end">G-8 · problema</text><text x="22" y="140" font-family="Montserrat" font-size="6.5" fill="#2b2b2b" font-weight="700">S01 · PLANTA SUBTERRÁNEO −1 · REV R03 · ANOTADA</text></svg></div>Listo: C-4 y E-6 con avance 100 %, G-8 con problema.<span class="h">07:52</span></div>
    </div>
-   <div class="cita glass rv">Alertín <b>es</b> esa radio, con cerebro: pasas tu tarjeta, aprietas el botón y pides. Entiende quién eres y qué puedes ver, y elige cómo responder.</div>
-  </div>
-  <figure class="rv"><img src="/img/radio-en-mano.webp" alt="Radio de obra en la mano de un trabajador" loading="lazy"><figcaption>La radio sigue siendo la radio.</figcaption></figure>
+   <div class="bar"><div></div><span></span></div>
+  </div></div>
  </div>
+ <aside class="nota"><b>[1:15 · Demo 1, 35 s · MARTÍN pasa su tarjeta, luego WhatsApp]</b> «Mándame la planta del subterráneo menos uno.» <b>[llega la lámina S01 con su revisión]</b> «Anota con nubes tres pilares: dos de ellos con avance 100 % y el otro con problema.» <b>[nubes en C-4 y E-6 avance, G-8 problema]</b> Rodrigo: «La lámina correcta, con su revisión, anotada en terreno. <b>Nadie subió a la oficina técnica.</b> Y queda como propuesta hasta que alguien la aprueba.» Si en 15 s no llega nada: esta lámina es el plan C.</aside>
 </section>
 
-<section class="s" id="actua" aria-labelledby="a-h">
- <div class="wrap">
-  <div class="cab">
-   <span class="eti rv">Cómo actúa</span>
-   <h2 id="a-h" class="rv">Elige el canal según <em>lo que importa.</em></h2>
-   <p class="rv">Si es un detalle, WhatsApp. Si es formal, un borrador para que lo revises. Si es grave, te llama. Y a quien no habla español, se lo dice en su idioma.</p>
+<!-- 8 · DEMO 2 · GMAIL -->
+<section class="s demo" id="correo" data-t="120" data-n="2 · Gmail">
+ <div class="full tenue"><img src="/img/plano-en-obra.webp" alt="Plano impreso revisado en terreno"></div>
+ <div class="two">
+  <div>
+   <span class="chip a"><span class="dot" style="background:#EA4335"></span>Demo 2 · Gmail</span>
+   <h2 class="a" style="--d:1;margin-top:16px">Alertín propone.<br><span class="hat">Una persona envía.</span></h2>
+   <p class="sub a" style="--d:2">El borrador queda en el Gmail de Martín, con la lámina adjunta.</p>
   </div>
-  <div class="salidas">
-   <article class="sal glass rv">
-    <div><span class="k">WhatsApp</span><h3>El plano, anotado</h3><p>«Mándame la planta del subterráneo menos uno». Llega la lámina con su revisión. «Marca tres pilares»: vuelve con nubes rojas sobre los pilares.</p><p class="pie">Las anotaciones quedan como propuesta hasta que alguien las aprueba.</p></div>
-    <div class="tel" aria-hidden="true"><div class="sc"><div class="top"><span class="av">A</span>Alertín · Obra</div><div class="ch">
-     <div class="b yo">Anota con nubes tres pilares</div>
-     <div class="b al"><div class="plano"><svg viewBox="0 0 180 86"><g stroke="#9aa3ad" stroke-width=".6"><path d="M10 10h160v66H10z" fill="none"/><path d="M50 10v66M90 10v66M130 10v66M10 43h160"/></g><g fill="#5d6670"><rect x="47" y="40" width="6" height="6"/><rect x="87" y="40" width="6" height="6"/><rect x="127" y="40" width="6" height="6"/><rect x="47" y="7" width="6" height="6"/><rect x="127" y="73" width="6" height="6"/></g><g fill="none" stroke="#e0332b" stroke-width="1.8"><circle cx="50" cy="43" r="10"/><circle cx="90" cy="43" r="10"/><circle cx="130" cy="43" r="10"/></g></svg></div>S01 · R03 · 2 con avance 100 %, 1 con problema</div>
-    </div></div></div>
-   </article>
-   <article class="sal glass rv">
-    <div><span class="k">Correo</span><h3>El borrador, listo</h3><p>«Prepara un borrador al administrador con las anotaciones». Queda en Gmail con el plano adjunto.</p><p class="pie">Alertín propone. Una persona revisa y envía.</p></div>
-    <div class="tel mail" aria-hidden="true"><div class="sc"><div class="top">Borrador</div>
-     <div class="f">Para <b>Administrador de obra</b></div><div class="f">Asunto <b>S01 · pilares anotados</b></div>
-     <div class="cu">Hola: te adjunto la lámina S01 con las anotaciones de hoy. Dos pilares con avance 100 % y uno con problema.</div>
-     <div class="adj"><i>PNG</i>S01-R03-anotada</div><div class="bor">Borrador · sin enviar</div></div></div>
-   </article>
-   <article class="sal glass rv">
-    <div><span class="k">Llamada</span><h3>Si es grave, llama</h3><p>El operador de grúa reporta viento y carga pendulando. En segundos suena el teléfono del administrador y Alertín le dice qué pasa y qué hacer.</p><p class="pie">Si no contesta, reintenta y deja el aviso por WhatsApp.</p></div>
-    <div class="tel call" aria-hidden="true"><div class="sc"><div><div class="es">llamada entrante…</div><div class="ava">A</div><div class="nm">Alertín</div></div><div class="dice">«Alerta en el canal de la grúa: viento fuerte en maniobra. ¿Te digo qué hacer?»</div><div class="bt"><i style="background:#e0332b"></i><i style="background:#2fbf6a"></i></div></div></div>
-   </article>
-   <article class="sal glass rv">
-    <div><span class="k">En su idioma</span><h3>Lo mismo, en creole</h3><p>«Avísale al capataz de moldaje que se detiene el izaje». Su radio lo dice en creole haitiano, con el texto en los dos idiomas.</p><p class="pie">Traducción automática; las frases de seguridad, revisadas.</p></div>
-    <div class="rad" aria-hidden="true"><div class="lcd"><small>RADIO · CAPATAZ</small>Jean, nou kanpe leve chaj yo jiskaske van an bese.</div><div class="vu"><i></i><i style="animation-delay:.2s"></i><i style="animation-delay:.4s"></i><i style="animation-delay:.1s"></i><i style="animation-delay:.3s"></i><i style="animation-delay:.5s"></i><i style="animation-delay:.15s"></i></div><div class="es2">Se detiene el izaje hasta que baje el viento.</div></div>
-   </article>
+  <div class="mail a" style="--d:1">
+   <div class="tb"><span>Borrador</span><span>— ⤢ ✕</span></div>
+   <div class="f">Para <b id="mPara"></b></div>
+   <div class="f">Asunto <b id="mAsu"></b></div>
+   <div class="cu" id="mCu"></div>
+   <div class="adj" id="mAdj"><i>PDF</i>S01-R03-anotada.pdf</div>
+   <div class="pie"><span class="env">Enviar</span><span class="sello">● Borrador · lo revisa y lo envía Martín</span></div>
+   <div class="pie" style="padding-top:0"><span class="cita" id="mCita">Al administrador le llega el aviso por WhatsApp.</span></div>
   </div>
  </div>
+ <aside class="nota"><b>[1:50 · Demo 2, 30 s · MARTÍN, por WhatsApp]</b> «Prepara un borrador al administrador de obra con el plano anotado.» <b>[en el Gmail del teléfono de Martín aparece el borrador con la lámina adjunta; Martín lo revisa y aprieta Enviar]</b> Rodrigo, levantando su teléfono: «Me llegó, con el plano adjunto. <b>Alertín propone: una persona revisa y envía.</b>» (Cambio: Martín deja de compartir; Rodrigo comparte su teléfono en Meet.). Si el Gmail real no está probado: «Alertín deja el correo redactado para el administrador, con el plano. Lo revisa y lo envía una persona», sin Enviar en escena.</aside>
 </section>
 
-<section class="s" id="plataforma" aria-labelledby="p-h">
- <div class="wrap">
-  <div class="cab">
-   <span class="eti rv">Plataforma</span>
-   <h2 id="p-h" class="rv">La obra, <em>en una pantalla.</em></h2>
-   <p class="rv">Cada persona pasa su tarjeta por la radio y se enciende en el organigrama. La plataforma sabe quién está, qué puede pedir y qué hizo Alertín, con hora, cargo y fuente.</p>
-  </div>
-  <div class="marco glass rv">
-   <div class="app">
-    <div class="tb"><i></i><i></i><i></i><span>app.alertin.cl · Resumen</span></div>
-    <div class="org">
-     <div class="arbol">
-      <div class="fila"><div class="per" data-p="0"><div class="ft">R</div><b>Rodrigo</b><small>Administrador de obra</small></div></div>
-      <div class="fila"><div class="per" data-p="1"><div class="ft">M</div><b>Martín</b><small>Jefe de terreno</small></div><div class="per" data-p="2"><div class="ft">V</div><b>Vicente</b><small>Operador de grúa</small></div><div class="per" data-p="3"><div class="ft">J</div><b>Jean</b><small>Capataz de moldaje</small></div></div>
-     </div>
-     <div class="bita" aria-label="Registro de lo que hizo Alertín">
-      <h4>Lo que hizo Alertín</h4>
-      <div class="ev"><time>09:02</time><span><span class="c nf">TARJETA</span><em>Martín</em> entró por RAD-2</span></div>
-      <div class="ev"><time>09:03</time><span><span class="c wa">WHATSAPP</span>Lámina S01 R03 anotada · 3 pilares</span></div>
-      <div class="ev"><time>09:04</time><span><span class="c co">BORRADOR</span>Correo al administrador, con plano</span></div>
-      <div class="ev"><time>09:06</time><span><span class="c ll">LLAMADA</span>Alerta de grúa al administrador</span></div>
-      <div class="ev"><time>09:07</time><span><span class="c nf">RADIO</span>Aviso en creole al capataz</span></div>
-     </div>
-    </div>
+<!-- 9 · DEMO 3 · LLAMADA -->
+<section class="s demo" id="llamada" data-t="150" data-n="3 · Llamada">
+ <div class="two">
+  <div>
+   <span class="chip a"><span class="dot"></span>Demo 3 · canal de la grúa</span>
+   <h2 class="a" style="--d:1;margin-top:16px">Si es urgente,<br><span class="or">te llama</span>.</h2>
+   <div class="canal glass a" style="--d:2" id="canal">
+    <div class="lin"><b>GRÚA</b>«Rigger, vamos con la carga al piso cuatro.»</div>
+    <div class="lin alerta"><b>GRÚA</b>«Ojo, hay viento… la carga está pendulando.»</div>
+    <div class="lin"><b>ALERTÍN</b>Sin botón: escucha solo los canales que la obra declara.</div>
+    <span class="marcaje" id="marcaje">● Riesgo en maniobra · llamando al administrador</span>
    </div>
   </div>
-  <div class="plat-acc rv">
-   <a class="btn pri" data-k="PLATAFORMA" href="https://app.alertin.cl/" rel="noopener">Entrar a la plataforma<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4l4 4-4 4" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-  </div>
+  <div class="tel a" style="--d:1"><div class="pant call" id="call"><div class="isla"></div>
+   <div class="who"><div class="es" id="cEs">llamada entrante…</div><div class="ava">A</div><div class="nm">Alertín</div><div class="es">Obra Las Acacias</div></div>
+   <div><div class="vu" id="vu2"></div><div class="conv" id="cHab"></div></div>
+   <div class="btns" id="cBtns"><span class="r"><svg viewBox="0 0 24 24"><path d="M3 15c5-5 13-5 18 0l-2 3-4-2v-3c-2-1-4-1-6 0v3l-4 2z"/></svg></span><span class="g"><svg viewBox="0 0 24 24"><path d="M6 3c1 0 2 3 2 4s-1 1-1 2 3 5 5 5 1-1 2-1 4 1 4 2-1 3-3 3C9 18 3 12 3 6c0-2 2-3 3-3z"/></svg></span></div>
+  </div></div>
  </div>
+ <aside class="nota"><b>[2:20 · Demo 3, 35 s · tensión, aguantar el silencio]</b> Rodrigo: «Ahora, seguridad.» <b>VICHO pasa su tarjeta y aprieta el botón de la radio:</b> «Alertín, hay viento, la carga está pendulando.» <b>[Silencio. Suena el teléfono de Rodrigo: altavoz.]</b> Alertín: «Alerta en el canal de la grúa: viento fuerte en maniobra. ¿Te digo qué hacer?» Rodrigo: «¿Qué hago?» Alertín: detener el izaje y despejar bajo la carga. Rodrigo, al jurado: «Vicente lo reportó por su radio y, en segundos, el administrador tiene una llamada. <b>Cuando es grave, Alertín no manda un mensaje: llama</b>.» Si da «ocupado», se espera el reintento en silencio. Plan B: caso 3b del control remoto.</aside>
 </section>
 
-<section class="s" id="reglas" aria-labelledby="g-h">
- <div class="wrap">
-  <div class="cab">
-   <span class="eti rv">Reglas</span>
-   <h2 id="g-h" class="rv">Hecho para la obra <em>de verdad.</em></h2>
+<!-- 10 · DEMO 4 · TRADUCCIÓN -->
+<section class="s demo" id="traduccion" data-t="180" data-n="4 · Traducción">
+ <div class="full tenue"><img src="/img/moldaje.webp" alt="Moldaje de una losa en obra"></div>
+ <div class="two">
+  <div>
+   <span class="chip a"><span class="dot" style="background:var(--hat)"></span>Demo 4 · traducción</span>
+   <h2 class="a" style="--d:1;margin-top:16px">La misma orden.<br><span class="hat">En su idioma.</span></h2>
+   <p class="sub a" style="--d:2">El administrador habla en español. La radio de Jean lo dice en creole haitiano.</p>
   </div>
-  <div class="reglas">
-   <div class="reg glass rv"><b>Permisos por cargo</b><p>La tarjeta dice quién eres. Cada cargo ve solo lo suyo; la seguridad le llega a todos.</p></div>
-   <div class="reg glass rv"><b>Propone, no decide</b><p>Lo que cambia la obra queda como propuesta hasta que una persona dice que sí.</p></div>
-   <div class="reg glass rv"><b>Solo lectura</b><p>Lee los planos, la planificación y el ERP que la obra ya usa. No escribe en ellos.</p></div>
-   <div class="reg glass rv"><b>Sin audio guardado</b><p>Queda el texto y lo que hizo Alertín. Cada respuesta cita su fuente; si no la tiene, dice «no lo sé».</p></div>
+  <div class="trad a" style="--d:1" id="trad">
+   <div class="msj glass es-cl">
+    <div class="quien"><span class="cred"></span><div><b>Rodrigo</b><small>Administrador de obra · español</small></div></div>
+    <p id="tEs"></p>
+   </div>
+   <div class="enlace" aria-hidden="true"><i></i><i></i><i></i><span>ES → creole haitiano</span></div>
+   <div class="msj glass ht" id="tRadio">
+    <div class="quien"><span class="radio"><i></i></span><div><b>Radio de Jean</b><small>Jean Pierre Louis · capataz de moldaje</small></div></div>
+    <div class="vu" id="vu3"></div>
+    <p id="tHt" lang="ht"></p>
+   </div>
+   <small class="letra">Traducción automática. Jean Pierre Louis es una persona ficticia de la obra demo.</small>
   </div>
  </div>
+ <aside class="nota"><b>[3:00 · Demo 4, 30 s · firme]</b> (Vicho fija en Meet la cámara que enfoca la radio de Jean.) Rodrigo, con su tarjeta y el botón: «Alertín, avísale a Jean, el capataz de moldaje, que se detiene el izaje hasta que baje el viento.» <b>[La radio de Jean lo dice en creole: «Jean, nou kanpe leve chaj yo jiskaske van an bese.»]</b> Rodrigo: «En las obras de Chile trabajan muchos haitianos. <b>Alertín les dice lo mismo, en su idioma, por la misma radio.</b>» (Sin cifras. Si preguntan: traducción automática; Jean es ficticio.) Si falla: se salta y va el remate.</aside>
 </section>
 
-<section id="fin" aria-labelledby="f-h">
+<!-- 11 · REMATE: EL MONITOR -->
+<section class="s" id="monitor" data-t="210" data-n="El monitor">
  <div class="wrap">
-  <h2 id="f-h" class="rv">La obra ya habla por radio.<br><span>Ahora la radio actúa.</span></h2>
-  <div class="acc rv">
-   <a class="btn pri" data-k="PLATAFORMA" href="https://app.alertin.cl/" rel="noopener">Entrar a la plataforma</a>
-   <a class="btn sec" data-k="REPO" href="https://github.com/hack-cchc-2026/alertin" rel="noopener">Código abierto</a>
+  <span class="chip a"><span class="dot" style="background:var(--ok)"></span>Monitor de la obra</span>
+  <h2 class="a" style="--d:1;margin-top:16px">Todo queda <span class="ok">registrado</span>.</h2>
+  <p class="sub a" style="--d:2;max-width:none">Qué se dijo, qué se hizo y quién lo aprobó. Sin audio.</p>
+  <div class="bita glass a" style="--d:3" id="bita" role="table" aria-label="Registro de lo que hizo Alertín">
+   <div class="fila cab" role="row"><span role="columnheader">Hora</span><span role="columnheader">Qué se dijo</span><span role="columnheader">Qué se hizo</span><span role="columnheader">Quién aprobó</span></div>
+   <div class="fila" role="row"><span role="cell">07:51</span><span role="cell">«Mándame la planta del subterráneo menos uno»</span><span role="cell">Lámina S01 rev. R03 por WhatsApp</span><span role="cell">Jefe de terreno</span></div>
+   <div class="fila" role="row"><span role="cell">07:52</span><span role="cell">«Anota tres pilares cualquiera»</span><span role="cell">Nubes en C-4, E-6 y G-8</span><span role="cell">Jefe de terreno</span></div>
+   <div class="fila" role="row"><span role="cell">07:54</span><span role="cell">«Prepara un borrador al administrador»</span><span role="cell">Borrador en Gmail, con la lámina</span><span role="cell">Jefe de terreno, al enviar</span></div>
+   <div class="fila alerta" role="row"><span role="cell">07:58</span><span role="cell">Canal de la grúa: «la carga está pendulando»</span><span role="cell">Llamada al administrador</span><span role="cell">Alerta automática</span></div>
+   <div class="fila" role="row"><span role="cell">07:59</span><span role="cell">«Avísale a Jean que se detiene el izaje»</span><span role="cell">Aviso en creole a la radio de Jean</span><span role="cell">Administrador de obra</span></div>
   </div>
+ </div>
+ <aside class="nota"><b>[3:25 · remate, 10 s, pegado a la demo 4]</b> «Todo lo que vieron quedó registrado: <b>qué se pidió, qué hizo Alertín y qué cargo lo pidió.</b> No guardamos audio.» Tecla C: vuelve al cierre.</aside>
+</section>
+
+<!-- 12 · ESCALABILIDAD -->
+<section class="s" id="escala" data-t="220" data-n="Escalabilidad">
+ <div class="cine d3"><video data-src="/vid/piloto.mp4" muted playsinline preload="none" aria-hidden="true"></video></div>
+ <div class="full abajo"><img src="/img/gruas-violeta.webp" alt="Grúas torre contra el cielo del atardecer"></div>
+ <div class="wrap">
+  <h2 class="a">No reemplaza.<br><span class="hat">Se conecta.</span></h2>
+  <p class="sub a" style="--d:1;max-width:40ch">Lee la planificación, los planos y el ERP que la obra ya usa. Lo que cambia, lo aprueba una persona.</p>
+  <div class="conecta">
+   <div class="a" style="--d:2">Planificación<small>Avance y programa</small></div>
+   <div class="a" style="--d:3">Planos<small>La plataforma de planos de la obra</small></div>
+   <div class="a" style="--d:4">ERP<small>Compras, bodega y costos</small></div>
+  </div>
+  <div class="costos"><span class="chip a" style="--d:5"><span class="dot" style="background:var(--or)"></span>Una radio Alertín por cargo</span><span class="chip a" style="--d:6"><span class="dot" style="background:var(--hat)"></span>Lo que sigue: 30 días de piloto en una obra socia</span></div>
+ </div>
+ <aside class="nota"><b>[3:40 · Escalabilidad, 20 s · concreto]</b> «Alertín no reemplaza las plataformas de la obra: <b>se conecta a ellas.</b> Consulta la planificación, los planos y el ERP que ya usan; lo que cambia, lo aprueba una persona. Una radio Alertín por cargo. Lo que sigue: <b>treinta días de piloto en una obra socia.</b>» (Sin nombrar marcas de plataformas.)</aside>
+</section>
+
+<!-- 13 · EQUIPO -->
+<section class="s" id="hecho" data-t="240" data-n="Equipo">
+ <div class="two">
+  <div>
+   <h2 class="a">Lo construimos<br><span class="or">este fin de semana</span>.</h2>
+   <div class="linea">
+    <div class="a" style="--d:1"><b>MARTÍN</b><span>Hardware</span></div>
+    <div class="a" style="--d:2"><b>VICENTE</b><span>Firmware</span></div>
+    <div class="a" style="--d:3"><b>RODRIGO</b><span>Software</span></div>
+   </div>
+  </div>
+  <div class="collage">
+   <img class="g a" style="--d:1" src="/img/hack-01-modulo-en-caja.webp" alt="Radio Alertín armada en su caja">
+   <img class="a" style="--d:2" src="/img/lab-04-esp32-componentes.webp" alt="ESP32 y componentes">
+   <img class="a" style="--d:3" src="/img/lab-03-impresoras-3d.webp" alt="Impresoras 3D del laboratorio">
+   <img class="a" style="--d:4" src="/img/hack-02-radios-y-kit.webp" alt="Radios y kit de componentes">
+   <img class="a" style="--d:5" src="/img/lab-01-equipo-en-el-lab.webp" alt="El equipo trabajando en el laboratorio">
+  </div>
+ </div>
+ <aside class="nota"><b>[4:00 · Equipo, firme y lento]</b> «Somos <b>Martín, en hardware; Vicente, en firmware; y yo, Rodrigo, en software.</b> Lo construimos este fin de semana; lo que traíamos de antes está declarado en el repositorio.» (Pausa.)</aside>
+</section>
+
+<!-- 14 · CIERRE -->
+<section class="s" id="cierre" data-t="250" data-n="Cierre">
+ <div class="cine d3"><video data-src="/vid/cierre.mp4" muted playsinline preload="none" aria-hidden="true"></video></div>
+ <div class="wrap">
+  <h2 class="a cierre-t">La obra ya habla por radio.<br><span class="or">Ahora la radio escucha y actúa.</span></h2>
+  <p class="somos a" style="--d:2">Somos Alert<span class="or">í</span>n.</p>
+  <div class="equipo"><span class="chip a" style="--d:3">Martín · hardware</span><span class="chip a" style="--d:4">Vicente · firmware</span><span class="chip a" style="--d:5">Rodrigo · software</span></div>
+ </div>
+ <aside class="nota"><b>[4:10 · pausa, mirar al jurado, cerrar fuerte]</b> «La obra ya habla por radio. <b>Ahora la radio escucha y actúa.</b> Somos Alertín.» (Silencio. No decir «gracias» hasta que aplaudan. El tiempo libre, unos 40 s, queda aquí al final.)</aside>
+</section>
+
+<!-- 15 · PERMISOS (apoyo para preguntas) -->
+<section class="s" id="roles" data-t="260" data-n="Permisos">
+ <div class="cine d2"><video data-src="/vid/roles.mp4" muted playsinline preload="none" aria-hidden="true"></video></div>
+ <div class="full tenue"><img src="/img/enfierradura.webp" alt="Trabajador sobre la enfierradura de una losa"></div>
+ <div class="two">
+  <div>
+   <span class="chip a"><span class="dot"></span>Para preguntas</span>
+   <h2 class="a" style="--d:1;margin-top:16px">La regla decide.<br><span class="or">No la IA.</span></h2>
+   <p class="sub a" style="--d:2">Cada tarjeta, su cargo. La regla filtra antes de que la pregunta llegue al modelo.</p>
+  </div>
+  <div>
+   <div class="pir" id="pir"></div>
+   <div class="leyenda a" style="--d:6"><span class="chip">Seguridad</span><span class="chip">Planos</span><span class="chip">Avance</span><span class="chip">Montos</span><span class="chip">Personas</span></div>
+  </div>
+ </div>
+ <aside class="nota"><b>[fuera del reloj · solo si preguntan]</b> Cada cargo tiene sus permisos. Una regla en nuestro servidor decide qué puede saber tu tarjeta <b>antes</b> de que la pregunta llegue al modelo. Seguridad le llega a todos. Montos, solo a quien corresponde, y nunca en voz alta: «Te lo mando al WhatsApp».</aside>
+</section>
+
+<!-- 16 · CINCO PREGUNTAS (apoyo para preguntas) -->
+<section class="s" id="cinco" data-t="270" data-n="Cinco preguntas">
+ <div class="wrap">
+  <span class="chip a"><span class="dot"></span>Para preguntas</span>
+  <h2 class="a" style="--d:1;margin-top:16px">Un agente que <span class="hat">trabaja</span>.</h2>
+  <div class="cinco">
+   <div class="glass a" style="--d:2"><span class="q">Dueño</span><p>El administrador de obra entrega cargos y tarjetas.</p></div>
+   <div class="glass a" style="--d:3"><span class="q">Cuándo actúa</span><p>Con el botón, o si un canal declarado da una alerta.</p></div>
+   <div class="glass a" style="--d:4"><span class="q">Hasta dónde</span><p>Responde y propone. Sin un «sí», no envía nada.</p></div>
+   <div class="glass a" style="--d:5"><span class="q">Cómo se corrige</span><p>El jefe de terreno rechaza. Todo queda citado.</p></div>
+   <div class="glass a" style="--d:6"><span class="q">Qué necesita</span><p>Una radio Alertín por cargo y los planos de la obra.</p></div>
+  </div>
+ </div>
+ <aside class="nota"><b>[fuera del reloj · rápido, uno por dedo]</b> Las cinco preguntas de las bases. <b>Dueño:</b> el administrador. <b>Cuándo actúa:</b> con el botón, o cuando un canal que la obra declaró da una alerta. <b>Hasta dónde:</b> propone, nunca envía solo. <b>Cómo se corrige:</b> el jefe de terreno rechaza y queda en la bitácora. <b>Qué necesita:</b> una radio Alertín por cargo y los planos.</aside>
+</section>
+
+<!-- 17 · TODO ALERTÍN (hub de links) -->
+<section class="s" id="todo" data-t="300" data-n="Todo Alertín">
+ <div class="wrap">
+  <span class="chip a"><span class="dot"></span>alertin.cl</span>
+  <h2 class="a" style="--d:1">Todo <span class="or">Alertín</span>,<br>en un lugar.</h2>
+  <p class="sub a" style="--d:2">Entra con tu cuenta de Google, acepta el consentimiento y conecta tus herramientas.</p>
+  <nav class="hub" aria-label="Accesos de Alertín">
+   <a class="glass prin a" style="--d:3" data-k="PLATAFORMA" href="https://app.alertin.cl/" rel="noopener"><em>Empieza aquí</em><b>Plataforma</b><small>Organigrama de la obra, dispositivos, permisos y registro de lo que hace el agente.</small></a>
+   <a class="glass a" style="--d:4" data-k="CONECTORES" href="https://conectores.alertin.cl" rel="noopener"><em>Integraciones</em><b>Conectores</b><small>Drive, Gmail, Calendar, planos y las herramientas que ya usa la obra.</small></a>
+   <a class="glass a" style="--d:5" data-k="PORTAL" href="https://alertin-agente.vercel.app/portal" rel="noopener"><em>En vivo</em><b>Portal del agente</b><small>Conversaciones, alertas y llamadas que Alertín ya ejecutó.</small></a>
+   <a class="glass a" style="--d:6" data-k="WHATSAPP" href="#" rel="noopener" hidden><em>Pruébalo</em><b>Habla con Alertín</b><small>Escríbele por WhatsApp y pregúntale por la obra.</small></a>
+   <a class="glass a" style="--d:7" data-k="REPO" href="https://github.com/hack-cchc-2026/alertin" rel="noopener"><em>Código abierto</em><b>Repositorio</b><small>Firmware del módulo, agente y plataforma en GitHub.</small></a>
+   <a class="glass a" style="--d:8" data-k="ONEPAGER" href="/alertin-one-pager.pdf" hidden><em>Para llevar</em><b>One-pager</b><small>El resumen de Alertín en una hoja, en PDF.</small></a>
+  </nav>
+  <p class="pie a" style="--d:9">Hack CChC 2026 · Rodrigo, Vicente y Martín · <a href="/sitio/">sitio anterior</a></p>
  </div>
 </section>
 </main>
 
-<footer><div class="wrap"><span>Alertín · prototipo del Hack 2026 CChC, track «Agentes para la obra». Datos de obra ficticios.</span><span><a data-k="PRESENTACION" href="/presentacion">Presentación</a> · <a data-k="REPO" href="https://github.com/hack-cchc-2026/alertin" rel="noopener">GitHub</a></span></div></footer>
+<div id="puntos" aria-label="Escenas"></div>
+<div id="nav"><button id="prev" aria-label="Escena anterior">↑</button><button id="next" aria-label="Escena siguiente">↓</button></div>
+<div id="ayuda">↑↓ escenas · C volver de la demo (cierre) · V videos de entrada · N notas · T cronómetro · R repetir · B negro · F pantalla completa</div>
+<div id="notas" class="glass"><div class="txt" id="nTxt"></div><div class="reloj"><span id="nT">0:00</span><small id="nObj">objetivo 0:00</small><small id="nSig"></small></div></div>
+<div id="etq" aria-hidden="true"></div>
+<button id="saltar" class="chip">Saltar video · Enter</button>
+<div id="negro"></div>
 
 <script>
-(()=>{
- const C=window.ALERTIN;
- document.querySelectorAll('[data-k]').forEach(a=>{const v=C[a.dataset.k];if(v)a.href=v});
- const barra=document.getElementById('barra');
- const fija=()=>barra.classList.toggle('sol',scrollY>40);fija();addEventListener('scroll',fija,{passive:true});
- const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('v');io.unobserve(e.target)}}),{threshold:.15});
- document.querySelectorAll('.rv').forEach((el,i)=>{el.style.transitionDelay=(i%4)*70+'ms';io.observe(el)});
- // organigrama: las tarjetas se encienden y el registro aparece en orden
- const plat=document.querySelector('#plataforma .marco');let hecho=false;
- new IntersectionObserver(es=>{if(hecho||!es[0].isIntersecting)return;hecho=true;
-  const per=[...document.querySelectorAll('.per')],ev=[...document.querySelectorAll('.ev')];
-  [1,0,2,3].forEach((p,i)=>setTimeout(()=>per[p].classList.add('on'),400+i*500));
-  ev.forEach((e,i)=>setTimeout(()=>e.classList.add('v'),900+i*650));
- },{threshold:.35}).observe(plat);
-})();
+{
+const deck=document.getElementById('deck');
+const S=[...document.querySelectorAll('.s')];
+const $=i=>document.getElementById(i);
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+const quiet=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// barras de audio
+const vu=(el,n)=>{el.innerHTML=Array.from({length:n},(_,k)=>`<i style="--k:${k};--h:${Math.round(20+Math.abs(Math.sin(k*1.7))*60)}"></i>`).join('')};
+vu($('vu1'),64);vu($('vu2'),28);vu($('vu3'),24);
+
+// red de actores por canal (análisis de canales v2, 18-dic: quién habla con quién y riesgo de comunicación por canal)
+const A={ADM:['Administrador',500,50],OT:['Oficina técnica',250,130],PR:['Prevencionista',760,130],JT:['Jefe de terreno',500,240],CAL:['Calidad',820,280],ENF:['Enfierradores',190,280],CAP:['Capataz',450,400],CAR:['Carpintería',690,400],SUB:['Subcontrato',900,430],RIG:['Rigger',230,470],OPG:['Operador de grúa',120,580],BOM:['Bomba',430,560],POR:['Portería',700,560],BOD:['Bodega',560,640],PROV:['Proveedor de hormigón',880,630]};
+const E=[['OPG','RIG','grua'],['RIG','CAP','grua'],['CAP','JT','grua'],['ADM','JT','adm'],['OT','JT','adm'],['JT','CAP','adm'],['CAL','CAP','adm'],['PR','CAP','prev'],['PR','SUB','prev'],['PR','ADM','prev'],['PR','JT','prev'],['CAP','BOM','horm'],['CAP','CAL','horm'],['JT','PROV','horm',1],['CAR','JT','mold'],['CAR','RIG','mold'],['ENF','JT','enf'],['ENF','CAL','enf'],['BOD','POR','bod'],['POR','CAP','bod'],['PROV','POR','bod',1],['SUB','JT','prev']];
+const C=[
+ ['grua','Grúa','Con viento, «baja» y «para» se confunden. El operador no ve la carga.','Alertín llama'],
+ ['prev','Prevención','La orden de detener llega al capataz, no al subcontrato.','Alertín llama'],
+ ['adm','Administración','Se avisa la lámina nueva por radio y se construye con la vieja.','Plano al WhatsApp'],
+ ['horm','Hormigonado','«Que no despachen más», y el camión sale igual. El proveedor no está en la radio.','Borrador al proveedor'],
+ ['mold','Moldaje','«Losa 6» por «losa 5»: se descimbra antes de tiempo.','Alerta al jefe de terreno'],
+ ['bod','Bodega','El despunte termina en una zona no designada.','Alerta a prevención']];
+{
+ const ed=E.map(([x,y,c,tel])=>`<line class="e ${tel?'tel':''}" data-c="${c}" x1="${A[x][1]}" y1="${A[x][2]}" x2="${A[y][1]}" y2="${A[y][2]}"/>`).join('');
+ const nd=Object.entries(A).map(([id,[n,x,y]])=>{const jt=id==="JT",w=n.length*(jt?11.6:10.4)+32;return `<g class="k ${jt?'jt':''} ${id==='PROV'?'ext':''}" data-id="${id}">${jt?`<rect class="halo" x="${x-w/2-6}" y="${y-27}" width="${w+12}" height="54" rx="27"/>`:''}<rect x="${x-w/2}" y="${y-21}" width="${w}" height="42" rx="21"/><text x="${x}" y="${y}">${n}</text></g>`}).join('');
+ $('red2').innerHTML=`<svg viewBox="0 0 1010 680" role="img" aria-label="Red de cargos de una obra unidos por canales de radio">${ed}${nd}<text class="tag" x="500" y="290">en casi todos los canales</text><text class="tag" x="880" y="672">fuera de la radio</text></svg>`;
+ $('chans').innerHTML=C.map(([id,n],i)=>`<button role="tab" data-c="${id}" aria-selected="${!i}">${n}</button>`).join('');
+}
+let ci=0,cTimer=null;
+const canal=i=>{ci=(i+C.length)%C.length;const [id,n,r,ac]=C[ci];
+ document.querySelectorAll('#chans button').forEach(b=>b.setAttribute('aria-selected',b.dataset.c===id));
+ document.querySelectorAll('#red2 .e').forEach(l=>l.classList.toggle('v',l.dataset.c===id));
+ const on=new Set();E.forEach(([x,y,c])=>{if(c===id){on.add(x);on.add(y)}});
+ document.querySelectorAll('#red2 .k').forEach(g=>g.classList.toggle('v',on.has(g.dataset.id)));
+ $('cNom').textContent=n;$('cRie').textContent=r;$('cAcc').textContent=ac};
+canal(0);
+const ciclo=on=>{clearInterval(cTimer);if(on&&!quiet)cTimer=setInterval(()=>canal(ci+1),3600)};
+$('chans').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;canal(C.findIndex(c=>c[0]===b.dataset.c));ciclo(false)});
+
+// pirámide de permisos: Seguridad, Planos, Avance, Montos, Personas
+const roles=[['Administrador',[1,1,1,1,1],62],['Jefe de terreno',[1,1,1,1,0],72],['Oficina técnica',[1,1,1,0,0],82],['Prevención',[1,1,0,0,1],88],['Capataz',[1,1,1,0,0],94],['Operador de grúa',[1,1,0,0,0],100]];
+$('pir').innerHTML=roles.map(([n,p,w],i)=>`<div class="a" style="--d:${i};--w:${w}%">${n}<span>${p.map(x=>`<i class="${x?'y':''}"></i>`).join('')}</span></div>`).join('');
+
+// puntos de navegación
+$('puntos').innerHTML=S.map((s,i)=>`<button aria-label="${s.dataset.n}" data-i="${i}"></button>`).join('');
+const dots=[...$('puntos').children];
+const ir=i=>{i=Math.max(0,Math.min(S.length-1,i));S[i].scrollIntoView({behavior:quiet?'auto':'smooth'})};
+let cur=0;
+dots.forEach(b=>b.addEventListener('click',()=>ir(+b.dataset.i)));
+$('prev').addEventListener('click',()=>ir(cur-1));
+$('next').addEventListener('click',()=>ir(cur+1));
+
+// escenas animadas de la demo (también son el plan B)
+let run=0;
+const escenas={
+ async whatsapp(id){
+  const bs=[...document.querySelectorAll('#waChat .bb')];bs.forEach(b=>b.classList.remove('v'));$('waEs').textContent='en línea';
+  await wait(700);if(id!==run)return;bs[0].classList.add('v');
+  await wait(1300);if(id!==run)return;$('waEs').textContent='escribiendo…';
+  await wait(1500);if(id!==run)return;$('waEs').textContent='en línea';bs[1].classList.add('v');
+  await wait(1600);if(id!==run)return;bs[2].classList.add('v');
+  await wait(1100);if(id!==run)return;$('waEs').textContent='escribiendo…';
+  await wait(1500);if(id!==run)return;$('waEs').textContent='en línea';bs[3].classList.add('v');
+ },
+ async correo(id){
+  const para='Administrador de obra · Obra Las Acacias',asu='S01 rev. R03 · pilares anotados en terreno';
+  const cu='Hola, Rodrigo:\n\nTe envío la planta del subterráneo −1 (lámina S01, rev. R03) con tres pilares anotados en terreno: C-4 y E-6 con avance 100 %, y G-8 con problema, por revisar.\n\nVa la lámina adjunta.\n\nMartín · Jefe de terreno';
+  $('mPara').textContent='';$('mAsu').textContent='';$('mCu').textContent='';$('mCita').classList.remove('v');$('mAdj').classList.remove('v');
+  await wait(600);
+  for(const [el,t,v] of [['mPara',para,18],['mAsu',asu,18],['mCu',cu,11]]){for(let k=1;k<=t.length;k++){if(id!==run)return;$(el).textContent=t.slice(0,k);await wait(v)}await wait(250)}
+  $('mAdj').classList.add('v');await wait(700);if(id!==run)return;
+  $('mCita').classList.add('v');
+ },
+ async llamada(id){
+  const ls=[...document.querySelectorAll('#canal .lin')],call=$('call'),cv=$('cHab');
+  ls.forEach(l=>l.classList.remove('v'));$('marcaje').classList.remove('v');call.classList.remove('suena','habla');$('cEs').textContent='llamada entrante…';cv.innerHTML='';$('cBtns').style.visibility='visible';
+  for(let k=0;k<3;k++){await wait(k?1300:600);if(id!==run)return;ls[k].classList.add('v')}
+  await wait(900);if(id!==run)return;$('marcaje').classList.add('v');
+  await wait(1200);if(id!==run)return;call.classList.add('suena');
+  await wait(2400);if(id!==run)return;call.classList.remove('suena');$('cBtns').style.visibility='hidden';$('cEs').textContent='en llamada';
+  const dlg=[[0,'Alertín','Hola, habla Alertín. Alerta en el canal de la grúa: viento fuerte en maniobra. ¿Te digo dónde es o qué hacer?'],[1,'Administrador','¿Qué hago?'],[0,'Alertín','Detén el izaje y despeja la zona bajo la carga. Te dejo el aviso en el WhatsApp.']];
+  for(const [yo,q,txt] of dlg){if(id!==run)return;call.classList.toggle('habla',!yo);const el=document.createElement('p');if(yo)el.className='yo';el.innerHTML='<b></b><span></span>';el.firstChild.textContent=q;cv.appendChild(el);while(cv.children.length>4)cv.firstChild.remove();requestAnimationFrame(()=>el.classList.add('v'));const sp=el.lastChild;for(let k=1;k<=txt.length;k++){if(id!==run)return;sp.textContent=txt.slice(0,k);await wait(yo?40:30)}await wait(900)}
+  call.classList.remove('habla');
+ },
+ async traduccion(id){
+  const es='«Alertín, avísale a Jean, el capataz de moldaje, que se detiene el izaje hasta que baje el viento.»',ht='«Jean, nou kanpe leve chaj yo jiskaske van an bese.»';
+  const tr=$('trad'),rad=$('tRadio');$('tEs').textContent='';$('tHt').textContent='';tr.classList.remove('pasa');rad.classList.remove('v','habla');
+  await wait(600);
+  for(let k=1;k<=es.length;k++){if(id!==run)return;$('tEs').textContent=es.slice(0,k);await wait(24)}
+  await wait(400);if(id!==run)return;tr.classList.add('pasa');
+  await wait(1400);if(id!==run)return;tr.classList.remove('pasa');rad.classList.add('v','habla');
+  for(let k=1;k<=ht.length;k++){if(id!==run)return;$('tHt').textContent=ht.slice(0,k);await wait(45)}
+  await wait(600);rad.classList.remove('habla');
+ },
+ async monitor(id){
+  const fs=[...document.querySelectorAll('#bita .fila:not(.cab)')];fs.forEach(f=>f.classList.remove('v'));
+  for(const f of fs){await wait(550);if(id!==run)return;f.classList.add('v')}
+ }
+};
+const fin={whatsapp(){document.querySelectorAll('#waChat .bb').forEach(b=>b.classList.add('v'))},correo(){},llamada(){},traduccion(){$('tEs').textContent='«Alertín, avísale a Jean, el capataz de moldaje, que se detiene el izaje hasta que baje el viento.»';$('tHt').textContent='«Jean, nou kanpe leve chaj yo jiskaske van an bese.»';$('tRadio').classList.add('v')},monitor(){document.querySelectorAll('#bita .fila').forEach(f=>f.classList.add('v'))}};
+const jugar=s=>{run++;const f=escenas[s.id];if(f){quiet&&fin[s.id]?fin[s.id]():f(run)}};
+
+// notas y cronómetro
+let t0=null,acum=0,tick=null;
+const reloj=()=>{const s=acum+(t0?(performance.now()-t0)/1000:0);$('nT').textContent=fmt(s);const obj=+S[cur].dataset.t,sig=S[cur+1]?+S[cur+1].dataset.t:300;$('nT').className=s>sig+5?'tarde':'';$('nObj').textContent='escena desde '+fmt(obj)+' · total 5:00';$('nSig').textContent=S[cur+1]?'sigue: '+S[cur+1].dataset.n:'fin'};
+const notas=()=>{const a=S[cur].querySelector('.nota');$('nTxt').innerHTML=a?a.innerHTML:'';reloj()};
+document.querySelectorAll('.nota').forEach(n=>n.hidden=true);
+
+const activar=i=>{
+ if(i===cur&&S[i].classList.contains('on'))return;
+ cur=i;S.forEach((s,k)=>s.classList.toggle('on',k===i));
+ dots.forEach((d,k)=>d.toggleAttribute('aria-current',k===i));
+ $('barra').style.width=(i/(S.length-1)*100)+'%';
+ history.replaceState(null,'','#'+S[i].id);
+ notas();cine(i);if(!S[i].classList.contains('intro'))jugar(S[i]);ciclo(S[i].id==='se-pierde');
+ window.dispatchEvent(new CustomEvent('escena',{detail:S[i].id}));
+};
+const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting&&e.intersectionRatio>.55)activar(S.indexOf(e.target))})},{root:deck,threshold:[.55,.8]});
+S.forEach(s=>io.observe(s));
+
+addEventListener('keydown',e=>{
+ if(e.metaKey||e.ctrlKey||e.altKey)return;
+ const k=e.key;
+ if(['ArrowDown','ArrowRight','PageDown',' '].includes(k)){e.preventDefault();ir(cur+1)}
+ else if(['ArrowUp','ArrowLeft','PageUp'].includes(k)){e.preventDefault();ir(cur-1)}
+ else if(k==='Home'){e.preventDefault();ir(0)}
+ else if(k==='End'){e.preventDefault();ir(S.length-1)}
+ else if(k==='n'||k==='N'){$('notas').classList.toggle('v')}
+ else if(k==='t'||k==='T'){if(t0){acum+=(performance.now()-t0)/1000;t0=null;clearInterval(tick)}else{t0=performance.now();tick=setInterval(reloj,250)}reloj()}
+ else if(k==='0'){acum=0;t0=t0?performance.now():null;reloj()}
+ else if(k==='r'||k==='R'){jugar(S[cur])}
+ else if(k==='b'||k==='B'){$('negro').classList.toggle('v')}
+ else if(k==='f'||k==='F'){try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}catch(_){}}
+});
+
+// videos de etapa (HyperFrames, videos/etapas): fondo que se reproduce al entrar a la escena y queda en su último cuadro.
+// Con V cada etapa abre con su video a pantalla completa y el contenido entra al terminar (Enter o clic lo salta).
+function cine(i){
+ [i,i+1].forEach(k=>{const v=S[k]&&S[k].querySelector('.cine video');if(v&&!v.dataset.ok){v.dataset.ok=1;
+  v.preload='auto';v.src=v.dataset.src;v.load();if(k===cur){const p=v.play();p&&p.catch&&p.catch(()=>{})}}});
+ S.forEach((s,k)=>{const v=s.querySelector('.cine video');if(!v)return;if(k!==i){v.pause();s.classList.remove('intro')}});
+ const sec=S[i],v=sec.querySelector('.cine video');$('saltar').classList.remove('v');
+ if(!v||quiet)return;
+ try{v.currentTime=0}catch(_){}
+ const p=v.play();if(p&&p.catch)p.catch(()=>{});
+ if(document.body.classList.contains('cine-on')){sec.classList.add('intro');$('saltar').classList.add('v');
+  const fin=()=>{if(!sec.classList.contains('intro'))return;sec.classList.remove('intro');$('saltar').classList.remove('v');jugar(sec)};
+  v.onended=fin;v.onerror=fin;sec._fin=fin;setTimeout(()=>{if(cur===i&&(v.readyState<2||v.paused))fin()},3500)}
+}
+document.querySelectorAll('.cine video').forEach(v=>{v.muted=true;v.addEventListener('loadeddata',()=>v.parentNode.classList.add('listo'),{once:true})});
+$('saltar').addEventListener('click',()=>S[cur]._fin&&S[cur]._fin());
+addEventListener('keydown',e=>{if(e.key==='v'||e.key==='V'){document.body.classList.toggle('cine-on');cine(cur)}else if(e.key==='Enter'&&S[cur].classList.contains('intro')){e.preventDefault();S[cur]._fin()}});
+
+// títulos que entran letra por letra
+document.querySelectorAll('.s h1,.s h2').forEach(el=>{
+ el.setAttribute('aria-label',el.textContent.replace(/\s+/g,' ').trim());let i=0;
+ const walk=n=>[...n.childNodes].forEach(c=>{
+  if(c.nodeType===3){const fr=document.createDocumentFragment();c.textContent.split(/(\s+)/).forEach(w=>{if(!w)return;if(/^\s+$/.test(w)){fr.append(w);return}const ws=document.createElement('span');ws.className='w';ws.setAttribute('aria-hidden','true');[...w].forEach(ch=>{const s=document.createElement('span');s.className='ch';s.style.setProperty('--i',i++);s.textContent=ch;ws.append(s)});fr.append(ws)});c.replaceWith(fr)}
+  else if(c.nodeType===1&&c.tagName!=='BR')walk(c)});
+ walk(el)});
+// paralaje de fotos y luz que sigue al cursor
+addEventListener('pointermove',e=>{const r=document.documentElement.style;r.setProperty('--px',(e.clientX/innerWidth-.5).toFixed(3));r.setProperty('--py',(e.clientY/innerHeight-.5).toFixed(3));r.setProperty('--mx',e.clientX+'px');r.setProperty('--my',e.clientY+'px')},{passive:true});
+
+// módulo que sigue al mouse
+const h=$('heroe');
+h.addEventListener('pointermove',e=>{const r=h.getBoundingClientRect();h.style.setProperty('--ry',((e.clientX-r.left)/r.width-.5)*22+'deg');h.style.setProperty('--rx',-((e.clientY-r.top)/r.height-.5)*14+'deg')});
+h.addEventListener('pointerleave',()=>{h.style.setProperty('--ry','0deg');h.style.setProperty('--rx','0deg')});
+
+// fondo: ondas de radio que salen de un foco que se mueve por escena
+const cv=$('fondo'),cx=cv.getContext('2d');
+let W,H,DPR=Math.min(2,devicePixelRatio||1);
+const size=()=>{W=cv.width=innerWidth*DPR;H=cv.height=innerHeight*DPR};size();addEventListener('resize',size);
+const focos=[[.12,.82],[.8,.5],[.2,.6],[.72,.5],[.6,.55],[.5,.9],[.5,.5],[.78,.55],[.75,.5],[.78,.6],[.75,.55],[.5,.8],[.8,.6],[.75,.5],[.5,.5],[.5,.85],[.5,.9],[.3,.7]];
+let fx=.12,fy=.82;
+const draw=t=>{
+ const [tx,ty]=focos[cur]||[.5,.5];fx+=(tx-fx)*.03;fy+=(ty-fy)*.03;
+ cx.clearRect(0,0,W,H);
+ const g=cx.createRadialGradient(fx*W,fy*H,0,fx*W,fy*H,Math.max(W,H)*.6);
+ g.addColorStop(0,'rgba(242,107,29,.22)');g.addColorStop(.5,'rgba(242,107,29,.05)');g.addColorStop(1,'rgba(18,13,9,0)');
+ cx.fillStyle=g;cx.fillRect(0,0,W,H);
+ const m=Math.max(W,H);
+ for(let k=0;k<7;k++){const r=((t*.06+k*m/7)%m);cx.beginPath();cx.arc(fx*W,fy*H,r,0,Math.PI*2);cx.strokeStyle=`rgba(255,198,41,${.16*(1-r/m)})`;cx.lineWidth=1.4*DPR;cx.stroke()}
+ if(!quiet)requestAnimationFrame(draw);
+};
+requestAnimationFrame(draw);
+
+
+// landing pública: links desde window.ALERTIN, pista de scroll y avance automático opcional (?auto)
+{
+ const C=window.ALERTIN||{};
+ 
+ document.querySelectorAll('.hub a[data-k]').forEach(a=>{const k=a.dataset.k;
+  if(k==='WHATSAPP'){const n=String(C.WHATSAPP||'').replace(/\D/g,'');if(n){a.href='https://wa.me/'+n+'?text='+encodeURIComponent(C.WHATSAPP_TEXTO||'Hola');a.hidden=false}return}
+  if(k==='ONEPAGER'){if(!C.ONEPAGER)return;a.href=C.ONEPAGER;fetch(C.ONEPAGER,{method:'HEAD'}).then(r=>{if(r.ok&&/pdf/.test(r.headers.get('content-type')||''))a.hidden=false}).catch(()=>{});return}
+  if(C[k])a.href=C[k]});
+ const pista=$('pista');
+ const verPista=()=>pista.classList.toggle('v',cur===0&&!document.body.classList.contains('presentar'));
+ addEventListener('escena',verPista);verPista();
+ if(new URLSearchParams(location.search).has('auto')){
+  let quieto=Date.now();const toque=()=>quieto=Date.now();
+  ['wheel','touchstart','keydown','pointerdown'].forEach(ev=>addEventListener(ev,toque,{passive:true}));
+  setInterval(()=>{if(Date.now()-quieto<12000||S[cur].classList.contains('intro'))return;quieto=Date.now();ir(cur+1<S.length?cur+1:0)},1000);
+ }
+}
+// arranque en la escena del hash
+const ini=S.findIndex(s=>'#'+s.id===location.hash);
+if(ini>0){S[ini].scrollIntoView();}
+addEventListener('hashchange',()=>{const i=S.findIndex(s=>'#'+s.id===location.hash);if(i>=0&&i!==cur)ir(i)});
+// demo en vivo: «Ir a la demo» abre el Resumen de la app en otra pestaña y deja la presentación esperando en el
+// cierre (escalabilidad → equipo → cierre), para que al volver no se repitan láminas. También ?desde=demo, #cierre-demo o la tecla C.
+{
+ const C=window.ALERTIN||{},ret=()=>S.findIndex(s=>s.id===(C.RETORNO||'escala'));
+ const alCierre=()=>{const i=ret();if(i>=0&&i!==cur){ir(i);history.replaceState(null,'',location.pathname+location.search.replace(/[?&]desde=demo/,'')+'#'+S[i].id)}};
+ document.querySelectorAll('.ir-demo').forEach(a=>{if(C.PLATAFORMA)a.href=C.PLATAFORMA;a.addEventListener('click',()=>setTimeout(alCierre,400))});
+ const q=new URLSearchParams(location.search);
+ if(q.get('desde')==='demo'||location.hash==='#cierre-demo')setTimeout(alCierre,50);
+ addEventListener('keydown',e=>{if((e.key==='c'||e.key==='C')&&!e.metaKey&&!e.ctrlKey&&!e.altKey)alCierre()});
+}
+}
+</script>
+<script type="importmap">{"imports":{"three":"/lib/three/three.module.js"}}</script>
+<script type="module">
+// Módulo Alertín en 3D: el modelo real del repo (hardware/modulo-cintura/modulo.glb, comprimido con meshopt).
+// Se arma al entrar a «Alertín», se abre en «Por dentro» y vuelve en el cierre.
+import * as THREE from 'three';
+import {GLTFLoader} from '/lib/three/GLTFLoader.js';
+import {MeshoptDecoder} from '/lib/three/meshopt_decoder.module.js';
+import {RoomEnvironment} from '/lib/three/RoomEnvironment.js';
+{
+const cv=document.getElementById('tres'),etq=document.getElementById('etq');
+const quiet=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let r;try{r=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true,powerPreference:'high-performance'})}catch(_){r=null}
+if(r){
+r.setPixelRatio(Math.min(2,devicePixelRatio||1));r.outputColorSpace=THREE.SRGBColorSpace;r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=1.05;
+const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(30,1,.001,10);cam.position.set(0,0,.42);
+sc.environment=new THREE.PMREMGenerator(r).fromScene(new RoomEnvironment(),.04).texture;
+const key=new THREE.DirectionalLight(0xffe2c2,2.2);key.position.set(.4,.5,.6);sc.add(key);
+const rim=new THREE.DirectionalLight(0xF26B1D,5);rim.position.set(-.6,.2,-.5);sc.add(rim);
+const fill=new THREE.DirectionalLight(0xFFC629,.8);fill.position.set(.5,-.4,.3);sc.add(fill);
+const piv=new THREE.Group(),rot=new THREE.Group();piv.add(rot);sc.add(piv);
+// posición de cada pieza en la vista explotada (mm, de modulo-explotado.glb)
+const EX={boton_consulta:[-17,161.15,-31.5],boton_reporte:[17,161.15,-31.5],clip:[0,49.94,-114.7],cuerpo:[0,55,-61.27],ESP32:[12.95,72.5,-28.75],Etiqueta_QR:[0,24.2,90.99],INMP441:[0,59,58.57],Jack_3_5mm:[63.32,92.5,-58],LiPo_2000mAh:[0,25.05,-42.77],MT3608:[0,22.5,-1.59],PCM5102:[-18.3,110.45,-28],Placa_botones_LED:[0,133.15,-28.5],RC522:[0,30,32.45],tapa:[0,55,86],Tornilleria:[0,55,-86.04],TP4056:[-69.53,91.24,-33.1]};
+const ET=[['RC522','Lector de tarjeta',1],['INMP441','Micrófono',1],['ESP32','ESP32',0],['LiPo_2000mAh','Batería 2000 mAh',0],['boton_consulta','CONSULTA',1],['boton_reporte','REPORTE',0],['Jack_3_5mm','Salida al audífono',0]];
+const piezas=[];let cables=[];
+const resize=()=>{const w=innerWidth,h=innerHeight;r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()};resize();addEventListener('resize',resize);
+// estado por escena: x,y en fracción de pantalla, escala, apertura, giro
+const EST={alertin:{v:1,x:.25,y:-.02,s:.86,ex:0,ry:-.5,rx:.12,spin:.18},'por-dentro':{v:1,x:.16,y:-.1,s:.6,ex:1,ry:-1.05,rx:.2,spin:0}};
+const OFF={v:0,x:.6,y:0,s:.6,ex:1,ry:-1.6,rx:0,spin:0};
+// celular: el módulo baja y se centra para no tapar el texto
+if(innerWidth<700){Object.assign(EST.alertin,{x:.08,y:-.27,s:.62});Object.assign(EST['por-dentro'],{x:.1,y:-.1,s:.4})}
+let obj={...OFF},cur=OFF,id='';
+const nodosEt=[];
+addEventListener('escena',e=>{const prev=id;id=e.detail;cur=EST[id]||OFF;
+ if(id==='alertin'&&prev!=='por-dentro'){obj.ex=1.4;obj.ry=-2.6;obj.s=.5;obj.v=Math.max(obj.v,.01)}
+ etq.classList.toggle('v',id==='por-dentro')});
+let mx=0,my=0;addEventListener('pointermove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5},{passive:true});
+const L=new GLTFLoader();L.setMeshoptDecoder(MeshoptDecoder);
+import('/img/modulo-glb.js').then(md=>{const bin=Uint8Array.from(atob(md.default),c=>c.charCodeAt(0));L.parse(bin.buffer,'',g=>{
+ const m=g.scene;const box=new THREE.Box3().setFromObject(m),c=box.getCenter(new THREE.Vector3()),sz=box.getSize(new THREE.Vector3());
+ const k=.16/Math.max(sz.x,sz.y,sz.z);m.scale.multiplyScalar(k);m.position.copy(c).multiplyScalar(-k);rot.add(m);
+ m.traverse(o=>{if(EX[o.name])piezas.push({o,a:o.position.clone(),b:new THREE.Vector3(...EX[o.name])});if(/^Cables/.test(o.name))cables.push(o)});
+ etq.innerHTML=ET.map(([n,t,izq])=>`<div class="${izq?'izq':''}"><span>${t}</span></div>`).join('');
+ [...etq.children].forEach((el,i)=>nodosEt.push([m.getObjectByName(ET[i][0]),el,ET[i][2]]));
+ document.body.classList.add('tres-ok');
+ const v=new THREE.Vector3(),q=new THREE.Vector3();let t0=performance.now();
+ const loop=t=>{const dt=Math.min(.05,(t-t0)/1000);t0=t;const f=quiet?1:1-Math.pow(.02,dt);
+  for(const p of ['v','x','y','s','ex','rx'])obj[p]+=(cur[p]-obj[p])*f;
+  obj.ry+=(cur.ry+(cur.spin?Math.sin(t/2600)*.35:0)-obj.ry)*f;
+  if(obj.v>.003){
+   const e=Math.max(0,obj.ex),ee=e<1?e*e*(3-2*e):e;
+   piezas.forEach(p=>p.o.position.lerpVectors(p.a,p.b,ee));cables.forEach(o=>o.visible=ee<.15);
+   rot.rotation.set(obj.rx+my*.25,obj.ry+mx*.5,0);
+   const hh=Math.tan(THREE.MathUtils.degToRad(cam.fov/2))*cam.position.z;
+   piv.position.set(obj.x*2*hh*cam.aspect,obj.y*2*hh,0);piv.scale.setScalar(obj.s*Math.min(1,cam.aspect/1.2+.25));
+   cv.style.opacity=Math.min(1,obj.v*1.2);r.render(sc,cam);
+   if(id==='por-dentro')nodosEt.forEach(([n,el,izq])=>{if(!n)return;n.getWorldPosition(v);v.project(cam);const x=(v.x+1)/2*innerWidth,y=(1-v.y)/2*innerHeight;el.style.transform=`translate(${izq?x-el.offsetWidth+5:x-5}px,${y-el.offsetHeight/2}px)`});
+  }else cv.style.opacity=0;
+  requestAnimationFrame(loop)};
+ requestAnimationFrame(loop);
+ const ini=location.hash.slice(1);if(EST[ini]){id=ini;cur=EST[ini];etq.classList.toggle('v',id==='por-dentro')}
+},()=>{})}).catch(()=>{});
+}
+}
 </script>
 </body>
 </html>

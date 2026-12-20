@@ -37,7 +37,7 @@ Contrato congelado: `/firmware/api/*` y `/modulo/*` (los usa el módulo de Vicen
 | 02:25 | T2 → T1 | «↺ Reiniciar» no limpia turnos del almacén, propuestas de alerta, anotaciones ni avisos de RAD-4 (`servidor.mjs:185-194`) | abierto |
 | 02:25 | T2 → T1 | Control remoto `/firmware#control`: escenas 1-4 iguales a las demos del guion v6 (hoy esc. 1 = Rosa, esc. 3 = Fabián, 3b no está) | abierto |
 | 02:25 | T2 → T3 | `app.alertin.cl/api/activos` responde sin sesión; el tablero proyecta «Viento 42 km/h» (`lib/demo/obra.ts:250`), que el pitch no puede decir | abierto |
-| 03:10 | T2 → T0 | **Desplegar la landing** (PR de `rodrigo/t2-pitch`, no se despliega sola): `alertin.cl` = landing pública con Alertín; `alertin.cl/presentacion` = láminas; `/?presentar` y `/?auto` redirigen. Verificar 1440 y 390 en vivo | abierto |
+| 03:30 | T2 → T0 | **Desplegar alertin.cl** (PR #88, no se despliega sola) solo con OK de Rodrigo: misma presentación de siempre, ahora con Alertín de primera escena y «Entrar a la plataforma» → Resumen con retorno al cierre. Verificar 1440 y 390 en vivo | abierto |
 
 ## PR abiertos de antes
 
@@ -67,7 +67,7 @@ Contrato congelado: `/firmware/api/*` y `/modulo/*` (los usa el módulo de Vicen
 
 ### T2
 - 02:25 Worktree `alertin-t2-pitch` (`rodrigo/t2-pitch`). Auditoría Fable 5.2 de la demo: [`FALLAS-DEMO-20DIC.md`](FALLAS-DEMO-20DIC.md). D1-D3 no corren con las frases del guion v5.2; D4 sí. Decisiones de Rodrigo: D3 con botón, D2 con Gmail real.
-- 03:10 Landing pública nueva (Alertín de portada) + presentación en `/presentacion` con apertura, «Ir a la demo» y retorno al cierre (tecla C, `?desde=demo`). Guion v6. Capturas 1440/390 en local sin errores ni desborde. Falta: URL del Resumen (T3), video v6.
+- 03:30 alertin.cl sigue siendo la presentación (corrección de Rodrigo: nada de landing aparte). Primera escena = Alertín; «Entrar a la plataforma» → Resumen y retorno al cierre (tecla C, `?desde=demo`). Guion v6. Falta: URL del Resumen (T3), video v6.
 
 ### T3
 - 02:20 Worktree `alertin-t3-app` desde `origin/dev` (c861f2d). Decisión de Rodrigo: la app queda con 3 módulos (Resumen en `/`, Organigrama, Conectores); el resto se oculta del menú sin borrar código. De #54 rescato lo que dijo T0 (`chat.ts` como respaldo de lectura, `ConsolaConectores` + catálogo y logos).
