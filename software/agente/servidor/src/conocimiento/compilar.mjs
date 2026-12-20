@@ -13,6 +13,9 @@ import { RUTA_INDICE } from './buscar.mjs';
 const RAIZ = path.resolve(import.meta.dirname, '..', '..', '..', '..', '..');
 const AGENTE = path.join(RAIZ, 'software', 'agente');
 const MAX = 1400;
+const EXCLUIDOS = new Set(['docs/contexto/KB-OBRA-SEDE-CCHC.md']);
+/** Roles y nombres ficticios que competían con el directorio real de la obra: el fragmento que los nombre no entra. */
+export const ROLES_FICTICIOS = /\b(administradora|Camila Rojas|Andr[ée]s Soto|Claudio Navarro|Hern[áa]n Castillo|Marcela Fuentes)\b/i;
 
 /** Archivos .md que entran (rutas relativas a la raíz del repo). */
 export function fuentes(raiz = RAIZ) {
@@ -27,7 +30,9 @@ export function fuentes(raiz = RAIZ) {
     }
   };
   for (const d of ['docs', 'software/agente/conocimiento/prompts']) recorrer(d);
-  return [...new Set(out)].filter((f) => fs.existsSync(path.join(raiz, f))).sort();
+  // KB-OBRA-SEDE-CCHC.md era la base del agente de voz con un organigrama ficticio («administradora», nombres inventados):
+  // quién es quién sale SOLO del directorio de la obra (pasarela.directorioEquipo), nunca del índice (auditoría A1, 20-dic).
+  return [...new Set(out)].filter((f) => fs.existsSync(path.join(raiz, f)) && !EXCLUIDOS.has(f)).sort();
 }
 
 /** Parte un markdown por títulos y párrafos en fragmentos de ≤ MAX caracteres, cada uno con su fuente. */
@@ -42,7 +47,7 @@ export function fragmentar(md, ruta) {
       let parte = texto.slice(i, i + MAX);
       if (i + MAX < texto.length) { const corte = parte.lastIndexOf('\n'); if (corte > MAX * 0.5) { parte = parte.slice(0, corte); i -= MAX - corte; } }
       // Datos de asistencia (personas y horas de llegada) nunca entran: se consultan por la pasarela, no por el índice.
-      if (!CON_ASISTENCIA.test(parte)) out.push({ fuente: `${ruta}#${titulo}`, titulo, texto: parte.trim() });
+      if (!CON_ASISTENCIA.test(parte) && !ROLES_FICTICIOS.test(parte)) out.push({ fuente: `${ruta}#${titulo}`, titulo, texto: parte.trim() });
     }
   };
   for (const linea of md.split('\n')) {
@@ -60,7 +65,7 @@ export function fragmentosObra(agente = AGENTE) {
   const c = JSON.parse(fs.readFileSync(path.join(agente, 'datos', 'canales-obra.json'), 'utf8'));
   const fuente = 'software/agente/datos/obras-ficticias/obra-cchc.json';
   const laminas = o.laminas.filter((l) => l.estado !== 'reemplazada').map((l) => `- ${l.codigo} rev. ${l.revision} (${l.fecha}): ${l.titulo}${l.estado ? `, ${l.estado.replace(/_/g, ' ')}` : ''}`).join('\n');
-  const aprobado = (o.conocimiento || []).filter((k) => /aprobad/i.test(k.estado || '')).map((k) => `- ${k.texto} (aprobado por ${k.aprobado_por || 'una persona'}, ${k.fecha})`).join('\n');
+  const aprobado = (o.conocimiento || []).filter((k) => /aprobad/i.test(k.estado || '')).map((k) => `- ${k.texto} (aprobado por ${String(k.aprobado_por || '').match(/\(([^)]+)\)/)?.[1] || 'una persona del equipo'}, ${k.fecha})`).join('\n');
   const canales = (c.canales || []).map((x) => `- ${x.nombre || x.id}${x.uso ? `: ${x.uso}` : ''}`).join('\n');
   return [
     { fuente: `${fuente}#obra`, titulo: o.nombre, texto: sinDatosPersonales(`${o.nombre}. ${o._rotulo}\nPisos: ${o.pisos}. Ejes con letra: ${o.ejes.join(', ')}.\nLáminas vigentes:\n${laminas}`) },
