@@ -27,7 +27,6 @@ export function resolverTarjeta(uid, d = datos()) {
   if (!p || !cargo) return { ok: false, motivo: 'cargo_sin_politica', texto: TARJETA_NO_VALIDA };
   // Misma persona por todos los canales: si su número real está acreditado (WHATSAPP_ACREDITADOS, fuera del repo), la
   // tarjeta usa ESE número (antes el ficticio del repo: el WhatsApp de la radio no le llegaba a la persona).
-  const real = telefonoAcreditadoDe(p.id);
   return {
     ok: true,
     ctx: Object.freeze({
