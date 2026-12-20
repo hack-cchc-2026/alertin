@@ -18,3 +18,12 @@ test('borrador al equipo: asunto claro, tuteo y firma con nombre', async () => {
   assert.match(r.cuerpo, /pedirte que vengas a mi oficina\./);
   assert.match(r.cuerpo, /Ana Pérez/);
 });
+
+test('correo del equipo desde CORREOS_EQUIPO (nunca del repo)', async () => {
+  const { correoEquipo } = await import('../src/agente.mjs');
+  assert.equal(correoEquipo('P03', 'P01=a@x.cl, P03=jt@y.cl'), 'jt@y.cl');
+  assert.equal(correoEquipo('p03', 'P03=jt@y.cl'), 'jt@y.cl');
+  assert.equal(correoEquipo('P02', 'P03=jt@y.cl'), null);
+  assert.equal(correoEquipo('P03', 'P03=no-es-correo'), null);
+  assert.equal(correoEquipo('P03', undefined), null);
+});
