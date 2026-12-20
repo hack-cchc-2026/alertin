@@ -119,7 +119,7 @@ export const ORGANIGRAMA: NodoObra[] = [
     noPuede: ['Costos'],
     interacciones: [
       { hora: '11:46', tipo: 'alerta', texto: 'Alerta: «fumando en bodega S-1»' },
-      { hora: '13:05', tipo: 'alerta', texto: 'Aviso de viento 42 km/h en grúa' },
+      { hora: '13:05', tipo: 'alerta', texto: 'Alerta de Vicente: viento y carga pendulando en la grúa' },
     ],
   },
   {
@@ -177,7 +177,7 @@ export const ORGANIGRAMA: NodoObra[] = [
     rol: 'Canal de grúa · avisos de viento',
     puede: ['Viento en la torre', 'Programa de izajes'],
     noPuede: ['Costos', 'Asistencia', 'Otros canales'],
-    interacciones: [{ hora: '13:05', tipo: 'alerta', texto: 'Aviso: viento 42 km/h, detener izaje' }],
+    interacciones: [{ hora: '13:05', tipo: 'alerta', texto: 'Reportó con su tarjeta: «hay viento, la carga está pendulando»' }],
   },
   {
     // Demo 4 (guion v5.2, 20-dic): capataz haitiano de moldaje, FICTICIO. Alertín le avisa en creole haitiano por su radio.
@@ -247,16 +247,16 @@ export const COMUNICACIONES: Comunicacion[] = [
   { id: 'k10', hora: '12:18', tipo: 'plano', canal: 'Plataforma de planos de la obra', de: 'OT', texto: 'Lámina E-08 rev C publicada con 2 anotaciones (traslapo eje B).' },
   { id: 'k11', hora: '12:21', tipo: 'whatsapp', canal: 'WhatsApp', de: 'Alertín', para: 'CAP1', texto: 'Plano nuevo de tu partida: E-08 rev C. Cambió el traslapo del eje B.' },
   { id: 'k12', hora: '13:02', tipo: 'radio', canal: CANALES.terreno, de: 'JO', texto: 'Llegó el fierro Ø16, 4,2 t, descargando en acopio norte.' },
-  { id: 'k13', hora: '13:05', tipo: 'radio', canal: CANALES.grua, de: 'Alertín', texto: 'Viento 42 km/h en la torre: sobre el umbral de 40. Detener izaje.' },
+  { id: 'k13', hora: '13:05', tipo: 'radio', canal: CANALES.grua, de: 'Alertín', texto: 'Vicente reporta viento y carga pendulando. Avisé al jefe de terreno y a prevención.' },
   { id: 'k14', hora: '13:06', tipo: 'radio', canal: CANALES.grua, de: 'RIG', texto: 'Carga en piso, detenemos izaje.' },
-  { id: 'k15', hora: '13:40', tipo: 'radio', canal: CANALES.grua, de: 'GRU', texto: 'Viento bajó a 31 km/h, ¿retomamos? → Jefe de obra: retomen.' },
+  { id: 'k15', hora: '13:40', tipo: 'radio', canal: CANALES.grua, de: 'GRU', texto: 'Ya no pendula, ¿retomamos? → Jefe de obra: retomen.' },
 ];
 
 export const RESUMENES = [
   { hora: '08:00', rango: '06:00 a 08:00', puntos: ['Ingreso normal de cuadrillas: 38 personas por torniquete.', 'Bodeguero sin marca de entrada: recepción de materiales la cubre el jefe de obra.', 'Sin alertas de seguridad.'] },
   { hora: '10:00', rango: '08:00 a 10:00', puntos: ['Hormigonado losa piso 8 confirmado para 10:30 (42 m³).', 'ITO interno da visto bueno a enfierradura eje C.', 'Oficina técnica coordinó entrega de fierro para las 13:00.'] },
   { hora: '12:00', rango: '10:00 a 12:00', puntos: ['Hormigonado losa piso 8 en curso: eje A completo, eje B en proceso.', '⚠ 11:46 reportan fumando en bodega S-1: llamada al administrador, prevención acudió y detuvo la situación.', 'Sin atrasos de camiones.'] },
-  { hora: '14:00', rango: '12:00 a 14:00', puntos: ['Nueva revisión C de lámina E-08, enviada al capataz de enfierradura.', 'Recepción de 4,2 t de fierro Ø16.', '⚠ 13:05 viento 42 km/h: izaje detenido 35 min, se retomó a las 13:40.'] },
+  { hora: '14:00', rango: '12:00 a 14:00', puntos: ['Nueva revisión C de lámina E-08, enviada al capataz de enfierradura.', 'Recepción de 4,2 t de fierro Ø16.', '⚠ 13:05 Vicente reportó viento y carga pendulando: izaje detenido 35 min, se retomó a las 13:40.'] },
 ];
 
 // ── Registro de acciones del agente ──
@@ -270,7 +270,7 @@ export const TIPO_REGISTRO: Record<TipoRegistro, string> = {
 export const REGISTRO: Registro[] = [
   { id: 'r14', hora: '14:00', tipo: 'resumen', detalle: 'Resumen 12:00-14:00 por WhatsApp', destino: 'Administrador de obra', fuente: 'Radio y mensajes del tramo', estado: 'enviado' },
   { id: 'r13', hora: '13:22', tipo: 'asistencia', detalle: '«¿Llegó el capataz de moldaje?» → sí, 07:42', destino: 'Jefe de terreno', fuente: 'Control de acceso (datos de ejemplo)', estado: 'respondida' },
-  { id: 'r12', hora: '13:05', tipo: 'alerta', detalle: 'Viento 42 km/h sobre umbral 40 km/h', destino: 'Canal de grúa + prevención', fuente: 'Anemómetro de la torre (ejemplo)', estado: 'avisada' },
+  { id: 'r12', hora: '13:05', tipo: 'alerta', detalle: 'Viento y carga pendulando (reporte del operador)', destino: 'Jefe de terreno + prevención', fuente: 'Módulo de Vicente (tarjeta + botón)', estado: 'avisada' },
   { id: 'r11', hora: '12:21', tipo: 'plano', detalle: 'Lámina E-08 rev C por WhatsApp', destino: 'Capataz de enfierradura', fuente: 'Plataforma de planos de la obra', estado: 'entregado' },
   { id: 'r10', hora: '12:00', tipo: 'resumen', detalle: 'Resumen 10:00-12:00 por WhatsApp', destino: 'Administrador de obra', fuente: 'Radio y mensajes del tramo', estado: 'enviado' },
   { id: 'r9', hora: '11:47', tipo: 'llamada', detalle: 'Llamada de alerta «fumando en bodega S-1»', destino: 'Administrador de obra', fuente: 'Oyente del canal 4', estado: 'contestada' },
@@ -288,7 +288,7 @@ export type Automatizacion = { id: string; nombre: string; cuando: string; hace:
 export const AUTOMATIZACIONES: Automatizacion[] = [
   { id: 'au1', nombre: 'Resumen cada 2 horas', cuando: 'A las 08, 10, 12, 14, 16 y 18 h', hace: 'Resume radio, WhatsApp, llamadas y planos del tramo', destino: 'Administrador de obra por WhatsApp', activa: true, ultima: '14:00', veces: 4, roles: ['AO', 'JT'] },
   { id: 'au2', nombre: 'Alerta de seguridad por palabra clave', cuando: '«fumando», «caída», «accidente», «sin arnés» en el canal de prevención', hace: 'Avisa a prevención y llama a el administrador', destino: 'Prevención + llamada al administrador', activa: true, ultima: '11:46', veces: 1, roles: ['AO', 'JT', 'PR'] },
-  { id: 'au3', nombre: 'Viento sobre el umbral', cuando: 'Viento en la torre > 40 km/h', hace: 'Aviso por radio al canal de grúa y a prevención', destino: 'Operador de grúa, rigger y prevención', activa: true, ultima: '13:05', veces: 1, roles: ['AO', 'JT', 'PR', 'GRU'] },
+  { id: 'au3', nombre: 'Reporte de viento del operador', cuando: 'El operador de grúa reporta viento con su tarjeta y el botón', hace: 'Llamada al jefe de terreno y aviso a prevención', destino: 'Operador de grúa, rigger y prevención', activa: true, ultima: '13:05', veces: 1, roles: ['AO', 'JT', 'PR', 'GRU'] },
   { id: 'au4', nombre: 'Plano nuevo a la partida', cuando: 'Revisión nueva de una lámina en la plataforma de planos', hace: 'Envía la lámina y qué cambió al capataz de la partida', destino: 'Capataz de la partida por WhatsApp', activa: true, ultima: '12:21', veces: 2, roles: ['AO', 'JT', 'CAP'] },
   { id: 'au5', nombre: 'Atraso de camión de hormigón', cuando: 'Camión 20 min atrasado según el programa', hace: 'Deja un borrador de correo al proveedor', destino: 'Oficina técnica (borrador, lo envía una persona)', activa: false, ultima: 'ayer 11:10', veces: 0, roles: ['AO', 'JT'] },
 ];
