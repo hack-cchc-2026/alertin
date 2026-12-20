@@ -33,7 +33,7 @@ import { COMANDO_APROBAR_VOZ, registrarPropuesta, aprobarUltima } from './propue
 import { COMANDO_PARTE, parteDiario } from './parte.mjs';
 import { pedidoTraduccion, avisarEnIdioma, destinatario } from './herramientas/traduccion.mjs';
 import { quienEs } from './herramientas/quien-es.mjs';
-import { pedidoMensaje, mensajePersona, tomarPendiente as mensajePendiente, CANCELA as CANCELA_MENSAJE } from './herramientas/mensaje-persona.mjs';
+import { pedidoMensaje, mensajePersona, pedidoLlamada, llamarPersona, tomarPendiente as mensajePendiente, CANCELA as CANCELA_MENSAJE } from './herramientas/mensaje-persona.mjs';
 import { pedidoEnvio, enviarPlanoA, pedidoPlanoEnCorreo, planoParaAdjuntar, buscarDestinatario, bytesDe } from './herramientas/enviar-plano.mjs';
 
 export const MAX_PALABRAS_VOZ = 15;
@@ -255,6 +255,18 @@ export async function responder(ctx, texto, opciones = {}) {
     log('voz', `🔊 «${qe.voz}»`, { decision: qe.decision, cargo: ctx.cargo, tipo: qe.tipo });
     guardarJsonl('bitacora.jsonl', { evento: 'consulta', cargo: ctx.cargo, obra: ctx.obra_id, tipo: qe.tipo, decision: qe.decision, motor: qe.motor, fuente: qe.fuente, voz: qe.voz, ms: 0, version_politica: ctx.version_politica });
     return qe;
+  }
+  // «Llama a Martín y dile que venga a mi oficina» (20-dic): llamada directa a esa persona con el recado.
+  if (!opciones.sinEnvio) {
+    const pl = pedidoLlamada(texto);
+    if (pl) {
+      const t0 = Date.now();
+      const e = await llamarPersona(ctx, pl);
+      const r = { ...e, voz: vozSegura(e.voz), ms: Date.now() - t0 };
+      log('voz', `🔊 «${r.voz}»`, { decision: r.decision, cargo: ctx.cargo, tipo: r.tipo });
+      guardarJsonl('bitacora.jsonl', { evento: 'consulta', cargo: ctx.cargo, obra: ctx.obra_id, tipo: r.tipo, decision: r.decision, motor: r.motor, fuente: r.fuente, voz: r.voz, ms: r.ms, version_politica: ctx.version_politica });
+      return r;
+    }
   }
   // «Envíale un mensaje a Martín: …» (pedido de T0, 20-dic): antes de la conversación libre y en todos los canales.
   // Si quedó «¿Qué le digo a X?», este texto es el mensaje.
