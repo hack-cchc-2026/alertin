@@ -6,6 +6,8 @@
 #include <Preferences.h>
 #include <freertos/stream_buffer.h>
 #include <time.h>
+#include <esp_sntp.h>
+#include <esp_heap_caps.h>
 
 namespace red {
 
@@ -16,6 +18,11 @@ static WiFiClient clienteHttp;
 static WiFiClientSecure clienteHttps;
 static HTTPClient http;
 static volatile uint8_t motivoDesconexion = 0;
+
+// Memoria para TLS: se cuenta con MALLOC_CAP_8BIT. ESP.getFreeHeap() suma además IRAM de 32 bits que mbedtls no puede usar, y engaña.
+// mbedtls informa una falta de memoria al verificar la firma como «certificado no confiable» (-9984); contar las reservas fallidas lo distingue.
+static volatile uint32_t reservasFallidas = 0, ultimaFallida = 0;
+static void alFallarReserva(size_t bytes, uint32_t, const char*) { reservasFallidas = reservasFallidas + 1; ultimaFallida = bytes; }
 
 static String textoMotivo(uint8_t r) {
   switch (r) {
@@ -39,14 +46,15 @@ bool Red::iniciar(const Config& c, const ew::ConfigRemota& guardada) {
   colaSalidas_ = xQueueCreate(6, sizeof(ew::Salida));
   colaComandos_ = xQueueCreate(4, sizeof(ew::Comando));
   colaConfig_ = xQueueCreate(1, sizeof(ew::ConfigRemota));
-  sbVoz_ = xStreamBufferCreate(16384, 1);        // la respuesta de voz espera aquí a que el loop la entregue a la máquina (0,5 s de audio)
+  sbVoz_ = xStreamBufferCreate(8192, 1);         // la respuesta de voz espera aquí a que el loop la entregue a la máquina (0,25 s de audio; el TLS necesita la memoria)
   if (!colaEventos_ || !colaSalidas_ || !colaComandos_ || !colaConfig_ || !sbVoz_) return false;
   WiFi.onEvent([](arduino_event_id_t, arduino_event_info_t info) { motivoDesconexion = info.wifi_sta_disconnected.reason; },
                ARDUINO_EVENT_WIFI_STA_DISCONNECTED);
   WiFi.persistent(false);                // la clave no se guarda en la flash del wifi
   WiFi.setAutoReconnect(true);
+  heap_caps_register_failed_alloc_callback(alFallarReserva);
   otaArranque();
-  return xTaskCreatePinnedToCore(tareaEstatica, "red", 16384, this, 2, nullptr, 1) == pdPASS;
+  return xTaskCreatePinnedToCore(tareaEstatica, "red", 12288, this, 2, nullptr, 1) == pdPASS;   // 16384 → 12288: con el TLS armado sobraban 11 KB sin usar
 }
 
 bool Red::encolarTrama(uint8_t tipo, const uint8_t* payload, size_t largo) {
@@ -82,6 +90,12 @@ bool Red::pedirConsulta(const char* rutaSD) {
 size_t Red::leerVoz(uint8_t* destino, size_t max) { return xStreamBufferReceive(sbVoz_, destino, max, 0); }
 
 // ---------- consulta por voz ----------
+
+// Diagnóstico de RAM por etapa (el TLS necesita bloques grandes y la consulta los fragmenta).
+static void memoriaEtapa(const char* etapa) {
+  Serial.printf("[MEM] %s: libre %u B, mayor bloque %u B, minimo historico %u B\n", etapa, (unsigned)heap_caps_get_free_size(MALLOC_CAP_8BIT),
+                (unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_8BIT), (unsigned)heap_caps_get_minimum_free_size(MALLOC_CAP_8BIT));
+}
 
 bool Red::abrirHttp(const char* ruta) {
   const String url = String(c_.url) + ruta;
@@ -167,6 +181,7 @@ void Red::hacerConsulta() {
   };
   if (!f || bytes < 2) { if (f) f.close(); termina(false, V_FALLA, nullptr); return; }
 
+  memoriaEtapa("consulta: antes de abrir");
   // Sin wifi no se intenta: directo a la cola.
   if (!wifiArriba()) { f.close(); Serial.println("[VOZ] sin wifi: la consulta va a la cola"); termina(true, V_FALLA, nullptr); return; }
   if (!abrirHttp("/modulo/audio")) { f.close(); termina(true, V_FALLA, nullptr); return; }
@@ -178,6 +193,8 @@ void Red::hacerConsulta() {
   const int codigo = http.sendRequest("POST", &f, bytes);
   f.close();
   const uint32_t msSubida = millis() - t0;
+  memoriaEtapa("consulta: tras subir");
+  if (codigo < 0 && https_) { http.end(); clienteHttps.stop(); memoriaEtapa("consulta: TLS soltado tras fallo"); }   // libera lo que dejó a medias el handshake
   notarRespuesta(codigo);
 
   const String tipo = codigo > 0 ? http.header("Content-Type") : String();
@@ -520,10 +537,19 @@ bool Red::asegurarWifi() {
 
 // https necesita la hora para validar el certificado (fechas de validez).
 bool Red::asegurarHora() {
-  if (!https_ || horaLista_) return true;
-  if (!tHora_) { tHora_ = millis() ? millis() : 1; configTime(0, 0, "pool.ntp.org", "time.google.com"); }
-  if (time(nullptr) > 1700000000) { horaLista_ = true; return true; }
+  // La hora (NTP) sirve para el registro de tarjetas en cualquier modo, con zona de Chile (-04 y -03 en verano); solo el https la espera para validar certificados.
+  if (horaLista_) return true;
+  if (!tHora_) { tHora_ = millis() ? millis() : 1; configTzTime("<-04>4<-03>,M9.1.6/24,M4.1.6/24", "pool.ntp.org", "time.google.com"); }
+  // «Hora lista» = NTP terminó de sincronizar. Solo mirar que la fecha sea posterior a 2023 no basta: la placa puede conservar una hora vieja entre reinicios
+  // y el certificado del servidor tiene fecha de inicio (verificarlo con la hora mala da «Certificate verification failed»).
+  if (sntp_get_sync_status() == SNTP_SYNC_STATUS_COMPLETED && time(nullptr) > 1700000000) {
+    horaLista_ = true;
+    char h[26]; const time_t t = time(nullptr); struct tm l; localtime_r(&t, &l); strftime(h, sizeof h, "%d-%m-%Y %H:%M:%S", &l);
+    Serial.printf("[RED] hora sincronizada por NTP: %s\n", h);
+    return true;
+  }
   if (millis() - tHora_ > 15000) { tHora_ = 0; }       // reintenta la consulta
+  if (!https_) return true;
   servidor("PEND", "esperando la hora (NTP)");
   return false;
 }
@@ -542,9 +568,26 @@ int Red::enviar(const char* ruta, const char* cuerpo, String& respuesta, uint32_
   http.setTimeout(8000);
   http.addHeader("Authorization", String("Bearer ") + c_.token);
   http.addHeader("Content-Type", "application/json");
-  const uint32_t t0 = millis();
+  const uint32_t t0 = millis(), fallidasAntes = reservasFallidas;
+  const bool nueva = https_ && !clienteHttps.connected();
   const int codigo = http.POST((uint8_t*)cuerpo, strlen(cuerpo));
   ms = millis() - t0;
+  if (codigo < 0 && https_) clienteHttps.stop();     // suelta la memoria del handshake fallido: el siguiente intento parte limpio
+  if (codigo < 0 && https_) {                        // por qué falló el TLS (certificado, hora, memoria); cada 10 s como mucho
+    static uint32_t tAviso = 0;
+    if (millis() - tAviso > 10000) {
+      tAviso = millis();
+      char e[96] = "";
+      const int n = clienteHttps.lastError(e, sizeof e);
+      char h[26]; const time_t t = time(nullptr); struct tm l; localtime_r(&t, &l); strftime(h, sizeof h, "%d-%m-%Y %H:%M:%S", &l);
+      Serial.printf("[RED] https fallo %d: TLS %d «%s» · reservas de memoria fallidas %u (ultima %u B) · libre %u B, mayor bloque %u B, minimo historico %u B · hora %s\n",
+                    codigo, n, e, (unsigned)(reservasFallidas - fallidasAntes), (unsigned)ultimaFallida, (unsigned)heap_caps_get_free_size(MALLOC_CAP_8BIT),
+                    (unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_8BIT), (unsigned)heap_caps_get_minimum_free_size(MALLOC_CAP_8BIT), h);
+    }
+  }
+  if (codigo > 0 && nueva)
+    Serial.printf("[RED] https conectado en %u ms (%d) · libre %u B, mayor bloque %u B, minimo historico %u B · pila de red sin usar %u B\n", (unsigned)ms, codigo, (unsigned)heap_caps_get_free_size(MALLOC_CAP_8BIT),
+                  (unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_8BIT), (unsigned)heap_caps_get_minimum_free_size(MALLOC_CAP_8BIT), (unsigned)uxTaskGetStackHighWaterMark(nullptr));
   respuesta = "";
   if (codigo > 0 && http.getSize() <= (int)MAX_RESPUESTA) {
     respuesta = http.getString();
@@ -589,7 +632,7 @@ void Red::enviarTelemetria() {
   ew::Telemetria t;
   t.version = c_.version;
   t.uptimeS = millis() / 1000;
-  t.heap = ESP.getFreeHeap();
+  t.heap = heap_caps_get_free_size(MALLOC_CAP_8BIT);
   t.rssi = WiFi.status() == WL_CONNECTED ? WiFi.RSSI() : 0;
   t.maquina = foto.maquina;
   t.led = foto.led;

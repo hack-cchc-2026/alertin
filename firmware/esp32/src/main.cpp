@@ -45,7 +45,7 @@ static ew::Vigilante vigilante;
 static ew::ConfigRemota cfg;              // configuración remota (la guarda NVS: sobrevive a apagar la placa)
 static uint32_t reinicioPedidoMs = 0;     // comando «reiniciar» aceptado: se reinicia en cuanto se informe el resultado
 static vz::Captura capturaSD;             // la consulta en curso, en la MicroSD (no cabe en RAM)
-static StreamBufferHandle_t sbDac = nullptr;   // PCM s16 de la respuesta que espera turno en el parlante (0,5 s)
+static StreamBufferHandle_t sbDac = nullptr;   // PCM s16 de la respuesta que espera turno en el parlante (0,25 s)
 static bool vozFalloLocal = false;        // la consulta no pudo salir (sin SD, muy corta…): suena el error y se cierra el turno de voz
 static const size_t VOZ_MIN_BYTES = 8000;      // 0,25 s: lo mínimo que acepta el servidor
 static void cargarConfig();
@@ -208,6 +208,7 @@ class PlacaPlat : public maq::Plataforma {
     if (activo) {
       for (int i = 0; i < 60 && enlaceRed.sdOcupada(); i++) delay(10);   // la red termina de leer la SD (cola o frases): ≤ 0,6 s
       if (!capturaSD.abrir()) vozFalloLocal = true;             // sin SD no hay consulta: se avisa al terminar, no se calla
+      Serial.printf("[MEM] captura abierta: libre %u B, mayor bloque %u B\n", (unsigned)heap_caps_get_free_size(MALLOC_CAP_8BIT), (unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_8BIT));
     }
 #endif
   }
@@ -217,7 +218,7 @@ class PlacaPlat : public maq::Plataforma {
 #endif
     audioDescartado += n;
   }
-  uint32_t memoriaLibre() override { return ESP.getFreeHeap(); }
+  uint32_t memoriaLibre() override { return heap_caps_get_free_size(MALLOC_CAP_8BIT); }
   uint32_t audioDescartado = 0;
 };
 
@@ -278,13 +279,14 @@ void setup() {
 
   iniciarLector();
 #ifdef ENLACE_WIFI
+  Serial.printf("[MEM] libre %u B (mayor bloque %u B) tras arrancar\n", (unsigned)heap_caps_get_free_size(MALLOC_CAP_8BIT), (unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_8BIT));
   maquina.fijarEsperaPc(25000);            // por wifi la respuesta de voz tardó 5 a 12 s en las pruebas (subida + voz a texto + agente + texto a voz)
   pinMode(PIN_SD_CS, OUTPUT); digitalWrite(PIN_SD_CS, HIGH);
-  sbDac = xStreamBufferCreate(16384, 1);
-  if (capturaSD.iniciar(SPI, PIN_SD_CS)) { amarilla.fijar("SD", "OK", "tarjeta montada"); Serial.println("[SD] montada"); enlaceRed.iniciarCola(); }
+  sbDac = xStreamBufferCreate(8192, 1);       // 0,25 s: la memoria que sobra la necesita el TLS (https), que pide ~60 KB y bloques contiguos
+  if (capturaSD.iniciar(SPI, PIN_SD_CS)) { amarilla.fijar("SD", "OK", "tarjeta montada"); Serial.printf("[SD] montada, %u MB\n", (unsigned)(SD.cardSize() >> 20)); enlaceRed.iniciarCola(); }
   else { amarilla.fijar("SD", "FALLA", "sin tarjeta o no monta"); maquina.falla(proto::P_SD, 1, "la MicroSD no monta: sin consulta por voz", false); }
 #endif
-  colaMic = xQueueCreate(12, sizeof(BloqueMic));              // 360 ms de margen: una escritura lenta de la SD no pierde audio
+  colaMic = xQueueCreate(8, sizeof(BloqueMic));               // 240 ms de margen (antes 12 = 360 ms): la memoria que sobra la necesita el TLS
   colaSonidos = xQueueCreate(4, sizeof(uint8_t));
   if (!colaMic || !colaSonidos || !arrancarI2S()) {
     maquina.falla(proto::P_MIC, 3, "no arranca el I2S: revisa BCLK, WS, DIN y DOUT", true);
@@ -421,6 +423,59 @@ static void atenderComandos(uint32_t ms) {
   }
 }
 
+// ── registro de tarjetas por la consola: UID, hora y la persona que el servidor le asigna ──
+// El UID es el REAL de la tarjeta (solo sale por este puerto, nunca al repo): no pegues este registro en chats ni issues públicos.
+static char uidLog[21] = {0}, horaLog[26] = {0};
+static bool esperaRol = false;
+static uint32_t tEsperaRol = 0;
+static const uint32_t ESPERA_ROL_MS = 6000;
+
+static void horaLocal(char* salida, size_t cap) {
+  const time_t t = time(nullptr);
+  if (t < 1700000000) { snprintf(salida, cap, "sin hora (+%us)", (unsigned)(millis() / 1000)); return; }
+  struct tm l;
+  localtime_r(&t, &l);
+  strftime(salida, cap, "%d-%m-%Y %H:%M:%S", &l);
+}
+
+static void registrarTarjeta(const uint8_t* uid, size_t n, uint32_t ms) {
+  static uint8_t ultimo[10] = {0};
+  static size_t ultimoN = 0;
+  static uint32_t tVista = 0;
+  const bool igual = n == ultimoN && !memcmp(ultimo, uid, n);
+  const bool pegada = igual && (uint32_t)(ms - tVista) < 3000;     // la misma tarjeta sigue apoyada en el lector: no se repite la línea
+  tVista = ms;
+  if (pegada) return;
+  memcpy(ultimo, uid, n);
+  ultimoN = n;
+  for (size_t i = 0; i < n; i++) snprintf(uidLog + 2 * i, 3, "%02X", uid[i]);
+  horaLocal(horaLog, sizeof horaLog);
+  if (enlaceRed.wifiArriba()) {
+    Serial.printf("[TARJETA] %s · %s · consultando al servidor...\n", uidLog, horaLog);
+    esperaRol = true;
+    tEsperaRol = ms ? ms : 1;
+  } else {
+    Serial.printf("[TARJETA] %s · %s · sin servidor: se acepta localmente, persona sin verificar\n", uidLog, horaLog);
+    esperaRol = false;
+  }
+}
+
+static void registrarRol(const uint8_t* payload, size_t largo) {
+  if (!esperaRol) return;
+  esperaRol = false;
+  ew::RolLeido r;
+  if (!ew::leerRol(payload, largo, r)) { Serial.printf("[TARJETA] %s · %s · respuesta del servidor ilegible\n", uidLog, horaLog); return; }
+  if (r.permitido) Serial.printf("[TARJETA] %s · %s · %s · %s · ACEPTADA\n", uidLog, horaLog, r.nombre[0] ? r.nombre : "(sin nombre)", r.cargo[0] ? r.cargo : "(sin cargo)");
+  else Serial.printf("[TARJETA] %s · %s · RECHAZADA (tarjeta desconocida, revocada o de otro modulo)\n", uidLog, horaLog);
+}
+
+static void vigilarRol(uint32_t ms) {
+  if (esperaRol && ms - tEsperaRol > ESPERA_ROL_MS) {
+    esperaRol = false;
+    Serial.printf("[TARJETA] %s · %s · el servidor no respondio en %u s\n", uidLog, horaLog, (unsigned)(ESPERA_ROL_MS / 1000));
+  }
+}
+
 // Lo que contestó el servidor llega como tramas ya traducidas; cada respuesta suya también prueba que el enlace vive.
 static void atenderRed(uint32_t ms) {
   static uint32_t okVisto = 0;
@@ -435,8 +490,10 @@ static void atenderRed(uint32_t ms) {
   ew::Salida s;
   while (enlaceRed.sacarSalida(s)) {
     proto::Trama t{s.tipo, 0, s.largo, s.payload};
+    if (s.tipo == proto::ROL) registrarRol(s.payload, s.largo);
     maquina.recibir(t, ms);
   }
+  vigilarRol(ms);
   enlaceRed.foto.maquina = maquina.estado();
   enlaceRed.foto.led = maquina.patronLed();
   enlaceRed.foto.boton = digitalRead(PIN_BOTON) == LOW;
@@ -477,6 +534,7 @@ static void atenderTarjeta(uint32_t ms) {
   if (!lector.PICC_IsNewCardPresent() || !lector.PICC_ReadCardSerial()) return;
 #ifdef ENLACE_WIFI
   enlaceRed.tarjetaPresentada(lector.uid.uidByte, lector.uid.size);    // otra tarjeta borra la cola sin red de la anterior
+  registrarTarjeta(lector.uid.uidByte, lector.uid.size, ms);
 #endif
   maquina.tarjeta(lector.uid.uidByte, lector.uid.size, ms);
   lector.PICC_HaltA();

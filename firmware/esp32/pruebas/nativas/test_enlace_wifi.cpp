@@ -276,6 +276,23 @@ int main() {
   VERIFICA(!ew::urlPermitida("https://", true) && !ew::urlPermitida("https:///x", true));
   VERIFICA(!ew::urlPermitida("ftp://10.0.0.1", true) && !ew::urlPermitida("", true) && !ew::urlPermitida(nullptr, true));
 
+  // ── ROL para el registro de tarjetas por la consola ────────────────────────────────────────
+  {
+    ew::RolLeido r;
+    const uint8_t buena[] = {1, 7, 'M', 'a', 'e', 's', 't', 'r', 'o', 10, 'R', 'o', 's', 'a', ' ', 'D', 0xC3, 0xAD, 'a', 'z'};
+    VERIFICA(ew::leerRol(buena, sizeof buena, r) && r.permitido && !strcmp(r.cargo, "Maestro") && !strcmp(r.nombre, "Rosa Díaz"));
+    const uint8_t no[] = {0, 0, 0};
+    VERIFICA(ew::leerRol(no, sizeof no, r) && !r.permitido && !r.cargo[0] && !r.nombre[0]);
+    const uint8_t raro[] = {1, 3, 'a', '\n', 'b', 2, 0x1B, 'x'};
+    VERIFICA(ew::leerRol(raro, sizeof raro, r) && !strcmp(r.cargo, "a?b") && !strcmp(r.nombre, "?x"));      // sin saltos de línea ni escapes en el registro
+    const uint8_t cortado[] = {1, 7, 'M', 'a'};
+    VERIFICA(!ew::leerRol(cortado, sizeof cortado, r) && !ew::leerRol(nullptr, 5, r) && !ew::leerRol(buena, 2, r));
+    const uint8_t sobra[] = {1, 1, 'a', 1, 'b', 'c'};
+    VERIFICA(!ew::leerRol(sobra, sizeof sobra, r));                                                       // largo que no cuadra: la máquina también la descarta
+    uint8_t larga[3 + 200 + 200]; larga[0] = 1; larga[1] = 200; memset(larga + 2, 'C', 200); larga[202] = 200; memset(larga + 203, 'N', 200);
+    VERIFICA(ew::leerRol(larga, sizeof larga, r) && strlen(r.cargo) == ew::MAX_CARGO && strlen(r.nombre) == ew::MAX_NOMBRE);
+  }
+
   // ── Orden de OTA: se lee entera o no se lee ────────────────────────────────────────────────
   {
     const std::string sha(64, 'a'), firma(128, 'b');

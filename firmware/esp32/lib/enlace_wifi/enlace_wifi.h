@@ -306,6 +306,32 @@ inline bool otaDeRespuesta(const char* json, size_t n, ota::Orden& o) {
   return true;
 }
 
+// ROL (servidor → módulo): [permitido][nc][cargo × nc][nn][nombre × nn]. Mismo formato que valida la máquina. Para el registro por consola:
+// cargo y nombre se recortan a su máximo y lo que no se puede imprimir (control, salto de línea) se vuelve «?» (una trama no escribe líneas falsas en el registro).
+struct RolLeido {
+  bool permitido = false;
+  char cargo[MAX_CARGO + 1] = {0};
+  char nombre[MAX_NOMBRE + 1] = {0};
+};
+inline bool leerRol(const uint8_t* p, size_t l, RolLeido& r) {
+  if (!p || l < 3) return false;
+  const size_t nc = p[1];
+  if (2 + nc + 1 > l) return false;
+  const size_t nn = p[2 + nc];
+  if (3 + nc + nn != l) return false;
+  RolLeido x;
+  x.permitido = p[0] != 0;
+  auto copiar = [](char* d, size_t max, const uint8_t* o, size_t n) {
+    const size_t k = n < max ? n : max;
+    for (size_t i = 0; i < k; i++) d[i] = (o[i] < 0x20 || o[i] == 0x7F) ? '?' : (char)o[i];
+    d[k] = 0;
+  };
+  copiar(x.cargo, MAX_CARGO, p + 2, nc);
+  copiar(x.nombre, MAX_NOMBRE, p + 3 + nc, nn);
+  r = x;
+  return true;
+}
+
 // ── Voz: la respuesta de POST /modulo/audio con `Accept: audio/wav` es un WAV PCM s16 mono de 16 kHz (44 bytes de cabecera) ──────────────
 // Se valida la cabecera ANTES de mandar un solo byte al parlante: un cuerpo que no sea ese WAV (un error en JSON, una página de un proxy)
 // sonaría como ruido a todo volumen. Devuelve cuántos bytes de audio trae (el campo `data`), o 0 si no es lo esperado.
