@@ -87,12 +87,12 @@ export const cfg = {
       drive: ['DRIVE_CARPETA_ID'],
       asistencia: ['ALERTIN_PLATAFORMA_URL', 'ALERTIN_ASISTENCIA_TOKEN'],
       stt: ['ELEVENLABS_API_KEY'],
-      vision: ['ANTHROPIC_API_KEY'],
+      vision: [], // Anthropic directo o, si no hay, Claude por OpenRouter (20-dic)
       libre: [],
       voz_conversacional: ['TWILIO_PARENT_SID', 'TWILIO_VOZ_KEY_SID', 'TWILIO_VOZ_KEY_SECRET', 'VOZ_SECRETO', 'TWILIO_VOICE_FROM', 'ELEVENLABS_API_KEY', 'ELEVENLABS_AGENT_ID'],
     }[servicio];
     if (!req || !tiene(...req)) return 'simulado';
-    if (servicio === 'libre' && !tiene('OPENROUTER_API_KEY') && !tiene('ANTHROPIC_API_KEY')) return 'simulado';
+    if ((servicio === 'libre' || servicio === 'vision') && !tiene('OPENROUTER_API_KEY') && !tiene('ANTHROPIC_API_KEY')) return 'simulado';
     if (servicio === 'voz_conversacional' && env('VOZ_SECRETO').length < 24) return 'simulado';
     if ((servicio === 'correo' || servicio === 'drive') && !credGoogle()) return 'simulado';
     if (servicio === 'bim' && !/^https:\/\/|^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/|$)/.test(this.bimBase)) return 'simulado'; // solo https (o local)
