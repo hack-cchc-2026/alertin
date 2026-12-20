@@ -11,7 +11,15 @@ import { sanearDato, pareceInyeccion, textoPdf, textoOffice, limpiarImagen } fro
 
 export const URL_STT = 'https://api.elevenlabs.io/v1/speech-to-text';
 /** Palabras de obra que Scribe tiene que reconocer (sin esto, «Alertín» sale «Alerty»). */
-export const TERMINOS_STT = ['Alertín', 'subterráneo', 'lámina', 'moldaje', 'enfierradura', 'hormigonado', 'capataz', 'prevencionista', 'arnés', 'eje'];
+// 20-dic (auditoría, media): de 10 a una lista de obra; misma lista que el agente de voz (software/telefono/PROMPT-VOZ.md).
+// Sin nombres de personas: la identidad la fija el servidor, no la transcripción.
+export const TERMINOS_STT = [
+  'Alertín', 'subterráneo', 'S01', 'S-1', 'P04', 'lámina', 'plano', 'planta', 'revisión', 'pilar', 'pilares', 'nube', 'nubes', 'eje',
+  'losa', 'viga', 'muro', 'radier', 'fundación', 'moldaje', 'enfierradura', 'estribo', 'separadores', 'hormigonado', 'hormigón', 'betonera',
+  'trompo', 'mixer', 'bomba', 'grúa', 'grúa torre', 'pluma', 'rigger', 'maniobra', 'izaje', 'eslinga', 'andamio', 'arnés', 'línea de vida',
+  'baranda', 'shaft', 'pañol', 'bodega', 'capataz', 'jefe de terreno', 'administrador de obra', 'prevencionista', 'oficina técnica', 'ITO',
+  'subcontrato', 'faena', 'despacho', 'parte diario', 'borrador', 'WhatsApp',
+];
 
 // ───────── Audio ─────────
 /**

@@ -32,6 +32,7 @@ import { proponerCorreoAlerta, avisoPropuesta, confirmarPropuesta, buscarPropues
 import { COMANDO_APROBAR_VOZ, registrarPropuesta, aprobarUltima } from './propuestas.mjs';
 import { COMANDO_PARTE, parteDiario } from './parte.mjs';
 import { pedidoTraduccion, avisarEnIdioma, destinatario } from './herramientas/traduccion.mjs';
+import { quienEs } from './herramientas/quien-es.mjs';
 import { pedidoEnvio, enviarPlanoA, pedidoPlanoEnCorreo, planoParaAdjuntar, buscarDestinatario } from './herramientas/enviar-plano.mjs';
 
 export const MAX_PALABRAS_VOZ = 15;
@@ -244,6 +245,12 @@ export async function responder(ctx, texto, opciones = {}) {
   // Solo si hay «que <mensaje>» y la persona está en el directorio con otro idioma; si no, sigue la consulta normal.
   if (pt?.mensaje && destinatario(ctx.obra_id, pt)) return comandoTraduccion(ctx, pt, canal, Date.now());
   // «Mándale a Martín el plano S01 (con los pilares marcados)»: a otra persona del directorio, desde cualquier canal.
+  const qe = quienEs(ctx, texto);
+  if (qe) {
+    log('voz', `🔊 «${qe.voz}»`, { decision: qe.decision, cargo: ctx.cargo, tipo: qe.tipo });
+    guardarJsonl('bitacora.jsonl', { evento: 'consulta', cargo: ctx.cargo, obra: ctx.obra_id, tipo: qe.tipo, decision: qe.decision, motor: qe.motor, fuente: qe.fuente, voz: qe.voz, ms: 0, version_politica: ctx.version_politica });
+    return qe;
+  }
   const pe = pedidoEnvio(texto);
   if (pe) {
     const t0 = Date.now();
