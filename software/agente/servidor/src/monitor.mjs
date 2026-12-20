@@ -29,6 +29,16 @@ export function anotarActividad(e) {
 }
 for (const e of historial()) anotarActividad(e);
 bus.on('log', anotarActividad);
+// Llamadas entrantes (voz-herramientas.mjs): las últimas, sin texto de lo pedido (solo cargo, decisión y hora).
+const entrantes = [];
+export function anotarEntrante(e) {
+  if (!e?.llamada_entrante) return;
+  entrantes.push({ t: e.t, cargo: e.cargo || 'no acreditado', decision: e.decision || 'inicio' });
+  if (entrantes.length > 20) entrantes.shift();
+}
+for (const e of historial()) anotarEntrante(e);
+bus.on('log', anotarEntrante);
+export const ultimasEntrantes = () => entrantes.slice(-5).reverse();
 export const _olvidarActividad = () => actividad.clear();
 
 // ───────── Sondas (de lectura, con caché) ─────────
@@ -70,9 +80,9 @@ export function colorDe({ modo = 'real', sonda: s = null, act = {} } = {}) {
   if (modo !== 'real') return { color: 'amarillo', motivo: `${modo}: funciona con plan B` };
   return { color: 'verde', motivo: 'responde' };
 }
-const fila = (id, nombre, { modo, sonda: s, act, detalle, ultima, critica = true, plan_b }) => {
+const fila = (id, nombre, { modo, sonda: s, act, detalle, ultima, critica = true, plan_b, entrantes }) => {
   const c = colorDe({ modo, sonda: s, act });
-  return { id, nombre, ...c, modo, critica, detalle: detalle || null, plan_b: plan_b || null, ultima: masNuevo(s?.ok ? s.en : null, masNuevo(act?.ok, ultima || null)), ms: s?.ms ?? null };
+  return { id, nombre, ...c, modo, critica, detalle: detalle || null, plan_b: plan_b || null, ultima: masNuevo(s?.ok ? s.en : null, masNuevo(act?.ok, ultima || null)), ms: s?.ms ?? null, ...(entrantes ? { entrantes } : {}) };
 };
 
 /** Estado completo. probar=false no hace red (para pruebas o una vista rápida). */
@@ -102,7 +112,7 @@ export async function estadoMonitor({ probar = true, fetchImpl = fetch } = {}) {
     fila('agente', `Agente ${EN_NUBE ? 'en la nube (esta instancia)' : 'local (este PC)'}`, { modo: 'real', detalle: `motor ${e.motor === 'claude' && e.claude !== 'real' ? 'claude → reglas (sin llave del modelo)' : e.motor} · ${e.entorno || (EN_NUBE ? 'nube' : 'PC')}`, ultima: new Date().toISOString(), plan_b: 'Reglas sin red: la demo no depende del modelo' }),
     EN_NUBE ? null : fila('nube', 'Agente en la nube', { modo: 'real', sonda: nube, detalle: `${NUBE_URL().replace(/^https?:\/\//, '')}${nube?.detalle ? ` · ${nube.detalle}` : ''}`, plan_b: 'Servidor local con túnel' }),
     fila('whatsapp', 'WhatsApp (Twilio)', { modo: e.whatsapp, sonda: twilio, act: A('whatsapp'), detalle: e.whatsapp === 'real' ? 'número de la obra' : 'mensajes a salida/whatsapp', plan_b: 'Panel muestra el mensaje; escena animada' }),
-    fila('llamada', 'Llamada de alerta', { modo: vozLista() ? 'real' : e.llamada, act: A('llamada'), detalle: vozLista() ? 'conversacional (Twilio + agente de voz)' : `modo ${e.llamada}`, plan_b: 'Botón «llamar ahora» del panel; audio de la escena 9' }),
+    fila('llamada', 'Llamadas (alerta y entrante)', { modo: vozLista() ? 'real' : e.llamada, act: A('llamada'), detalle: `${vozLista() ? 'conversacional (Twilio + agente de voz)' : `modo ${e.llamada}`}${entrantes.length ? ` · última entrante ${new Date(entrantes.at(-1).t).toLocaleTimeString('es-CL', { timeZone: 'America/Santiago', hour: '2-digit', minute: '2-digit' })} · ${String(entrantes.at(-1).cargo).replace(/_/g, ' ')} → ${entrantes.at(-1).decision}` : ''}`, entrantes: ultimasEntrantes(), plan_b: 'Botón «llamar ahora» del panel; audio de la escena 9' }),
     fila('bim', 'Plataforma de planos (BIM)', { modo: e.bim, sonda: bim, act: A('bim'), detalle: bim?.permisos ? `lectura ${bim.permisos.lectura ? 'sí' : 'no'} · anotar ${bim.permisos.escritura ? 'sí' : 'no'}` : null, plan_b: 'Lámina local S01 rev. R03 y anotación en el PC' }),
     fila('plataforma', 'Plataforma web (app)', { modo: 'real', sonda: plataforma, detalle: PLATAFORMA_URL().replace(/^https?:\/\//, ''), critica: false, plan_b: 'Capturas en la presentación' }),
     fila('correo', 'Borradores de correo', { modo: e.correo, act: A('correo'), detalle: e.correo === 'real' ? 'Gmail de la obra' : 'archivo .eml en salida/correos', critica: false, plan_b: 'Borrador .eml + aviso por WhatsApp' }),

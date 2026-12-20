@@ -13,6 +13,7 @@ import { cfg, EN_NUBE } from './config.mjs';
 import { DIR_PLANOS } from './datos.mjs';
 import { log, bus, historial, registrosRecientes, vaciarBitacora } from './bitacora.mjs';
 import { rutaVozEntrante, rutaVozSaliente, rutaVozEstado, llamarConAlerta, vozLista } from './voz.mjs';
+import { rutaVozHerramienta } from './voz-herramientas.mjs';
 import { imagenDeEnlace } from './planos-bim.mjs';
 import { leerAnotacion } from './conectores/anotacion-local.mjs';
 import { leerAudio } from './herramientas/llamada.mjs';
@@ -221,6 +222,7 @@ export async function manejar(req, res) {
       if (req.method === 'POST' && p === '/voz/entrante') return await rutaVozEntrante(req, res, url);
       if (req.method === 'POST' && p === '/voz/saliente') return await rutaVozSaliente(req, res, url);
       if (req.method === 'POST' && p === '/voz/estado') return await rutaVozEstado(req, res, url);
+      if (req.method === 'POST' && p === '/voz/herramienta') return await rutaVozHerramienta(req, res); // sesión firmada, ver voz-herramientas.mjs
       // Portal (entrar con Google y conectar Gmail, Drive y WhatsApp propios): su propia sesión, ver portal/rutas.mjs.
       if (p === '/portal' || p.startsWith('/portal/')) return await rutaPortal(req, res, url);
       // Módulo directo por wifi (token por módulo) y la interfaz de firmware: ver firmware/rutas.mjs.
