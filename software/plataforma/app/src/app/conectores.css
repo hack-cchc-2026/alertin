@@ -1,0 +1,130 @@
+/* Conectores de la obra (/conectores-obra). Vidrio de Alertín: usa las variables de al-vidrio.css, no las redefine. */
+
+.cx { display: grid; gap: 30px; min-width: 0 }
+.cx-sec { display: grid; gap: 14px; min-width: 0 }
+.cx-h { text-transform: none; display: flex; align-items: baseline; gap: 8px; font: 700 var(--g-t-h2)/1.15 var(--g-font-display); letter-spacing: -.02em }
+.cx-h span { font: 600 14px/1 var(--g-font); color: var(--g-ink-2); font-variant-numeric: tabular-nums }
+
+/* Logo: cuadrito blanco redondeado, como ícono de app (los logos de terceros vienen pensados para fondo claro). */
+.cx-logo { display: grid; place-items: center; flex: none; border-radius: 12px; background: #fff; overflow: hidden;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, .06), 0 1px 3px rgba(0, 0, 0, .12) }
+.cx-logo img { width: 86%; height: 86%; object-fit: contain; display: block }
+.cx-logo svg { width: 62%; height: 62% }
+.cx-logo:has(img[src*="/dev-"]) img { width: 100%; height: 100% }
+
+/* ── En uso: tarjetas compactas, logo a la izquierda, nombre y caras a la derecha ── */
+.cx-uso { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)) }
+.cx-uso__t { position: relative; width: 100%; display: flex; align-items: center; gap: 14px; padding: 14px 16px; text-align: left; cursor: pointer;
+  border: 1px solid var(--g-line); border-radius: var(--g-r-lg); background: var(--g-panel); box-shadow: var(--g-hl);
+  -webkit-backdrop-filter: var(--g-blur); backdrop-filter: var(--g-blur);
+  transition: border-color var(--g-dur-1) var(--g-ease), transform var(--g-dur-1) var(--g-ease) }
+.cx-uso__t:hover { border-color: var(--brand-ink); transform: translateY(-1px) }
+.cx-uso__t:focus-visible, .cx-tile__abrir:focus-visible, .cx-sw:focus-visible { outline: 2px solid var(--brand-ink); outline-offset: 2px }
+.cx-uso__txt { display: grid; gap: 7px; min-width: 0 }
+.cx-uso__txt b { font: 700 15.5px/1.1 var(--g-font); overflow: hidden; white-space: nowrap; text-overflow: ellipsis }
+.cx-punto { position: absolute; top: 12px; right: 12px; width: 8px; height: 8px; border-radius: 50%; background: var(--g-pos);
+  box-shadow: 0 0 0 3px var(--g-pos-bg) }
+
+.cx-caras { display: flex; align-items: center }
+.cx-caras > span { margin-left: -7px; border-radius: 50%; box-shadow: 0 0 0 2px var(--g-pop); line-height: 0 }
+.cx-caras > span:first-child { margin-left: 0 }
+.cx-caras .avatar { border-radius: 50%; display: block }
+.cx-caras__mas { display: grid; place-items: center; width: 26px; height: 26px; font: 700 11px/1 var(--g-font); color: var(--g-ink);
+  background: var(--g-row-hover); font-variant-numeric: tabular-nums }
+.cx-caras > .cx-caras__nadie { margin: 0; box-shadow: none; font-size: 12.5px; color: var(--g-ink-2); line-height: 1.2 }
+
+/* ── Catálogo ── */
+.cx-barra { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap }
+.cx-buscar { position: relative; flex: 0 1 300px; min-width: 160px }
+.cx-buscar svg { position: absolute; left: 12px; top: 50%; width: 16px; height: 16px; transform: translateY(-50%); color: var(--g-ink-2); pointer-events: none }
+.cx-buscar input { width: 100%; height: 40px; padding: 0 12px 0 36px; border-radius: var(--g-r-pill); border: 1px solid var(--g-line-2);
+  background: var(--g-row); color: var(--g-ink) }
+.cx-buscar input:focus { outline: none; border-color: var(--brand-ink) }
+.cx-chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none }
+.cx-chips::-webkit-scrollbar { display: none }
+.cx-chips .g-chip { flex: none; cursor: pointer }
+
+.cx-grid { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)) }
+.cx-tile { display: grid; justify-items: center; gap: 8px; padding: 14px 10px 12px; border: 1px solid var(--g-line); border-radius: var(--g-r-md);
+  background: var(--g-row); transition: border-color var(--g-dur-1) var(--g-ease), background var(--g-dur-1) var(--g-ease) }
+.cx-tile:hover { border-color: color-mix(in srgb, var(--brand-ink) 60%, var(--g-line-2)); background: var(--g-row-hover) }
+.cx-tile.is-off { opacity: .55 }
+.cx-tile__abrir { display: grid; justify-items: center; gap: 8px; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; color: inherit }
+.cx-tile__abrir b { max-width: 100%; font: 600 13px/1.2 var(--g-font); text-align: center; overflow: hidden; white-space: nowrap; text-overflow: ellipsis }
+.cx-tile__con { height: 28px; padding: 0 12px; border-radius: var(--g-r-pill); border: 1px solid var(--g-line-2); background: transparent;
+  font: 600 12px/1 var(--g-font); color: var(--brand-ink); cursor: pointer }
+.cx-tile__con:hover:not(:disabled) { background: var(--brand); border-color: transparent; color: var(--brand-on) }
+.cx-tile__con:disabled { opacity: .45; cursor: not-allowed }
+.cx-tile__on { height: 28px; display: inline-flex; align-items: center; gap: 6px; font: 600 12px/1 var(--g-font); color: var(--g-pos) }
+.cx-tile__on::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor }
+.cx-vacio { color: var(--g-ink-2); text-align: center; padding: 20px 0 }
+
+/* ── Hoja lateral ── */
+.cx-hoja { --g-drawer-w: 520px }
+.cx-hoja__cab { position: relative; display: flex; align-items: center; gap: 16px; padding: 22px 60px 18px 22px; border-bottom: 1px solid var(--g-line) }
+.cx-hoja__cab h2 { text-transform: none; font: 700 24px/1.1 var(--g-font-display); letter-spacing: -.02em }
+.cx-hoja__cab .g-x { position: absolute; top: 16px; right: 16px; cursor: pointer }
+.cx-hoja__est { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px }
+.cx-hoja__cuerpo { flex: 1 1 auto; overflow-y: auto; padding: 14px 22px 18px; display: grid; gap: 10px; align-content: start }
+.cx-hoja__pie { display: flex; gap: 8px; justify-content: flex-end; padding: 14px 22px; border-top: 1px solid var(--g-line) }
+.cx-hoja__pie .g-btn { cursor: pointer }
+.cx-hoja__vacio { display: grid; justify-items: center; gap: 10px; padding: 40px 0; color: var(--g-ink-2); text-align: center }
+
+.cx-hoja { --cx-col: 56px }
+.cx-perm__cab, .cx-perm > li { display: grid; align-items: center; gap: 6px }
+.cx-perm__cab { position: sticky; top: -14px; z-index: 1; padding: 6px 0 8px; background: var(--g-panel-solid, var(--g-pop));
+  font: 600 12px/1.2 var(--g-font); color: var(--g-ink-2) }
+.cx-perm__ic { display: grid; justify-items: center; gap: 3px; color: var(--g-ink) }
+.cx-perm__ic small { font: 600 10.5px/1 var(--g-font); color: var(--g-ink-2) }
+.cx-perm__ic.is-na { opacity: .3 }
+.cx-perm { list-style: none; margin: 0; padding: 0; display: grid }
+.cx-perm > li { padding: 8px 0; border-top: 1px solid var(--g-line) }
+.cx-perm__p { display: flex; align-items: center; gap: 10px; min-width: 0 }
+.cx-perm__p .avatar { border-radius: 50%; flex: none }
+.cx-perm__p > span { display: grid; gap: 2px; min-width: 0 }
+.cx-perm__p b { font: 700 13.5px/1.2 var(--g-font); overflow: hidden; white-space: nowrap; text-overflow: ellipsis }
+.cx-perm__p small { font-size: 12px; color: var(--g-ink-2); overflow: hidden; white-space: nowrap; text-overflow: ellipsis }
+
+/* Interruptor con ícono: apagado = contorno gris, encendido = naranja lleno. */
+.cx-sw { justify-self: center; width: 44px; height: 32px; display: grid; place-items: center; padding: 0; border-radius: var(--g-r-pill);
+  border: 1px solid var(--g-line-2); background: transparent; color: var(--g-ink-3, var(--g-ink-2)); cursor: pointer;
+  transition: background var(--g-dur-1) var(--g-ease), color var(--g-dur-1) var(--g-ease), transform var(--g-dur-1) var(--g-ease) }
+.cx-sw:hover:not(:disabled) { border-color: var(--brand-ink); color: var(--g-ink) }
+.cx-sw:active:not(:disabled) { transform: scale(.94) }
+.cx-sw.is-on { background: var(--brand); border-color: transparent; color: var(--brand-on); box-shadow: 0 4px 14px -6px var(--brand-glow) }
+.cx-sw:disabled { cursor: not-allowed }
+.cx-sw.is-fijo { border-style: dashed; opacity: .45 }
+.cx-sw.is-na { border: 0; pointer-events: none }
+.cx-nota { display: flex; align-items: center; gap: 7px; font-size: 12.5px; color: var(--g-ink-2) }
+.cx-nota svg { width: 14px; height: 14px; flex: none }
+
+/* Globo de aviso (modo ejemplo) */
+.cx-globo { position: fixed; left: 50%; bottom: 24px; z-index: 80; transform: translate(-50%, 20px); opacity: 0; pointer-events: none;
+  padding: 11px 18px; border-radius: var(--g-r-pill); background: var(--g-pop); border: 1px solid var(--g-line-2); box-shadow: var(--g-shadow);
+  font: 600 13.5px/1.2 var(--g-font); color: var(--g-ink); transition: opacity var(--g-dur-2) var(--g-ease), transform var(--g-dur-2) var(--g-ease) }
+.cx-globo[data-on] { opacity: 1; transform: translate(-50%, 0) }
+
+@media (max-width: 640px) {
+  .cx-uso { grid-template-columns: 1fr 1fr; gap: 10px }
+  .cx-uso__t { flex-direction: column; align-items: flex-start; gap: 10px; padding: 12px }
+  .cx-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px }
+  .cx-tile { padding: 12px 6px 10px }
+  .cx-buscar { flex: 1 1 100% }
+  .cx-hoja { --cx-col: 46px }
+  .cx-sw { width: 40px }
+  .cx-hoja { top: auto; left: 8px; right: 8px; bottom: 8px; width: auto; max-height: 88vh }
+}
+
+/* Estado real (mismo dato del monitor del agente que la franja del Resumen) */
+.cx-vivo { position: absolute; top: 10px; right: 10px; display: inline-flex; align-items: center; gap: 6px; height: 22px; padding: 0 9px; border-radius: var(--g-r-pill);
+  font-size: 11.5px; font-weight: 700; color: var(--g-ink-2); background: var(--g-row); border: 1px solid var(--g-line); }
+.cx-hoja__est .cx-vivo { position: static; }
+.cx-vivo i { width: 7px; height: 7px; border-radius: 50%; background: var(--g-ink-3); }
+.cx-vivo.is-vivo { color: var(--g-pos); background: var(--g-pos-bg); border-color: var(--g-pos-line); }
+.cx-vivo.is-vivo i { background: var(--g-pos); box-shadow: 0 0 0 0 var(--g-pos); animation: cx-latido 1.8s ease-out infinite; }
+.cx-vivo.is-atento, .cx-vivo.is-simulado { color: var(--g-warn); background: var(--g-warn-bg); border-color: var(--g-warn-line); }
+.cx-vivo.is-atento i, .cx-vivo.is-simulado i { background: var(--g-warn); }
+.cx-vivo.is-caido { color: var(--g-neg); background: var(--g-neg-bg); border-color: var(--g-neg-line); }
+.cx-vivo.is-caido i { background: var(--g-neg); }
+@keyframes cx-latido { 70%, 100% { box-shadow: 0 0 0 7px transparent; } }
+@media (prefers-reduced-motion: reduce) { .cx-vivo i { animation: none !important; } }

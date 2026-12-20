@@ -15,7 +15,7 @@ type Props = {
 
 // Íconos de línea, 24 px, dibujados aquí (sin librería).
 const ICONO: Record<string, string> = {
-  monitor: 'M3 5h18v11H3zM8 20h8M12 16v4',
+  monitor: 'M4 13h4v7H4zM10 8h4v12h-4zM16 4h4v16h-4z',
   obra: 'M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6M9 11h.01M15 11h.01',
   organigrama: 'M10 3h4v4h-4zM3 17h4v4H3zM10 17h4v4h-4zM17 17h4v4h-4zM12 7v5M5 17v-5h14v5M12 12v5',
   comunicaciones: 'M4 5h16v10H9l-5 4z',
@@ -39,8 +39,7 @@ export async function Encabezado({ activo, modo, obra, obras, correo }: Props) {
   const porDefecto = obras[0]?.id === obra.id && modo === 'ejemplo';
   const conObra = (ruta: string) => (porDefecto ? ruta : `${ruta}?obra=${encodeURIComponent(obra.id)}`);
   const visibles = SECCIONES.filter((s) => puedeVer(rol, s.id));
-  const principales = visibles.filter((s) => s.principal);
-  const otras = visibles.filter((s) => !s.principal);
+  const principales = visibles.filter((s) => s.menu);
   const otrasObras = obras.filter((o) => o.id !== obra.id);
   const iniciales = nombreRol(rol).split(' ').filter((p) => p.length > 2).slice(0, 2).map((p) => p[0]).join('').toUpperCase();
 
@@ -89,15 +88,6 @@ export async function Encabezado({ activo, modo, obra, obras, correo }: Props) {
               <Icono id={s.id} /><span>{s.nombre}</span>
             </Link>
           ))}
-          <hr className="g-nav__sep" />
-          <p className="g-nav__t">Más</p>
-          {otras.map((s) => (
-            <Link key={s.id} href={conObra(s.ruta)} className="g-nav__i" aria-current={s.id === activo ? 'page' : undefined}>
-              <Icono id={s.id} /><span>{s.nombre}</span>
-            </Link>
-          ))}
-          <a href="/conectores" className="g-nav__i"><Icono id="consola" /><span>Consola</span></a>
-          <a href="/onboarding" className="g-nav__i"><Icono id="onboarding" /><span>Onboarding</span></a>
         </nav>
         <div className="g-me">
           <span className="g-av" aria-hidden>{iniciales}</span>
