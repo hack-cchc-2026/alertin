@@ -12,7 +12,7 @@ Reglas completas: prompt común de las terminales (fuera del repo) y [`CLAUDE.md
 
 | Terminal | Dueño de (carpetas) | Rama | PR | Estado |
 |---|---|---|---|---|
-| T0 integrador y vigía | este tablero, `docs/arquitectura/CONTRATO-EVENTOS.md`, `software/vigia/`, merges `dev → main`, deploys | `rodrigo/t0-integrador` | — | trabajando |
+| T0 integrador y vigía | este tablero, `docs/arquitectura/CONTRATO-EVENTOS.md`, `software/vigia/`, merges `dev → main`, deploys | `rodrigo/t0-integrador` | — | main 32b115b en producción (08:10) |
 | T1 un solo agente | `software/agente/**`, `software/telefono/**`, ElevenLabs, Twilio | `rodrigo/t1-cerebro-unico` | PR a dev | listo para revisión: cerebro único + eval 10×3 (10/10) |
 | T2 pitch y landing | `software/landing/**`, `docs/estrategia/{GUION-5MIN,PITCH,DEMO}.md`, video | `rodrigo/t2-pitch` | — | trabajando |
 | T3 app | `software/plataforma/**` | `rodrigo/t3-app` | #87 #92 | **cerrado**: 3 módulos en prod; Gmail real vía portal configurado |
@@ -45,7 +45,7 @@ Contrato congelado: `/firmware/api/*` y `/modulo/*` (los usa el módulo de Vicen
 
 | PR | Qué | Decisión |
 |---|---|---|
-| #54 `rodrigo/plataforma-v2` | monitor tipo chat, radio 3D, conectores, propuestas, onboarding QR | **se parte** (auditor, 01:55). T1 rescata el commit `74b8d1b` (`conversaciones.mjs` + ganchos + ruta; base de `/eventos`). T3 rescata `MonitorChat`, `lib/chat.ts`, `api/conversaciones`, `ConsolaConectores` + catálogo y logos. No se rescata: `Radio3D` (abre la CSP, +1,7 MB), onboarding/QR, `Encabezado`/`MarcoDemo` (quitan el rótulo «datos ficticios»). T0 cierra #54 cuando T1 y T3 avisen. |
+| #54 `rodrigo/plataforma-v2` | monitor tipo chat, radio 3D, conectores, propuestas, onboarding QR | **se parte** (auditor, 01:55). T1 rescata el commit `74b8d1b` (`conversaciones.mjs` + ganchos + ruta; base de `/eventos`). T3 rescata `MonitorChat`, `lib/chat.ts`, `api/conversaciones`, `ConsolaConectores` + catálogo y logos. No se rescata: `Radio3D` (abre la CSP, +1,7 MB), onboarding/QR, `Encabezado`/`MarcoDemo` (quitan el rótulo «datos ficticios»). T0 cierra #54 cuando T1 y T3 avisen. **Cerrado por T0 03:10.** |
 | #46 `rodrigo/llamada-reintentos` | reintentos de la llamada de alerta + WhatsApp | **entra tal cual** (sin conflictos, conserva `sesion=sin_sesion`, 5/5 pruebas). T1 lo mezcla a dev **antes** de tocar `voz.mjs`. Decidir si hoy baja `MAX_INTENTOS_OCUPADO` a 2 (hoy suena hasta 4 veces en ~20 s). |
 
 ## Bitácora
@@ -60,6 +60,22 @@ Contrato congelado: `/firmware/api/*` y `/modulo/*` (los usa el módulo de Vicen
   del repo (el envío se simula) y `vozSegura` promete WhatsApp sin mandar. Arreglo en `rodrigo/t0-whatsapp-tarjeta`:
   `pasarela.telefonoReal` (tarjeta = mismo número que su WhatsApp, desde `WHATSAPP_ACREDITADOS`), `agente.cumplirPromesa`
   (regla 8) y corte a 4 s con entrega tardía en `modulo.mjs` (regla 13). UID reales fuera de las pruebas del agente.
+- 01:50 Arreglo publicado: #84 → dev, #86 → main, agente desplegado. Prueba en vivo: consulta por el módulo PANEL con la tarjeta de Martín → WhatsApp real «delivered».
+- 02:10 **Falla vista por Rodrigo:** «Necesito que le envíes un mensaje a Martín» → «No puedo enviar mensajes». No existía la herramienta (faltó en el brief de T1, error de T0). Encargo urgente a T1: intención `mensaje_persona` en #89.
+- 02:15 **OK de Rodrigo en T0:** publicar #89 (merge a main + deploy), variables `GOOGLE_*` en producción y fusión de la rama de ElevenLabs `cerebro-unico-20dic`. `VOZ_LLM_SECRETO` no se carga (ElevenLabs no permite Custom LLM con retención cero; queda opción B).
+- 02:16 App: `alertin-app` desplegada desde main 0c66ddf (trae #92, conectores con estado real: ya no dice «Conectado» de adorno).
+- 02:20 Antes del deploy: `WHATSAPP_DESTINO` no existe en producción (cada persona recibe en su número). Pruebas propias de #89: 354/354 y simulación local de «envíale un mensaje a Martín» / «dile al administrador» / «avísale a Rodrigo» por radio.
+- 02:22 #89 → dev, #94 → main (b35a013), agente desplegado. 02:24 #95 (un riesgo nunca espera el «sí» por teléfono) → dev, #96 → main (29aa9c2), agente desplegado. 355/355.
+- 02:25 ElevenLabs: rama `cerebro-unico-20dic` fusionada en Main (prompt mínimo, Haiku 5.5, base de conocimiento vacía, todo dato por `consultar_obra`). Para volver atrás: versión `agtvrsn_6601ma8rrasxe879nr3ryhewq09q`.
+- 02:26 **Prueba real en producción:** Martín (tarjeta, panel) «avísale a Rodrigo que el agente único ya quedó en producción» → «Listo, se lo mandé a Rodrigo»; Twilio: *delivered*.
+- 02:55 Portal de Google: `GOOGLE_CLIENT_SECRET` cargado por Rodrigo → agente redesplegado → `/portal/api/yo` configurado:true. 03:05 el primer secreto era inválido (401 invalid_client); T3 generó otro, Rodrigo lo cargó, agente redesplegado.
+- 03:02 Primera llamada con la versión nueva de ElevenLabs que usa `consultar_obra` (antes: 0 usos en llamadas de Martín). Llamada corta = 90-160 créditos.
+- 03:10 #97 (correo «real» solo si el portal confirma un Gmail sano) → dev. #54 cerrado (lo rescatable entró por #87, #92 y #89).
+- 03:15 Falsa alarma del vigía: corte de red de este PC, no de los servicios.
+- 08:10 **OK de Rodrigo en T0:** «mergea todo lo que esté pendiente a Main». #46 (reintentos de la llamada de alerta) → dev, #99 dev → main (32b115b, trae #46, #97, #98). 357/357. Agente desplegado (el primer intento falló en Vercel; el segundo quedó READY).
+- 08:16 **Gmail del portal daba 403:** en el proyecto de Google «Alertin» (creado a las 02:50) la API de Gmail y la de Drive estaban apagadas. T0 las habilitó a las 08:20. Rodrigo debe apretar «Probar» de nuevo.
+- Estado del vigía 03:56: todo verde salvo amarillos conocidos (motor de reglas sin llave del modelo, saldo de Twilio no visible con la subcuenta, ElevenLabs 90 %, reinicia el 21-dic 17:02).
+- **Pendiente:** llamada saliente de prueba 3b; llamada entrante de Martín; Rodrigo, Martín y Vicente conectan Gmail y vinculan WhatsApp en `/portal`; decidir si app.alertin.cl queda pública; Vicente reemplaza UID reales en firmware/puente.
 - **Para T1:** el error 21210 sale del camino simple de llamada (`herramientas/llamada.mjs` con la subcuenta y
   `TWILIO_VOICE_FROM`, que es de la cuenta principal). La conversacional sí funciona.
 - **Para Vicente:** quedan UID reales de tarjetas en `firmware/puente/test_protocolo.py` y `generar_vectores.py` (repo
