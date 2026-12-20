@@ -13,6 +13,14 @@ import { leerSeguro, escribirSeguro, almacen, claveSegura } from '../almacen.mjs
 import { clasificarIntencion } from '../clasificar.mjs';
 import { MONTO } from '../montos.mjs';
 import { log } from '../bitacora.mjs';
+import { datos } from '../datos.mjs';
+
+// Regla 2 (revisión Fable): manda recados quien puede escribir a terceros en la matriz (correo_contacto = E).
+// Los demás cargos igual pueden escribirle a su jefatura (administrador o jefe de terreno): reportar hacia arriba.
+const puedeMandar = (ctx, dest) => {
+  try { if (datos().politica.cargos?.[ctx.cargo]?.permisos?.correo_contacto === 'E') return true; } catch {}
+  return dest.cargo === 'administrador_obra' || dest.cargo === 'jefe_terreno';
+};
 
 const VERBO = /(?:^|[\s,¿¡])(env[ií](?:a|ale|es)|m[aá]nd(?:a|ale|es)|escr[ií]b(?:e|ele|as)|dile|d[ií]gale|digas|av[ií]s(?:a|ale|es)|p[aá]sale)(?=[\s,]|$)/i;
 const PLANO = /\b(plano|l[aá]mina|planta|nubes?|pilar(?:es)?)\b|\b[SP]-?\s?\d{2}\b/i;
@@ -56,6 +64,7 @@ export async function mensajePersona(ctx, pedido, { canal }) {
   // «Avísale al proveedor de hormigón…» no es del equipo: si la frase ya tiene su flujo (aviso_proveedor…), sigue ese.
   if (!dest) return pedido.otra ? null : { ...base, decision: 'aclarar', voz: `No tengo a ${pedido.quien} en el directorio de la obra.` };
   if (dest.persona_id === ctx.persona_id) return null;
+  if (!puedeMandar(ctx, dest)) return { ...base, decision: 'denegada', voz: `Tu cargo no manda recados a ${dest.nombre}. Pídeselo a tu jefe de terreno.`, regla: 'denegacion_por_defecto' };
   if (!dest.telefono || !/^\+\d{8,15}$/.test(dest.telefono)) return { ...base, decision: 'sin_fuente', voz: `${dest.nombre} no tiene WhatsApp acreditado en la obra.` };
   if (!pedido.texto) {
     await escribirSeguro(claveP(ctx), { quien: pedido.quien, t: Date.now() }, { ttlDias: 1 });
@@ -70,3 +79,11 @@ export async function mensajePersona(ctx, pedido, { canal }) {
   if (enviado.ok === false) return { ...base, decision: 'sin_fuente', voz: `No pude mandárselo a ${dest.nombre}. Inténtalo de nuevo.` };
   return { ...base, decision: 'whatsapp', voz: `Listo, se lo mandé a ${dest.nombre}.` };
 }
+
+/** ¿Quedó un «¿Qué le digo a X?» vigente? (sin consumirlo). Por teléfono, el texto del recado también pide «sí». */
+export async function hayPendiente(ctx, ahora = Date.now()) {
+  const p = await leerSeguro(claveP(ctx));
+  return Boolean(p && ahora - p.t <= PENDIENTE_MS);
+}
+/** «no», «olvídalo», «cancela»: suelta el pendiente sin mandar nada. */
+export const CANCELA = /^\s*(?:alert[ií]n[,:]?\s*)?(?:(?:no|nada|olv[ií]dalo|d[eé]jalo|cancela(?:lo)?|ya no|mejor no)[\s,.!]*)+$/i;

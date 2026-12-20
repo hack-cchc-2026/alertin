@@ -15,7 +15,7 @@
 // Registro: bitácora y llamadas.jsonl con cargo, número enmascarado, qué pidió (sin datos personales), qué hizo y
 // segundos desde que empezó la llamada. Nunca audio.
 import { pedidoEnvio } from './herramientas/enviar-plano.mjs';
-import { pedidoMensaje } from './herramientas/mensaje-persona.mjs';
+import { pedidoMensaje, hayPendiente as hayPendienteMensaje } from './herramientas/mensaje-persona.mjs';
 import crypto from 'node:crypto';
 import { log, guardarJsonl } from './bitacora.mjs';
 import { almacen, claveSegura } from './almacen.mjs';
@@ -196,7 +196,7 @@ export async function atenderHerramienta(cuerpo, { responderImpl, ...opciones } 
     pedido = p.pedido;
   } else {
     if (!pedido) return { status: 200, cuerpo: { respuesta: '¿Qué necesitas? Dime corto: qué, piso y eje.', decision: 'aclarar' } };
-    if (necesitaConfirmacion(pedido)) {
+    if (necesitaConfirmacion(pedido) || (await hayPendienteMensaje(q.ctx).catch(() => false))) { // el texto del recado también pide «sí»
       await almacen.escribir(clavePendiente(s.id), { pedido, vence: Date.now() + VIGENCIA_PENDIENTE_MS }, { ttlDias: 1 });
       const resumen = sinDatosPersonales(pedido).slice(0, 140);
       registrar(s, q, { pedido, tipo: clasificarIntencion(pedido)?.tipo, decision: 'por_confirmar', regla: 'confirmacion', ms: Date.now() - t0 });

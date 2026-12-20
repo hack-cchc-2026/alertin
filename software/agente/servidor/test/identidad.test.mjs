@@ -134,3 +134,19 @@ test('mensaje a persona (T0): Rodrigo→Martín y Martín→administrador, por n
   r = await responder(rodrigo, 'dile a Martín que el presupuesto es $18.450.000', { canal: 'radio' });
   assert.equal(r.decision, 'denegada', 'montos por voz no');
 });
+
+test('revisión Fable: el pendiente de recado no se traga un riesgo, otra pregunta ni un «no»; el recado no va a /eventos', async () => {
+  const { responder } = await import('../src/agente.mjs');
+  const rodrigo = resolverTarjeta('04:A1:7F').ctx;
+  assert.equal((await responder(rodrigo, 'Envíale un mensaje a Martín', { canal: 'radio' })).voz, '¿Qué le digo a Martín?');
+  const r = await responder(rodrigo, 'Hay un herido en el piso 3, se cayó del andamio', { canal: 'radio' });
+  assert.equal(r.tipo, 'seguridad');
+  await responder(rodrigo, 'Envíale un mensaje a Martín', { canal: 'radio' });
+  assert.equal((await responder(rodrigo, 'no, olvídalo', { canal: 'radio' })).decision, 'cancelada');
+  await responder(rodrigo, 'Envíale un mensaje a Martín', { canal: 'radio' });
+  assert.notEqual((await responder(rodrigo, '¿Cuánto cuesta la partida de moldaje?', { canal: 'radio' })).tipo, 'mensaje_persona');
+  const { eventosDeRespuesta, listarEventos } = await import('../src/eventos.mjs');
+  await eventosDeRespuesta({ canal: 'radio', ctx: rodrigo, texto: 'x', r: { tipo: 'mensaje_persona', decision: 'whatsapp', voz: 'Listo', acciones: [{ herramienta: 'whatsapp.enviar', ok: true, texto: 'Rosa tiene licencia médica' }] } });
+  const { eventos } = await listarEventos({});
+  assert.ok(!eventos.some((e) => /licencia/.test(JSON.stringify(e))));
+});

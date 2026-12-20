@@ -90,7 +90,7 @@ const tituloConsulta = (r) => {
 // Tipos con C4 (montos) o C5 (datos personales): a la app va que pasó, nunca el contenido (reglas 5 y 15).
 const SIN_DETALLE = (tipo) => {
   try { const k = datos().politica.tipos?.[tipo]?.clase; if (k === 'C4' || k === 'C5') return true; } catch {}
-  return /asistencia|costo|monto|precio|presupuesto|sueldo|bodega/.test(String(tipo || ''));
+  return /asistencia|costo|monto|precio|presupuesto|sueldo|bodega|mensaje_persona/.test(String(tipo || '')); // recado = texto libre: puede traer C5
 };
 
 export async function eventosDeRespuesta({ canal, ctx, modulo, texto, r }) {

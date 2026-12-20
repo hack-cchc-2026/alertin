@@ -33,7 +33,7 @@ import { COMANDO_APROBAR_VOZ, registrarPropuesta, aprobarUltima } from './propue
 import { COMANDO_PARTE, parteDiario } from './parte.mjs';
 import { pedidoTraduccion, avisarEnIdioma, destinatario } from './herramientas/traduccion.mjs';
 import { quienEs } from './herramientas/quien-es.mjs';
-import { pedidoMensaje, mensajePersona, tomarPendiente as mensajePendiente } from './herramientas/mensaje-persona.mjs';
+import { pedidoMensaje, mensajePersona, tomarPendiente as mensajePendiente, CANCELA as CANCELA_MENSAJE } from './herramientas/mensaje-persona.mjs';
 import { pedidoEnvio, enviarPlanoA, pedidoPlanoEnCorreo, planoParaAdjuntar, buscarDestinatario, bytesDe } from './herramientas/enviar-plano.mjs';
 
 export const MAX_PALABRAS_VOZ = 15;
@@ -255,7 +255,10 @@ export async function responder(ctx, texto, opciones = {}) {
   // «Envíale un mensaje a Martín: …» (pedido de T0, 20-dic): antes de la conversación libre y en todos los canales.
   // Si quedó «¿Qué le digo a X?», este texto es el mensaje.
   if (!opciones.sinEnvio) {
-    const pend = await mensajePendiente(ctx);
+    // Revisión Fable: el pendiente nunca se traga un riesgo (C0), otra intención ni un «no, olvídalo».
+    let pend = await mensajePendiente(ctx);
+    if (pend && CANCELA_MENSAJE.test(texto)) return { tipo: 'mensaje_persona', motor: 'reglas', acciones: [], decision: 'cancelada', voz: 'Listo, no le mando nada.', ms: 0 };
+    if (pend && clasificarIntencion(texto)?.tipo) pend = null;
     const pm = pend ? { quien: pend.quien, texto: texto.replace(/^\s*alert[ií]n[,:]?\s*/i, '').trim() } : pedidoMensaje(texto);
     if (pm) {
       const t0 = Date.now();
