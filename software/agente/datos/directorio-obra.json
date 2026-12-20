@@ -100,5 +100,6 @@
         ]
       }
     }
-  ]
+  ],
+  "_alertas": "Tras una alerta grave (llamada al administrador), Alertín PROPONE un correo al contacto responsable según canal, lugar o motivo (campo alertas). Queda pendiente hasta que un cargo con permiso lo confirma; confirmado, queda como BORRADOR, nunca se envía."
 }

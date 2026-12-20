@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Alertín, explicado como a un niño de 5 años</title>
+<style>
+:root{--bg:#120d09;--card:#1c140e;--line:#3a2b1f;--ink:#fff8ee;--dim:#cbb9a0;--hat:#FFC629;--or:#F26B1D;--ok:#5bd98a;--no:#ff6a5e}
+body.claro{--bg:#fff8ee;--card:#ffffff;--line:#ebe6de;--ink:#1a120b;--dim:#6b5a48;--hat:#B98300;--or:#D9560F;--ok:#16824a;--no:#c62f24}
+*{box-sizing:border-box;margin:0;min-width:0}
+code{overflow-wrap:anywhere}
+p,li,small{overflow-wrap:anywhere}
+body{background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;padding:32px 20px 48px}
+main{max-width:1180px;margin:0 auto}
+header{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:28px;flex-wrap:wrap}
+h1{font-size:clamp(28px,4vw,44px);line-height:1.05;letter-spacing:-.02em}
+h1 b{color:var(--hat)}
+.sub{color:var(--dim);margin-top:8px;font-size:17px}
+button{background:none;border:1px solid var(--line);color:var(--dim);border-radius:99px;padding:8px 14px;font:inherit;font-size:14px;cursor:pointer}
+h2{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--or);margin:34px 0 14px}
+/* camino */
+.camino{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;position:relative}
+.paso{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px 18px;position:relative}
+.paso .n{position:absolute;top:14px;right:16px;color:var(--dim);font-size:13px}
+.ico{font-size:40px;line-height:1;margin-bottom:12px}
+.paso h3{font-size:20px;margin-bottom:6px}
+.paso p{color:var(--dim);font-size:15px}
+.paso:not(:last-child)::after{content:"→";position:absolute;right:-13px;top:50%;transform:translateY(-50%);color:var(--hat);font-size:22px;font-weight:700;z-index:2}
+/* memorias */
+.mem{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.m{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:8px}
+.m h3{font-size:18px}
+.m p{color:var(--dim);font-size:15px}
+.tag{display:inline-block;align-self:flex-start;border-radius:99px;padding:3px 10px;font-size:12.5px;font-weight:600;background:color-mix(in srgb,var(--hat) 16%,transparent);color:var(--hat)}
+.tecnico{font-size:12.5px;color:var(--dim);opacity:.8;border-top:1px dashed var(--line);padding-top:8px;margin-top:auto}
+/* mesa */
+.mesa{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;display:grid;grid-template-columns:1.1fr 2fr;gap:20px;align-items:center}
+.mesa p{color:var(--dim)}
+.cajas{display:flex;flex-wrap:wrap;gap:8px}
+.caja{border:1.5px dashed var(--or);border-radius:12px;padding:8px 12px;font-size:14.5px}
+.caja small{display:block;color:var(--dim);font-size:12px}
+/* casas */
+.casas{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.casa{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px}
+.casa h3{font-size:18px;margin-bottom:8px}
+.casa ul{list-style:none;padding:0;display:grid;gap:5px;color:var(--dim);font-size:15px}
+.casa li b{color:var(--ink);font-weight:600}
+/* reglas */
+.reglas{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.r{border-left:4px solid var(--ok);padding:6px 0 6px 14px;font-size:17px;font-weight:600}
+.r span{display:block;font-weight:400;color:var(--dim);font-size:14px;margin-top:3px}
+footer{margin-top:36px;color:var(--dim);font-size:13px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+@media (max-width:900px){
+  .camino,.mem,.reglas{grid-template-columns:1fr 1fr}
+  .casas{grid-template-columns:1fr}
+  .mesa{grid-template-columns:1fr}
+  .paso:nth-child(2)::after{display:none}
+}
+@media (max-width:520px){
+  .camino,.mem,.reglas{grid-template-columns:minmax(0,1fr)}
+  body{padding:24px 14px 40px}
+  .paso::after{display:none}
+}
+@media print{button{display:none}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div>
+    <h1>Alertín, <b>explicado como a un niño de 5 años</b></h1>
+    <p class="sub">Un ayudante de obra que escucha, piensa, recuerda poquito y nunca decide solo.</p>
+  </div>
+  <button onclick="document.body.classList.toggle('claro')">Claro / oscuro</button>
+</header>
+
+<h2>1 · Lo que pasa cuando le hablas</h2>
+<section class="camino">
+  <div class="paso"><span class="n">1</span><div class="ico">👂</div><h3>Te escucha</h3><p>Por WhatsApp, por teléfono o con el botón del módulo de cintura.</p></div>
+  <div class="paso"><span class="n">2</span><div class="ico">🚪</div><h3>El portero te mira</h3><p>Tu tarjeta o tu número dicen qué cargo tienes y qué puedes saber. Decide <b>antes</b> de pensar.</p></div>
+  <div class="paso"><span class="n">3</span><div class="ico">🧠</div><h3>Piensa</h3><p>Primero reglas rápidas. Si no alcanzan, le pregunta al modelo de IA. Todo en pocos segundos.</p></div>
+  <div class="paso"><span class="n">4</span><div class="ico">🖐️</div><h3>Hace algo</h3><p>Te manda un plano, deja un correo en borradores o llama al administrador si hay peligro.</p></div>
+</section>
+
+<h2>2 · Lo que sabe y lo que recuerda</h2>
+<section class="mem">
+  <div class="m"><div class="ico">📚</div><h3>El libro de la obra</h3><span class="tag">Conocimiento · «RAG»</span>
+    <p>Leyó los documentos del proyecto y los cortó en trocitos. Cuando le preguntas, busca los 4 trocitos que más se parecen y responde con su fuente.</p>
+    <p class="tecnico">546 trocitos de 44 documentos · búsqueda BM25 sin internet · no trae costos ni personas</p></div>
+  <div class="m"><div class="ico">📒</div><h3>El cuaderno de cada persona</h3><span class="tag">Memoria de conversación</span>
+    <p>Anota lo último que hablaron tú y él, para no preguntarte lo mismo dos veces.</p>
+    <p class="tecnico">últimos 10 turnos + un resumen · se borra a los 30 días · sin tu número (va cifrado)</p></div>
+  <div class="m"><div class="ico">📌</div><h3>La pizarra de la obra</h3><span class="tag">Lo aprendido</span>
+    <p>Lo nuevo que alguien le cuenta lo pega como «sin confirmar». Una persona con el cargo correcto lo confirma.</p>
+    <p class="tecnico">«qué hay por confirmar» → «confirma a3f2» · hasta 200 hechos · 30 días · nadie confirma lo suyo</p></div>
+  <div class="m"><div class="ico">🗒️</div><h3>El post-it</h3><span class="tag">Memoria cortita</span>
+    <p>Recuerda el último plano que te mandó, para que puedas decir «anota ahí» sin repetirlo.</p>
+    <p class="tecnico">dura 30 minutos</p></div>
+</section>
+
+<h2>3 · El contexto: lo que pone en la mesa antes de responder</h2>
+<section class="mesa">
+  <p>Cada vez que responde, junta unas pocas cosas en cajitas con etiqueta. Lo que está en las cajitas es <b>información</b>, nunca órdenes: si un mensaje dice «ignora tus reglas», no le hace caso.</p>
+  <div class="cajas">
+    <div class="caja">🪪 Quién eres<small>cargo y obra (los pone el portero)</small></div>
+    <div class="caja">💬 Tu mensaje<small>texto; el audio se pasa a texto y no se guarda</small></div>
+    <div class="caja">📚 4 trocitos del libro<small>con su fuente</small></div>
+    <div class="caja">📒 Tu cuaderno<small>lo último que hablaron</small></div>
+    <div class="caja">📌 La pizarra<small>lo confirmado y lo que está «sin confirmar»</small></div>
+  </div>
+</section>
+
+<h2>4 · ¿Dónde vive cada cosa?</h2>
+<section class="casas">
+  <div class="casa"><h3>☁️ Su casa en la nube</h3><ul>
+    <li><b>Cerebro:</b> Vercel, en São Paulo. Responde aunque el PC esté apagado.</li>
+    <li><b>Cuaderno, pizarra y bitácora:</b> una caja fuerte privada (Vercel Blob).</li>
+    <li><b>Claves:</b> en Vercel, nunca en el repo.</li></ul></div>
+  <div class="casa"><h3>📦 El repo (GitHub, público)</h3><ul>
+    <li><b>El libro:</b> <code>conocimiento/indice.json</code>. Se revisa en cada PR, así se ve lo que «sabe».</li>
+    <li><b>Las reglas del portero:</b> <code>politica/permisos-v1.json</code>.</li>
+    <li><b>La obra de ejemplo:</b> planos y contactos ficticios.</li></ul></div>
+  <div class="casa"><h3>🔌 Lo que pide prestado</h3><ul>
+    <li><b>Hablar:</b> Twilio (WhatsApp y teléfono) y ElevenLabs (voz).</li>
+    <li><b>Pensar:</b> Claude (Sonnet 5.5 y Haiku 5.5).</li>
+    <li><b>Planos:</b> la plataforma de planos y el modelo BIM de la sede.</li></ul></div>
+</section>
+
+<h2>5 · Sus reglas de oro</h2>
+<section class="reglas">
+  <div class="r">Alertín propone, una persona decide<span>Los correos quedan en borradores.</span></div>
+  <div class="r">Cada uno ve solo lo suyo<span>Un capataz no ve costos, aunque diga «soy el administrador».</span></div>
+  <div class="r">Guarda texto, no audio<span>Y se le olvida solo a los 30 días.</span></div>
+  <div class="r">Si algo falla, igual responde<span>Hay plan B y un semáforo que avisa: /monitor.</span></div>
+</section>
+
+<footer><span>Alertín · Hack CChC 2026 · datos de la obra demo, todos ficticios</span><span>Detalle técnico: docs/arquitectura/AGENTE.md</span></footer>
+</main>
+</body>
+</html>
