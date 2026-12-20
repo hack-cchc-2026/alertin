@@ -235,6 +235,8 @@ export async function manejar(req, res) {
         if (!monitorOk(String(req.headers['x-alertin-token'] || ''))) return json(res, 401, { error: 'falta x-alertin-token' });
         return json(res, 200, await listarEventos({ desde: url.searchParams.get('desde'), limite: url.searchParams.get('limite') }));
       }
+      // Semáforo para la app con el token del monitor (pedido de T3, 20-dic): solo lectura y SIN sondas en vivo.
+      if (req.method === 'GET' && p === '/monitor.json' && !esLocal(req) && monitorOk(String(req.headers['x-alertin-token'] || ''))) return json(res, 200, await estadoMonitor({ probar: false }));
       // Portal (entrar con Google y conectar Gmail, Drive y WhatsApp propios): su propia sesión, ver portal/rutas.mjs.
       if (p === '/portal' || p.startsWith('/portal/')) return await rutaPortal(req, res, url);
       // Módulo directo por wifi (token por módulo) y la interfaz de firmware: ver firmware/rutas.mjs.

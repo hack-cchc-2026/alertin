@@ -4,7 +4,7 @@
 //   claude: tool use con SOLO las herramientas que la pasarela permite al cargo. Timeout 4 s → cae a reglas.
 // La voz siempre la arma el código desde el resultado de la herramienta: ≤15 palabras, con fuente, sin montos.
 import { clasificarIntencion, clasificarGravedad, extraerLugar, normalizar, pareceAsistencia } from './clasificar.mjs';
-import { decidir, herramientasPermitidas, administradorDeObra } from './pasarela.mjs';
+import { decidir, herramientasPermitidas, administradorDeObra, telefonoReal } from './pasarela.mjs';
 import { planosBuscar, costosConsultar, bodegaConsultar } from './herramientas/lectura.mjs';
 import { whatsappEnviar, respuestaEntrante } from './herramientas/whatsapp.mjs';
 import { enSegundoPlano } from './segundo-plano.mjs';
@@ -440,12 +440,14 @@ async function responderConsulta(ctx, texto, { canal = 'radio', motor, idEvento 
       let media = null;
       if (usaBim(ctx)) { const b = await bimLamina({ codigo: lista.at(-1).lamina, canal, quien: quienBim(ctx) }).catch(() => ({ ok: false })); media = b.ok ? b.imagen_url : null; }
       if (!media) media = lista.at(-1).media || null;
-      const donde = c.modo === 'real' ? 'en Gmail' : c.modo === 'respaldo' ? 'guardado en el PC' : 'de demo';
-      base.acciones.push(await whatsappEnviar({ para: ctx.telefono, texto: `Alertín · Borrador ${donde} para ${ado.nombre}, administrador de obra.\nAsunto: «${asunto}»\n${items}\nRevísalo y envíalo tú: Alertín no envía correos.`.slice(0, 1500), mediaUrl: media }));
+      const donde = c.modo === 'real' ? 'en Gmail ' : c.modo === 'respaldo' ? 'guardado en el PC ' : '';
+      base.acciones.push(await whatsappEnviar({ para: ctx.telefono, texto: `Alertín · Borrador ${donde}para ${ado.nombre}, administrador de obra.\nAsunto: «${asunto}»\n${items}\nRevísalo y envíalo tú: Alertín no envía correos.`.slice(0, 1500), mediaUrl: media }));
       // Aviso al administrador de obra (demo: LLAMADA_DESTINO es su teléfono): la propuesta espera su decisión.
-      const tAdo = cfg.llamadaDestino;
+      // Su número sale del directorio (acreditado); si no, LLAMADA_DESTINO. Fuera del contexto de respuesta: este WhatsApp
+      // va al chat del administrador, no al de quien pidió (pedido de T2, 20-dic).
+      const tAdo = (ado.id && telefonoReal(ado.id)) || cfg.llamadaDestino;
       if (tAdo && String(tAdo).replace(/\D/g, '') !== String(ctx.telefono || '').replace(/\D/g, '')) {
-        base.acciones.push(await whatsappEnviar({ para: tAdo, texto: `Alertín · ${ctx.obra_nombre}: ${ctx.nombre} (${ctx.cargo_nombre.toLowerCase()}) propone una nueva revisión de ${laminas.join(', ')}:\n${items}\nEl borrador de correo con los cambios queda para tu aprobación.`.slice(0, 1500), mediaUrl: media }));
+        base.acciones.push(await respuestaEntrante.exit(() => whatsappEnviar({ para: tAdo, texto: `Alertín · ${ctx.obra_nombre}: ${ctx.nombre} (${ctx.cargo_nombre.toLowerCase()}) propone una nueva revisión de ${laminas.join(', ')}:\n${items}\nEl borrador de correo con los cambios queda para tu aprobación.`.slice(0, 1500), mediaUrl: media })));
       }
       await olvidarAnotaciones(ctx); // la próxima tanda parte de cero (no arrastra los ensayos)
       return fin({ decision: 'propuesta', voz: `Borrador para ${llamar} con ${lista.length} ${lista.length === 1 ? 'anotación' : 'anotaciones'}. Lo envía una persona.`, fuente: `anotaciones en ${laminas.join(', ')}` });
