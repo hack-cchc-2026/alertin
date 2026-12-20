@@ -75,6 +75,9 @@ Contrato congelado: `/firmware/api/*` y `/modulo/*` (los usa el módulo de Vicen
 - 08:10 **OK de Rodrigo en T0:** «mergea todo lo que esté pendiente a Main». #46 (reintentos de la llamada de alerta) → dev, #99 dev → main (32b115b, trae #46, #97, #98). 357/357. Agente desplegado (el primer intento falló en Vercel; el segundo quedó READY).
 - 08:16 **Gmail del portal daba 403:** en el proyecto de Google «Alertin» (creado a las 02:50) la API de Gmail y la de Drive estaban apagadas. T0 las habilitó a las 08:20. Rodrigo debe apretar «Probar» de nuevo.
 - Estado del vigía 03:56: todo verde salvo amarillos conocidos (motor de reglas sin llave del modelo, saldo de Twilio no visible con la subcuenta, ElevenLabs 90 %, reinicia el 21-dic 17:02).
+- 08:35 #102/#103: borrador por WhatsApp reconoce al equipo aunque diga «para enviárselo a Martín», sin depender de `CORREO_DESTINO`; «de lo que sea» deja borrador sin «Para». 08:42 Rodrigo vinculó su WhatsApp en el portal: el borrador cae en su Gmail real.
+- 08:48 #104/#105: borrador al equipo redactado como nota interna (asunto con el motivo, tuteo, firma con nombre). #106/#107: «Para» real desde la variable `CORREOS_EQUIPO` de Vercel (nunca en el repo); cargada para el jefe de terreno.
+- 08:54 #108/#109: «ese plano» / «el detalle» en un pedido de borrador adjunta la última lámina. main 58b58d2, 361/361, agente desplegado. **Fin de cambios al repo (límite 09:00).**
 - **Pendiente:** llamada saliente de prueba 3b; llamada entrante de Martín; Rodrigo, Martín y Vicente conectan Gmail y vinculan WhatsApp en `/portal`; decidir si app.alertin.cl queda pública; Vicente reemplaza UID reales en firmware/puente.
 - **Para T1:** el error 21210 sale del camino simple de llamada (`herramientas/llamada.mjs` con la subcuenta y
   `TWILIO_VOICE_FROM`, que es de la cuenta principal). La conversacional sí funciona.
