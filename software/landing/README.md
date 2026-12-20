@@ -25,7 +25,7 @@ Todo en el bloque `window.ALERTIN` al inicio de `index.html`:
 
 ## Archivos
 
-- `index.html`: la presentación (17 escenas). `img/`: fotos y render (créditos en `img/CREDITOS.md` y en
+- `index.html`: la presentación (18 escenas, guion v5.2 del 20-dic: dolor, solución, cuatro demos, monitor, escalabilidad, equipo y cierre; «Permisos» y «Cinco preguntas» quedan después del cierre como apoyo para preguntas). `img/`: fotos y render (créditos en `img/CREDITOS.md` y en
   `docs/estrategia/presentacion/README.md`), `img/modulo-glb.js` es el modelo del módulo en base64.
 - `vid/*.mp4`: videos de etapa (HyperFrames, sin audio), se cargan al llegar a la escena anterior.
 - `lib/three/`: three.js 0.160 (MIT) servido desde el propio sitio, sin CDN.
