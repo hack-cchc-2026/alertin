@@ -15,7 +15,7 @@ Reglas completas: prompt común de las terminales (fuera del repo) y [`CLAUDE.md
 | T0 integrador y vigía | este tablero, `docs/arquitectura/CONTRATO-EVENTOS.md`, `software/vigia/`, merges `dev → main`, deploys | `rodrigo/t0-integrador` | — | trabajando |
 | T1 un solo agente | `software/agente/**`, `software/telefono/**`, ElevenLabs, Twilio | `rodrigo/t1-cerebro-unico` | PR a dev | listo para revisión: cerebro único + eval 10×3 (10/10) |
 | T2 pitch y landing | `software/landing/**`, `docs/estrategia/{GUION-5MIN,PITCH,DEMO}.md`, video | `rodrigo/t2-pitch` | — | trabajando |
-| T3 app | `software/plataforma/**` | `rodrigo/t3-app` | #87 | **listo para revisar**: falta `/eventos` de T1 y decisión de acceso |
+| T3 app | `software/plataforma/**` | `rodrigo/t3-app` | #87 #92 | **cerrado**: 3 módulos en prod; Gmail real vía portal configurado |
 | Vicente (su PC) | `firmware/**`, `hardware/**` | `vicente/firmware` | — | módulo por HTTPS |
 
 Flujo: rama propia → PR a `dev` → **solo T0** mezcla `dev → main` y despliega (con OK de Rodrigo).
@@ -82,6 +82,7 @@ Contrato congelado: `/firmware/api/*` y `/modulo/*` (los usa el módulo de Vicen
 - 03:30 alertin.cl sigue siendo la presentación (corrección de Rodrigo: nada de landing aparte). Primera escena = Alertín; «Entrar a la plataforma» → Resumen y retorno al cierre (tecla C, `?desde=demo`). Guion v6. Falta: URL del Resumen (T3), video v6.
 
 ### T3
+- 03:10 Cierre. En prod: app de 3 módulos (#87) + conectores con estado real (#92). Gmail real: proyecto Google «Alertin» (marketing@), cliente OAuth web «Portal Alertin», usuarios de prueba marketing@ y martin.aguilar@uc.cl; GOOGLE_CLIENT_ID/SECRET en prod del agente (el primer secreto daba 401 invalid_client: se rotó). `/portal/api/yo` → configurado:true. Falta: login real de Rodrigo/Martín, correo de Vicho como usuario de prueba, #97 de T1 a main (OK de Rodrigo dado). Worktree T3 borrado.
 - 01:51 PR #87 a `dev` con la app de 3 módulos. Prueba en vivo contra un agente de prueba que cumple el contrato: tarjeta → nodo verde **0,8 s**; WhatsApp → Resumen **1,3 s**; tarjeta → Resumen 1,6 s. Revisión Fable: 7 hallazgos corregidos (URLs, cursor, lecturas en serie, tarjetas fantasma); queda el acceso (pedido arriba). typecheck ok · app 41/41 · backend 88/88 · build ok · grounding BIEN. #54: rescatado `ConsolaConectores` + catálogo/logos; `MonitorChat`/`chat.ts`/`api/conversaciones` **no** se traen (el Resumen lee `/eventos`, que los reemplaza). T0 puede cerrar #54 cuando T1 rescate `74b8d1b`.
 - 01:35 Worktree `alertin-t3-app` desde `origin/dev` (c861f2d). Decisión de Rodrigo: la app queda con 3 módulos (Resumen en `/`, Organigrama, Conectores); el resto se oculta del menú sin borrar código. De #54 rescato lo que dijo T0 (`chat.ts` como respaldo de lectura, `ConsolaConectores` + catálogo y logos).
 

@@ -33,14 +33,23 @@ test('la llamada de alerta pide a Twilio el aviso de término', async () => {
   assert.match(pedidas[0].form.StatusCallback, /^https:\/\/alertin\.test\/voz\/estado\?k=s+&id=[0-9a-f-]{36}$/);
 });
 
-test('ocupado → un reintento inmediato con la misma alerta, y nunca un tercero', async () => {
+test('ocupado → reintenta hasta 4 intentos con la misma alerta y después va por WhatsApp', async () => {
   await voz.llamarConAlerta({ destino: '+56996745268', alerta: 'conversación sobre fumar marihuana', canal: 'canal de prevención' }, twilio);
-  const r1 = await estado(idDe(pedidas[0].form), 'busy');
-  assert.equal(r1.reintento, true);
-  assert.equal(pedidas.length, 2);
-  assert.equal(pedidas[1].form.To, '+56996745268');
-  const r2 = await estado(idDe(pedidas[1].form), 'busy');
-  assert.equal(r2.reintento, false, 'el 2.º ocupado no vuelve a llamar');
+  for (let n = 1; n < voz.MAX_INTENTOS_OCUPADO; n++) {
+    const r = await estado(idDe(pedidas[n - 1].form), 'busy');
+    assert.equal(r.reintento, true, `intento ${n + 1}`);
+    assert.equal(pedidas[n].form.To, '+56996745268');
+  }
+  assert.equal(pedidas.length, voz.MAX_INTENTOS_OCUPADO);
+  const ult = await estado(idDe(pedidas.at(-1).form), 'busy');
+  assert.equal(ult.reintento, false, 'no hay un 5.º intento');
+  assert.equal(ult.whatsapp.ok, true, 'la alerta sale por WhatsApp');
+  assert.equal(pedidas.length, voz.MAX_INTENTOS_OCUPADO);
+});
+
+test('falló → se reintenta igual que ocupado', async () => {
+  await voz.llamarConAlerta({ destino: '+56996745268', alerta: 'x' }, twilio);
+  assert.equal((await estado(idDe(pedidas[0].form), 'failed')).reintento, true);
   assert.equal(pedidas.length, 2);
 });
 
@@ -52,11 +61,14 @@ test('aviso repetido de Twilio no duplica el reintento', async () => {
   assert.equal(pedidas.length, 2);
 });
 
-test('contestada, sin respuesta o secreto malo → no reintenta', async () => {
+test('sin respuesta → 1 reintento y después WhatsApp; contestada o secreto malo → nada', async () => {
   await voz.llamarConAlerta({ destino: '+56996745268', alerta: 'x' }, twilio);
-  const id = idDe(pedidas[0].form);
-  assert.equal((await estado(id, 'completed')).reintento, false);
-  assert.equal((await estado(id, 'no-answer')).reintento, false);
-  assert.equal(await estado(id, 'busy', 'm'.repeat(32)), undefined); // 403
+  assert.equal((await estado(idDe(pedidas[0].form), 'completed')).reintento, false);
+  assert.equal(await estado(idDe(pedidas[0].form), 'busy', 'm'.repeat(32)), undefined); // 403
   assert.equal(pedidas.length, 1);
+  assert.equal((await estado(idDe(pedidas[0].form), 'no-answer')).reintento, true);
+  const r = await estado(idDe(pedidas[1].form), 'no-answer');
+  assert.equal(r.reintento, false);
+  assert.equal(r.whatsapp.ok, true);
+  assert.equal(pedidas.length, 2);
 });
