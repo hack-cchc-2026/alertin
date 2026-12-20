@@ -3,6 +3,7 @@
 #include <WiFi.h>
 #include <WiFiClientSecure.h>
 #include <SD.h>
+#include <Preferences.h>
 #include <freertos/stream_buffer.h>
 #include <time.h>
 
@@ -44,6 +45,7 @@ bool Red::iniciar(const Config& c, const ew::ConfigRemota& guardada) {
                ARDUINO_EVENT_WIFI_STA_DISCONNECTED);
   WiFi.persistent(false);                // la clave no se guarda en la flash del wifi
   WiFi.setAutoReconnect(true);
+  otaArranque();
   return xTaskCreatePinnedToCore(tareaEstatica, "red", 16384, this, 2, nullptr, 1) == pdPASS;
 }
 
@@ -360,6 +362,132 @@ void Red::informarResultado(const char* id, bool ok, const char* motivo) {
   portEXIT_CRITICAL(&candadoRes_);
 }
 
+// ── actualización remota (OTA) ───────────────────────────────────────────────────────────────────
+// NVS (espacio «alertin»): otapend/otaver = actualización instalada que aún no se confirmó ni informó; otaid = última orden instalada;
+// otamin = la mayor versión ya confirmada en esta placa (el piso del anti-downgrade).
+
+static void olvidarPendiente() {
+  Preferences p;
+  if (!p.begin("alertin", false)) return;
+  p.remove("otapend");
+  p.remove("otaver");
+  p.end();
+}
+
+void Red::otaArranque() {
+  if (!ota::leerClavePublica(c_.otaClave, clavePub_)) Serial.println("[OTA] sin OTA_CLAVE_PUBLICA en .env.local: no se acepta ninguna actualización");
+  else if (!ota::autopruebaFirma()) Serial.println("[OTA] la autoprueba de la firma FALLÓ: no se acepta ninguna actualización");
+  else { otaLista_ = true; Serial.println("[OTA] lista (firma ECDSA P-256 verificada con la autoprueba)"); }
+  if (c_.otaNoConfirmar) Serial.println("[OTA] PRUEBA: esta imagen NO se confirma nunca (debe volver sola a la anterior)");
+  char pend[ota::MAX_ID + 1] = "", ver[ota::MAX_VERSION + 1] = "";
+  Preferences p;
+  if (p.begin("alertin", true)) { p.getString("otapend", pend, sizeof pend); p.getString("otaver", ver, sizeof ver); p.end(); }
+  const esp_partition_t* corre = esp_ota_get_running_partition();
+  esp_ota_img_states_t estado = ESP_OTA_IMG_UNDEFINED;
+  const bool aPrueba = corre && esp_ota_get_state_partition(corre, &estado) == ESP_OK && estado == ESP_OTA_IMG_PENDING_VERIFY;
+  if (aPrueba) {
+    strlcpy(idPendiente_, pend, sizeof idPendiente_);
+    confirmador_.iniciar(millis());
+    Serial.printf("[OTA] imagen nueva v%s a prueba: se confirma con wifi y una respuesta del servidor, o en %u s vuelve a la anterior\n", c_.version, (unsigned)(ota::CONFIRMAR_MAX_MS / 1000));
+  } else if (pend[0]) {
+    // Arrancó sin estar a prueba y quedó una actualización sin informar: o se confirmó y se cortó antes de avisar, o se revirtió.
+    const bool llego = !strcmp(ver, c_.version);
+    if (llego) Serial.printf("[OTA] la actualización %s a v%s quedó instalada\n", pend, ver);
+    else Serial.printf("[OTA] la actualización %s a v%s se revirtió: sigue la v%s\n", pend, ver, c_.version);
+    informarResultado(pend, llego, llego ? nullptr : "revertida");
+    olvidarPendiente();
+  }
+}
+
+void Red::confirmarOta() {
+  if (esp_ota_mark_app_valid_cancel_rollback() != ESP_OK) { Serial.println("[OTA] no se pudo confirmar la imagen"); revertirOta(); return; }
+  Preferences p;
+  if (p.begin("alertin", false)) { p.putString("otamin", c_.version); p.end(); }
+  if (idPendiente_[0]) informarResultado(idPendiente_, true, nullptr);
+  olvidarPendiente();
+  adelantar_ = true;
+  Serial.printf("[OTA] v%s confirmada: ya no vuelve a la anterior\n", c_.version);
+}
+
+void Red::revertirOta() {
+  Serial.println("[OTA] la imagen nueva no se confirmó a tiempo: vuelve a la anterior");
+  Serial.flush();
+  delay(200);
+  esp_ota_mark_app_invalid_rollback_and_reboot();       // no vuelve; si falla, reinicia igual y el bootloader la descarta
+  ESP.restart();
+}
+
+bool Red::descargarOta(const ota::Orden& o, const char** motivo) {
+  static char motivoHttp[ota::MAX_ID + 9];
+  ota::Instalador inst;
+  if (!inst.iniciar(o, motivo)) return false;           // borra el slot libre ANTES de abrir la conexión: no se deja al servidor esperando
+  char ruta[48];
+  snprintf(ruta, sizeof ruta, "/modulo/ota/%s", o.version);
+  if (!abrirHttp(ruta)) { inst.abortar(); *motivo = "sin_red"; return false; }
+  http.setTimeout(15000);
+  const int codigo = http.GET();
+  if (codigo != 200) { snprintf(motivoHttp, sizeof motivoHttp, "http_%d", codigo); http.end(); inst.abortar(); *motivo = motivoHttp; return false; }
+  if (http.getSize() < 0 || (uint32_t)http.getSize() != o.tam) { http.end(); inst.abortar(); *motivo = "tam_distinto"; return false; }
+  WiFiClient* flujo = http.getStreamPtr();
+  static uint8_t buf[2048];
+  const uint32_t inicio = millis();
+  uint32_t ultimo = inicio, avisado = 0;
+  while (inst.recibido() < o.tam) {
+    if (millis() - ultimo > 15000) { http.end(); inst.abortar(); *motivo = "descarga_cortada"; return false; }
+    if (millis() - inicio > 240000) { http.end(); inst.abortar(); *motivo = "muy_lenta"; return false; }
+    const int hay = flujo->available();
+    if (hay <= 0) {
+      if (!flujo->connected()) { http.end(); inst.abortar(); *motivo = "descarga_cortada"; return false; }
+      vTaskDelay(pdMS_TO_TICKS(5));
+      continue;
+    }
+    const uint32_t quedan = o.tam - inst.recibido();
+    size_t quiere = (size_t)hay < sizeof buf ? (size_t)hay : sizeof buf;
+    if (quiere > quedan) quiere = quedan;
+    const int n = flujo->readBytes(buf, quiere);
+    if (n <= 0) { vTaskDelay(pdMS_TO_TICKS(5)); continue; }
+    ultimo = millis();
+    if (!inst.escribir(buf, (size_t)n)) { http.end(); inst.abortar(); *motivo = "escritura"; return false; }
+    const uint32_t pct = (uint32_t)((uint64_t)inst.recibido() * 100 / o.tam);
+    if (pct >= avisado + 20) { avisado = pct - pct % 20; Serial.printf("[OTA] %u %%\n", (unsigned)pct); }
+  }
+  http.end();
+  const char* fin = inst.terminar();
+  if (fin) { *motivo = fin; return false; }
+  return true;
+}
+
+void Red::ejecutarOta() {
+  const ota::Orden o = ordenOta_;
+  hayOrdenOta_ = false;
+  strlcpy(idOtaVisto_, o.id, sizeof idOtaVisto_);
+  char idHecho[ota::MAX_ID + 1] = "", minima[ota::MAX_VERSION + 1] = "";
+  Preferences p;
+  if (p.begin("alertin", true)) { p.getString("otaid", idHecho, sizeof idHecho); p.getString("otamin", minima, sizeof minima); p.end(); }
+  Serial.printf("[OTA] orden %s: v%s, %u bytes\n", o.id, o.version, (unsigned)o.tam);
+  if (idHecho[0] && !strcmp(o.id, idHecho) && !strcmp(o.version, c_.version)) { informarResultado(o.id, true, nullptr); return; }   // ya instalada: el aviso se había perdido
+  const char* motivo = nullptr;
+  if (!otaLista_) motivo = "sin_clave";
+  else motivo = ota::evaluar(o, c_.version, minima, idHecho);
+  if (!motivo && !ota::verificarOrden(clavePub_, o)) motivo = "firma_mala";                   // NADA se descarga sin una firma válida
+  if (motivo) { Serial.printf("[OTA] rechazada: %s\n", motivo); informarResultado(o.id, false, motivo); return; }
+  Serial.println("[OTA] firma válida: descargando a la partición libre");
+  otaEnCurso_ = true;
+  const bool ok = descargarOta(o, &motivo);
+  otaEnCurso_ = false;
+  if (!ok) { Serial.printf("[OTA] falló: %s\n", motivo); informarResultado(o.id, false, motivo); return; }
+  if (p.begin("alertin", false)) {
+    p.putString("otaid", o.id);
+    p.putString("otaver", o.version);
+    p.putString("otapend", o.id);                      // al final: si se corta la luz antes, la placa sigue en la imagen anterior sin pendiente
+    p.end();
+  }
+  Serial.printf("[OTA] v%s instalada y verificada: reiniciando para probarla\n", o.version);
+  Serial.flush();
+  delay(300);
+  ESP.restart();
+}
+
 // ── wifi ─────────────────────────────────────────────────────────────────────────────────────────
 
 bool Red::asegurarWifi() {
@@ -506,6 +634,10 @@ void Red::enviarTelemetria() {
     ew::Comando cm[ew::MAX_COMANDOS];
     const int nc = ew::comandosDeRespuesta(r.c_str(), r.length(), cm, ew::MAX_COMANDOS);
     for (int i = 0; i < nc; i++) xQueueSend(colaComandos_, &cm[i], 0);
+    // Orden de actualizar el firmware: una a la vez, y cada id se atiende una sola vez por arranque (el servidor la repite hasta recibir el resultado).
+    ota::Orden oo;
+    if (!hayOrdenOta_ && ew::otaDeRespuesta(r.c_str(), r.length(), oo) && strcmp(oo.id, idOtaVisto_)) { ordenOta_ = oo; hayOrdenOta_ = true; }
+    if (confirmador_.activo() && !c_.otaNoConfirmar) confirmador_.servidorContesto();   // la imagen nueva habló con el servidor: puede confirmarse
   } else {
     Serial.printf("[RED] telemetria -> %d\n", codigo);
   }
@@ -553,6 +685,12 @@ void Red::tarea() {
       enCola_ = politica_.cuantas();
       if (b.n) Serial.printf("[COLA] otra tarjeta: se borran %u consultas de la anterior\n", (unsigned)b.n);
     }
+    if (confirmador_.activo()) {
+      const ota::Confirmador::Accion a = confirmador_.paso(millis(), wifiArriba());
+      if (a == ota::Confirmador::CONFIRMAR) confirmarOta();
+      else if (a == ota::Confirmador::REVERTIR) revertirOta();
+    }
+    if (hayOrdenOta_ && !confirmador_.activo() && reposo_ && !consultaPendiente_ && !sdOcupada_ && !politica_.cuantas() && wifiArriba() && holaEnviado_ && millis() > 15000) ejecutarOta();
     if (almacen_ && reposo_ && !sdOcupada_ && !consultaPendiente_ && wifiArriba() && holaEnviado_ && politica_.cuantas() && (int32_t)(millis() - tProximaCola_) >= 0) vaciarCola();
     if (almacen_ && reposo_ && !sdOcupada_ && !consultaPendiente_ && wifiArriba() && holaEnviado_ && !frasesAlDia_ && (int32_t)(millis() - tProximasFrases_) >= 0) bajarFrases();
     Evento e;

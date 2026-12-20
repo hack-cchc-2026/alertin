@@ -276,6 +276,50 @@ int main() {
   VERIFICA(!ew::urlPermitida("https://", true) && !ew::urlPermitida("https:///x", true));
   VERIFICA(!ew::urlPermitida("ftp://10.0.0.1", true) && !ew::urlPermitida("", true) && !ew::urlPermitida(nullptr, true));
 
+  // ── Orden de OTA: se lee entera o no se lee ────────────────────────────────────────────────
+  {
+    const std::string sha(64, 'a'), firma(128, 'b');
+    auto orden = [&](const std::string& campos) { return "{\"ota\":{" + campos + "}}"; };
+    const std::string buena = orden("\"id\":\"a1b2\",\"version\":\"0.1.1\",\"tam\":1200000,\"sha256\":\"" + sha + "\",\"firma\":\"" + firma + "\"");
+    ota::Orden o;
+    VERIFICA(ew::otaDeRespuesta(buena.c_str(), buena.size(), o) && !strcmp(o.id, "a1b2") && !strcmp(o.version, "0.1.1") && o.tam == 1200000);
+    VERIFICA(o.sha256[0] == 0xaa && o.sha256[31] == 0xaa && o.firma[0] == 0xbb && o.firma[63] == 0xbb);
+    const std::string base = "\"id\":\"a1b2\",\"version\":\"0.1.1\",\"tam\":1200000,\"sha256\":\"" + sha + "\",\"firma\":\"" + firma + "\"";
+    auto sin = [&](const char* campo) {                       // la orden buena sin ese campo
+      std::string t = base;
+      const size_t a = t.find(std::string("\"") + campo + "\":");
+      size_t b = t.find(',', a);
+      t.erase(a, b == std::string::npos ? std::string::npos : b - a + 1);
+      if (!t.empty() && t.back() == ',') t.pop_back();
+      return orden(t);
+    };
+    const ota::Orden intacta = o;
+    auto igual = [](const ota::Orden& a, const ota::Orden& b) {     // campo a campo: la estructura tiene relleno y memcmp no sirve
+      return !strcmp(a.id, b.id) && !strcmp(a.version, b.version) && a.tam == b.tam && !memcmp(a.sha256, b.sha256, 32) && !memcmp(a.firma, b.firma, 64);
+    };
+    const char* campos[] = {"id", "version", "tam", "sha256", "firma"};
+    for (const char* c : campos) { auto j = sin(c); VERIFICA(!ew::otaDeRespuesta(j.c_str(), j.size(), o)); }
+    std::string malas[] = {
+      orden("\"id\":\"A1\",\"version\":\"0.1.1\",\"tam\":1200000,\"sha256\":\"" + sha + "\",\"firma\":\"" + firma + "\""),              // mayúscula
+      orden("\"id\":\"\",\"version\":\"0.1.1\",\"tam\":1200000,\"sha256\":\"" + sha + "\",\"firma\":\"" + firma + "\""),
+      orden("\"id\":\"0123456789abcdef0\",\"version\":\"0.1.1\",\"tam\":1200000,\"sha256\":\"" + sha + "\",\"firma\":\"" + firma + "\""),   // 17
+      orden("\"id\":\"a1\",\"version\":\"0.1.1.1.1.1\",\"tam\":1200000,\"sha256\":\"" + sha + "\",\"firma\":\"" + firma + "\""),         // versión larga
+      orden("\"id\":\"a1\",\"version\":\"0.1.1\",\"tam\":\"1200000\",\"sha256\":\"" + sha + "\",\"firma\":\"" + firma + "\""),         // tam texto
+      orden("\"id\":\"a1\",\"version\":\"0.1.1\",\"tam\":-5,\"sha256\":\"" + sha + "\",\"firma\":\"" + firma + "\""),
+      orden("\"id\":\"a1\",\"version\":\"0.1.1\",\"tam\":1.5,\"sha256\":\"" + sha + "\",\"firma\":\"" + firma + "\""),
+      orden("\"id\":\"a1\",\"version\":\"0.1.1\",\"tam\":99999999999,\"sha256\":\"" + sha + "\",\"firma\":\"" + firma + "\""),
+      orden("\"id\":\"a1\",\"version\":\"0.1.1\",\"tam\":1200000,\"sha256\":\"" + sha.substr(1) + "\",\"firma\":\"" + firma + "\""),     // hash corto
+      orden("\"id\":\"a1\",\"version\":\"0.1.1\",\"tam\":1200000,\"sha256\":\"" + sha + "\",\"firma\":\"" + firma.substr(2) + "\""),   // firma corta
+      orden("\"id\":\"a1\",\"version\":\"0.1.1\",\"tam\":1200000,\"sha256\":\"" + sha + "00\",\"firma\":\"" + firma + "\""),             // hash largo
+      orden("\"id\":\"a1\",\"version\":\"0.1.1\",\"tam\":1200000,\"sha256\":\"" + std::string(64, 'g') + "\",\"firma\":\"" + firma + "\""),
+      "{\"ota\":5}", "{\"ota\":null}", "{\"ota\":[]}", "{}", "basura", "",
+    };
+    for (const auto& m : malas) {
+      const bool ok = ew::otaDeRespuesta(m.c_str(), m.size(), o);
+      if (ok || !igual(o, intacta)) { printf("FALLA orden de OTA mala aceptada o cambió algo: %s\n", m.c_str()); fallas++; }
+    }
+  }
+
   printf(fallas ? "test_enlace_wifi: %d FALLAS\n" : "test_enlace_wifi: todo OK\n", fallas);
   return fallas ? 1 : 0;
 }

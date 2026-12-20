@@ -3,6 +3,7 @@
 set -euo pipefail
 aqui="$(cd "$(dirname "$0")" && pwd)"
 "$aqui/esp32/pruebas/nativas/correr.sh"
+python3 -I "$aqui/herramientas/test_firmar_ota.py" 2>&1 | tail -3
 for t in test_protocolo test_enlace_simulado test_observador test_prueba_sonido test_traduccion test_puente test_servidor_prueba_wifi; do
   echo "== $t"
   python3 -I "$aqui/puente/$t.py" 2>&1 | tail -3

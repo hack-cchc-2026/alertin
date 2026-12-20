@@ -12,6 +12,7 @@
 #include <stdint.h>
 #include <string.h>
 #include "protocolo.h"
+#include "ota_politica.h"
 
 namespace ew {
 
@@ -277,6 +278,32 @@ inline Salida tramaDeVolumen(uint8_t pct) {
   s.payload[0] = pct > VOLUMEN_MAX ? VOLUMEN_MAX : pct;
   s.largo = 1;
   return s;
+}
+
+// `ota` de la respuesta: la orden de actualizar el firmware. TODO O NADA y estricta: cualquier campo mal formado la descarta entera.
+// Esto solo la LEE; si se instala o no lo decide ota::evaluar y la firma (ota_flash.h). La URL no viaja: la placa arma /modulo/ota/<versión>.
+inline bool otaDeRespuesta(const char* json, size_t n, ota::Orden& o) {
+  JsonDocument d;
+  if (deserializeJson(d, json, n)) return false;
+  JsonVariantConst x = d["ota"];
+  if (!x.is<JsonObjectConst>()) return false;
+  const char* id = x["id"] | (const char*)nullptr;
+  const char* version = x["version"] | (const char*)nullptr;
+  const char* sha = x["sha256"] | (const char*)nullptr;
+  const char* firma = x["firma"] | (const char*)nullptr;
+  if (!id || !version || !sha || !firma || !x["tam"].is<uint32_t>()) return false;
+  const size_t li = strlen(id);
+  if (li < 1 || li > ota::MAX_ID) return false;
+  for (size_t i = 0; i < li; i++) if (!((id[i] >= '0' && id[i] <= '9') || (id[i] >= 'a' && id[i] <= 'f'))) return false;
+  ota::Version v;
+  if (strlen(version) > ota::MAX_VERSION || !ota::leerVersion(version, v)) return false;
+  ota::Orden nueva;
+  memcpy(nueva.id, id, li);
+  memcpy(nueva.version, version, strlen(version) + 1);
+  nueva.tam = x["tam"].as<uint32_t>();
+  if (!ota::hexABytes(sha, 32, nueva.sha256) || !ota::hexABytes(firma, 64, nueva.firma)) return false;
+  o = nueva;
+  return true;
 }
 
 // ── Voz: la respuesta de POST /modulo/audio con `Accept: audio/wav` es un WAV PCM s16 mono de 16 kHz (44 bytes de cabecera) ──────────────

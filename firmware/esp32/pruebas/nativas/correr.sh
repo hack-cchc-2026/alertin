@@ -14,11 +14,14 @@ g++ "${opciones[@]}" -I"$lib/protocolo" "$aqui/test_protocolo.cpp" "$lib/protoco
 g++ "${opciones[@]}" -I"$lib/protocolo" -I"$lib/maquina" "$aqui/test_maquina.cpp" "$lib/maquina/maquina.cpp" "$lib/protocolo/protocolo.cpp" -o "$tmp/alertin-test-maquina"
 "$tmp/alertin-test-maquina"
 
-g++ "${opciones[@]}" -I"$lib/prueba_wifi" -I"$lib/enlace_wifi" "$aqui/test_prueba_wifi.cpp" -o "$tmp/alertin-test-prueba-wifi"
+g++ "${opciones[@]}" -I"$lib/prueba_wifi" -I"$lib/enlace_wifi" -I"$lib/ota" "$aqui/test_prueba_wifi.cpp" -o "$tmp/alertin-test-prueba-wifi"
 "$tmp/alertin-test-prueba-wifi"
 
 g++ "${opciones[@]}" -I"$lib/cola_sd" "$aqui/test_cola.cpp" -o "$tmp/alertin-test-cola"
 "$tmp/alertin-test-cola"
+
+g++ "${opciones[@]}" -I"$lib/ota" "$aqui/test_ota.cpp" -o "$tmp/alertin-test-ota"
+"$tmp/alertin-test-ota"
 
 # Traducción trama ↔ JSON del modo wifi: necesita ArduinoJson (se incluye como «sistema» para que sus avisos no frenen la compilación).
 json_src="${ARDUINOJSON_SRC:-}"
@@ -27,5 +30,5 @@ if [ -z "$json_src" ] || [ ! -f "$json_src/ArduinoJson.h" ]; then
   echo "FALTA ArduinoJson para probar lib/enlace_wifi. Corre:  cd firmware/esp32 && pio pkg install -e modulo_wifi   (o define ARDUINOJSON_SRC)" >&2
   exit 1
 fi
-g++ "${opciones[@]}" -Wno-maybe-uninitialized -I"$lib/protocolo" -I"$lib/enlace_wifi" -isystem "$json_src" "$aqui/test_enlace_wifi.cpp" "$lib/protocolo/protocolo.cpp" -o "$tmp/alertin-test-enlace-wifi"
+g++ "${opciones[@]}" -Wno-maybe-uninitialized -I"$lib/protocolo" -I"$lib/enlace_wifi" -I"$lib/ota" -isystem "$json_src" "$aqui/test_enlace_wifi.cpp" "$lib/protocolo/protocolo.cpp" -o "$tmp/alertin-test-enlace-wifi"
 "$tmp/alertin-test-enlace-wifi"

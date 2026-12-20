@@ -11,6 +11,7 @@
 import crypto from 'node:crypto';
 import { cargarRegistro, guardarRegistro, eventoRegistro, PATRONES_LED } from './telemetria.mjs';
 import { ID_MODULO } from './modulos.mjs';
+import { otaEnRegistro } from './ota.mjs';
 
 /** Campos configurables: rango entero y valor de fábrica. El volumen tiene tope 60: el parlante es de 5 W y va pegado al cuerpo. */
 export const ESQUEMA_CONFIG = {
@@ -116,6 +117,9 @@ export async function respuestaControl(modulo, cuerpo = {}, ahora = Date.now()) 
   const entregar = c.comandos.filter((x) => x.estado === 'pendiente').slice(0, MAX_POR_RESPUESTA);
   for (const x of entregar) { x.estado = 'entregado'; x.entregado_ms = ahora; cambio = true; }
   if (entregar.length) salida.comandos = entregar.map(({ id, tipo, param }) => ({ id, tipo, ...(param ? { param } : {}) }));
+  const ota = otaEnRegistro(r, cuerpo, ahora);          // orden de actualizar el firmware (ota.mjs), con el mismo registro
+  if (ota.cambio) cambio = true;
+  Object.assign(salida, ota.salida);
   if (cambio) await guardarRegistro(r, true, ahora);
   return salida;
 }

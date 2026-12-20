@@ -13,6 +13,7 @@
 #include "amarilla.h"
 #include "enlace_wifi.h"
 #include "cola_sd.h"
+#include "ota_flash.h"
 
 namespace red {
 
@@ -24,6 +25,8 @@ struct Config {
   const char* ca;        // certificado raíz en PEM, o "" si la URL es http
   const char* version;   // "MAYOR.MENOR.PARCHE"
   Amarilla* pantalla;    // opcional
+  const char* otaClave;  // clave pública ECDSA P-256 (130 hex) con la que se verifica el OTA; vacía = no se acepta ninguna actualización
+  bool otaNoConfirmar;   // SOLO compilaciones de prueba (ALERTIN_NO_CONFIRMA=1): la imagen nueva nunca se confirma y debe volver sola a la anterior
 };
 
 // Lo que el loop le cuenta a la red para la telemetría (se lee sin candado: son enteros pequeños).
@@ -67,6 +70,11 @@ class Red {
   size_t consultasEnCola() const { return enCola_; }
   uint32_t entregadas() const { return entregadas_; }
 
+  // Actualización remota (OTA). La orden llega en la respuesta a la telemetría; la placa solo la ejecuta en reposo, con la firma verificada.
+  // La imagen nueva arranca «a prueba»: se confirma con wifi + una respuesta 200 del servidor, y si no, vuelve a la anterior.
+  bool otaEnCurso() const { return otaEnCurso_; }       // el loop no reinicia la placa mientras se descarga
+  bool otaAPrueba() const { return confirmador_.activo(); }
+
   uint32_t okCuenta() const { return okCuenta_; }
   bool wifiArriba() const;
 
@@ -87,6 +95,11 @@ class Red {
   void bajarFrases();
   bool bajarFrase(const char* id);
   void notarRespuesta(int codigo);
+  void otaArranque();
+  void ejecutarOta();
+  bool descargarOta(const ota::Orden& o, const char** motivo);
+  void confirmarOta();
+  void revertirOta();
   void servidor(const char* estado, const String& detalle) { if (c_.pantalla) c_.pantalla->fijar("SERVIDOR", estado, detalle); }
 
   struct Evento { uint32_t ms; char json[ew::MAX_JSON]; };
@@ -114,6 +127,13 @@ class Red {
   bool frasesAlDia_ = false;
   portMUX_TYPE candadoUid_ = portMUX_INITIALIZER_UNLOCKED;
   ew::ConfigRemota cfgConocida_;
+  // OTA: solo la tarea de red lo toca (el loop solo lee `otaEnCurso_`).
+  ota::Orden ordenOta_;
+  ota::Confirmador confirmador_;
+  uint8_t clavePub_[ota::LARGO_PUBLICA] = {0};
+  bool hayOrdenOta_ = false, otaLista_ = false;
+  volatile bool otaEnCurso_ = false;
+  char idOtaVisto_[ota::MAX_ID + 1] = {0}, idPendiente_[ota::MAX_ID + 1] = {0};
   volatile uint32_t okCuenta_ = 0;
   // El loop escribe el HOLA una vez y después enciende `holaValido_`; la tarea lo manda tras cada (re)conexión.
   char holaJson_[ew::MAX_JSON] = {0};

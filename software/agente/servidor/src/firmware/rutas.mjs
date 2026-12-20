@@ -21,7 +21,7 @@ import { log } from '../bitacora.mjs';
 import { eventoModulo } from '../modulo.mjs';
 import { moduloDeToken, traeBearer, dentroDeFrecuencia, leerCuerpo, modulosPermitidos, ID_MODULO, tarjetaAsignada, aliasTarjeta } from './modulos.mjs';
 import { estadoCuota } from '../cuota-elevenlabs.mjs';
-import { registrarMuestra, resumen, estadoVersion, listarVersiones, UMBRAL_SIN_SENAL_MS, fijarIntervalo, intervaloDe } from './telemetria.mjs';
+import { registrarMuestra, resumen, estadoVersion, listarVersiones, UMBRAL_SIN_SENAL_MS, fijarIntervalo, intervaloDe, cargarRegistro, guardarRegistro } from './telemetria.mjs';
 import { leerLab, labActivo, LAB_MS } from './lab.mjs';
 import { fijarConfig, pedirComando, respuestaControl, ESQUEMA_CONFIG, COMANDOS } from './control.mjs';
 import { EN_NUBE } from '../config.mjs';
@@ -31,6 +31,7 @@ import { rutaEsquema, ANCESTROS_MONITOR } from './esquema/rutas.mjs';
 export { ANCESTROS_MONITOR };
 import { consultaDiferida } from './diferida.mjs';
 import { listaFrases, fraseWav } from './frases.mjs';
+import { subirVersion, listarVersiones as listarOta, desplegar, cancelar, binarioPara, clavePublica, resumenDe, TAM_MAX } from './ota.mjs';
 
 const PAGINA = path.join(import.meta.dirname, 'pagina.html');
 const FUENTES = path.join(import.meta.dirname, '..', '..', 'fuentes');
@@ -160,6 +161,33 @@ export async function rutaFirmware(req, res, url, { esLocal, leerJson }) {
       const { status = 200, ...cuerpo } = o;
       return json(res, o.ok ? 200 : status, cuerpo, o.status === 429 ? { 'Retry-After': '10' } : {}), true;
     }
+    // Actualización remota (ota.mjs). Mismo acceso que el resto del panel; el token del módulo NO sirve aquí.
+    if (metodo === 'GET' && p === '/firmware/api/ota') {
+      const { modulos } = await resumen();
+      return json(res, 200, { clave_configurada: Boolean(clavePublica()), versiones: await listarOta(), despliegues: modulos.filter((m) => m.ota).map((m) => ({ modulo: m.modulo, corre: m.version || null, ...resumenDe(m.ota) })) }), true;
+    }
+    if (metodo === 'POST' && p === '/firmware/api/ota/subir') {
+      // Cuerpo = el .bin tal cual; el manifiesto (.ota.json de firmar_ota.py) va en base64 en la cabecera X-Alertin-Manifiesto.
+      let manifiesto, binario;
+      try { manifiesto = JSON.parse(Buffer.from(String(req.headers['x-alertin-manifiesto'] || ''), 'base64').toString('utf8')); }
+      catch { return json(res, 400, { error: 'falta o es inválida la cabecera X-Alertin-Manifiesto (el .ota.json en base64)' }), true; }
+      try { binario = await leerCuerpo(req, TAM_MAX + 1); }
+      catch (e) { return json(res, e.status || 400, { error: e.message }), true; }
+      const o = await subirVersion(manifiesto, binario);
+      const { status = 200, ...cuerpo } = o;
+      if (o.ok) log('aviso', `OTA: versión ${o.version} subida${o.ya_estaba ? ' (ya estaba)' : ''}`, { servicio: 'firmware' });
+      return json(res, o.ok ? 200 : status, cuerpo), true;
+    }
+    if (metodo === 'POST' && (p === '/firmware/api/ota/desplegar' || p === '/firmware/api/ota/cancelar')) {
+      const { modulo, version, confirmo } = await leerJson(req);
+      const id = String(modulo || '').toUpperCase();
+      if (!ID_MODULO.test(id)) return json(res, 400, { error: 'módulo inválido' }), true;
+      const r = await cargarRegistro(id);
+      const o = p.endsWith('/desplegar') ? await desplegar(r, String(version || ''), { confirmo }) : cancelar(r);
+      if (o.ok) { await guardarRegistro(r, true, Date.now()); log('aviso', `OTA ${p.endsWith('/desplegar') ? `aprobada v${version}` : 'cancelada'} en ${id}`, { servicio: 'firmware' }); }
+      const { status = 200, ...cuerpo } = o;
+      return json(res, o.ok ? 200 : status, cuerpo), true;
+    }
     const lab = p.match(/^\/firmware\/api\/audio\/([0-9a-f]{24})\.wav$/);
     if (metodo === 'GET' && lab) { const b = leerLab(lab[1]); return b ? wav(res, b) : json(res, 404, { error: 'audio de prueba vencido (15 min) o no retenido' }), true; }
     if (metodo === 'POST' && p === '/firmware/api/tts') {
@@ -206,6 +234,20 @@ async function rutaModulo(req, res, url, esLocal) {
       ...(desconexion_ms ? { desconexion_registrada_s: Math.round(desconexion_ms / 1000) } : {}),
       ...control,
     }), true;
+  }
+
+  // El firmware aprobado para ESTE módulo: solo la versión de su despliegue vivo, y solo con su propio token (no el del panel).
+  const mo = p.match(/^\/modulo\/ota\/([0-9.]{5,11})$/);
+  if (metodo === 'GET' && mo) {
+    if (q.panel) return json(res, 403, { error: 'el firmware solo se entrega a un módulo con su token' }), true;
+    const f = dentroDeFrecuencia(`ota:${modulo}`, { ventanaMs: 600_000, max: 6 });
+    if (!f.ok) return json(res, 429, { error: 'demasiadas descargas de firmware', reintentar_ms: f.reintentar_ms }, { 'Retry-After': String(Math.ceil(f.reintentar_ms / 1000)) }), true;
+    const r = await cargarRegistro(modulo);
+    const b = await binarioPara(r, mo[1]);
+    if (!b) return json(res, 403, { error: 'no hay una actualización aprobada con esa versión para este módulo' }), true;
+    log('aviso', `OTA: ${modulo} descarga v${mo[1]} (${b.length} bytes)`, { servicio: 'firmware' });
+    res.writeHead(200, { 'Content-Type': 'application/octet-stream', 'Content-Length': b.length, 'Cache-Control': 'no-store' });
+    return res.end(b), true;
   }
 
   if (metodo === 'GET' && p === '/modulo/frases') return json(res, 200, listaFrases()), true;

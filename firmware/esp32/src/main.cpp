@@ -29,8 +29,14 @@
 #endif
 
 static const char *MODULO_ID = "RAD-2";   // dispositivo de la obra ficticia A (software/agente/datos/obras-ficticias)
+#if defined(ENLACE_WIFI) && defined(VERSION_PRUEBA_TEXTO)
+// Solo compilaciones de prueba del OTA: ALERTIN_VERSION=0.1.1 pio run -e modulo_wifi (cargar_wifi.py). Sin esa variable manda la de abajo.
+static const uint8_t V_MAYOR = VERSION_PRUEBA_MAYOR, V_MENOR = VERSION_PRUEBA_MENOR, V_PARCHE = VERSION_PRUEBA_PARCHE;
+#define VERSION_TEXTO VERSION_PRUEBA_TEXTO
+#else
 static const uint8_t V_MAYOR = 0, V_MENOR = 1, V_PARCHE = 0;
 #define VERSION_TEXTO "0.1.0"   // la misma que V_MAYOR.V_MENOR.V_PARCHE; la telemetría la manda como texto
+#endif
 
 #ifdef ENLACE_WIFI
 static red::Red enlaceRed;
@@ -43,6 +49,8 @@ static StreamBufferHandle_t sbDac = nullptr;   // PCM s16 de la respuesta que es
 static bool vozFalloLocal = false;        // la consulta no pudo salir (sin SD, muy corta…): suena el error y se cierra el turno de voz
 static const size_t VOZ_MIN_BYTES = 8000;      // 0,25 s: lo mínimo que acepta el servidor
 static void cargarConfig();
+// La imagen nueva de un OTA arranca «a prueba» y la confirma la capa de red (lib/red_wifi): el core de Arduino NO la confirma solo.
+extern "C" bool verifyRollbackLater() { return true; }
 static void mostrarConfig();
 // Memoria que sobrevive a ESP.restart() (no a cortar la energía: ahí la firma no coincide y se parte de cero).
 static const uint32_t FIRMA_RTC = 0xA1E27117;
@@ -164,16 +172,18 @@ static uint8_t seqTx = 0;
 #endif
 
 #ifdef ENLACE_WIFI
-// Terminó la captura (botón suelto, tope de 15 s o error): la consulta está en la SD y se manda; si no se puede, suena el error.
+// Terminó la captura: la consulta está en la SD y se manda. Motivo 0 = soltó el botón, 1 = tope de 15 s (también se manda: son 15 s de voz válidos),
+// 2 = error. Si no se puede mandar, SIEMPRE suena el error: la máquina ya está esperando respuesta y callar la deja 25 s colgada.
 static void alTerminarCaptura(const uint8_t* payload, size_t largo) {
-  const uint8_t motivo = largo >= 1 ? payload[0] : 1;
+  const uint8_t motivo = largo >= 1 ? payload[0] : 2;
   const uint32_t bytes = capturaSD.cerrar();
-  if (motivo != 0 || vozFalloLocal || bytes < VOZ_MIN_BYTES) {
+  if (motivo >= 2 || vozFalloLocal || bytes < VOZ_MIN_BYTES) {
+    Serial.printf("[VOZ] captura descartada: motivo %u, %u bytes%s\n", (unsigned)motivo, (unsigned)bytes, vozFalloLocal ? ", falla local" : "");
     capturaSD.borrar();
-    if (motivo == 0 && bytes > 0 && bytes < VOZ_MIN_BYTES) vozFalloLocal = true;    // la máquina espera respuesta: se la damos (un error)
+    vozFalloLocal = true;
     return;
   }
-  if (!enlaceRed.pedirConsulta(vz::RUTA)) { capturaSD.borrar(); vozFalloLocal = true; }
+  if (!enlaceRed.pedirConsulta(vz::RUTA)) { Serial.println("[VOZ] la red sigue ocupada con la consulta anterior"); capturaSD.borrar(); vozFalloLocal = true; }
 }
 #endif
 
@@ -252,7 +262,13 @@ void setup() {
   if (vigilante.reiniciosSeguidos > 0)
     Serial.printf("[VIGILANTE] arranque tras %d reinicio(s) seguido(s) por falta de servidor\n", vigilante.reiniciosSeguidos);
   enlaceRed.foto.configVersion = (int32_t)cfg.version;
-  enlaceRed.iniciar({WIFI_SSID, WIFI_CLAVE, SERVIDOR_URL, TOKEN_MODULO, SERVIDOR_CA_PEM, VERSION_TEXTO, &amarilla}, cfg);
+  enlaceRed.iniciar({WIFI_SSID, WIFI_CLAVE, SERVIDOR_URL, TOKEN_MODULO, SERVIDOR_CA_PEM, VERSION_TEXTO, &amarilla, OTA_CLAVE_PUBLICA,
+#ifdef OTA_PRUEBA_NO_CONFIRMA
+                      true
+#else
+                      false
+#endif
+                      }, cfg);
 #else
   Serial.setRxBufferSize(4096);
   Serial.setTxBufferSize(2048);
@@ -388,7 +404,7 @@ static void atenderComandos(uint32_t ms) {
         else enlaceRed.informarResultado(c.id, false, "parametro");
         break;
       case ew::CMD_REINICIAR:
-        if (ocupada()) enlaceRed.informarResultado(c.id, false, "ocupado");
+        if (ocupada() || enlaceRed.otaEnCurso()) enlaceRed.informarResultado(c.id, false, "ocupado");
         else { enlaceRed.informarResultado(c.id, true, nullptr); reinicioPedidoMs = ms ? ms : 1; }
         break;
       default: enlaceRed.informarResultado(c.id, false, "no entiendo"); break;
@@ -438,6 +454,7 @@ static void vigilarConexion(uint32_t ms) {
   if (!vigilante.debeReiniciar(ms)) return;
   const maq::Estado e = maquina.estado();
   if (e == maq::CAPTANDO || e == maq::ESPERANDO || e == maq::HABLANDO) return;
+  if (enlaceRed.otaEnCurso()) return;       // la tarea de red está descargando una actualización: no habla con el servidor y no es una falla
   // Reiniciar borra la cola sin red (su clave vive en RAM): con consultas guardadas se espera. Vencen solas a los 10 min, así que la espera tiene tope.
   if (enlaceRed.consultasEnCola()) return;
   Serial.printf("[VIGILANTE] %u s sin hablar con el servidor (plazo %u s): reinicio #%d\n", (unsigned)(vigilante.sinExitoMs(ms) / 1000),
