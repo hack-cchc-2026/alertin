@@ -58,7 +58,8 @@ export function resolverTelefono(from, d = datos(), { pid: pidPortal = null } = 
   const dig = soloDigitos(from);
   if (dig.length < 8) return { ok: false, motivo: 'telefono_invalido', texto: NO_REGISTRADO };
   // pidPortal: cargo que un admin fijó en el portal para este número vinculado (portal/vincular.mjs). Lo fija el servidor.
-  const pid = (/^P\d{2}$/.test(String(pidPortal || '')) ? pidPortal : null) || acreditadosEnv().get(dig) || d.personas.personas.find((x) => soloDigitos(x.telefono) === dig)?.id;
+  // WHATSAPP_ACREDITADOS manda sobre el vínculo del portal: es la lista que fija el administrador de la demo (19-dic).
+  const pid = acreditadosEnv().get(dig) || (/^P\d{2}$/.test(String(pidPortal || '')) ? pidPortal : null) || d.personas.personas.find((x) => soloDigitos(x.telefono) === dig)?.id;
   const p = pid && d.personas.personas.find((x) => x.id === pid);
   if (!p) return { ok: false, motivo: 'telefono_no_acreditado', texto: NO_REGISTRADO };
   const demo = obraDemo();
