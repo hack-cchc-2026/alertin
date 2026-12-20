@@ -10,12 +10,12 @@ import { useSalud } from '@/lib/useSalud';
 import type { LecturaActivos } from '@/lib/activos';
 
 // Resumen de la obra: lo que más se muestra en la demo. Poco texto, vivo y ordenado.
-// Se actualiza solo: /api/resumen cada 1,5 s (eventos del agente + tarjetas) y /api/salud cada 30 s. Sin recargar.
+// Se actualiza solo: /api/resumen cada 1 s (eventos del agente + tarjetas) y /api/salud cada 30 s. Sin recargar.
 
 type Respuesta = { eventos: Evento[]; fuente: string; ahora: string; activos: LecturaActivos; conectado: boolean };
 export type AlertaObra = { id: string; titulo: string; detalle: string; piso: string; prioridad: string };
 
-const CADA_MS = 1500;
+const CADA_MS = 1000;
 const NUEVO_MS = 6000;
 const GMAIL_BORRADORES = 'https://mail.google.com/mail/u/0/#drafts';
 const PERSONAS = ORGANIGRAMA.map((n) => ({ id: n.id, nombre: n.nombre, cargo: n.cargo }));

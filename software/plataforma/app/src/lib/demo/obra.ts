@@ -57,7 +57,7 @@ export const CANALES = {
 export const ORGANIGRAMA: NodoObra[] = [
   {
     id: 'AO', nombre: 'Rodrigo Requena', cargo: 'Administrador de obra', foto: '/equipo/rodrigo-requena.webp', equipo: true, sigla: 'AO', area: 'mando', depende: null,
-    radio: { id: 'RAD-2', estado: 'en_linea', senalHaceMin: 0, placaHack: true, tarjeta: '****7F' },
+    radio: { id: 'RAD-2', estado: 'en_linea', senalHaceMin: 0, placaHack: true, tarjeta: '****1D' },
     canales: [CANALES.mando, CANALES.terreno, CANALES.prevencion], software: ['whatsapp', 'gmail', 'drive', 'calendar', 'bim', 'asistencia', 'llamada'],
     rol: 'Ve toda la obra · aprueba compras y avances',
     puede: ['Costos y presupuesto (monto solo por WhatsApp)', 'Resumen de comunicaciones cada 2 h', 'Asistencia de toda la obra', 'Aprobar propuestas de compra', 'Recibir llamadas de alerta de seguridad'],
@@ -79,7 +79,7 @@ export const ORGANIGRAMA: NodoObra[] = [
   },
   {
     id: 'JT', nombre: 'Martín', cargo: 'Jefe de terreno', foto: '/equipo/martin.webp', equipo: true, sigla: 'JT', area: 'terreno', depende: 'AO',
-    radio: { id: 'RAD-3', estado: 'en_linea', senalHaceMin: 0, placaHack: false, tarjeta: '****3D' },
+    radio: { id: 'RAD-3', estado: 'en_linea', senalHaceMin: 0, placaHack: false, tarjeta: '****12' },
     canales: [CANALES.mando, CANALES.terreno, CANALES.grua, CANALES.prevencion], software: ['whatsapp', 'gmail', 'drive', 'calendar', 'bim', 'asistencia', 'llamada'],
     rol: 'Ve terreno completo · decide avances',
     puede: ['Comunicaciones de todos los canales', 'Asistencia de la obra', 'Planos y anotaciones', 'Programa de hormigonado (Calendar)'],
@@ -172,7 +172,7 @@ export const ORGANIGRAMA: NodoObra[] = [
   },
   {
     id: 'GRU', nombre: 'Vicente', cargo: 'Operador de grúa', foto: '/equipo/vicente.webp', equipo: true, sigla: 'GRU', area: 'grua', depende: 'JO',
-    radio: { id: 'RAD-14', estado: 'en_linea', senalHaceMin: 0, placaHack: false, tarjeta: '****E3' },
+    radio: { id: 'RAD-14', estado: 'en_linea', senalHaceMin: 0, placaHack: false, tarjeta: '****95' },
     canales: [CANALES.grua], software: ['whatsapp', 'llamada'],
     rol: 'Canal de grúa · avisos de viento',
     puede: ['Viento en la torre', 'Programa de izajes'],

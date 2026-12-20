@@ -68,6 +68,7 @@ export function ConsolaConectores({ puedeCambiar }: { puedeCambiar: boolean }) {
   const [enUso, setEnUso] = useState<EnUso[]>(EN_USO);
   const [grupo, setGrupo] = useState('Todos');
   const [q, setQ] = useState('');
+  const [todos, setTodos] = useState(false);
   const [abierto, setAbierto] = useState<string | null>(null);
   const [globo, setGlobo] = useState<string | null>(null);
   const reloj = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -127,9 +128,9 @@ export function ConsolaConectores({ puedeCambiar }: { puedeCambiar: boolean }) {
                   <Logo c={c} tam={46} />
                   <span className="cx-uso__txt">
                     <b>{c.n}</b>
-                    <Caras usan={u.usan} />
+                    <span className="cx-uso__fila"><Caras usan={u.usan} />{estadoConector(salud, u.id) ? <EstadoVivo v={estadoConector(salud, u.id)} /> : null}</span>
                   </span>
-                  <EstadoVivo v={estadoConector(salud, u.id)} />
+                  {estadoConector(salud, u.id) ? null : <i className="cx-punto" aria-label="Conectado" />}
                 </button>
               </li>
             );
@@ -151,7 +152,7 @@ export function ConsolaConectores({ puedeCambiar }: { puedeCambiar: boolean }) {
           ))}
         </div>
         <ul className="cx-grid">
-          {lista.map((c) => {
+          {(todos || q || grupo !== 'Todos' ? lista : lista.slice(0, 12)).map((c) => {
             const on = usados.has(c.id);
             return (
               <li key={c.id} className={`cx-tile${c.off ? ' is-off' : ''}`}>
@@ -169,6 +170,9 @@ export function ConsolaConectores({ puedeCambiar }: { puedeCambiar: boolean }) {
           })}
         </ul>
         {lista.length === 0 ? <p className="cx-vacio">Sin resultados</p> : null}
+        {!todos && !q && grupo === 'Todos' && lista.length > 12 ? (
+          <button type="button" className="g-btn cx-mas" onClick={() => setTodos(true)}>Ver los {lista.length} conectores</button>
+        ) : null}
       </section>
 
       {sel ? (
