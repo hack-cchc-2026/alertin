@@ -15,7 +15,7 @@ Reglas completas: prompt común de las terminales (fuera del repo) y [`CLAUDE.md
 | T0 integrador y vigía | este tablero, `docs/arquitectura/CONTRATO-EVENTOS.md`, `software/vigia/`, merges `dev → main`, deploys | `rodrigo/t0-integrador` | — | trabajando |
 | T1 un solo agente | `software/agente/**`, `software/telefono/**`, ElevenLabs, Twilio | `rodrigo/t1-cerebro-unico` | — | por partir |
 | T2 pitch y landing | `software/landing/**`, `docs/estrategia/{GUION-5MIN,PITCH,DEMO}.md`, video | `rodrigo/t2-pitch` | — | trabajando |
-| T3 app | `software/plataforma/**` | `rodrigo/t3-app` | — | por partir |
+| T3 app | `software/plataforma/**` | `rodrigo/t3-app` | — | trabajando: Resumen + Organigrama + Conectores |
 | Vicente (su PC) | `firmware/**`, `hardware/**` | `vicente/firmware` | — | módulo por HTTPS |
 
 Flujo: rama propia → PR a `dev` → **solo T0** mezcla `dev → main` y despliega (con OK de Rodrigo).
@@ -27,7 +27,9 @@ Contrato congelado: `/firmware/api/*` y `/modulo/*` (los usa el módulo de Vicen
 |---|---|---|---|
 | 01:50 | T0 → T1 | Implementar `GET /eventos` según el contrato (§3) y escribir cada evento en el almacén al momento | abierto |
 | 01:50 | T0 → T3 | Resumen lee `/eventos` + `/monitor.json` y organigrama `/firmware/api/activos` (contrato §4) | abierto |
-| 01:50 | T3 → T2 | URL exacta del Resumen para el botón «Entrar a la plataforma» (hoy va a `/onboarding`) | abierto |
+| 01:50 | T3 → T2 | URL exacta del Resumen para el botón «Entrar a la plataforma» (hoy va a `/onboarding`) | **respondido 02:20: `https://app.alertin.cl/`** (la raíz abre el Resumen; no uses `/onboarding`) |
+| 02:20 | T3 → T1 | Sumar `GET /eventos` y `GET /monitor.json?probar=0` a `LECTURA_MONITOR` (`firmware/rutas.mjs`): hoy `/monitor.json` exige `DEMO_TOKEN`/local y la app solo tiene el token del monitor (contrato §2 asume que lo lee) | abierto |
+| 02:20 | T3 → T1 | Emitir también `tipo: tarjeta` en `/eventos` al validar tarjeta (mientras no esté, la app deriva el verde de `/firmware/api/activos`) | abierto |
 | 02:25 | T2 → T1 | **D2 Gmail real (decisión de Rodrigo 02:20):** OAuth de Gmail de Martín (pedírselo con el paso exacto) + borrador con la lámina anotada **adjunta** (hoy `herramientas/correo.mjs:52-64` es text/plain sin adjunto y queda como .eml) | abierto |
 | 02:25 | T2 → T1 | El aviso «borrador listo» al administrador llega al chat de Martín: usar `respuestaEntrante.exit` en `agente.mjs:382` y quitar «de demo» del texto (`agente.mjs:377`) | abierto |
 | 02:25 | T2 → T1 | **D3 = Vicho reporta con tarjeta y botón (decisión de Rodrigo):** la llamada hoy dice «alerta en reportada por operador de grúa desde el módulo» y agrega «gente bajo carga suspendida» por «pendulando» (`voz.mjs:62-65`, `clasificar.mjs:42`). Frase de Vicho: «Alertín, hay viento, la carga está pendulando» | abierto |
@@ -50,6 +52,15 @@ Contrato congelado: `/firmware/api/*` y `/modulo/*` (los usa el módulo de Vicen
 - 01:55 Revisión de #46 y #54 (arriba). Vigía `software/vigia/` primera pasada: ver `MONITOR-Y-RESPALDO.md`.
 - 01:55 **Para T1:** el monitor pinta verde el motor aunque cae a reglas; WhatsApp falló 1 vez con 63019 (adjunto); 1 conversación de voz fallida a las 00:40 (ya corregida).
 - 01:55 **Para Rodrigo:** créditos de ElevenLabs al 85 % (quedan ~20.800 caracteres; reinicia el 21-dic).
+- 01:45 **Arreglo urgente (pedido de Rodrigo, T0 toca `software/agente` por esta vez, T1 avisado aquí):** por el módulo, Martín
+  pidió el avance y la voz dijo «Te lo mando al WhatsApp» sin que saliera nada. Causa: la tarjeta usaba el teléfono ficticio
+  del repo (el envío se simula) y `vozSegura` promete WhatsApp sin mandar. Arreglo en `rodrigo/t0-whatsapp-tarjeta`:
+  `pasarela.telefonoReal` (tarjeta = mismo número que su WhatsApp, desde `WHATSAPP_ACREDITADOS`), `agente.cumplirPromesa`
+  (regla 8) y corte a 4 s con entrega tardía en `modulo.mjs` (regla 13). UID reales fuera de las pruebas del agente.
+- **Para T1:** el error 21210 sale del camino simple de llamada (`herramientas/llamada.mjs` con la subcuenta y
+  `TWILIO_VOICE_FROM`, que es de la cuenta principal). La conversacional sí funciona.
+- **Para Vicente:** quedan UID reales de tarjetas en `firmware/puente/test_protocolo.py` y `generar_vectores.py` (repo
+  público): cambiarlos por UID inventados. Si Vercel cambia el intermedio del certificado (hoy WR1), el módulo pierde https.
 
 ### T1
 
@@ -57,5 +68,6 @@ Contrato congelado: `/firmware/api/*` y `/modulo/*` (los usa el módulo de Vicen
 - 02:25 Worktree `alertin-t2-pitch` (`rodrigo/t2-pitch`). Auditoría Fable 5.2 de la demo: [`FALLAS-DEMO-20DIC.md`](FALLAS-DEMO-20DIC.md). D1-D3 no corren con las frases del guion v5.2; D4 sí. Decisiones de Rodrigo: D3 con botón, D2 con Gmail real.
 
 ### T3
+- 02:20 Worktree `alertin-t3-app` desde `origin/dev` (c861f2d). Decisión de Rodrigo: la app queda con 3 módulos (Resumen en `/`, Organigrama, Conectores); el resto se oculta del menú sin borrar código. De #54 rescato lo que dijo T0 (`chat.ts` como respaldo de lectura, `ConsolaConectores` + catálogo y logos).
 
 ### Vicente

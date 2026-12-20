@@ -19,7 +19,7 @@ import { anotarLocal, grillaDeSvg, grillaListas, ejeExiste, svgLamina } from './
 import fs from 'node:fs';
 import { datos } from './datos.mjs';
 import { llamadaHacer } from './herramientas/llamada.mjs';
-import { cfg, MODELO_CLAUDE, PRECIO_MTOK, TIMEOUT_MODELO_MS } from './config.mjs';
+import { cfg, MODELO_CLAUDE, PRECIO_MTOK, TIMEOUT_MODELO_MS, EN_NUBE } from './config.mjs';
 import { log, guardarJsonl, hora } from './bitacora.mjs';
 import { plantaBim, marcarNubes, listaPilares, catalogoBim } from './planos-bim.mjs';
 import { conversar, respuestaSinModelo } from './conversacion.mjs';
@@ -237,12 +237,37 @@ export async function responder(ctx, texto, opciones = {}) {
   const ret = await retomarAnotacion(ctx, texto);
   if (ret?.voz) return { tipo: 'anotacion_plano', motor: 'reglas', acciones: [], decision: 'aclarar', ...ret, ms: 0 };
   if (ret?.texto) texto = ret.texto;
-  const r = await responderConsulta(ctx, texto, opciones);
+  const r = await cumplirPromesa(ctx, await responderConsulta(ctx, texto, opciones), canal);
   if (canal === 'radio' && r.decision === 'propuesta') {
     const p = await registrarPropuesta(ctx, r, texto).catch(() => null);
     if (p) log('info', `Propuesta ${p.id} de ${ctx.cargo_nombre} (tarjeta): queda pendiente hasta «sí, confirma lo último» con la misma tarjeta`, { servicio: 'propuestas', cargo: ctx.cargo, propuesta: p.id, estado: 'pendiente' });
   }
   return r;
+}
+
+/** La voz promete WhatsApp: «te lo mando», «te mando», «te llega»… */
+export const PROMETE_WHATSAPP = /\b(te\s+lo\s+mando|te\s+mando|te\s+llega|te\s+lo\s+env[ií]o)\b[^.]*whatsapp/i;
+/** ¿Salió de verdad? En la nube, «simulado» no cuenta (en el PC de laboratorio sí). */
+export const whatsappSalio = (acciones = []) => acciones.some((a) => a?.herramienta === 'whatsapp.enviar' && a.ok && (a.modo === 'real' || a.modo === 'respuesta' || (a.modo === 'simulado' && !EN_NUBE)));
+
+/**
+ * Regla 8 (20-dic): lo que Alertín dice que hace es lo que hace. Si la voz promete WhatsApp, el WhatsApp sale; si la
+ * respuesta no mandó nada (p. ej. vozSegura acortó una respuesta larga), se manda la respuesta completa; si igual no
+ * sale, la voz lo dice. Por WhatsApp no aplica: ahí la respuesta ya es el mensaje.
+ */
+export async function cumplirPromesa(ctx, r, canal) {
+  if (canal === 'whatsapp' || !r || !PROMETE_WHATSAPP.test(r.voz || '')) return r;
+  r.acciones ||= [];
+  const envios = r.acciones.filter((a) => a?.herramienta === 'whatsapp.enviar');
+  // Solo hay algo que mandar si la voz se acortó (voz_original); mandar la misma promesa sería un mensaje vacío.
+  if (!envios.length && ctx?.telefono && r.voz_original && !PROMETE_WHATSAPP.test(r.voz_original)) {
+    const w = await whatsappEnviar({ para: ctx.telefono, texto: `Alertín · ${ctx.obra_nombre || ''}: ${r.voz_original}`.slice(0, 1500) }).catch((e) => ({ ok: false, herramienta: 'whatsapp.enviar', error: e.message }));
+    r.acciones.push(w);
+  }
+  if (whatsappSalio(r.acciones)) return r;
+  const motivo = !ctx?.telefono ? 'sin teléfono para esta persona' : r.acciones.find((a) => a?.error)?.error || 'quedó simulado (teléfono ficticio o WhatsApp sin configurar)';
+  log('error', `La voz prometía WhatsApp y no salió (${motivo}): se corrige la voz`, { servicio: 'whatsapp', cargo: ctx?.cargo });
+  return { ...r, voz: 'No pude mandarlo al WhatsApp, lo reviso.', decision_original: r.decision, whatsapp_fallo: motivo };
 }
 
 /** «Sí, confirma lo último» por radio. No escribe en el software de obra ni envía nada (regla 6): deja constancia y avisa. */
@@ -303,7 +328,9 @@ async function responderConsulta(ctx, texto, { canal = 'radio', motor, idEvento 
   const plan = await planificar(ctx, texto, motor);
   const base = { tipo: plan.tipo, motor: plan.motor, acciones: [] };
   const fin = (o) => {
-    const r = { ...base, ...o, voz: vozSegura(o.voz), ms: Date.now() - t0 };
+    const vs = vozSegura(o.voz);
+    // Si la voz se reemplazó por «Te lo mando al WhatsApp», se guarda la original para mandarla de verdad (cumplirPromesa).
+    const r = { ...base, ...o, voz: vs, ...(o.voz && vs !== String(o.voz).trim() ? { voz_original: String(o.voz) } : {}), ms: Date.now() - t0 };
     log('voz', `🔊 «${r.voz}»`, { decision: r.decision, cargo: ctx.cargo, tipo: r.tipo, fuente: r.fuente || null, motor: r.motor });
     guardarJsonl('bitacora.jsonl', { evento: 'consulta', cargo: ctx.cargo, obra: ctx.obra_id, tipo: r.tipo, decision: r.decision, motor: r.motor, fuente: r.fuente || null, voz: r.voz, ms: r.ms, version_politica: ctx.version_politica });
     return r;
@@ -630,7 +657,7 @@ async function responderConsulta(ctx, texto, { canal = 'radio', motor, idEvento 
       if (!usaBim(ctx)) return fin({ decision: 'sin_fuente', voz: 'El resumen de la obra sale de la plataforma BIM, que no está conectada.' });
       const b = await bimResumen({ canal, quien: quienBim(ctx), pregunta: texto });
       if (!b.ok) return fin({ decision: 'sin_fuente', voz: 'La plataforma BIM no respondió. Pídelo a oficina técnica.' });
-      if (b.detalle) base.acciones.push(await whatsappEnviar({ para: ctx.telefono, texto: `Alertín · ${ctx.obra_nombre}: ${b.detalle}`.slice(0, 1500) }));
+      if (b.detalle || b.voz) base.acciones.push(await whatsappEnviar({ para: ctx.telefono, texto: `Alertín · ${ctx.obra_nombre}: ${b.detalle || b.voz}`.slice(0, 1500) }));
       return fin({ decision: 'respondida', voz: b.voz && palabras(b.voz) <= MAX_PALABRAS_VOZ ? b.voz : 'Te mando el resumen de la obra al WhatsApp.', fuente: 'plataforma BIM · resumen', conector: 'bim' });
     }
     case 'rdi_cambios':
