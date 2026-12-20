@@ -223,3 +223,21 @@ test('auditoría #65: tope de pedidos por sesión', async () => {
   for (let i = 0; i <= vh.MAX_PEDIDOS_SESION; i++) ult = await vh.atenderHerramienta({ sesion: s, pedido: '¿qué viento hay?' }, { responderImpl: async () => ({ voz: 'ok', decision: 'respondida' }) });
   assert.equal(ult.status, 429);
 });
+
+test('por teléfono: «dímelo en creole» lee en creole lo último o la propuesta pendiente', async () => {
+  const tr = await import('../src/herramientas/traduccion.mjs');
+  const antes = process.env.OPENROUTER_API_KEY;
+  process.env.OPENROUTER_API_KEY = 'x';
+  tr._usarFetch(async () => ({ ok: true, json: async () => ({ choices: [{ message: { content: 'Pwopozisyon: voye plan an bay Martín. Mwen fè l?' } }], usage: {} }) }));
+  try {
+    const s = sesion(ADO);
+    const responderImpl = async () => ({ voz: 'El piso cuatro va en 62 por ciento.', decision: 'respondida', tipo: 'avance' });
+    await vh.atenderHerramienta({ sesion: s, pedido: 'avance piso 4' }, { responderImpl });
+    const r = await vh.atenderHerramienta({ sesion: s, pedido: 'dímelo en creole' }, { responderImpl });
+    assert.equal(r.cuerpo.decision, 'traducida');
+    assert.equal(r.cuerpo.leer_tal_cual, true);
+    assert.match(r.cuerpo.respuesta, /Pwopozisyon/);
+    assert.equal(vh.pedidoHablarCreole('dile a Martín en creole que venga'), null);
+    assert.equal(vh.pedidoHablarCreole('tradúceme al creole se detiene el izaje').contenido, 'se detiene el izaje');
+  } finally { process.env.OPENROUTER_API_KEY = antes; tr._usarFetch(null); }
+});
