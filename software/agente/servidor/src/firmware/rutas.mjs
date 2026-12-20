@@ -23,6 +23,7 @@ import { leerLab, labActivo, LAB_MS } from './lab.mjs';
 import { EN_NUBE } from '../config.mjs';
 import { consultaPorVoz, tomarAudioUnUso, hablar, tono, pcmAWav, MAX_BYTES_AUDIO, ID_AUDIO } from './audio.mjs';
 import { cfg } from '../config.mjs';
+import { tomarAvisos } from '../herramientas/traduccion.mjs';
 import { rutaEsquema, ANCESTROS_MONITOR } from './esquema/rutas.mjs';
 export { ANCESTROS_MONITOR };
 
@@ -146,6 +147,9 @@ export async function rutaFirmware(req, res, url, { esLocal, leerJson }) {
       const ok = await fijarIntervalo(String(modulo || '').toUpperCase(), Number(intervalo_s));
       return json(res, ok ? 200 : 400, ok ? { ok: true } : { error: 'intervalo_s debe ser 1, 2 o 5' }), true;
     }
+    // Audio del aviso traducido para el control remoto (solo panel; un solo uso, vence en 2 min).
+    const av = p.match(/^\/firmware\/api\/audio-aviso\/([0-9a-f]{32})\.wav$/);
+    if (metodo === 'GET' && av && panel) { const b = await tomarAudioUnUso(av[1], null); return b ? wav(res, b) : json(res, 404, { error: 'audio vencido o ya escuchado' }), true; }
     const lab = p.match(/^\/firmware\/api\/audio\/([0-9a-f]{24})\.wav$/);
     if (metodo === 'GET' && lab) { const b = leerLab(lab[1]); return b ? wav(res, b) : json(res, 404, { error: 'audio de prueba vencido (15 min) o no retenido' }), true; }
     if (metodo === 'POST' && p === '/firmware/api/tts') {
@@ -173,6 +177,13 @@ async function rutaModulo(req, res, url, esLocal) {
 
   if (metodo === 'GET' && p === '/modulo/ping') return json(res, 200, { ok: true, modulo, servidor_ms: Date.now(), eco: url.searchParams.get('eco')?.slice(0, 20) || null }), true;
 
+  // Avisos para este módulo (demo 4: aviso en el idioma de quien lleva el módulo). Un solo retiro; el audio, un solo uso.
+  if (metodo === 'GET' && p === '/modulo/avisos') {
+    const f = dentroDeFrecuencia(`avisos:${modulo}`, { ventanaMs: 60_000, max: 150 });
+    if (!f.ok) return json(res, 429, { error: 'demasiado seguido', reintentar_ms: f.reintentar_ms }), true;
+    return json(res, 200, { modulo, avisos: await tomarAvisos(modulo, { conAudio: url.searchParams.get('audio') === 'b64' }) }), true;
+  }
+
   if (metodo === 'POST' && p === '/modulo/telemetria') {
     const f = dentroDeFrecuencia(`tel:${modulo}`, { minMs: 1000, ventanaMs: 60_000, max: 90 });
     if (!f.ok) return json(res, 429, { error: 'demasiado seguido: máximo 1 por segundo', reintentar_ms: f.reintentar_ms }, { 'Retry-After': String(Math.ceil(f.reintentar_ms / 1000)) }), true;
@@ -187,7 +198,7 @@ async function rutaModulo(req, res, url, esLocal) {
     return json(res, 200, {
       ok: true, modulo, servidor_ms: Date.now(), eco_seq: Number.isInteger(cuerpo.seq) ? cuerpo.seq : null,
       intervalo_s: await intervaloDe(modulo), umbral_sin_senal_s: UMBRAL_SIN_SENAL_MS / 1000,
-      version_registrada: ultima, estado_version: estadoVersion(registro.version, ultima),
+      version_registrada: ultima, estado_version: estadoVersion(registro.version, ultima), avisos: q.panel ? [] : await tomarAvisos(modulo),
       ...(desconexion_ms ? { desconexion_registrada_s: Math.round(desconexion_ms / 1000) } : {}),
     }), true;
   }
