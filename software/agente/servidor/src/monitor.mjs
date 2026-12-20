@@ -11,6 +11,16 @@ import { resumen as resumenFirmware } from './firmware/telemetria.mjs';
 import { bimEstado } from './conectores/bim.mjs';
 import { vozLista } from './voz.mjs';
 import { estadoPilares } from './planos-bim.mjs';
+import { almacen, leerSeguro } from './almacen.mjs';
+
+/** Cuántas personas tienen su Gmail conectado y sano en el portal (sin correos ni nombres: solo el número). */
+export async function gmailsPortal() {
+  try {
+    const claves = (await almacen.listar('portal/usuarios/')).map((x) => x.clave).filter((k) => k.endsWith('/google.json'));
+    const gs = await Promise.all(claves.slice(0, 50).map((k) => leerSeguro(k).catch(() => null)));
+    return gs.filter((g) => g?.gmail && g?.sobre && !g?.error).length;
+  } catch { return 0; }
+}
 
 export const NUBE_URL = () => (process.env.MONITOR_NUBE_URL || 'https://alertin-agente.vercel.app').replace(/\/$/, '');
 export const PLATAFORMA_URL = () => (process.env.MONITOR_PLATAFORMA_URL || 'https://app.alertin.cl').replace(/\/$/, '');
@@ -110,6 +120,7 @@ export async function estadoMonitor({ probar = true, fetchImpl = fetch } = {}) {
     detalle: `${(firmware.modulos || []).length} módulo(s) con telemetría`, plan_b: 'Panel de demo: cada caso se dispara a mano',
   };
 
+  const nGmail = await gmailsPortal();
   const piezas = [
     fila('agente', `Agente ${EN_NUBE ? 'en la nube (esta instancia)' : 'local (este PC)'}`, { modo: 'real', detalle: `motor ${e.motor === 'claude' && e.claude !== 'real' ? 'claude → reglas (sin llave del modelo)' : e.motor} · ${e.entorno || (EN_NUBE ? 'nube' : 'PC')}`, ultima: new Date().toISOString(), plan_b: 'Reglas sin red: la demo no depende del modelo' }),
     EN_NUBE ? null : fila('nube', 'Agente en la nube', { modo: 'real', sonda: nube, detalle: `${NUBE_URL().replace(/^https?:\/\//, '')}${nube?.detalle ? ` · ${nube.detalle}` : ''}`, plan_b: 'Servidor local con túnel' }),
@@ -118,7 +129,8 @@ export async function estadoMonitor({ probar = true, fetchImpl = fetch } = {}) {
     fila('bim', 'Plataforma de planos (BIM)', { modo: e.bim, sonda: bim, act: A('bim'), detalle: bim?.permisos ? `lectura ${bim.permisos.lectura ? 'sí' : 'no'} · anotar ${bim.permisos.escritura ? 'sí' : 'no'}` : null, plan_b: 'Lámina local S01 rev. R03 y anotación en el PC' }),
     fila('plataforma', 'Plataforma web (app)', { modo: 'real', sonda: plataforma, detalle: PLATAFORMA_URL().replace(/^https?:\/\//, ''), critica: false, plan_b: 'Capturas en la presentación' }),
     { ...fila('pilares', 'Catálogo de pilares (nubes rojas)', { modo: pil?.ok ? 'real' : 'sin catálogo', detalle: pil?.ok ? `${pil.plantas} plantas · ${pil.pilares} pilares en ${pil.niveles} niveles` : pil?.motivo || pil?.error || null, critica: false, plan_b: 'npm run subir-planos-bim; sin catálogo Alertín lo dice y no marca nada' }), ...(pil && !pil.ok && !pil.error ? { motivo: pil.motivo } : {}) },
-    fila('correo', 'Borradores de correo', { modo: e.correo, act: A('correo'), detalle: e.correo === 'real' ? 'Gmail de la obra' : 'archivo .eml en salida/correos', critica: false, plan_b: 'Borrador .eml + aviso por WhatsApp' }),
+    // «En vivo» solo si el portal lo confirma: ≥1 persona con su Gmail conectado y sin error (pedido de T3/T0, 20-dic).
+    fila('correo', 'Borradores de correo', { modo: nGmail ? 'real' : e.correo, act: A('correo'), detalle: nGmail ? `Gmail de ${nGmail} persona${nGmail === 1 ? '' : 's'} (portal)` : e.correo === 'real' ? 'Gmail de la obra' : 'archivo .eml en salida/correos', critica: false, plan_b: 'Borrador .eml + aviso por WhatsApp' }),
     modulo,
   ].filter(Boolean);
 

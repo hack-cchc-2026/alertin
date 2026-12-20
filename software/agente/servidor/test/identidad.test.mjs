@@ -150,3 +150,14 @@ test('revisión Fable: el pendiente de recado no se traga un riesgo, otra pregun
   const { eventos } = await listarEventos({});
   assert.ok(!eventos.some((e) => /licencia/.test(JSON.stringify(e))));
 });
+
+test('monitor: correo «real» solo si el portal tiene un Gmail conectado y sano', async () => {
+  const { almacen } = await import('../src/almacen.mjs');
+  const { gmailsPortal } = await import('../src/monitor.mjs');
+  const antes = await gmailsPortal();
+  await almacen.escribir('portal/usuarios/aaaa/google.json', { sobre: 'x', gmail: true, error: null });
+  await almacen.escribir('portal/usuarios/bbbb/google.json', { sobre: 'x', gmail: true, error: 'Google revocó el permiso' });
+  await almacen.escribir('portal/usuarios/cccc/google.json', { sobre: 'x', gmail: false, drive: true });
+  assert.equal(await gmailsPortal(), antes + 1);
+  for (const k of ['aaaa', 'bbbb', 'cccc']) await almacen.borrar(`portal/usuarios/${k}/google.json`);
+});
