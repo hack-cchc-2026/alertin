@@ -39,6 +39,7 @@ Contrato congelado: `/firmware/api/*` y `/modulo/*` (los usa el módulo de Vicen
 | 02:25 | T2 → T1 | «↺ Reiniciar» no limpia turnos del almacén, propuestas de alerta, anotaciones ni avisos de RAD-4 (`servidor.mjs:185-194`) | abierto |
 | 02:25 | T2 → T1 | Control remoto `/firmware#control`: escenas 1-4 iguales a las demos del guion v6 (hoy esc. 1 = Rosa, esc. 3 = Fabián, 3b no está) | abierto |
 | 02:25 | T2 → T3 | `app.alertin.cl/api/activos` responde sin sesión; el tablero proyecta «Viento 42 km/h» (`lib/demo/obra.ts:250`), que el pitch no puede decir | **viento: hecho en #87** (ahora es el reporte de Vicente). Sin sesión: decide Rodrigo (pedido T3 → T0/Rodrigo) |
+| 03:30 | T2 → T0 | **Desplegar alertin.cl** (PR #88, no se despliega sola) solo con OK de Rodrigo: misma presentación de siempre, ahora con Alertín de primera escena y «Entrar a la plataforma» → Resumen con retorno al cierre. Verificar 1440 y 390 en vivo | abierto |
 
 ## PR abiertos de antes
 
@@ -68,6 +69,7 @@ Contrato congelado: `/firmware/api/*` y `/modulo/*` (los usa el módulo de Vicen
 
 ### T2
 - 02:25 Worktree `alertin-t2-pitch` (`rodrigo/t2-pitch`). Auditoría Fable 5.2 de la demo: [`FALLAS-DEMO-20DIC.md`](FALLAS-DEMO-20DIC.md). D1-D3 no corren con las frases del guion v5.2; D4 sí. Decisiones de Rodrigo: D3 con botón, D2 con Gmail real.
+- 03:30 alertin.cl sigue siendo la presentación (corrección de Rodrigo: nada de landing aparte). Primera escena = Alertín; «Entrar a la plataforma» → Resumen y retorno al cierre (tecla C, `?desde=demo`). Guion v6. Falta: URL del Resumen (T3), video v6.
 
 ### T3
 - 01:51 PR #87 a `dev` con la app de 3 módulos. Prueba en vivo contra un agente de prueba que cumple el contrato: tarjeta → nodo verde **0,8 s**; WhatsApp → Resumen **1,3 s**; tarjeta → Resumen 1,6 s. Revisión Fable: 7 hallazgos corregidos (URLs, cursor, lecturas en serie, tarjetas fantasma); queda el acceso (pedido arriba). typecheck ok · app 41/41 · backend 88/88 · build ok · grounding BIEN. #54: rescatado `ConsolaConectores` + catálogo/logos; `MonitorChat`/`chat.ts`/`api/conversaciones` **no** se traen (el Resumen lee `/eventos`, que los reemplaza). T0 puede cerrar #54 cuando T1 rescate `74b8d1b`.
