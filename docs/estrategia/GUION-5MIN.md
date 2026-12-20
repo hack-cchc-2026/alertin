@@ -11,8 +11,14 @@ Versión 19-dic-2026, noche. Reemplaza a la v4 (5 escenas, de la tarde). Sale de
 Si esta página choca con `PITCH.md` en el orden o en los tiempos, manda esta. Las frases de «Lo que no se dice» de
 `PITCH.md` siguen valiendo.
 
-**Estrategia de tiempo (Rodrigo):** los 2:50 de demo son 4 demos de 30 s = 2:00, más **50 s de colchón** para los
-cambios de pantalla, el reintento de la llamada y cualquier falla. El colchón no se gasta en hablar más.
+**Estrategia de tiempo (Rodrigo, corregida el 19-dic noche):** todo va **seguido, sin huecos**: dolor, solución,
+demo, escalabilidad y cierre terminan cerca de las 4:20. El tiempo libre (unos 40 s) queda **al final**, después de
+«Somos Alertín», y es el que absorbe los cambios de pantalla, el reintento de la llamada o cualquier falla. Nunca se
+deja un hueco a mitad del pitch.
+
+**Tesis (19-dic noche):** Alertín **es** la radio de la obra, con cerebro. Ya no se dice «un módulo al lado de la radio».
+El dolor tiene que calzar con la demo: la obra tiene tres frentes (seguridad, calidad y productividad) y la demo muestra
+los dos de mayor impacto: primero **productividad** (plano y correo), después **seguridad** (llamada y traducción).
 
 ## El reloj completo
 
@@ -27,14 +33,15 @@ cambios de pantalla, el reintento de la llamada y cualquier falla. El colchón n
 | 2:00 | 30 s | **Demo 2 · Gmail** | Martín, Rodrigo | Organigrama: Martín activo y el administrador avisado | Teléfono de Martín: Gmail |
 | 2:30 | 30 s | **Demo 3 · Llamada** | Vicho, Rodrigo, Alertín | Organigrama: Vicente activo | Teléfono de Rodrigo: llamada entrante, en altavoz |
 | 3:00 | 30 s | **Demo 4 · Traducción** | Rodrigo, Alertín | Organigrama: el supervisor coreano activo | Cámara sobre el módulo de radio: el mensaje en coreano |
-| 3:30 | 50 s | Colchón | — | — | — |
-| 4:20 | 20 s | **Escalabilidad** | Rodrigo | Presentación: conectores | — |
-| 4:40 | 20 s | **Equipo y cierre** | Rodrigo | Presentación: equipo y cierre | — |
+| 3:30 | 10 s | Remate: el monitor | Rodrigo | Monitor | — |
+| 3:40 | 20 s | **Escalabilidad** | Rodrigo | Presentación: conectores | — |
+| 4:00 | 20 s | **Equipo y cierre** | Rodrigo | Presentación: equipo y cierre | — |
+| ~4:20 | ~40 s | Tiempo libre al final | — | — | — |
 | 5:00 | | Fin | | | |
 
-El colchón está escrito al final, pero se usa donde haga falta: unos 5 s en cada cambio de teléfono en Meet (después de
-la demo 2 y de la 3), hasta 25 s si la llamada da «ocupado» y se reintenta, y lo que sobre para el remate de la demo.
-Si al llegar a 3:30 sobra todo, va el **remate** de 10 s (abajo) y se pasa a escalabilidad antes de la hora.
+Los relojes de la tabla son la meta. En escena todo corre seguido: si la llamada se alarga (al locutarla dura unos
+36 s), lo que viene se corre unos segundos y el tiempo libre del final se achica. El remate del monitor va pegado a
+la demo 4, no en un hueco.
 
 ## Quién está dónde
 
@@ -52,18 +59,18 @@ Si al llegar a 3:30 sobra todo, va el **remate** de 10 s (abajo) y se pasa a esc
 
 ### 0:00 · Dolor (30 s) · energía baja, concreta
 
-*(Radio en la mano. Dos segundos de silencio. La aprieta.)*
+*(Radio en la mano. Suena el pitido del walkie y el ruido de canal, bajo. Dos segundos. La aprieta.)*
 
-**Rodrigo:** «Canal dos, ¿me copia?»
+**Rodrigo** *(por la radio):* «Canal dos, ¿me copia?» *(ruido de respuesta)*
 «Una obra en altura tiene diez canales de radio abiertos todo el día: grúa, bomba, bodega, prevención. Todo lo
 importante de la obra se dice por radio… y ahí se pierde.
-Cuando el viento para la grúa, el camión de hormigón espera, la cuadrilla espera, y quien tenía que decidir se entera
-tarde. El aviso existía. Se dijo por radio.»
+Cuando el viento para la grúa, el camión de hormigón espera y la cuadrilla espera. Eso es plata. Y quien tenía que
+decidir rápido, se entera tarde.»
 
 ### 0:30 · Solución (20 s) · sube
 
-**Rodrigo:** «Por eso hicimos Alertín: le pusimos cerebro a la radio de la obra. Un módulo al lado de la radio que la
-obra ya usa. Escucha, entiende, razona y actúa: si es un plano, WhatsApp. Si es formal, un correo. Si es grave, te llama.»
+**Rodrigo:** «Por eso hicimos Alertín: la radio de la obra, con cerebro. Escucha, entiende, razona y actúa: si es un
+plano, WhatsApp. Si es formal, un correo. Si es grave, te llama.»
 
 ### 0:50 · Demo · entrada (5 s)
 
@@ -72,7 +79,8 @@ obra ya usa. Escucha, entiende, razona y actúa: si es un plano, WhatsApp. Si es
 
 ### 0:55 · Organigrama y tarjetas (15 s) · ritmo
 
-*(Los tres pasan su tarjeta por el módulo, uno tras otro; cada foto se enciende en verde en el organigrama.)*
+*(Los tres pasan su tarjeta por la radio, uno tras otro y a la vista del público; cada foto se enciende en verde en
+el organigrama.)*
 
 **Rodrigo:** «Cada uno pasa su tarjeta y el organigrama sabe quién está en la obra y qué puede pedir. Yo soy el
 administrador. Martín, jefe de terreno. Vicente, operador de grúa.»
@@ -81,9 +89,9 @@ administrador. Martín, jefe de terreno. Vicente, operador de grúa.»
 
 *(Vicho: el organigrama pasa a la mitad izquierda; a la derecha entra el teléfono de Martín por Meet.)*
 
-**Rodrigo:** «A la izquierda, la obra: quién está activo. A la derecha, el teléfono de Martín, en vivo. Alertín escucha
-la radio, clasifica, razona cuál es la mejor salida, actúa en el software de la obra y avisa por el canal que
-corresponde.»
+**Rodrigo:** «A la izquierda, la obra: quién está activo. A la derecha, el teléfono de Martín, en vivo. Una obra tiene
+tres frentes: seguridad, calidad y productividad. Investigamos, y los de mayor impacto son seguridad y productividad.
+Partimos con productividad.»
 
 ### 1:30 · Demo 1 · Planos por WhatsApp (30 s) · demostrar, no explicar
 
@@ -105,6 +113,7 @@ problema.»
 
 ### 2:30 · Demo 3 · Llamada (30 s) · tensión, aguantar el silencio
 
+**Rodrigo:** «Ahora, seguridad.»
 **Vicho** *(por el canal de la grúa, como conversación cualquiera, sin botón):* «Ojo, hay viento… la carga está
 pendulando.»
 *(Silencio. Nadie habla. Suena el teléfono de Rodrigo: altavoz.)*
@@ -126,24 +135,29 @@ viento.»
 **Rodrigo:** «En la obra hay cuadrillas que no hablan español. Alertín les dice lo mismo, en su idioma, por la misma
 radio.»
 
-### 3:30 · Colchón (hasta 50 s)
+### Remate de la demo (10 s, pegado a la demo 4)
 
-Si sobra, **remate (10 s)**, Rodrigo: «Todo lo que vieron quedó en el monitor: qué se dijo, qué se hizo y quién lo
-aprobó. Sin audio y sin nombres en el canal.» Y se pasa a escalabilidad aunque falte para las 4:20.
+**Rodrigo:** «Todo lo que vieron quedó en el monitor: qué se dijo, qué se hizo y quién lo aprobó. Sin audio y sin
+nombres en el canal.»
 
 ### 4:20 · Escalabilidad (20 s) · concreto
 
 **Rodrigo:** «Alertín no reemplaza las plataformas de la obra: se conecta a ellas. Consulta, edita y sube datos a la
-planificación, a los planos y al ERP que ya usan. Las mismas radios, un módulo por cargo. Lo que sigue: treinta días de
-piloto en una obra socia.»
+planificación, a los planos y al ERP que ya usan. Una radio Alertín por cargo. Lo que sigue: treinta días de piloto en
+una obra socia.»
 
 ### 4:40 · Equipo y cierre (20 s) · firme y lento
 
 **Rodrigo:** «Somos Martín, en hardware; Vicente, en firmware; y yo, Rodrigo, en software. Todo lo que vieron lo
 construimos este fin de semana.»
 *(Pausa.)*
-«La obra ya habla por radio. Ahora alguien escucha y actúa. Somos Alertín.»
+«La obra ya habla por radio. Ahora la radio escucha y actúa. Somos Alertín.»
 *(Silencio. No decir «gracias» hasta que aplaudan.)*
+
+### Tiempo libre (~40 s, al final)
+
+Lo que quede hasta las 5:00 es margen: absorbe los cambios de pantalla, el reintento de la llamada o una falla. Si
+llega entero, se usa para la primera pregunta del jurado.
 
 ## Orquestación de pantallas (la maneja Vicho)
 
@@ -157,7 +171,7 @@ de Google Meet con la persona que comparte).
 | 1:10 | Atajo de mosaico: organigrama a la izquierda, Meet a la derecha | Pantalla dividida; Martín ya está compartiendo |
 | 2:30 | En Meet: fija a Rodrigo («Fijar») apenas comparte | Teléfono de Rodrigo a la derecha |
 | 3:00 | En Meet: fija la cámara del teléfono que enfoca el módulo (lo sostiene Martín) | Módulo con el mensaje en coreano |
-| 4:20 | Vuelve al escritorio 1, escena de conectores | Presentación |
+| 3:40 | Vuelve al escritorio 1, escena de conectores | Presentación |
 
 **Reglas de Meet (para que no haya acople ni ruido):**
 
@@ -180,7 +194,7 @@ de la presentación. La falla no se explica.
 | 1 · Planos | Escena **1** | Escena 7 de la presentación |
 | 2 · Gmail | Escena **3** (borrador con aprobación) | Escena 8 |
 | 3 · Llamada | Caso **3b** (canal grúa → llamada); si no, escena **2** (prevención) | Escena 9, con su audio |
-| 4 · Traducción | Escena **4** (hoy «pendiente»: hay que construirla) | Se salta: el colchón crece y va el remate |
+| 4 · Traducción | Escena **4** (hoy «pendiente»: hay que construirla) | Se salta y va el remate; el tiempo libre del final crece |
 
 ## Lo que falta para que esto corra (antes de las 9:00 del domingo)
 
