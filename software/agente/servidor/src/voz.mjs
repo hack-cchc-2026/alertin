@@ -77,7 +77,7 @@ export async function llamarConAlerta({ destino, alerta, canal = '', hora = '', 
   // ElevenLabs no responde, se marca igual con la URL de siempre (/voz/saliente decide en el momento).
   const [, twimlDirecto] = await Promise.all([
     almacen.escribir(`voz/alertas/${id}.json`, { alerta: String(alerta).slice(0, 300), canal: String(canal || '').slice(0, 80), hora: String(hora || '').slice(0, 20), destino: to, intento, vence: Date.now() + VIGENCIA_ALERTA_MS }, { ttlDias: 1 }),
-    twimlElevenLabs({ desde: env('TWILIO_VOICE_FROM'), hacia: to, direccion: 'outbound', primerMensaje: primerMensajeAlerta({ alerta, canal }), variables: { tipo_llamada: 'saliente_alerta', alerta: String(alerta).slice(0, 300), canal: canal || 'ninguno', hora_alerta: hora || 'sin hora' } }, fetchImpl)
+    twimlElevenLabs({ desde: env('TWILIO_VOICE_FROM'), hacia: to, direccion: 'outbound', primerMensaje: primerMensajeAlerta({ alerta, canal }), variables: { tipo_llamada: 'saliente_alerta', sesion: 'sin_sesion', alerta: String(alerta).slice(0, 300), canal: canal || 'ninguno', hora_alerta: hora || 'sin hora' } }, fetchImpl)
       .then((x) => (x.length < 3800 ? x : null)).catch((e) => { log('aviso', `TwiML directo no disponible (${e.message}): marco con URL`, { servicio: 'voz' }); return null; }),
   ]);
   const form = new URLSearchParams({
@@ -140,7 +140,7 @@ export async function rutaVozSaliente(req, res, url) {
   if (!a || a.vence < Date.now()) return xml(res, twimlDecir('Hola, habla Alertín. Esta alerta ya no está vigente.'));
   const primer = primerMensajeAlerta(a);
   try {
-    return xml(res, await twimlElevenLabs({ desde: env('TWILIO_VOICE_FROM'), hacia: a.destino, direccion: 'outbound', primerMensaje: primer, variables: { tipo_llamada: 'saliente_alerta', alerta: a.alerta, canal: a.canal || 'ninguno', hora_alerta: a.hora || 'ahora' } }));
+    return xml(res, await twimlElevenLabs({ desde: env('TWILIO_VOICE_FROM'), hacia: a.destino, direccion: 'outbound', primerMensaje: primer, variables: { tipo_llamada: 'saliente_alerta', sesion: 'sin_sesion', alerta: a.alerta, canal: a.canal || 'ninguno', hora_alerta: a.hora || 'ahora' } }));
   } catch (e) {
     log('error', `Voz saliente: ${e.message}`, { servicio: 'voz' });
     return xml(res, twimlDecir(`${primer.replace('¿Te digo dónde es o qué hacer?', '')} Te mando el detalle por WhatsApp.`));
