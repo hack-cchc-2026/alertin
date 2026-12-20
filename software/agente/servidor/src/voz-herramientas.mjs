@@ -17,6 +17,7 @@
 import { pedidoEnvio } from './herramientas/enviar-plano.mjs';
 import { pedidoMensaje, hayPendiente as hayPendienteMensaje } from './herramientas/mensaje-persona.mjs';
 import crypto from 'node:crypto';
+import { traducir } from './herramientas/traduccion.mjs';
 import { log, guardarJsonl } from './bitacora.mjs';
 import { almacen, claveSegura } from './almacen.mjs';
 import { resolverTelefono, acreditadosEnv } from './pasarela.mjs';
@@ -133,6 +134,30 @@ function reglaEnUnaLinea(r, pedido) {
 
 const usosSesion = new Map(); // id de sesión → pedidos (por instancia; tope blando)
 const clavePendiente = (id) => `voz/pendientes/${claveSegura(id)}.json`;
+const claveUltima = (id) => `voz/ultima/${claveSegura(id)}.json`;
+const guardarUltima = (id, texto) => almacen.escribir(claveUltima(id), { texto: String(texto || '').slice(0, 400) }, { ttlDias: 1 }).catch(() => {});
+
+// «Dímelo en creole», «léeme la propuesta en creole», «háblame en kreyòl» (20-dic, pedido de Rodrigo): Alertín habla en
+// creole haitiano. Sin texto propio, traduce lo último que dijo en ESTA llamada (o la propuesta pendiente).
+const IDIOMA_HT = /\b(?:en|al|a)\s+(?:el\s+)?(creole|kr[eé]y[oò]l|kreol[eé]?|criollo|haitiano)(?:\s+haitiano)?\b/i;
+const VERBO_HABLAR = /\b(d[ií]me(?:lo|la)?|dilo|l[eé]e(?:me)?(?:lo|la)?|l[eé]eme|h[aá]bla(?:me)?|repite(?:lo|la)?|rep[ií]te(?:me)?(?:lo|la)?|trad[uú]\S*|dec[ií]r\S*|cu[eé]nta(?:me)?(?:lo)?|expl[ií]ca(?:me)?(?:lo)?|ahora|puedes|podr[ií]as|quiero|por favor)\b/i;
+export function pedidoHablarCreole(pedido) {
+  const t = String(pedido || '');
+  if (!IDIOMA_HT.test(t)) return null;
+  if (pedidoMensaje(t)) return null; // «dile a Martín en creole…» es un recado, no hablarme a mí
+  if (!VERBO_HABLAR.test(t) && t.replace(IDIOMA_HT, '').trim().split(/\s+/).length > 3) return null;
+  const m = t.match(IDIOMA_HT);
+  const limpiar = (x) => {
+    let y = String(x).replace(/[¿?¡!]/g, ' ').replace(/^[\s,:.;-]+/, '').trim(), prev;
+    do { prev = y; y = y.replace(/^(?:alert[ií]n|d[ií]me(?:lo|la)?|dilo|l[eé]e(?:me)?(?:lo|la)?|h[aá]bla(?:me)?|rep[ií]te(?:me)?(?:lo|la)?|trad[uú]\S*|dec[ií]r\S*|cu[eé]nta(?:me)?(?:lo)?|ahora|puedes|podr[ií]as|me|lo|la|que|esto|eso|por favor|quiero)\b[\s,:.]*/i, '').trim(); } while (y !== prev);
+    return y.replace(/^[«"]|[»".]$/g, '').trim();
+  };
+  const despues = limpiar(t.slice(m.index + m[0].length));
+  const antes = limpiar(t.slice(0, m.index));
+  const contenido = despues.split(/\s+/).length >= 3 ? despues : antes.split(/\s+/).length >= 3 && !/\b(propuesta|respuesta|eso|lo que)\b/i.test(antes) ? antes : '';
+  return { contenido: contenido.split(' ').length >= 3 ? contenido : null };
+}
+
 const segundos = (s) => (s?.inicio ? Math.max(0, Math.round((Date.now() - s.inicio) / 1000)) : null);
 
 function registrar(s, q, o) {
@@ -196,10 +221,23 @@ export async function atenderHerramienta(cuerpo, { responderImpl, ...opciones } 
     pedido = p.pedido;
   } else {
     if (!pedido) return { status: 200, cuerpo: { respuesta: '¿Qué necesitas? Dime corto: qué, piso y eje.', decision: 'aclarar' } };
+    const hc = pedidoHablarCreole(pedido);
+    if (hc) {
+      const pend = await almacen.leer(clavePendiente(s.id)).catch(() => null);
+      const ult = await almacen.leer(claveUltima(s.id)).catch(() => null);
+      const base = hc.contenido || (pend && pend.vence > Date.now() ? `Propuesta: ${sinDatosPersonales(pend.pedido).slice(0, 140)}. ¿Lo hago?` : ult?.texto) || '';
+      if (!base) return { status: 200, cuerpo: { respuesta: '¿Qué te digo en creole? Dime la frase.', decision: 'aclarar' } };
+      const tr = await traducir(base, 'ht', { timeoutMs: 4500 });
+      registrar(s, q, { pedido, tipo: 'hablar_creole', decision: tr.ok ? 'traducida' : 'sin_fuente', ms: Date.now() - t0 });
+      if (!tr.ok) return { status: 200, cuerpo: { respuesta: 'No pude traducirlo ahora. Te lo mando al WhatsApp.', decision: 'sin_fuente' } };
+      log('accion', `🌐 Alertín habla en creole · ES: «${base}» · HT: «${tr.texto}»`, { servicio: 'traduccion' });
+      return { status: 200, cuerpo: { respuesta: tr.texto, idioma: 'creole haitiano', leer_tal_cual: true, decision: 'traducida', fuente: tr.fuente } };
+    }
     if (necesitaConfirmacion(pedido) || (!clasificarIntencion(pedido)?.tipo && (await hayPendienteMensaje(q.ctx).catch(() => false)))) { // un riesgo u otra intención nunca espera el «sí» (regla 4) // el texto del recado también pide «sí»
       await almacen.escribir(clavePendiente(s.id), { pedido, vence: Date.now() + VIGENCIA_PENDIENTE_MS }, { ttlDias: 1 });
       const resumen = sinDatosPersonales(pedido).slice(0, 140);
       registrar(s, q, { pedido, tipo: clasificarIntencion(pedido)?.tipo, decision: 'por_confirmar', regla: 'confirmacion', ms: Date.now() - t0 });
+      await guardarUltima(s.id, `Propuesta: ${resumen}. ¿Lo hago?`);
       return { status: 200, cuerpo: { respuesta: `Propuesta: ${resumen}. ¿Lo hago? Necesito un sí.`, decision: 'por_confirmar', pendiente: true, regla_aplicada: REGLAS_EN_UNA_LINEA.confirmacion } };
     }
   }
@@ -215,6 +253,7 @@ export async function atenderHerramienta(cuerpo, { responderImpl, ...opciones } 
     return { status: 200, cuerpo: { respuesta: 'Lo busco y te llega al WhatsApp.', decision: 'error' } };
   }
   const regla = reglaEnUnaLinea(r, pedido);
+  await guardarUltima(s.id, r.voz);
   registrar(s, q, { pedido, tipo: r.tipo, decision: r.decision, hizo: hizoDe(r), regla: r.regla || null, ms: Date.now() - t0 });
   return {
     status: 200,
