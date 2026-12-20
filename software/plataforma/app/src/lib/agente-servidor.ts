@@ -39,3 +39,19 @@ export async function leerModulos(): Promise<LecturaModulos> {
     return { estado: 'sin_respuesta', modulos: [], ahora };
   }
 }
+
+/** Quién está activo ahora (organigrama en verde). Sin configurar o sin respuesta: lista vacía (el organigrama queda como antes). */
+export async function leerActivosAgente(): Promise<unknown> {
+  const cfg = configAgente();
+  if (!cfg) return null;
+  try {
+    const r = await fetch(`${cfg.origen}/firmware/api/activos`, {
+      headers: { 'x-alertin-token': cfg.token, accept: 'application/json' }, cache: 'no-store', redirect: 'error', signal: AbortSignal.timeout(2500),
+    });
+    if (!r.ok) { console.warn(`[organigrama] el agente respondió ${r.status} a activos`); return null; }
+    return await r.json();
+  } catch (e) {
+    console.warn(`[organigrama] sin respuesta del agente: ${e instanceof Error ? e.name : 'error'}`);
+    return null;
+  }
+}

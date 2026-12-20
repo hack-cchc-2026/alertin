@@ -112,6 +112,13 @@
       "nombre": "Operador de grúa (ficticio)",
       "correo": null,
       "telefono": "+56955550113"
+    },
+    {
+      "id": "P14",
+      "nombre": "Park Ji-ho (ficticio)",
+      "correo": "park.jiho@montaje-ficticio.cl",
+      "telefono": "+56955550114",
+      "idioma": "ko"
     }
   ],
   "membresias": [
@@ -330,6 +337,20 @@
       "entra_por": "telefono",
       "nombre_en_obra": "Vicente",
       "partida": "Grúa torre GT-1"
+    },
+    {
+      "id": "M-H14",
+      "persona_id": "P14",
+      "obra_id": "CCHC",
+      "rol": "subcontratista",
+      "estado": "activa",
+      "entra_por": "tarjeta",
+      "nombre_en_obra": "Park Ji-ho",
+      "cargo_visible": "Supervisor de montaje (subcontrato)",
+      "partida": "Montaje de muro cortina",
+      "idioma": "ko",
+      "modulo": "RAD-4",
+      "_nota": "FICTICIO. Supervisor coreano de la demo 4: Alertín le avisa en su idioma (coreano) por su módulo."
     }
   ],
   "invitaciones": [
@@ -426,6 +447,12 @@
       "uid_nfc": "04:00:00",
       "membresia_id": null,
       "estado": "desconocida"
+    },
+    {
+      "uid_nfc": "04:E5:A1",
+      "membresia_id": "M-H14",
+      "estado": "activa",
+      "_nota": "supervisor coreano (ficticio)"
     }
   ],
   "dispositivos": [

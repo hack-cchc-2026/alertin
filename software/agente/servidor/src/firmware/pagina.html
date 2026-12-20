@@ -359,6 +359,7 @@ select.field{flex:none;padding-right:12px}
 .c-franja .q,.c-franja .a{font-size:14px;line-height:1.35;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .c-franja .q{color:var(--ink-3)}.c-franja .a{color:var(--ink);font-weight:550}
 .c-franja .q small,.c-franja .a small{display:block;font:600 11px var(--font);color:var(--ink-4);text-transform:uppercase;letter-spacing:.04em;margin-bottom:2px}
+.c-franja .a.tr{-webkit-line-clamp:4}.c-franja .a.tr span{display:block}.c-franja .a.tr span[lang=ko]{font-size:16px;color:var(--acc)}
 .c-franja .vacio{grid-column:1/-1;font-size:13.5px;color:var(--ink-3)}
 .c-play{appearance:none;border:0;cursor:pointer;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--acc);color:#fff}
 .c-play svg{width:16px;height:16px}
@@ -1033,11 +1034,20 @@ function cFranja() {
   const dicho = frase.includes(':') ? frase.slice(frase.indexOf(':') + 1).trim() : frase;
   const ult = (e.pasos || []).at(-1);
   const resp = ult ? (ult.voz || ult.decision) : e.estado === 'corriendo' ? 'Pensando…' : '—';
+  const tr = ult?.traduccion; // demo 4: texto ES y en el idioma del destinatario
   $('#c-franja').innerHTML = `<span class="k">Escena ${e.extra ? '+' : esc(n)}</span>
     <span class="q"><small>${esc(quien)}</small>${esc(dicho)}</span>
-    <span class="a"><small>Alertín</small>${esc(resp)}</span>
+    ${tr ? `<span class="a tr"><small>Alertín → ${esc(tr.para)}${tr.modulo ? ` · módulo ${esc(tr.modulo)}` : ''}</small><span lang="es">ES · ${esc(tr.es)}</span><span lang="${esc(tr.idioma)}">${esc(tr.idioma.toUpperCase())} · ${esc(tr.texto)}</span></span>` : `<span class="a"><small>Alertín</small>${esc(resp)}</span>`}
     ${ult?.voz ? `<button type="button" class="c-play" id="c-play" aria-label="Escuchar la respuesta"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l10-6.5Z"/></svg></button>` : '<span></span>'}`;
-  const pl = $('#c-play'); if (pl) pl.onclick = () => cDecir(ult.voz, true);
+  const pl = $('#c-play'); if (pl) pl.onclick = () => (tr ? cAvisoAudio(tr, true) : cDecir(ult.voz, true));
+}
+// Audio del aviso traducido (un solo uso en el servidor): se baja una vez y se guarda para repetirlo desde la franja.
+const cAudios = new Map();
+async function cAvisoAudio(tr, siempre = false) {
+  if ((!siempre && cModo !== 'todo') || !tr?.audio) return;
+  let u = cAudios.get(tr.audio);
+  if (!u) { const r = await api(tr.audio); if (!r.ok) return cDecir(tr.texto, true); u = URL.createObjectURL(await r.blob()); cAudios.set(tr.audio, u); }
+  new Audio(u).play().catch(() => {});
 }
 async function cCargar() {
   const r = await api('/demo/escenas'); if (!r.ok) { $('#c-escenas').innerHTML = `<p class="hint">No pude leer las escenas (${r.status}).</p>`; return; }
@@ -1060,7 +1070,8 @@ async function cCorrer(n) {
   try {
     const r = await api('/demo/escena/' + encodeURIComponent(n), { method: 'POST' });
     const j = await r.json().catch(() => ({}));
-    cDecir((j.pasos || []).map((p) => p.voz).filter(Boolean).at(-1));
+    const trad = (j.pasos || []).map((p) => p.traduccion).filter(Boolean).at(-1);
+    if (trad) { cEscenas[n] = { ...cEscenas[n], pasos: j.pasos }; cAvisoAudio(trad); } else cDecir((j.pasos || []).map((p) => p.voz).filter(Boolean).at(-1));
   } finally { cCargar(); }
 }
 for (const m of document.querySelectorAll('.c-seg button')) m.onclick = () => { if (m.disabled) return; cModo = m.dataset.modo; document.querySelectorAll('.c-seg button').forEach((x) => x.setAttribute('aria-checked', String(x === m))); };
