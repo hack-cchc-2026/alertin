@@ -77,7 +77,7 @@ export function pedidoPilares(texto) {
   if (!/\bpilar(es)?\b/.test(t) || !/\b(avance|avanc\w*|problema\w*|hormigon\w*|fisura\w*|falla\w*|grieta\w*|nido\w*|reporta\w*|anota\w*|marca\w*|nube\w*|detalle\w*|terminad\w*|listo\w*)\b/.test(t)) return null;
   const nTotal = num((t.match(/\b(\d|uno|dos|tres|cuatro|cinco|seis)\s+(?:pilares|anotaciones|nubes|detalles|marcas|observaciones)\b/) || [])[1] || '') || null;
   const nota = (c) => {
-    const pct = c.match(/(\d{1,3})\s*(?:%|por ciento|porciento)/) || (/\b(terminad\w*|listo\w*|completo\w*)\b/.test(c) ? [null, '100'] : null);
+    const pct = c.match(/(\d{1,3})\s*(?:%|por ciento|porciento)/) || (/\bcien\s*(?:%|por ciento|porciento)/.test(c) ? [null, '100'] : null) || (/\b(terminad\w*|listo\w*|completo\w*)\b/.test(c) ? [null, '100'] : null);
     if (/\bavance|avanc|terminad|listo|completo/.test(c) && pct) return `Avance ${pct[1]} %`;
     if (/\bavance|avanc/.test(c)) return 'Reporte de avance';
     if (/hormigon/.test(c) && /problema|falla|mal|nido|segregaci/.test(c)) return 'Problema en el hormigonado';
@@ -93,9 +93,10 @@ export function pedidoPilares(texto) {
   for (const c of partes) {
     const txt = nota(c);
     if (!txt) continue;
-    const n = num((c.match(/\b(uno|dos|tres|cuatro|\d)\s+de\s+ellos\b/) || [])[1] || '') || (/\b(otro|tercero|restante|ultimo)\b/.test(c) ? 1 : null)
+    const n = num((c.match(/\b(uno|dos|tres|cuatro|\d)\s+(?:de\s+ellos|con)\b/) || [])[1] || '') || (/\b(otro|tercero|restante|ultimo)\b/.test(c) ? 1 : null)
       || (nTotal && !items.length ? nTotal : 1);
-    for (let k = 0; k < n && i < PILARES_DEMO.length; k++, i++) items.push({ letra: PILARES_DEMO[i][0], numero: PILARES_DEMO[i][1], texto: txt });
+    const tope = Math.min(PILARES_DEMO.length, nTotal || PILARES_DEMO.length); // «tres pilares» = tres, nunca cuatro
+    for (let k = 0; k < n && i < tope; k++, i++) items.push({ letra: PILARES_DEMO[i][0], numero: PILARES_DEMO[i][1], texto: txt });
   }
   // Sin nota dicha («tres anotaciones en nubes rojas sobre los pilares»): N pilares con nota genérica, nunca «dime el cruce».
   if (!items.length) for (let k = 0; k < (nTotal || 3) && k < PILARES_DEMO.length; k++) items.push({ letra: PILARES_DEMO[k][0], numero: PILARES_DEMO[k][1], texto: 'Detalle a revisar en terreno' });

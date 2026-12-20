@@ -78,7 +78,8 @@ test('las escenas disponibles corren en orden y quedan ok con milisegundos; la 4
   assert.equal(e0[4].estado, 'listo', 'la traducción (demo 4) existe');
   assert.match(e0[4].frases[0], /Administrador · Rodrigo Requena: «Alertín, avísale a Jean, el capataz de moldaje/);
   assert.equal(e0.asistencia.extra, true);
-  assert.match(e0[1].frases[0], /Jefe de terreno · Martín: «Alertín, genera una anotación/);
+  assert.match(e0[1].frases[0], /Jefe de terreno · Martín: «Alertín, mándame la planta del subterráneo menos uno/);
+  assert.match(e0[3].frases[0], /Canal de grua: «Ojo, hay viento/);
   for (const n of Object.keys(ESCENAS).filter((k) => e0[k].disponible)) {
     const r = await correrEscena(n);
     assert.equal(r.estado, 'ok', `escena ${n}: ${JSON.stringify(r.pasos)}`);
@@ -92,11 +93,11 @@ test('las escenas disponibles corren en orden y quedan ok con milisegundos; la 4
   assert.equal(await ultimaPendiente('CCHC'), null);
 });
 
-test('la escena 3 sin la 1 antes falla a la vista (no aprueba nada inventado)', async () => {
+test('la escena 2 sin la 1 antes falla a la vista (no inventa anotaciones)', async () => {
   await reiniciarDemo();
-  const r = await correrEscena(3);
+  const r = await correrEscena(2);
   assert.equal(r.estado, 'fallo');
-  assert.equal(r.pasos[0].decision, 'sin_fuente');
+  assert.equal(r.pasos[0].decision, 'aclarar');
 });
 
 test('rutas: /demo/escena, /demo/reiniciar y el control remoto en /firmware, solo desde el PC', async () => {

@@ -53,6 +53,10 @@ export const TARJETAS_DEMO = {
 // Frases de docs/estrategia/DEMO.md. Las «b» son los planes B y alternativas de cada prueba.
 export const CASOS = {
   1: { titulo: 'Plano por WhatsApp', tarjeta: 'maestro', texto: 'Alertín, mándame la planta del subterráneo menos uno.' },
+  // Guion v6 (20-dic): demos 1 y 2 con Martín.
+  d1: { titulo: 'Demo 1 · Martín pide la planta del S-1', tarjeta: 'jefe_terreno', texto: 'Alertín, mándame la planta del subterráneo menos uno.' },
+  d1b: { titulo: 'Demo 1 · Anota tres pilares', tarjeta: 'jefe_terreno', texto: 'Anota tres pilares cualquiera: dos con avance cien por ciento y el otro con problema.' },
+  d2: { titulo: 'Demo 2 · Borrador al ADO con las anotaciones', tarjeta: 'jefe_terreno', texto: 'Prepara un borrador al administrador de obra con las anotaciones.' },
   '1b': { titulo: 'Plano por WhatsApp (plan B: losa 8)', tarjeta: 'maestro', texto: 'Mándame el detalle de la losa del piso 8' },
   2: { titulo: 'Borrador al proveedor', tarjeta: 'jefe_terreno', texto: 'Alertín, avísale al proveedor de hormigón que el camión de las once se atrasa por viento.' },
   3: { titulo: 'Canal de prevención → llamada', canal: 'prevencion', texto: 'Oye Martín, ¿nos fumamos un pito en la bodega del S-1?' },
@@ -88,11 +92,14 @@ export const CASOS = {
 // La 4 es la traducción: el ADO ordena y la radio RAD-4 (capataz haitiano, ficticio) lo dice en creole haitiano.
 // La suplantación sale del guion (los casos aprobar-otra y revocada siguen en el panel). Asistencia: extra opcional.
 export const ESCENAS = {
-  1: { titulo: 'Lámina anotada y plano por WhatsApp', pasos: [{ caso: '5', espera: ['propuesta'] }, { caso: '1', espera: ['whatsapp'] }] },
-  2: { titulo: 'Alerta y llamada', pasos: [{ caso: '3', espera: ['alerta'] }] },
-  3: { titulo: 'Aprobación y correo al contacto correcto', pasos: [{ caso: 'aprobar', espera: ['aprobada'] }, { caso: '6', espera: ['propuesta'] }] },
-  4: { titulo: 'Traducción', pasos: [{ caso: 'traduccion', espera: ['traducida'] }] },
+  // Guion v6 (20-dic): las escenas 1-4 son las cuatro demos, con las mismas frases y la misma persona.
+  1: { titulo: 'Demo 1 · Planos por WhatsApp (Martín)', pasos: [{ caso: 'd1', espera: ['whatsapp'] }, { caso: 'd1b', espera: ['propuesta'] }] },
+  2: { titulo: 'Demo 2 · Borrador en Gmail al ADO con la lámina adjunta', pasos: [{ caso: 'd2', espera: ['propuesta'] }] },
+  3: { titulo: 'Demo 3 · Canal de la grúa → llamada al ADO', pasos: [{ caso: '3b', espera: ['alerta'] }] },
+  4: { titulo: 'Demo 4 · Traducción', pasos: [{ caso: 'traduccion', espera: ['traducida'] }] },
   5: { titulo: 'Parte diario', pasos: [{ caso: 'parte', espera: ['whatsapp'] }] },
+  prevencion: { titulo: 'Canal de prevención → llamada (extra)', extra: true, pasos: [{ caso: '3', espera: ['alerta'] }] },
+  fabian: { titulo: 'Anotación, aprobación por voz y correo a Fabián (extra)', extra: true, pasos: [{ caso: '5', espera: ['propuesta'] }, { caso: 'aprobar', espera: ['aprobada'] }, { caso: '6', espera: ['propuesta'] }] },
   asistencia: { titulo: 'Asistencia (extra)', extra: true, pasos: [{ caso: '8', espera: ['whatsapp'] }] },
 };
 const disponible = (e) => e.pasos.every((p) => CASOS[p.caso]);

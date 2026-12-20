@@ -101,7 +101,7 @@ export function pedidoPlanoEnCorreo(texto) {
 }
 
 /** Bytes de la imagen que el cerebro armó (lámina local, anotación local o enlace de la plataforma de planos). */
-async function bytesDe(s) {
+export async function bytesDe(s) {
   const [{ DIR_PLANOS }, { leerAnotacion }] = await Promise.all([import('../datos.mjs'), import('../conectores/anotacion-local.mjs')]);
   const fs = await import('node:fs');
   const path = await import('node:path');

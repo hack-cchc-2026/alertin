@@ -33,7 +33,7 @@ import { COMANDO_APROBAR_VOZ, registrarPropuesta, aprobarUltima } from './propue
 import { COMANDO_PARTE, parteDiario } from './parte.mjs';
 import { pedidoTraduccion, avisarEnIdioma, destinatario } from './herramientas/traduccion.mjs';
 import { quienEs } from './herramientas/quien-es.mjs';
-import { pedidoEnvio, enviarPlanoA, pedidoPlanoEnCorreo, planoParaAdjuntar, buscarDestinatario } from './herramientas/enviar-plano.mjs';
+import { pedidoEnvio, enviarPlanoA, pedidoPlanoEnCorreo, planoParaAdjuntar, buscarDestinatario, bytesDe } from './herramientas/enviar-plano.mjs';
 
 export const MAX_PALABRAS_VOZ = 15;
 /** Lo único que la bitácora y el panel guardan de una respuesta de asistencia. */
@@ -434,12 +434,16 @@ async function responderConsulta(ctx, texto, { canal = 'radio', motor, idEvento 
       const items = lista.map((x, i) => `${i + 1}. Lámina ${x.lamina}, ${String(x.eje).startsWith('pilar') ? x.eje : `cruce ${x.eje}`}: ${x.texto}${x.revision ? ` (rev. ${x.revision})` : ''}`).join('\n');
       const asunto = `Aprobar nueva revisión ${laminas.join(', ')}: ${lista.length} ${lista.length === 1 ? 'anotación' : 'anotaciones'} de terreno`;
       const cuerpo = `Hola ${llamar}:\n\nEn terreno se identificaron estos cambios, anotados sobre el plano en la plataforma de planos de la obra:\n\n${items}\n\nTe pido revisarlos y aprobar la nueva revisión del plano. Las anotaciones quedan pendientes hasta tu aprobación.\n\n${ctx.nombre} · ${ctx.cargo_nombre}\n(Borrador preparado por Alertín: lo envía una persona.)`;
-      const c = await borradorRedactado(ctx, { para: cfg.correoDestino || ado.correo, asunto, cuerpo, base: { contacto: ado.nombre, llamar, contacto_rol: 'Administrador de obra' } });
-      base.acciones.push(c);
-      if (!c.ok) return fin({ decision: 'sin_fuente', voz: 'No pude dejar el borrador. Avísale al administrador.' });
       let media = null;
       if (usaBim(ctx)) { const b = await bimLamina({ codigo: lista.at(-1).lamina, canal, quien: quienBim(ctx) }).catch(() => ({ ok: false })); media = b.ok ? b.imagen_url : null; }
       if (!media) media = lista.at(-1).media || null;
+      // Guion v6, demo 2: «el borrador, con la lámina adjunta». La lámina anotada viaja dentro del borrador (nunca se envía).
+      const fuenteAdj = media || lista.at(-1).archivo || null; // sin URL_PUBLICA queda la ruta local de la anotación
+      const adj = fuenteAdj ? await bytesDe({ media: fuenteAdj }).catch(() => null) : null;
+      const adjunto = adj ? { ...adj, nombre: `${lista.at(-1).lamina || 'plano'}-${adj.nombre}` } : null;
+      const c = await borradorRedactado(ctx, { para: cfg.correoDestino || ado.correo, asunto, cuerpo, adjunto, base: { contacto: ado.nombre, llamar, contacto_rol: 'Administrador de obra' } });
+      base.acciones.push(c);
+      if (!c.ok) return fin({ decision: 'sin_fuente', voz: 'No pude dejar el borrador. Avísale al administrador.' });
       const donde = c.modo === 'real' ? 'en Gmail ' : c.modo === 'respaldo' ? 'guardado en el PC ' : '';
       base.acciones.push(await whatsappEnviar({ para: ctx.telefono, texto: `Alertín · Borrador ${donde}para ${ado.nombre}, administrador de obra.\nAsunto: «${asunto}»\n${items}\nRevísalo y envíalo tú: Alertín no envía correos.`.slice(0, 1500), mediaUrl: media }));
       // Aviso al administrador de obra (demo: LLAMADA_DESTINO es su teléfono): la propuesta espera su decisión.
@@ -597,7 +601,7 @@ async function responderConsulta(ctx, texto, { canal = 'radio', motor, idEvento 
       const an = await anotarLocal({ codigo: lam.codigo, revision: local?.revision || lam.revision, eje_letra: L, eje_numero: N, texto: a.texto, quien: ctx.cargo_nombre });
       if (!an.ok) return fin({ decision: 'sin_fuente', voz: 'No pude anotar esa lámina. Avísale a oficina técnica.' });
       await recordarLamina(ctx, { ...lam, revision: an.revision });
-      await recordarAnotacion(ctx, { lamina: lam.codigo, eje: `${L}-${N}`, texto: a.texto, revision: an.revision || null, origen: modoLocal, media: an.png ? urlAnotacion(an.id, 'png') : null });
+      await recordarAnotacion(ctx, { lamina: lam.codigo, eje: `${L}-${N}`, texto: a.texto, revision: an.revision || null, origen: modoLocal, media: an.png ? urlAnotacion(an.id, 'png') : null, archivo: an.png ? `/anotaciones/${an.id}.png` : null });
       const ext = an.png ? 'png' : 'svg';
       const nota = modoLocal === 'respaldo' ? 'guardada en el PC de la obra: la plataforma BIM no respondió' : 'anotación local de la demo';
       const w = await whatsappEnviar({
