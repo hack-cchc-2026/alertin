@@ -13,7 +13,8 @@ import { almacen, tipoAlmacen } from './almacen.mjs';
 const FUENTES = path.resolve(import.meta.dirname, '..', 'fuentes');
 const VIGENCIA_ENLACE_MS = 15 * 60 * 1000;
 const dirLocal = () => (process.env.PLANOS_BIM_DIR || '').trim();
-const enNube = () => tipoAlmacen() === 'nube';
+// En la nube (y en las pruebas, almacén en memoria) las plantas y los pilares se leen del almacén.
+const enNube = () => tipoAlmacen() === 'nube' || tipoAlmacen() === 'memoria';
 let cache = null;
 
 /** Catálogo { revision, fecha, rotulo, pisos: { P04: { nombre, descripcion, elevacion } } } y pilares por nivel. */
@@ -28,7 +29,7 @@ export async function catalogoBim() {
     catalogo = await almacen.leer('planos-bim/catalogo.json').catch(() => null);
     pilares = (await almacen.leer('planos-bim/pilares.json').catch(() => null)) || {};
   }
-  cache = { t: Date.now(), catalogo: catalogo || { pisos: {} }, pilares };
+  cache = { t: Date.now(), catalogo: catalogo || { pisos: {} }, pilares: pilares && typeof pilares === 'object' ? pilares : {} };
   return cache;
 }
 export const _olvidarCatalogo = () => { cache = null; };
@@ -139,4 +140,15 @@ export async function listaPilares() {
     grupos.set(k, [...(grupos.get(k) || []), niv]);
   }
   return { niveles: Object.keys(catalogo.pisos).join(', '), pilares: [...grupos].map(([k, ns]) => `${ns.join('/')}: ${k}`).join('\n') };
+}
+
+/** Pieza «catálogo de pilares» del semáforo: ¿están las plantas y pilares.json en el almacén? Solo lectura. */
+export async function estadoPilares() {
+  _olvidarCatalogo();
+  const { catalogo, pilares } = await catalogoBim();
+  const plantas = Object.keys(catalogo.pisos || {}).length;
+  const niveles = Object.entries(pilares).filter(([, ps]) => Array.isArray(ps) && ps.length);
+  const total = niveles.reduce((n, [, ps]) => n + ps.length, 0);
+  const ok = plantas > 0 && total > 0;
+  return { ok, plantas, niveles: niveles.length, pilares: total, motivo: ok ? null : plantas ? 'falta planos-bim/pilares.json: correr npm run subir-planos-bim' : 'faltan las plantas y pilares.json: correr npm run subir-planos-bim' };
 }
