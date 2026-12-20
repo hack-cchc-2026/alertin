@@ -49,8 +49,35 @@ export function redactar(ctx, eleccion, { texto, hora }) {
   return { asunto: limpio(asunto), cuerpo };
 }
 
-function eml({ de, para, asunto, cuerpo }) {
+/** RFC 2822. Con `adjunto` ({ nombre, tipo, bytes }) va multipart/mixed: el plano anotado viaja dentro del borrador. */
+export function eml({ de, para, asunto, cuerpo, adjunto = null }) {
   const enc = (s) => `=?UTF-8?B?${Buffer.from(s, 'utf8').toString('base64')}?=`;
+  const b64 = (buf) => Buffer.from(buf).toString('base64').replace(/.{76}/g, '$&\r\n');
+  if (adjunto?.bytes?.length) {
+    const lim = `alertin-${crypto.randomBytes(8).toString('hex')}`;
+    const nombre = String(adjunto.nombre || 'plano.png').replace(/[^\w.-]/g, '_').slice(0, 80);
+    return [
+      ...(de ? [`From: ${limpio(de)}`] : []),
+      `To: ${limpio(para)}`,
+      `Subject: ${enc(asunto)}`,
+      'MIME-Version: 1.0',
+      `Content-Type: multipart/mixed; boundary="${lim}"`,
+      '',
+      `--${lim}`,
+      'Content-Type: text/plain; charset=UTF-8',
+      'Content-Transfer-Encoding: base64',
+      '',
+      b64(Buffer.from(cuerpo, 'utf8')),
+      `--${lim}`,
+      `Content-Type: ${/^image\/(png|svg\+xml|jpeg)$/.test(adjunto.tipo) ? adjunto.tipo : 'application/octet-stream'}; name="${nombre}"`,
+      `Content-Disposition: attachment; filename="${nombre}"`,
+      'Content-Transfer-Encoding: base64',
+      '',
+      b64(adjunto.bytes),
+      `--${lim}--`,
+      '',
+    ].join('\r\n');
+  }
   return [
     ...(de ? [`From: ${limpio(de)}`] : []),
     `To: ${limpio(para)}`,
@@ -77,12 +104,12 @@ export async function correoBorrador(ctx, { texto, hora = null }) {
  * Deja el borrador. Nunca envía. Orden: 1) el Gmail de QUIEN HABLA si vinculó su WhatsApp y conectó Gmail en el portal;
  * 2) el Gmail global de la obra (GOOGLE_REFRESH_TOKEN); 3) .eml en salida/correos/ (simulado o respaldo).
  */
-async function guardarBorrador(raw, base, aQuien, asunto, { ctx = null, para = null, cuerpo = null } = {}) {
+async function guardarBorrador(raw, base, aQuien, asunto, { ctx = null, para = null, cuerpo = null, adjunto = null } = {}) {
   if (ctx?.usuario_portal) {
     try {
       const token = await tokenDeUsuario(ctx.usuario_portal, 'gmail');
       if (token) {
-        const propio = eml({ de: ctx.correo_portal, para, asunto, cuerpo: cuerpo.replace(`${ctx.nombre} · ${ctx.cargo_nombre}`, `${ctx.nombre_portal || ctx.nombre} · ${ctx.cargo_nombre}`) });
+        const propio = eml({ de: ctx.correo_portal, para, asunto, cuerpo: cuerpo.replace(`${ctx.nombre} · ${ctx.cargo_nombre}`, `${ctx.nombre_portal || ctx.nombre} · ${ctx.cargo_nombre}`), adjunto });
         const d = await borradorEnGmail(token, propio);
         log('ok', `Borrador creado en el Gmail de la persona (portal) para ${aQuien} (no se envió)`, { servicio: 'correo', modo: 'real', cuenta: 'usuario' });
         return { ok: true, modo: 'real', cuenta: 'usuario', link: LINK_BORRADORES, ...base, draft_id: d.id };
@@ -166,14 +193,14 @@ export function redactarLibre(ctx, contacto, texto) {
  * correo.contacto: borrador formal a un contacto del directorio. Nunca envía (regla 6).
  * El destinatario real de la demo sale SOLO de CORREO_DESTINO; si no, el correo ficticio (.example) del directorio.
  */
-export async function correoContacto(ctx, { texto }) {
-  const contacto = buscarContacto(texto);
+export async function correoContacto(ctx, { texto, adjunto = null, contactoEquipo = null }) {
+  const contacto = buscarContacto(texto) || contactoEquipo;
   if (!contacto) return { ok: false, motivo: 'sin_contacto', texto: 'No tengo ese contacto en la obra. Dime el nombre de nuevo.' };
   const { asunto, cuerpo, motivo } = redactarLibre(ctx, contacto, texto);
   const para = cfg.correoDestino || contacto.correo;
-  const raw = eml({ de: process.env.GMAIL_REMITENTE, para, asunto, cuerpo });
-  const base = { herramienta: 'correo.contacto', contacto: contacto.nombre, llamar: contacto.llamar, contacto_rol: contacto.rol, empresa: contacto.empresa, para, asunto, motivo };
-  return guardarBorrador(raw, base, `${contacto.llamar} (${contacto.rol})`, asunto, { ctx, para, cuerpo });
+  const raw = eml({ de: process.env.GMAIL_REMITENTE, para, asunto, cuerpo, adjunto });
+  const base = { herramienta: 'correo.contacto', contacto: contacto.nombre, llamar: contacto.llamar, contacto_rol: contacto.rol, empresa: contacto.empresa, para, asunto, motivo, ...(adjunto ? { adjunto: adjunto.nombre } : {}) };
+  return guardarBorrador(raw, base, `${contacto.llamar} (${contacto.rol})`, asunto, { ctx, para, cuerpo, adjunto });
 }
 
 /** Borrador ya redactado (propuesta confirmada, ver propuestas.mjs). Mismo camino que los demás: nunca envía. */

@@ -32,7 +32,7 @@ import { proponerCorreoAlerta, avisoPropuesta, confirmarPropuesta, buscarPropues
 import { COMANDO_APROBAR_VOZ, registrarPropuesta, aprobarUltima } from './propuestas.mjs';
 import { COMANDO_PARTE, parteDiario } from './parte.mjs';
 import { pedidoTraduccion, avisarEnIdioma, destinatario } from './herramientas/traduccion.mjs';
-import { pedidoEnvio, enviarPlanoA } from './herramientas/enviar-plano.mjs';
+import { pedidoEnvio, enviarPlanoA, pedidoPlanoEnCorreo, planoParaAdjuntar, buscarDestinatario } from './herramientas/enviar-plano.mjs';
 
 export const MAX_PALABRAS_VOZ = 15;
 /** Lo único que la bitácora y el panel guardan de una respuesta de asistencia. */
@@ -616,7 +616,18 @@ async function responderConsulta(ctx, texto, { canal = 'radio', motor, idEvento 
     }
     case 'correo_contacto': {
       if (ctx.obra_id !== OBRA_CONECTORES) return fin({ decision: 'sin_fuente', voz: 'Esta obra no tiene directorio de contactos cargado.' });
-      const c = await correoContacto(ctx, { texto: plan.args?.texto || texto });
+      // «… con el plano S01 (con los pilares marcados)»: el mismo plano que daría por WhatsApp va ADJUNTO al borrador (A4).
+      let adjunto = null;
+      if (pedidoPlanoEnCorreo(texto)) {
+        const p = await planoParaAdjuntar(ctx, texto, { responderFn: responder, ultimaLamina });
+        if (p.error) return fin({ decision: 'aclarar', voz: p.error });
+        adjunto = p.adjunto;
+      }
+      // Destinatario del equipo de la obra («a Martín»): directorio real; el correo de demo sale de CORREO_DESTINO.
+      const quienEq = String(texto).match(/\b(?:a|al|para)\s+([a-záéíóúñ]+)/i)?.[1];
+      const eq = quienEq ? buscarDestinatario(ctx.obra_id, quienEq) : null;
+      const contactoEquipo = eq && eq.persona_id !== ctx.persona_id && cfg.correoDestino ? { nombre: eq.nombre, llamar: eq.nombre, rol: eq.cargo_nombre.toLowerCase(), empresa: ctx.obra_nombre, correo: cfg.correoDestino } : null;
+      const c = await correoContacto(ctx, { texto: plan.args?.texto || texto, adjunto, contactoEquipo });
       base.acciones.push(c);
       if (!c.ok) return fin({ decision: 'aclarar', voz: c.texto || 'No pude dejar el borrador. Avísale al jefe de terreno.' });
       if (c.cuenta === 'usuario') { // Gmail propio conectado en el portal

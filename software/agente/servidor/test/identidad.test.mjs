@@ -63,3 +63,22 @@ test('mandar plano: la pasarela decide para los dos (un cargo sin planos no reci
   const r = await responder(resolverTarjeta('04:A1:7F').ctx, 'mándale a Park el plano S01', { canal: 'whatsapp' });
   if (buscarDestinatario('CCHC', 'Park')?.cargo === 'subcontratista') assert.equal(r.decision, 'denegada');
 });
+
+test('«déjale un borrador a Fabián con el plano S01» por radio: borrador (nunca enviado) con el plano ADJUNTO', async () => {
+  const { responder } = await import('../src/agente.mjs');
+  const r = await responder(resolverTarjeta('04:A1:7F').ctx, 'déjale un borrador a Fabián con el plano S01', { canal: 'radio' });
+  const c = r.acciones.find((a) => a.herramienta === 'correo.contacto');
+  assert.ok(c?.ok, r.voz);
+  assert.match(c.adjunto || '', /^S01-/);
+  const eml = fs.readFileSync(c.archivo, 'utf8');
+  assert.match(eml, /multipart\/mixed/);
+  assert.match(eml, /Content-Disposition: attachment; filename="S01-/);
+  assert.ok(!r.acciones.some((a) => a.herramienta === 'correo.enviar'), 'nunca envía');
+});
+
+test('eml con adjunto: base64 correcto y sin inyección de cabeceras en el nombre', async () => {
+  const { eml } = await import('../src/herramientas/correo.mjs');
+  const raw = eml({ para: 'a@b.example', asunto: 'x', cuerpo: 'hola', adjunto: { nombre: 'S01\r\nBcc: x@y.z.png', tipo: 'image/png', bytes: Buffer.from([1, 2, 3]) } });
+  assert.doesNotMatch(raw, /\r\nBcc:/);
+  assert.match(raw, /AQID/);
+});

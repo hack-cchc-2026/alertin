@@ -90,3 +90,54 @@ export async function enviarPlanoA(ctx, texto, pedido, { canal, responderFn, ult
   log('accion', `📤 Plano de ${ctx.cargo_nombre} a ${dest.cargo_nombre} (${enviado.modo})`, { servicio: 'whatsapp', cargo: ctx.cargo, destino: dest.cargo });
   return { ...base, decision: enviado.ok ? 'whatsapp' : 'sin_fuente', voz: enviado.ok ? `Listo, le mandé ${desc} a ${dest.nombre}.` : `No pude mandárselo a ${dest.nombre}.`, fuente: r?.fuente || null };
 }
+
+// ───────── «Déjale un borrador a X con el plano S01» (auditoría A4): el mismo plano, como adjunto de un borrador ─────────
+
+/** ¿El pedido de borrador trae un plano? → { marcar } o null. */
+export function pedidoPlanoEnCorreo(texto) {
+  const t = String(texto || '');
+  if (!/\b(correo|mail|borrador)\b/i.test(t) || !/\b(con|adjunt\w*)\s+(?:el\s+|la\s+)?(?:plano|l[aá]mina|planta|[SP]-?\s?\d{2}\b)/i.test(t)) return null;
+  return { marcar: MARCAR.test(t) };
+}
+
+/** Bytes de la imagen que el cerebro armó (lámina local, anotación local o enlace de la plataforma de planos). */
+async function bytesDe(s) {
+  const [{ DIR_PLANOS }, { leerAnotacion }] = await Promise.all([import('../datos.mjs'), import('../conectores/anotacion-local.mjs')]);
+  const fs = await import('node:fs');
+  const path = await import('node:path');
+  if (s.archivoPlano && !s.media) {
+    const f = String(s.archivoPlano);
+    if (!/^[\w.-]+\.(png|svg)$/.test(f)) return null;
+    return { nombre: f, tipo: f.endsWith('.png') ? 'image/png' : 'image/svg+xml', bytes: fs.readFileSync(path.join(DIR_PLANOS, f)) };
+  }
+  const m = String(s.media || '').match(/\/anotaciones\/([0-9a-f]{16})\.(png|svg)/);
+  if (m) { const b = await leerAnotacion(m[1], m[2]); return b ? { nombre: `plano-anotado.${m[2]}`, tipo: m[2] === 'png' ? 'image/png' : 'image/svg+xml', bytes: Buffer.from(b) } : null; }
+  if (/^https:\/\//.test(s.media || '')) {
+    const r = await fetch(s.media, { signal: AbortSignal.timeout(6000) });
+    if (!r.ok) return null;
+    const tipo = (r.headers.get('content-type') || 'image/png').split(';')[0];
+    return { nombre: `plano.${tipo.includes('svg') ? 'svg' : 'png'}`, tipo, bytes: Buffer.from(await r.arrayBuffer()) };
+  }
+  return null;
+}
+
+/**
+ * Arma el plano pedido con el MISMO cerebro (sin mandarlo por WhatsApp) y devuelve el adjunto para el borrador.
+ * → { adjunto, fuente } | { error: voz }
+ */
+export async function planoParaAdjuntar(ctx, texto, { responderFn, ultimaLamina }) {
+  if (decidir(ctx, 'planos_vigentes', 'whatsapp').decision === 'denegada') return { error: 'Tu cargo no puede adjuntar planos.' };
+  const lam = String(texto).match(/\b([SP])-?\s?(\d{2})\b/i);
+  let codigo = lam ? `${lam[1].toUpperCase()}${lam[2]}` : null;
+  if (!codigo) { const mem = await ultimaLamina(ctx).catch(() => null); codigo = mem?.codigo || null; }
+  if (!codigo) return { error: '¿Qué plano adjunto? Dime la lámina, por ejemplo S01.' };
+  const marca = MARCAR.test(texto) ? (String(texto).match(/(marca\w*[^.]*?)(?:\s+y\s+(?:d[eé]ja|m[aá]nda)|$)/i)?.[1] || `marca los pilares de la ${codigo}`) : `mándame el plano ${codigo}`;
+  const interno = MARCAR.test(texto) && !new RegExp(codigo, 'i').test(marca) ? `${marca} de la ${codigo}` : marca;
+  const captura = { para: ctx.telefono, salientes: [] };
+  const r = await respuestaEntrante.run(captura, () => responderFn(ctx, interno, { canal: 'whatsapp' }));
+  const s = captura.salientes.filter((x) => x.media || x.archivoPlano).at(-1);
+  if (!s) return { error: r?.voz || 'No pude armar el plano para el borrador.' };
+  const adjunto = await bytesDe(s).catch(() => null);
+  if (!adjunto) return { error: 'No pude adjuntar el plano. Te lo mando al WhatsApp.' };
+  return { adjunto: { ...adjunto, nombre: `${codigo}-${adjunto.nombre}` }, fuente: r?.fuente || codigo };
+}
