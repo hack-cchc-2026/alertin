@@ -26,7 +26,8 @@ const cspApp = [
   "script-src 'self' 'unsafe-inline'",
   "style-src 'self' 'unsafe-inline'",
   "font-src 'self'",
-  "img-src 'self' data:",
+  // Miniaturas de planos del Resumen: URL firmada de vida corta en el Blob del agente (CONTRATO-EVENTOS.md §3).
+  `img-src 'self' data: https://*.blob.vercel-storage.com${agente ? ` ${agente}` : ''}`,
   `connect-src 'self'${supabase ? ` ${supabase} ${supabaseWs}` : ''}`,
   "form-action 'self' https://accounts.google.com" + (supabase ? ` ${supabase}` : ''),
   `frame-src ${agente || "'none'"}`,

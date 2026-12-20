@@ -22,16 +22,16 @@ Cada hecho lleva `[alias:línea «ancla»]` (alias: `ALIAS` en `ctx.py`) que `py
 
 ## App web (Next 16)
 - Vercel, Root Directory `software/plataforma/app`; sin variables corre en modo ejemplo [apr:62 «Root Directory = `software/plataforma/app`»] [apr:38 «MODO EJEMPLO»]. Lee con la sesión, sin llave de servidor [apr:43 «La app **no usa ni necesita** la llave de servidor»].
-- `/` y `/franja` comparten `useModulo`: Realtime de `eventos_modulo` y `estado_modulo`, relee al reconectar [umo:23 «export function useModulo»] [umo:90 «if (!primera) void releer();»]. El monitor guarda 40 hechos [mon:25 «const MAX = 40»].
+- Menú de 3 módulos (Rodrigo, 20-dic): Resumen `/`, Organigrama y Conectores; el resto sigue vivo fuera del menú. Resumen: `/api/resumen` (1 s) y `/api/salud` (30 s) según `CONTRATO-EVENTOS.md` [I]. `/franja` usa `useModulo` [umo:23 «export function useModulo»].
 - «En línea» se calcula: más de 15 s sin señal = sin señal; meta de latencia < 1 s [mdl:6 «LIMITE_SIN_SENAL_MS = 15_000»] [mdl:8 «META_LATENCIA_MS = 1_000»]. Lo no medido dice «sin medir»; la placa no mide batería [I].
 
 ## Contrato con el agente (solo lectura)
-- `POST /modulo/evento` recibe `hola`, `estado`, `error`, `tarjeta`, `boton`, `audio_fin`, `consulta` [mod:73 «case 'hola'»] [mod:80 «case 'error'»].
-- El módulo se identifica por el texto `modulo` del evento, sin lista que lo valide [mod:71 «const modulo = String(ev.modulo»] [I]. `RAD-2` es el id de la placa, fijo en el firmware, sin relación con la tarjeta [I].
-- Turno de 30 min; sin turno: «Pasa tu tarjeta primero.» [mod:11 «const TURNO_MS»] [mod:110 «Pasa tu tarjeta primero.»].
+- `POST /modulo/evento` recibe `hola`, `estado`, `error`, `tarjeta`, `boton`, `audio_fin`, `consulta` [mod:90 «case 'hola'»] [mod:97 «case 'error'»].
+- El módulo se identifica por el texto `modulo` del evento, sin lista que lo valide [mod:88 «const modulo = String(ev.modulo»] [I]. `RAD-2` es el id de la placa, fijo en el firmware, sin relación con la tarjeta [I].
+- Turno de 30 min; sin turno: «Pasa tu tarjeta primero.» [mod:13 «const TURNO_MS»] [mod:127 «Pasa tu tarjeta primero.»].
 - `OBRA_DEMO=CCHC` mueve las tarjetas de la obra A a Sede CChC con el mismo cargo [adat:29 «export const obraDemo»].
 - El protocolo v1 (`estado`: `maquina`, `heap`, `uptime_s`, `wifi_rssi`) está en el PR #26 de `vicente/firmware`; `dev` tiene el v0 [I]. El puente manda el UID como alias ficticio o `SIN-ALIAS`, y aún no manda `latencia_tarjeta_ms` ni `capturas` [I].
 
 ## Demo y abierto
-- Se proyecta 5 s el monitor del módulo [demo:23 «Monitor del módulo»]. Respaldo: monitor del puente [I].
+- Se proyecta 5 s el monitor del módulo [demo:26 «Monitor del módulo»]. Respaldo: monitor del puente [I].
 - Falta: crear el proyecto Supabase y que el agente llame `registrar_evento_modulo` (hoy nadie escribe en la base) [I]. Realtime y RLS no se probaron contra un Supabase real [I].

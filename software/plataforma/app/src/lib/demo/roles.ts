@@ -50,16 +50,18 @@ export function rutaInterna(x: unknown): string {
   }
 }
 
-export const SECCIONES: { id: Seccion; ruta: string; nombre: string; principal: boolean }[] = [
-  { id: 'monitor', ruta: '/', nombre: 'Monitor', principal: true },
-  { id: 'obra', ruta: '/obra', nombre: 'Obra', principal: true },
-  { id: 'organigrama', ruta: '/organigrama', nombre: 'Organigrama', principal: true },
-  { id: 'comunicaciones', ruta: '/comunicaciones', nombre: 'Comunicaciones', principal: true },
-  { id: 'dispositivos', ruta: '/dispositivos', nombre: 'Dispositivos', principal: true },
-  { id: 'asistencia', ruta: '/asistencia', nombre: 'Asistencia', principal: true },
-  { id: 'automatizaciones', ruta: '/automatizaciones', nombre: 'Automatizaciones', principal: true },
-  { id: 'conectores', ruta: '/conectores-obra', nombre: 'Conectores', principal: true },
-  { id: 'franja', ruta: '/franja', nombre: 'Franja', principal: false },
-  { id: 'bitacora', ruta: '/bitacora', nombre: 'Bitácora', principal: false },
-  { id: 'propuestas', ruta: '/propuestas', nombre: 'Propuestas', principal: false },
+// Decisión de Rodrigo (20-dic): la app muestra SOLO tres módulos. El resto de las rutas sigue existiendo (otros enlaces y
+// pruebas las usan), pero sale de la navegación: `menu: false`.
+export const SECCIONES: { id: Seccion; ruta: string; nombre: string; menu: boolean }[] = [
+  { id: 'monitor', ruta: '/', nombre: 'Resumen', menu: true },
+  { id: 'organigrama', ruta: '/organigrama', nombre: 'Organigrama', menu: true },
+  { id: 'conectores', ruta: '/conectores-obra', nombre: 'Conectores', menu: true },
+  { id: 'obra', ruta: '/obra', nombre: 'Obra', menu: false },
+  { id: 'comunicaciones', ruta: '/comunicaciones', nombre: 'Comunicaciones', menu: false },
+  { id: 'dispositivos', ruta: '/dispositivos', nombre: 'Dispositivos', menu: false },
+  { id: 'asistencia', ruta: '/asistencia', nombre: 'Asistencia', menu: false },
+  { id: 'automatizaciones', ruta: '/automatizaciones', nombre: 'Automatizaciones', menu: false },
+  { id: 'franja', ruta: '/franja', nombre: 'Franja', menu: false },
+  { id: 'bitacora', ruta: '/bitacora', nombre: 'Bitácora', menu: false },
+  { id: 'propuestas', ruta: '/propuestas', nombre: 'Propuestas', menu: false },
 ];

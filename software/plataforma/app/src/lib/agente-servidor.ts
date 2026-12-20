@@ -55,3 +55,40 @@ export async function leerActivosAgente(): Promise<unknown> {
     return null;
   }
 }
+
+/** GET genérico al agente con el token del monitor. null si no hay config o no responde (nunca lanza). */
+async function leerAgente(ruta: string, ms = 2500): Promise<{ status: number; json: unknown } | null> {
+  const cfg = configAgente();
+  if (!cfg) return null;
+  try {
+    const r = await fetch(`${cfg.origen}${ruta}`, {
+      headers: { 'x-alertin-token': cfg.token, accept: 'application/json' }, cache: 'no-store', redirect: 'error', signal: AbortSignal.timeout(ms),
+    });
+    if (!r.ok) { console.warn(`[agente] ${ruta.split('?')[0]} respondió ${r.status}`); return { status: r.status, json: null }; }
+    return { status: r.status, json: await r.json() };
+  } catch (e) {
+    console.warn(`[agente] ${ruta.split('?')[0]} sin respuesta: ${e instanceof Error ? e.name : 'error'}`);
+    return null;
+  }
+}
+
+/** Eventos del contrato (GET /eventos, CONTRATO-EVENTOS.md §3). `estado` dice por qué viene vacío. */
+export async function leerEventosAgente(desde: string | null): Promise<{ estado: 'ok' | 'sin_configurar' | 'sin_respuesta' | 'sin_endpoint'; json: unknown }> {
+  if (!configAgente()) return { estado: 'sin_configurar', json: null };
+  const q = new URLSearchParams({ limite: '100' });
+  if (desde) q.set('desde', desde);
+  const r = await leerAgente(`/eventos?${q}`);
+  if (!r) return { estado: 'sin_respuesta', json: null };
+  if (r.status === 404 || r.status === 403 || r.status === 401) return { estado: 'sin_endpoint', json: null };
+  return { estado: r.json ? 'ok' : 'sin_respuesta', json: r.json };
+}
+
+// La salud cambia lento y /monitor.json hace sondas externas: se guarda 25 s por instancia.
+let saludCache: { t: number; json: unknown } | null = null;
+export async function leerSaludAgente(): Promise<unknown> {
+  if (saludCache && Date.now() - saludCache.t < 25_000) return saludCache.json;
+  const r = await leerAgente('/monitor.json', 8000);
+  const json = r?.json ?? null;
+  if (json) saludCache = { t: Date.now(), json };
+  return json;
+}
