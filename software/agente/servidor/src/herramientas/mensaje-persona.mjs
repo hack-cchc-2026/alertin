@@ -142,6 +142,11 @@ export async function llamarPersona(ctx, pedido) {
   if (!puedeMandar(ctx, dest)) return { ...base, decision: 'denegada', voz: `Tu cargo no llama a ${dest.nombre}. Pídeselo a tu jefe de terreno.`, regla: 'denegacion_por_defecto' };
   if (!dest.telefono || !/^\+\d{8,15}$/.test(dest.telefono)) return { ...base, decision: 'sin_fuente', voz: `${dest.nombre} no tiene teléfono acreditado en la obra.` };
   if (pedido.texto && MONTO.test(pedido.texto)) return { ...base, decision: 'denegada', voz: 'Montos por llamada no. Te lo mando por WhatsApp.', regla: 'c4_nunca_por_voz' };
+  // Un solo intento de llamada por persona cada 2 min: pedirlo de nuevo no abre otra tanda (el operador rechaza las repetidas).
+  const kLl = `llamada-persona/${claveSegura(`${ctx.obra_id}:${dest.persona_id}`)}.json`;
+  const previa = await leerSeguro(kLl, null);
+  if (previa && Date.now() - previa.t < 120_000) return { ...base, decision: 'llamada', voz: `Ya estoy llamando a ${dest.nombre}. Si no contesta, le llega por WhatsApp.` };
+  await escribirSeguro(kLl, { t: Date.now() }, { ttlDias: 1 });
   const nombre1 = String(dest.nombre || '').split(/\s+/)[0];
   const recado = pedido.texto ? `${ctx.nombre} te pide que ${recadoParaDestino(pedido.texto)}` : `${ctx.nombre} te necesita. Llámalo apenas puedas`;
   const primer = `Hola ${nombre1}, habla Alertín. ${recado}. ¿Le confirmo que vas?`;
