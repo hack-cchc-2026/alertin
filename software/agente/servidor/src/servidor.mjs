@@ -229,7 +229,7 @@ export async function manejar(req, res) {
       if (req.method === 'POST' && p === '/voz/estado') return await rutaVozEstado(req, res, url);
       if (req.method === 'POST' && p === '/voz/herramienta') return await rutaVozHerramienta(req, res); // sesión firmada, ver voz-herramientas.mjs
       // Cerebro único: el agente de voz usa nuestro cerebro como Custom LLM (secreto + sesión firmada, ver voz-llm.mjs).
-      if (req.method === 'POST' && (p === '/voz/llm/chat/completions' || p === '/voz/llm/v1/chat/completions')) return await rutaVozLlm(req, res);
+      if (req.method === 'POST' && ['/voz/llm', '/voz/llm/chat/completions', '/voz/llm/v1/chat/completions'].includes(p)) return await rutaVozLlm(req, res);
       // Eventos en vivo para la app (CONTRATO-EVENTOS.md §3): solo lectura con el token del monitor.
       if (req.method === 'GET' && p === '/eventos') {
         if (!monitorOk(String(req.headers['x-alertin-token'] || ''))) return json(res, 401, { error: 'falta x-alertin-token' });
