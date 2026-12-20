@@ -14,6 +14,7 @@ import { clasificarIntencion } from '../clasificar.mjs';
 import { MONTO } from '../montos.mjs';
 import { log } from '../bitacora.mjs';
 import { datos } from '../datos.mjs';
+import { traducir } from './traduccion.mjs';
 
 // Regla 2 (revisión Fable): manda recados quien puede escribir a terceros en la matriz (correo_contacto = E).
 // Los demás cargos igual pueden escribirle a su jefatura (administrador o jefe de terreno): reportar hacia arriba.
@@ -27,6 +28,15 @@ const PLANO = /\b(plano|l[aá]mina|planta|nubes?|pilar(?:es)?)\b|\b[SP]-?\s?\d{2
 const CORREO = /\b(correo|mail|borrador)\b/i;
 const DESTINO = /(?:^|\s)(?:un\s+(?:mensaje|whatsapp|wsp|recado)\s+)?(?:a|al|a la)\s+(jef[ea] de terreno|oficina t[eé]cnica|administrador(?:a)? de obra|operador de (?:la )?gr[uú]a|[a-záéíóúñ]+)(?=[\s.,;:!?¿¡]|$)/i;
 const PENDIENTE_MS = 5 * 60_000;
+// 20-dic: «envíale un mensaje a Martín en creole: …» / «dile a Martín en kreyòl que …» → WhatsApp en creole haitiano + español.
+const IDIOMA_MSG = /(?:^|\s)(?:en\s+)?(creole|kr[eé]y[oò]l|kreol[eé]?|criollo|haitiano)(?:\s+haitiano)?\b[\s,:]*/i;
+export function idiomaDelMensaje(texto) {
+  const t = String(texto || '');
+  const m = t.match(IDIOMA_MSG);
+  if (!m) return { idioma: null, texto: t };
+  const limpio = (t.slice(0, m.index) + ' ' + t.slice(m.index + m[0].length)).replace(/^\s*(?:que|diciendo(?:le)?(?:\s+que)?|:|,|-)\s*/i, '').replace(/\s+/g, ' ').trim();
+  return { idioma: 'ht', texto: limpio };
+}
 const claveP = (ctx) => `mensaje-pendiente/${claveSegura(`${ctx.obra_id}:${ctx.persona_id || ctx.telefono}`)}.json`;
 
 /** ¿Pide mandarle un mensaje a otra persona? → { quien, texto|null } o null. */
@@ -71,13 +81,21 @@ export async function mensajePersona(ctx, pedido, { canal }) {
     return { ...base, decision: 'aclarar', voz: `¿Qué le digo a ${dest.nombre}?` };
   }
   if (canal !== 'whatsapp' && MONTO.test(pedido.texto)) return { ...base, decision: 'denegada', voz: 'Montos por voz no. Pídemelo por WhatsApp.', regla: 'c4_nunca_por_voz' };
-  const texto = String(pedido.texto).replace(/[\r\n]+/g, ' ').slice(0, 600);
+  let texto = String(pedido.texto).replace(/[\r\n]+/g, ' ').slice(0, 600);
+  const id = idiomaDelMensaje(texto);
+  let cuerpo = texto, enCreole = false;
+  if (id.idioma && id.texto.length >= 2) {
+    texto = id.texto.charAt(0).toUpperCase() + id.texto.slice(1);
+    const tr = await traducir(texto, id.idioma);
+    if (tr.ok) { cuerpo = `🇭🇹 ${tr.texto} · 🇨🇱 ${texto}`; enCreole = true; log('accion', `🌐 Mensaje en creole haitiano · ES: «${texto}» · HT: «${tr.texto}»`, { servicio: 'traduccion' }); }
+    else cuerpo = texto;
+  }
   // Fuera del contexto de respuesta: este WhatsApp va al destinatario, no a quien pidió.
-  const enviado = await respuestaEntrante.exit(() => whatsappEnviar({ para: dest.telefono, texto: `Alertín · ${ctx.nombre} (${ctx.cargo_nombre.toLowerCase()}) te manda: ${texto}` }));
+  const enviado = await respuestaEntrante.exit(() => whatsappEnviar({ para: dest.telefono, texto: `Alertín · ${ctx.nombre} (${ctx.cargo_nombre.toLowerCase()}) te manda: ${cuerpo}` }));
   base.acciones.push({ ...enviado, destinatario: dest.cargo });
   log('accion', `✉️ Mensaje de ${ctx.cargo_nombre} a ${dest.cargo_nombre} (${enviado.modo})`, { servicio: 'whatsapp', cargo: ctx.cargo, destino: dest.cargo });
   if (enviado.ok === false) return { ...base, decision: 'sin_fuente', voz: `No pude mandárselo a ${dest.nombre}. Inténtalo de nuevo.` };
-  return { ...base, decision: 'whatsapp', voz: `Listo, se lo mandé a ${dest.nombre}.` };
+  return { ...base, decision: 'whatsapp', voz: enCreole ? `Listo, se lo mandé a ${dest.nombre} en creole haitiano.` : id.idioma ? `Se lo mandé a ${dest.nombre} en español: no pude traducirlo.` : `Listo, se lo mandé a ${dest.nombre}.` };
 }
 
 /** ¿Quedó un «¿Qué le digo a X?» vigente? (sin consumirlo). Por teléfono, el texto del recado también pide «sí». */
