@@ -130,6 +130,17 @@ export function filtrarCampos(tipo, fila, d = datos()) {
   return Object.fromEntries(Object.entries(fila).filter(([k]) => !prohibidos.some((p) => k.includes(p))));
 }
 
+/**
+ * Directorio REAL del equipo en una obra: quien tiene nombre_en_obra (integrantes del equipo en la obra demo: Rodrigo ADO,
+ * Martín JT, Vicente operador de grúa). Es la fuente única de roles para el modelo: manda sobre cualquier documento.
+ * Solo nombre de pila y cargo (nunca teléfono ni correo).
+ */
+export function directorioEquipo(obraId, d = datos()) {
+  return d.personas.membresias
+    .filter((m) => m.obra_id === obraId && m.estado === 'activa' && m.nombre_en_obra)
+    .map((m) => ({ nombre: String(m.nombre_en_obra).split(' ')[0], cargo: m.rol, cargo_nombre: d.politica.cargos?.[m.rol]?.nombre || m.rol }));
+}
+
 /** Administrador de obra activo de una obra (destino de llamadas graves). */
 export function administradorDeObra(obraId, d = datos()) {
   const m = d.personas.membresias.find((x) => x.obra_id === obraId && x.rol === 'administrador_obra' && x.estado === 'activa');

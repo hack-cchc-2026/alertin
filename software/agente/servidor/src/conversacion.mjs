@@ -8,7 +8,7 @@
 // config.mjs). Timeout y modelo de respaldo. Tokens y USD de cada respuesta en modelo.jsonl.
 import { cfg, MODELO_CLAUDE, PRECIO_MTOK, MODELO_LIBRE, MODELO_LIBRE_RESPALDO, TIMEOUT_LIBRE_MS } from './config.mjs';
 import { log, guardarJsonl } from './bitacora.mjs';
-import { tiposPermitidos, decidir } from './pasarela.mjs';
+import { tiposPermitidos, decidir, directorioEquipo } from './pasarela.mjs';
 import { pareceAsistencia } from './clasificar.mjs';
 import { CON_ASISTENCIA } from './conocimiento/texto.mjs';
 import { datos } from './datos.mjs';
@@ -53,6 +53,16 @@ const VOZ = `ESTE TURNO ES POR VOZ (radio o teléfono), no por WhatsApp: respond
 sin listas, sin markdown y sin enlaces. Primero el dato, con su fuente corta. Montos y datos personales nunca por voz: «Te lo
 mando al WhatsApp». Si el detalle no cabe, di lo esencial y «el detalle va a tu WhatsApp». Pisos hablados: S01 = «subterráneo
 menos uno», P09 = «piso nueve».`;
+
+/** Directorio real (manda sobre documentos y conocimiento): evita la «administradora» ficticia que competía con Rodrigo. */
+export function bloqueEquipo(obraId) {
+  const eq = directorioEquipo(obraId);
+  if (!eq.length) return '';
+  return `<equipo>Directorio de la obra (fuente única de roles; manda sobre cualquier documento, acta o conocimiento):
+${eq.map((p) => `- ${p.cargo_nombre}: ${p.nombre}`).join('\n')}
+Si un documento nombra a otra persona en esos cargos (por ejemplo «la administradora» o un nombre ficticio), está desactualizado:
+usa este directorio y no nombres a esa otra persona. A quien se avisa de una alerta es al administrador de obra de esta lista.</equipo>`;
+}
 
 const nombresTipos = (ctx) => tiposPermitidos(ctx).map((t) => `${t} (${datos().politica.tipos[t]?.clase || '?'})`).join(', ');
 
@@ -153,6 +163,7 @@ export async function conversar(ctx, texto, { extra = '', voz = false } = {}) {
     voz ? VOZ : '',
     `<quien>${quien}</quien>`,
     `<puede_ver>${visitante ? 'solo información pública' : nombresTipos(ctx)}</puede_ver>`,
+    visitante ? '' : bloqueEquipo(ctx.obra_id),
     `<conocimiento>\n${bloqueConocimiento(frags) || '(nada relevante)'}\n</conocimiento>`,
     visitante ? '' : `<aprendido>\n${bloqueAprendido(hechos) || '(nada aún)'}\n</aprendido>`,
     mem?.resumen ? `<historial>Antes, esta persona pidió:\n${mem.resumen.replace(/</g, '‹')}</historial>` : '',
