@@ -135,6 +135,11 @@ export async function alertarAdministrador(obraId, obraNombre, { origen, etiquet
   const mensaje = mensajeLlamada({ obra: obraNombre, origen, etiquetas, lugar, horaDicha: hora().slice(0, 5) });
   const alerta = `${etiquetas.length ? etiquetas.join(' y ') : 'situación de riesgo'}${lugar ? `, en ${lugar}` : ''}`;
   const llamada = await llamadaHacer({ para: admin.telefono, nombre: `${admin.nombre} (${admin.cargo_nombre})`, mensaje, alerta, canal: origen, hora: hora().slice(0, 5) });
+  // Aviso por WhatsApp al administrador con el MISMO texto de la alerta, salga o no la llamada (C0: una alerta grave no puede depender de un solo
+  // canal; si la llamada falla, este mensaje es lo único que le llega). Fuera del contexto de respuesta, igual que el aviso de la propuesta.
+  const nota = llamada.ok === false ? ' La llamada no pudo hacerse: confirma por otro medio.' : '';
+  llamada.aviso_whatsapp = await respuestaEntrante.exit(() => whatsappEnviar({ para: admin.telefono, texto: `Alertín · ALERTA GRAVE. ${mensaje}${nota}`.slice(0, 1500) }))
+    .catch((e) => { log('aviso', `WhatsApp de la alerta al administrador falló (${e.message})`, { servicio: 'whatsapp' }); return null; });
   // Después de la llamada: propuesta de correo al contacto responsable (queda pendiente; regla 7) y aviso por WhatsApp AL
   // ADMINISTRADOR (fuera del contexto de respuesta: si la alerta entró por WhatsApp, no se le contesta a quien reportó).
   // Tope de 2,5 s para no demorar la respuesta de la alerta; si tarda más, termina en segundo plano. Nunca tumba la alerta.

@@ -547,3 +547,13 @@ test('diferida: si la voz a texto falla no se marca como hecha (el módulo puede
   D._usarTranscripcion(null);
   assert.equal((await diferida(pcm(1), h)).status, 200, 'con el mismo id ahora sí');
 });
+
+test('alerta grave: además de la llamada, el administrador recibe el mismo texto por WhatsApp (y sin llamada también)', async () => {
+  const { alertarAdministrador } = await import('../src/agente.mjs');
+  const r = await alertarAdministrador('CCHC', 'Obra de prueba', { origen: 'reportada por maestro desde el módulo', etiquetas: ['consumo de drogas'], lugar: 'bodega', motivos: [] });
+  assert.equal(r.ok, true);
+  assert.ok(r.aviso_whatsapp?.ok, 'salió el WhatsApp de la alerta');
+  assert.match(r.aviso_whatsapp.texto, /ALERTA GRAVE/);
+  assert.match(r.aviso_whatsapp.texto, /bodega/);
+  assert.equal(r.aviso_whatsapp.para, r.para, 'al mismo administrador al que se llama');
+});
