@@ -259,7 +259,7 @@ export async function atenderHerramienta(cuerpo, { responderImpl, ...opciones } 
   registrar(s, q, { pedido, tipo: r.tipo, decision: r.decision, hizo: hizoDe(r), regla: r.regla || null, ms: Date.now() - t0 });
   return {
     status: 200,
-    cuerpo: { respuesta: r.voz, decision: r.decision, fuente: r.fuente || null, ...(regla ? { regla_aplicada: regla } : {}), ...(confirmar ? { confirmado: true } : {}) },
+    cuerpo: { respuesta: r.voz, ...(r.tipo === 'celebracion' ? { leer_tal_cual: true } : {}), decision: r.decision, fuente: r.fuente || null, ...(regla ? { regla_aplicada: regla } : {}), ...(confirmar ? { confirmado: true } : {}) },
   };
 }
 
