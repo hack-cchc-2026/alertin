@@ -259,6 +259,7 @@ void setup() {
 
   iniciarLector();
 #ifdef ENLACE_WIFI
+  maquina.fijarEsperaPc(25000);            // por wifi la respuesta de voz tardó 5 a 12 s en las pruebas (subida + voz a texto + agente + texto a voz)
   pinMode(PIN_SD_CS, OUTPUT); digitalWrite(PIN_SD_CS, HIGH);
   sbDac = xStreamBufferCreate(16384, 1);
   if (capturaSD.iniciar(SPI, PIN_SD_CS)) { amarilla.fijar("SD", "OK", "tarjeta montada"); Serial.println("[SD] montada"); }

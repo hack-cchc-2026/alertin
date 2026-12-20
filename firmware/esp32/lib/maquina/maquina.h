@@ -69,6 +69,9 @@ class Maquina {
   void recibir(const proto::Trama& t, uint32_t ms);          // trama válida del PC
   // El servidor contestó (modo wifi): cuenta como «el PC sigue vivo» sin mandar nada. Un PING haría que la máquina responda ESTADO.
   void vivo(uint32_t ms) { tPcVisto_ = ms; modoLocal_ = false; }
+  // Cuánto espera la respuesta tras AUDIO_FIN. Por USB el PC contesta en ~1 s (8 s por defecto). Por wifi la respuesta incluye subir el
+  // audio, la voz a texto, el agente y el texto a voz: se midieron 5 a 12 s, así que ese modo pide más. Fuera de 2 a 60 s se ignora.
+  bool fijarEsperaPc(uint32_t ms) { if (ms < 2000 || ms > 60000) return false; esperaPcMs_ = ms; return true; }
 
   Estado estado() const { return estado_; }
   uint8_t patronLed() const;
@@ -95,6 +98,7 @@ class Maquina {
   uint8_t vMayor_, vMenor_, vParche_;
 
   Estado estado_ = ARRANQUE;
+  uint32_t esperaPcMs_ = ESPERA_PC_MS;
   uint8_t ledPc_ = 0xFF;                                     // patrón pedido por el PC; 0xFF = el de la máquina
   uint32_t tEstado_ = 0, tTurno_ = 0, tPcVisto_ = 0, tEstadoPeriodico_ = 0;
   bool turno_ = false, modoLocal_ = false, pingVisto_ = false, falloCritico_ = false;

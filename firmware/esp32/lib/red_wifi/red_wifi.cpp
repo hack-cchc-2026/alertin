@@ -90,7 +90,7 @@ void Red::hacerConsulta() {
   if (!ok) { f.close(); SD.remove(rutaVoz_); sdOcupada_ = false; estadoVoz_ = V_FALLA; return; }
   http.setReuse(true);
   http.setConnectTimeout(5000);
-  http.setTimeout(20000);                         // voz a texto + agente + texto a voz: el servidor corta solo a los 6 s con su frase de respaldo
+  http.setTimeout(18000);                         // voz a texto + agente + texto a voz; más que la espera de la máquina (25 s) no tiene sentido
   http.addHeader("Authorization", String("Bearer ") + c_.token);
   http.addHeader("Content-Type", "audio/L16;rate=16000");
   http.addHeader("Accept", "audio/wav");

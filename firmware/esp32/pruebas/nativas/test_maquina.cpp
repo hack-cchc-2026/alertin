@@ -182,6 +182,25 @@ static void prueba_pc_calla() {
   VERIFICAR(w.m.estado() == CON_TARJETA, "vuelve a con tarjeta (el turno sigue)");
 }
 
+static void prueba_espera_configurable() {
+  Mundo w; w.consultaLista();
+  VERIFICAR(!w.m.fijarEsperaPc(1999) && !w.m.fijarEsperaPc(60001) && !w.m.fijarEsperaPc(0), "fuera de 2 a 60 s se ignora");
+  VERIFICAR(w.m.fijarEsperaPc(25000), "25 s vale");
+  w.apretar(); w.avanzar(150); w.hablar(900); w.soltar();
+  w.avanzar(20000);
+  VERIFICAR(w.m.estado() == ESPERANDO && w.f.ultima(proto::ERROR) == nullptr, "a los 20 s sigue esperando (por wifi la voz tarda 5 a 12 s)");
+  w.pc(proto::AUDIO_BAJADA, Bytes(960, 1));
+  VERIFICAR(w.m.estado() == HABLANDO, "una respuesta que llega a los 20 s se reproduce");
+  Mundo v; v.consultaLista();
+  v.m.fijarEsperaPc(25000);
+  v.apretar(); v.avanzar(150); v.hablar(900); v.soltar();
+  v.avanzar(25500);
+  const Enviada* e = v.f.ultima(proto::ERROR);
+  VERIFICAR(e && e->payload[1] == E_SIN_RESPUESTA && v.m.estado() == CON_TARJETA, "pasado el plazo configurado, error y vuelve a con tarjeta");
+  std::string det(e ? (const char*)e->payload.data() + 2 : "", e ? e->payload.size() - 2 : 0);
+  VERIFICAR(det.find("25 s") != std::string::npos, "el detalle dice el plazo real («%s»)", det.c_str());
+}
+
 static void prueba_voz_cortada() {
   Mundo w; w.consultaLista();
   w.apretar(); w.avanzar(150); w.hablar(900); w.soltar();
@@ -358,6 +377,7 @@ int main() {
   prueba_toque_corto();
   prueba_tope();
   prueba_pc_calla();
+  prueba_espera_configurable();
   prueba_voz_cortada();
   prueba_voz_sin_audio();
   prueba_mic_mudo();
