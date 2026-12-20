@@ -196,7 +196,7 @@ export async function atenderHerramienta(cuerpo, { responderImpl, ...opciones } 
     pedido = p.pedido;
   } else {
     if (!pedido) return { status: 200, cuerpo: { respuesta: '¿Qué necesitas? Dime corto: qué, piso y eje.', decision: 'aclarar' } };
-    if (necesitaConfirmacion(pedido) || (await hayPendienteMensaje(q.ctx).catch(() => false))) { // el texto del recado también pide «sí»
+    if (necesitaConfirmacion(pedido) || (!clasificarIntencion(pedido)?.tipo && (await hayPendienteMensaje(q.ctx).catch(() => false)))) { // un riesgo u otra intención nunca espera el «sí» (regla 4) // el texto del recado también pide «sí»
       await almacen.escribir(clavePendiente(s.id), { pedido, vence: Date.now() + VIGENCIA_PENDIENTE_MS }, { ttlDias: 1 });
       const resumen = sinDatosPersonales(pedido).slice(0, 140);
       registrar(s, q, { pedido, tipo: clasificarIntencion(pedido)?.tipo, decision: 'por_confirmar', regla: 'confirmacion', ms: Date.now() - t0 });
