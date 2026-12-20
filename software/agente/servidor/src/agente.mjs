@@ -33,6 +33,7 @@ import { COMANDO_APROBAR_VOZ, registrarPropuesta, aprobarUltima } from './propue
 import { COMANDO_PARTE, parteDiario } from './parte.mjs';
 import { pedidoTraduccion, avisarEnIdioma, destinatario } from './herramientas/traduccion.mjs';
 import { quienEs } from './herramientas/quien-es.mjs';
+import { esCelebracion, respuestaCelebracion } from './herramientas/celebracion.mjs';
 import { pedidoMensaje, mensajePersona, pedidoLlamada, llamarPersona, tomarPendiente as mensajePendiente, CANCELA as CANCELA_MENSAJE } from './herramientas/mensaje-persona.mjs';
 import { pedidoEnvio, enviarPlanoA, pedidoPlanoEnCorreo, planoParaAdjuntar, buscarDestinatario, bytesDe } from './herramientas/enviar-plano.mjs';
 
@@ -242,6 +243,13 @@ export async function responder(ctx, texto, opciones = {}) {
   // Aprobación por voz (20-dic): solo por radio y solo la última propuesta de la MISMA tarjeta (propuestas.mjs).
   if (canal === 'radio' && COMANDO_APROBAR_VOZ.test(texto)) return aprobarPorVoz(ctx, Date.now());
   if (COMANDO_PARTE.test(texto)) return comandoParte(ctx, canal, Date.now());
+  // «Alertín, ganamos el Hack» (20-dic): saludo fijo con humor, sin el tope de 15 palabras (no trae montos ni datos).
+  if (esCelebracion(texto)) {
+    const r = respuestaCelebracion();
+    log('voz', `🎉 «${r.voz}»`, { decision: r.decision, cargo: ctx.cargo, tipo: r.tipo });
+    guardarJsonl('bitacora.jsonl', { evento: 'consulta', cargo: ctx.cargo, obra: ctx.obra_id, tipo: r.tipo, decision: r.decision, motor: r.motor, fuente: null, voz: r.voz, ms: 0, version_politica: ctx.version_politica });
+    return r;
+  }
   const pt = pedidoTraduccion(texto);
   // Solo si hay «que <mensaje>» y la persona está en el directorio con otro idioma; si no, sigue la consulta normal.
   // 20-dic: si nombra a otra persona del directorio (p. ej. «avísale a Martín en creole…»), es un recado por WhatsApp, no el aviso por radio.
