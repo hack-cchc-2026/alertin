@@ -4,6 +4,7 @@
 import { test, before, after, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import crypto from 'node:crypto';
 import os from 'node:os';
 import path from 'node:path';
 
@@ -491,4 +492,64 @@ test('control: el estado del panel trae el esquema de configuración y los coman
   assert.deepEqual(Object.keys(e.control.config).sort(), ['plazo_reinicio_s', 'volumen_pct']);
   assert.deepEqual(Object.keys(e.control.comandos).sort(), ['led', 'ping', 'reiniciar', 'sonido']);
   assert.equal(e.control.config.volumen_pct.max, 60);
+});
+
+// ───────── Modo sin red: frases para la MicroSD y consulta diferida ─────────
+const idDif = () => [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, '0')).join('');
+const diferida = (buf, h = {}, tok = TOK_A) => { M._olvidarFrecuencias(); return fetch(base + '/modulo/audio/diferida', { method: 'POST', headers: { 'Content-Type': 'audio/L16;rate=16000', ...bearer(tok), ...h }, body: buf }); };
+const pcm = (seg) => A.tono(seg * 1000, 523);
+const cab = (o = {}) => ({ 'X-Alertin-Id': idDif(), 'X-Alertin-Tarjeta': 'a1b2c3d4', 'X-Alertin-Edad': '30', ...o });
+
+test('frases: lista con versión estable, WAV de cada una, y solo con token', async () => {
+  const l = await (await fetch(base + '/modulo/frases', { headers: bearer(TOK_A) })).json();
+  assert.match(l.version, /^[0-9a-f]{12}$/);
+  assert.deepEqual(l.frases.map((f) => f.id).sort(), ['en_cola', 'lo_busco', 'sin_tarjeta']);
+  for (const f of l.frases) assert.ok(f.texto.split(/\s+/).length <= 15, `${f.id} ≤ 15 palabras`);
+  assert.equal((await (await fetch(base + '/modulo/frases', { headers: bearer(TOK_B) })).json()).version, l.version, 'la versión no depende del módulo');
+  const w = await fetch(base + '/modulo/frases/en_cola', { headers: bearer(TOK_A) });
+  assert.equal(w.status, 200);
+  assert.equal(w.headers.get('content-type'), 'audio/wav');
+  assert.equal(Buffer.from(await w.arrayBuffer()).subarray(0, 4).toString(), 'RIFF');
+  assert.equal((await fetch(base + '/modulo/frases/no_existe', { headers: bearer(TOK_A) })).status, 404);
+  assert.equal((await fetch(base + '/modulo/frases/constructor', { headers: bearer(TOK_A) })).status, 404, 'ni por el prototipo');
+  assert.equal((await fetch(base + '/modulo/frases', { headers: TUNEL })).status, 401);
+});
+
+test('diferida: la tarjeta asignada fija el cargo; contesta por WhatsApp y repetir el id no repite la acción', async () => {
+  sttTexto = 'mándame el plano de la losa 8';
+  const h = cab();
+  const r = await diferida(pcm(1), h);
+  assert.equal(r.status, 200);
+  const j = await r.json();
+  assert.equal(j.ok, true); assert.equal(j.texto_oido, sttTexto);
+  assert.ok(llamadas.some((u) => u.includes('speech-to-text')), 'transcribió');
+  assert.ok(!llamadas.some((u) => u.includes('text-to-speech')), 'no gasta texto a voz: la respuesta va por WhatsApp');
+  llamadas = [];
+  const r2 = await diferida(pcm(1), h);
+  assert.equal(r2.status, 200);
+  assert.equal((await r2.json()).repetida, true);
+  assert.equal(llamadas.length, 0, 'el mismo id no vuelve a transcribir ni a actuar');
+});
+
+test('diferida: rechaza lo que no debe (tarjeta ajena, vencida, sin id, sin token, ficticia)', async () => {
+  assert.equal((await diferida(pcm(1), cab({ 'X-Alertin-Tarjeta': 'DEADBEEF' }))).status, 403, 'tarjeta no asignada al módulo');
+  assert.equal((await diferida(pcm(1), cab({ 'X-Alertin-Tarjeta': 'a1b2c3d4' }), TOK_B)).status, 403, 'tarjeta de otro módulo');
+  assert.equal((await diferida(pcm(1), cab({ 'X-Alertin-Tarjeta': '04C35A' }))).status, 403, 'el UID ficticio no se presenta');
+  const v = await diferida(pcm(1), cab({ 'X-Alertin-Edad': '601' }));
+  assert.equal(v.status, 410); assert.equal((await v.json()).decision, 'vencida');
+  assert.equal((await diferida(pcm(1), cab({ 'X-Alertin-Edad': '-1' }))).status, 400);
+  assert.equal((await diferida(pcm(1), cab({ 'X-Alertin-Edad': 'abc' }))).status, 400);
+  assert.equal((await diferida(pcm(1), cab({ 'X-Alertin-Id': 'corto' }))).status, 400);
+  assert.equal((await diferida(pcm(1), cab(), 'tok-equivocado-0123456789abcdef')).status, 401);
+  assert.equal((await diferida(Buffer.alloc(0), cab())).status, 400, 'vacío');
+  assert.equal(llamadas.length, 0, 'nada de eso gastó créditos');
+});
+
+test('diferida: si la voz a texto falla no se marca como hecha (el módulo puede reintentar con el mismo id)', async () => {
+  const h = cab();
+  const D = await import('../src/firmware/diferida.mjs');
+  D._usarTranscripcion(async () => ({ ok: false, motivo: 'caído', ms: 5 }));
+  assert.equal((await diferida(pcm(1), h)).status, 503);
+  D._usarTranscripcion(null);
+  assert.equal((await diferida(pcm(1), h)).status, 200, 'con el mismo id ahora sí');
 });

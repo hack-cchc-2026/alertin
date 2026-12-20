@@ -195,7 +195,10 @@ class PlacaPlat : public maq::Plataforma {
   void capturar(bool activo) override {
     compuertaMic = activo;
 #ifdef ENLACE_WIFI
-    if (activo && !capturaSD.abrir()) vozFalloLocal = true;     // sin SD no hay consulta: se avisa al terminar, no se calla
+    if (activo) {
+      for (int i = 0; i < 60 && enlaceRed.sdOcupada(); i++) delay(10);   // la red termina de leer la SD (cola o frases): ≤ 0,6 s
+      if (!capturaSD.abrir()) vozFalloLocal = true;             // sin SD no hay consulta: se avisa al terminar, no se calla
+    }
 #endif
   }
   void reproducir(const uint8_t *p, size_t n) override {
@@ -262,7 +265,7 @@ void setup() {
   maquina.fijarEsperaPc(25000);            // por wifi la respuesta de voz tardó 5 a 12 s en las pruebas (subida + voz a texto + agente + texto a voz)
   pinMode(PIN_SD_CS, OUTPUT); digitalWrite(PIN_SD_CS, HIGH);
   sbDac = xStreamBufferCreate(16384, 1);
-  if (capturaSD.iniciar(SPI, PIN_SD_CS)) { amarilla.fijar("SD", "OK", "tarjeta montada"); Serial.println("[SD] montada"); }
+  if (capturaSD.iniciar(SPI, PIN_SD_CS)) { amarilla.fijar("SD", "OK", "tarjeta montada"); Serial.println("[SD] montada"); enlaceRed.iniciarCola(); }
   else { amarilla.fijar("SD", "FALLA", "sin tarjeta o no monta"); maquina.falla(proto::P_SD, 1, "la MicroSD no monta: sin consulta por voz", false); }
 #endif
   colaMic = xQueueCreate(12, sizeof(BloqueMic));              // 360 ms de margen: una escritura lenta de la SD no pierde audio
@@ -421,14 +424,22 @@ static void atenderRed(uint32_t ms) {
   enlaceRed.foto.maquina = maquina.estado();
   enlaceRed.foto.led = maquina.patronLed();
   enlaceRed.foto.boton = digitalRead(PIN_BOTON) == LOW;
+  enlaceRed.fijarReposo((maquina.estado() == maq::REPOSO || maquina.estado() == maq::CON_TARJETA) && !enlaceRed.foto.boton);
+  // Sin wifi no hay quien acepte la tarjeta: tras 3 s se acepta localmente (la máquina espera 30 s si solo calla el servidor).
+  static uint32_t tSinWifi = 0;
+  if (enlaceRed.wifiArriba()) tSinWifi = 0;
+  else if (!tSinWifi) tSinWifi = ms ? ms : 1;
+  else if (ms - tSinWifi >= 3000) maquina.forzarLocal();
 }
 
-// Sin servidor por demasiado tiempo: avisa a la amarilla y reinicia. Nunca a mitad de una consulta (captando, esperando o hablando):
+// Sin servidor por demasiado tiempo: avisa a la amarilla y reinicia. Nunca a mitad de una consulta (captando, esperando o hablando) ni con consultas en la cola sin red:
 // espera a que la máquina vuelva a reposo. El contador queda en la memoria RTC y se ve como «R1», «R2»… en la línea WIFI.
 static void vigilarConexion(uint32_t ms) {
   if (!vigilante.debeReiniciar(ms)) return;
   const maq::Estado e = maquina.estado();
   if (e == maq::CAPTANDO || e == maq::ESPERANDO || e == maq::HABLANDO) return;
+  // Reiniciar borra la cola sin red (su clave vive en RAM): con consultas guardadas se espera. Vencen solas a los 10 min, así que la espera tiene tope.
+  if (enlaceRed.consultasEnCola()) return;
   Serial.printf("[VIGILANTE] %u s sin hablar con el servidor (plazo %u s): reinicio #%d\n", (unsigned)(vigilante.sinExitoMs(ms) / 1000),
                 (unsigned)(vigilante.plazoMs() / 1000), vigilante.reiniciosSeguidos + 1);
   amarilla.avisar("AD|SERVIDOR|FALLA|reiniciando: sin servidor");
@@ -447,6 +458,9 @@ static void atenderTarjeta(uint32_t ms) {
   if (!lectorOk || ms - tNfc < SONDEO_NFC_MS) return;
   tNfc = ms;
   if (!lector.PICC_IsNewCardPresent() || !lector.PICC_ReadCardSerial()) return;
+#ifdef ENLACE_WIFI
+  enlaceRed.tarjetaPresentada(lector.uid.uidByte, lector.uid.size);    // otra tarjeta borra la cola sin red de la anterior
+#endif
   maquina.tarjeta(lector.uid.uidByte, lector.uid.size, ms);
   lector.PICC_HaltA();
   lector.PCD_StopCrypto1();

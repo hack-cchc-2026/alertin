@@ -79,19 +79,95 @@ bool Red::pedirConsulta(const char* rutaSD) {
 
 size_t Red::leerVoz(uint8_t* destino, size_t max) { return xStreamBufferReceive(sbVoz_, destino, max, 0); }
 
+// ---------- consulta por voz ----------
+
+bool Red::abrirHttp(const char* ruta) {
+  const String url = String(c_.url) + ruta;
+  bool ok = https_ ? (clienteHttps.setCACert(c_.ca), http.begin(clienteHttps, url)) : http.begin(clienteHttp, url);
+  if (!ok) return false;
+  http.setReuse(true);
+  http.setConnectTimeout(5000);
+  http.setTimeout(18000);                         // voz a texto + agente + texto a voz; más que la espera de la máquina (25 s) no tiene sentido
+  http.addHeader("Authorization", String("Bearer ") + c_.token);
+  return true;
+}
+
+// Entrega `total` bytes de PCM del flujo al buffer de voz; el loop los va vaciando a la velocidad del parlante. `faltan` queda en lo que no llegó.
+bool Red::empujarVoz(Stream& s, uint32_t total, uint32_t& faltan) {
+  uint8_t trozo[960];
+  faltan = total;
+  uint32_t ultimo = millis();
+  size_t sobra = 0;                               // un byte suelto si el trozo leído salió impar: las muestras son de 2 bytes
+  while (faltan > 0 && millis() - ultimo < 5000) {
+    const size_t quiere = faltan < sizeof trozo - sobra ? faltan : sizeof trozo - sobra;
+    const int n = s.readBytes((char*)(trozo + sobra), quiere);
+    if (n <= 0) { vTaskDelay(pdMS_TO_TICKS(5)); continue; }
+    ultimo = millis();
+    faltan -= n;
+    size_t util = (sobra + n) & ~(size_t)1;
+    size_t enviados = 0;
+    while (enviados < util && millis() - ultimo < 5000) {
+      const size_t k = xStreamBufferSend(sbVoz_, trozo + enviados, util - enviados, pdMS_TO_TICKS(100));
+      if (k) { enviados += k; ultimo = millis(); }
+    }
+    if (enviados < util) return false;
+    sobra = sobra + n - util;
+    if (sobra) trozo[0] = trozo[util];
+  }
+  return faltan == 0;
+}
+
+// Una frase pregrabada de la SD (/frases/<id>.pcm) sale por el mismo camino que la voz del servidor. Sin archivo: FALLA (suena el error).
+void Red::reproducirFrase(const char* id) {
+  char r[32]; snprintf(r, sizeof r, "/frases/%s.pcm", id);
+  File f = SD.open(r, FILE_READ);
+  if (!f || f.size() < 2) { if (f) f.close(); Serial.printf("[VOZ] sin frase «%s» en la SD\n", id); estadoVoz_ = V_FALLA; return; }
+  sdOcupada_ = true;
+  xStreamBufferReset(sbVoz_);
+  estadoVoz_ = V_LLEGANDO;
+  uint32_t faltan = 0;
+  const bool ok = empujarVoz(f, f.size() & ~1u, faltan);
+  f.close();
+  sdOcupada_ = false;
+  estadoVoz_ = ok ? V_FIN : V_FALLA;
+}
+
+// ¿La consulta no llegó al servidor? Entonces se puede guardar y mandar después sin que se repita nada. Un corte DESPUÉS de subir el audio
+// (-5, -11, 504) no cuenta: el servidor pudo haber actuado.
+static bool noLlego(int codigo) { return codigo == -1 || codigo == -2 || codigo == -3 || codigo == -4 || codigo == 502 || codigo == 503; }
+
+bool Red::encolarConsulta(uint32_t bytes) {
+  if (!almacen_ || !almacen_->listo() || !uidActualN_) return false;
+  uint8_t uid[cola::MAX_UID]; size_t n;
+  portENTER_CRITICAL(&candadoUid_); n = uidActualN_; memcpy(uid, uidActual_, sizeof uid); portEXIT_CRITICAL(&candadoUid_);
+  cola::Politica::Borrados b;
+  const int slot = politica_.ofrecer(uid, n, millis(), bytes, b);
+  almacen_->borrar(b);
+  if (slot < 0) { Serial.println("[COLA] llena (5 consultas): no se guarda"); return false; }
+  const uint32_t guardados = almacen_->sellar(slot, rutaVoz_);
+  if (guardados != bytes) { politica_.deshacer(slot); almacen_->borrar(slot); Serial.println("[COLA] no se pudo cifrar en la SD"); return false; }
+  uint8_t azar[16]; esp_fill_random(azar, sizeof azar);
+  for (size_t i = 0; i < 16; i++) snprintf(idsCola_[slot] + i * 2, 3, "%02x", azar[i]);
+  enCola_ = politica_.cuantas();
+  Serial.printf("[COLA] guardada en la ranura %d (%u bytes cifrados, %u en cola)\n", slot, (unsigned)bytes, (unsigned)enCola_);
+  return true;
+}
+
 // Manda el audio guardado y entrega la respuesta a medida que llega. Siempre termina en FIN o FALLA y siempre borra el archivo.
 void Red::hacerConsulta() {
   consultaPendiente_ = false;
   File f = SD.open(rutaVoz_, FILE_READ);
   const size_t bytes = f ? f.size() : 0;
-  if (!f || bytes < 2) { if (f) f.close(); SD.remove(rutaVoz_); sdOcupada_ = false; estadoVoz_ = V_FALLA; return; }
+  auto termina = [&](bool aCola, uint8_t estado, const char* frase) {
+    if (aCola && encolarConsulta(bytes)) { SD.remove(rutaVoz_); sdOcupada_ = false; reproducirFrase("en_cola"); return; }
+    SD.remove(rutaVoz_); sdOcupada_ = false;
+    if (frase) reproducirFrase(frase); else estadoVoz_ = estado;
+  };
+  if (!f || bytes < 2) { if (f) f.close(); termina(false, V_FALLA, nullptr); return; }
 
-  bool ok = https_ ? (clienteHttps.setCACert(c_.ca), http.begin(clienteHttps, String(c_.url) + "/modulo/audio")) : http.begin(clienteHttp, String(c_.url) + "/modulo/audio");
-  if (!ok) { f.close(); SD.remove(rutaVoz_); sdOcupada_ = false; estadoVoz_ = V_FALLA; return; }
-  http.setReuse(true);
-  http.setConnectTimeout(5000);
-  http.setTimeout(18000);                         // voz a texto + agente + texto a voz; más que la espera de la máquina (25 s) no tiene sentido
-  http.addHeader("Authorization", String("Bearer ") + c_.token);
+  // Sin wifi no se intenta: directo a la cola.
+  if (!wifiArriba()) { f.close(); Serial.println("[VOZ] sin wifi: la consulta va a la cola"); termina(true, V_FALLA, nullptr); return; }
+  if (!abrirHttp("/modulo/audio")) { f.close(); termina(true, V_FALLA, nullptr); return; }
   http.addHeader("Content-Type", "audio/L16;rate=16000");
   http.addHeader("Accept", "audio/wav");
   const char* claves[] = {"Content-Type", "X-Alertin-Ms-Total", "X-Alertin-Respaldo"};
@@ -99,18 +175,23 @@ void Red::hacerConsulta() {
   const uint32_t t0 = millis();
   const int codigo = http.sendRequest("POST", &f, bytes);
   f.close();
-  SD.remove(rutaVoz_);                            // el audio de la consulta no se conserva
-  sdOcupada_ = false;
   const uint32_t msSubida = millis() - t0;
   notarRespuesta(codigo);
 
   const String tipo = codigo > 0 ? http.header("Content-Type") : String();
   if (codigo != 200 || tipo.indexOf("audio/wav") < 0) {
     Serial.printf("[VOZ] %d (%u bytes enviados, %u ms)\n", codigo, (unsigned)bytes, (unsigned)msSubida);
+    // El servidor contesta 403 «sin_turno» cuando no vio la tarjeta; y 200 con JSON cuando su voz falló pero la respuesta va por WhatsApp.
+    const String cuerpo = (codigo == 403 || codigo == 200) ? http.getString().substring(0, 400) : String();
     http.end();
-    estadoVoz_ = V_FALLA;
+    if (noLlego(codigo)) { termina(true, V_FALLA, nullptr); return; }
+    if (codigo == 403 && cuerpo.indexOf("\"sin_turno\"") >= 0) { termina(false, V_FALLA, "sin_tarjeta"); return; }
+    if (codigo == 200 && cuerpo.indexOf("\"frase_sd\":\"lo_busco\"") >= 0) { termina(false, V_FALLA, "lo_busco"); return; }
+    termina(false, V_FALLA, nullptr);
     return;
   }
+  SD.remove(rutaVoz_);                            // el audio de la consulta no se conserva
+  sdOcupada_ = false;
   WiFiClient* flujo = http.getStreamPtr();
   const int total = http.getSize();
   uint8_t cab[ew::WAV_CABECERA];
@@ -128,29 +209,137 @@ void Red::hacerConsulta() {
     return;
   }
   estadoVoz_ = V_LLEGANDO;
-  uint8_t trozo[960];
-  uint32_t faltan = datos;
-  ultimo = millis();
-  size_t sobra = 0;                               // un byte suelto si el trozo leído salió impar: las muestras son de 2 bytes
-  while (faltan > 0 && millis() - ultimo < 5000) {
-    const size_t quiere = faltan < sizeof trozo - sobra ? faltan : sizeof trozo - sobra;
-    const int n = flujo->readBytes(trozo + sobra, quiere);
-    if (n <= 0) { vTaskDelay(pdMS_TO_TICKS(5)); continue; }
-    ultimo = millis();
-    faltan -= n;
-    size_t util = (sobra + n) & ~(size_t)1;
-    size_t enviados = 0;
-    while (enviados < util && millis() - ultimo < 5000) {     // el loop la va vaciando a la velocidad del parlante
-      const size_t k = xStreamBufferSend(sbVoz_, trozo + enviados, util - enviados, pdMS_TO_TICKS(100));
-      if (k) { enviados += k; ultimo = millis(); }
-    }
-    if (enviados < util) break;
-    sobra = sobra + n - util;
-    if (sobra) trozo[0] = trozo[util];
-  }
+  uint32_t faltan = 0;
+  empujarVoz(*flujo, datos, faltan);
   http.end();
   Serial.printf("[VOZ] ok: %u bytes de respuesta, subida+respuesta %u ms\n", (unsigned)(datos - faltan), (unsigned)(millis() - t0));
   estadoVoz_ = faltan == 0 ? V_FIN : V_FALLA;
+}
+
+// ---------- modo sin red: cola ----------
+
+void Red::iniciarCola() {
+  if (almacen_) return;
+  almacen_ = new cola::Almacen();
+  if (!almacen_->autoprueba()) { Serial.println("[COLA] FALLA la autoprueba de AES: sin cola"); delete almacen_; almacen_ = nullptr; return; }
+  if (!almacen_->iniciar()) { Serial.println("[COLA] no se pudo preparar /cola en la SD"); delete almacen_; almacen_ = nullptr; return; }
+  Serial.println("[COLA] lista (AES-GCM, clave solo en RAM, hasta 5 consultas y 10 min)");
+}
+
+void Red::tarjetaPresentada(const uint8_t* uid, size_t n) {
+  if (n == 0 || n > cola::MAX_UID) return;
+  portENTER_CRITICAL(&candadoUid_);
+  const bool igual = uidActualN_ == n && memcmp(uidActual_, uid, n) == 0;
+  if (!igual) { memcpy(uidActual_, uid, n); uidActualN_ = (uint8_t)n; tarjetaNueva_ = true; }
+  portEXIT_CRITICAL(&candadoUid_);
+}
+
+// Una consulta de la cola por vuelta. La edad viaja en la cabecera; el servidor descarta lo de más de 10 min y no repite lo que ya hizo (X-Alertin-Id).
+void Red::vaciarCola() {
+  cola::Politica::Borrados b; int slot = -1;
+  const cola::Item* p = politica_.siguiente(millis(), b, slot);
+  almacen_->borrar(b);
+  enCola_ = politica_.cuantas();
+  if (!p) return;
+  const cola::Item it = *p;
+  sdOcupada_ = true;
+  if (!almacen_->verificar(slot, it.bytes)) {
+    sdOcupada_ = false; politica_.confirmar(slot); enCola_ = politica_.cuantas();
+    Serial.println("[COLA] archivo dañado o de otro arranque: se descarta"); return;
+  }
+  cola::Almacen::Flujo flujo(*almacen_, slot, it.bytes);
+  if (!flujo.ok() || !abrirHttp("/modulo/audio/diferida")) { sdOcupada_ = false; tProximaCola_ = millis() + 10000; return; }
+  char uidHex[cola::MAX_UID * 2 + 1];
+  for (size_t i = 0; i < it.uidN; i++) snprintf(uidHex + i * 2, 3, "%02X", it.uid[i]);
+  http.addHeader("Content-Type", "audio/L16;rate=16000");
+  http.addHeader("X-Alertin-Id", idsCola_[slot]);
+  http.addHeader("X-Alertin-Tarjeta", uidHex);
+  http.addHeader("X-Alertin-Edad", String(cola::Politica::edadS(it, millis())));
+  const int codigo = http.sendRequest("POST", &flujo, it.bytes);
+  sdOcupada_ = false;
+  http.end();
+  notarRespuesta(codigo);
+  politica_.intento(slot);
+  // 200 = hecha (o ya hecha antes). 4xx menos 429 = el servidor la rechaza por regla: reintentar no cambia nada. Lo demás, se reintenta.
+  const bool definitivo = codigo == 200 || (codigo >= 400 && codigo < 500 && codigo != 429);
+  if (definitivo) {
+    politica_.confirmar(slot); almacen_->borrar(slot); enCola_ = politica_.cuantas();
+    if (codigo == 200) entregadas_++;
+    Serial.printf("[COLA] ranura %d: %d, sale de la cola (%u quedan)\n", slot, codigo, (unsigned)enCola_);
+  } else {
+    const uint32_t espera = 5000u << (it.intentos < 4 ? it.intentos : 4);       // 5, 10, 20, 40, 80 s
+    tProximaCola_ = millis() + espera;
+    Serial.printf("[COLA] ranura %d: %d, reintento en %u s\n", slot, codigo, (unsigned)(espera / 1000));
+  }
+}
+
+// ---------- modo sin red: frases ----------
+
+static const char* const FRASES[] = {"en_cola", "sin_tarjeta", "lo_busco"};
+
+bool Red::bajarFrase(const char* id) {
+  if (!abrirHttp((String("/modulo/frases/") + id).c_str())) return false;
+  const char* claves[] = {"Content-Type"};
+  http.collectHeaders(claves, 1);
+  const int codigo = http.GET();
+  if (codigo != 200) { Serial.printf("[FRASES] %s: %d\n", id, codigo); http.end(); return false; }
+  WiFiClient* flujo = http.getStreamPtr();
+  const int total = http.getSize();
+  uint8_t cab[ew::WAV_CABECERA]; size_t leidos = 0; uint32_t ultimo = millis();
+  while (leidos < sizeof cab && millis() - ultimo < 5000) {
+    const int n = flujo->readBytes(cab + leidos, sizeof cab - leidos);
+    if (n > 0) { leidos += n; ultimo = millis(); } else vTaskDelay(pdMS_TO_TICKS(5));
+  }
+  const uint32_t datos = leidos == sizeof cab ? ew::wavDatos(cab, leidos) : 0;
+  if (!datos || total <= 0 || (uint32_t)total != ew::WAV_CABECERA + datos || datos > 400000) { Serial.printf("[FRASES] %s: no es el WAV esperado\n", id); http.end(); return false; }
+  char tmp[32], fin[32]; snprintf(tmp, sizeof tmp, "/frases/%s.tmp", id); snprintf(fin, sizeof fin, "/frases/%s.pcm", id);
+  SD.remove(tmp);
+  File f = SD.open(tmp, FILE_WRITE);
+  if (!f) { http.end(); return false; }
+  uint8_t buf[1024]; uint32_t faltan = datos; ultimo = millis(); bool ok = true;
+  while (faltan > 0 && millis() - ultimo < 5000) {
+    if (!reposo_) { ok = false; break; }                      // alguien necesita la SD: se retoma después
+    const size_t quiere = faltan < sizeof buf ? faltan : sizeof buf;
+    const int n = flujo->readBytes(buf, quiere);
+    if (n <= 0) { vTaskDelay(pdMS_TO_TICKS(5)); continue; }
+    ultimo = millis();
+    if (f.write(buf, n) != (size_t)n) { ok = false; break; }
+    faltan -= n;
+  }
+  f.close(); http.end();
+  if (!ok || faltan) { SD.remove(tmp); return false; }
+  SD.remove(fin);
+  if (!SD.rename(tmp, fin)) { SD.remove(tmp); return false; }
+  Serial.printf("[FRASES] %s: %u bytes\n", id, (unsigned)datos);
+  return true;
+}
+
+// Baja las frases una vez por arranque (y otra si cambiaron en la plataforma). Va en pausa si alguien usa el módulo.
+void Red::bajarFrases() {
+  if (!abrirHttp("/modulo/frases")) return;
+  const int codigo = http.GET();
+  String cuerpo = codigo == 200 ? http.getString().substring(0, 1000) : String();
+  http.end();
+  notarRespuesta(codigo);
+  if (codigo != 200) { tProximasFrases_ = millis() + 60000; return; }
+  const int i = cuerpo.indexOf("\"version\":\"");
+  if (i < 0) { tProximasFrases_ = millis() + 300000; return; }
+  const String version = cuerpo.substring(i + 11, cuerpo.indexOf('"', i + 11));
+  if (version.length() < 4 || version.length() > 16) { tProximasFrases_ = millis() + 300000; return; }
+  sdOcupada_ = true;
+  SD.mkdir("/frases");
+  String guardada;
+  if (File v = SD.open("/frases/version.txt", FILE_READ)) { guardada = v.readString(); v.close(); }
+  bool todas = guardada == version;
+  for (const char* id : FRASES) { char r[32]; snprintf(r, sizeof r, "/frases/%s.pcm", id); if (!SD.exists(r)) todas = false; }
+  if (!todas) {
+    todas = true;
+    for (const char* id : FRASES) { if (!reposo_ || !bajarFrase(id)) { todas = false; break; } }
+    if (todas) { SD.remove("/frases/version.txt"); if (File v = SD.open("/frases/version.txt", FILE_WRITE)) { v.print(version); v.close(); } }
+  }
+  sdOcupada_ = false;
+  if (todas) { frasesAlDia_ = true; Serial.printf("[FRASES] al día (versión %s)\n", version.c_str()); }
+  else tProximasFrases_ = millis() + 20000;
 }
 
 bool Red::sacarComando(ew::Comando& c) { return xQueueReceive(colaComandos_, &c, 0) == pdTRUE; }
@@ -354,6 +543,18 @@ void Red::tarea() {
       holaEnviado_ = okCuenta_ != antes;     // si el servidor contestó (aunque sea con error de cliente), no se insiste
     }
     if (consultaPendiente_) hacerConsulta();
+    if (tarjetaNueva_ && almacen_) {                      // otra tarjeta: la cola de la anterior se borra (DECISIONES 19-dic)
+      tarjetaNueva_ = false;
+      cola::Politica::Borrados b;
+      uint8_t uid[cola::MAX_UID]; size_t n;
+      portENTER_CRITICAL(&candadoUid_); n = uidActualN_; memcpy(uid, uidActual_, sizeof uid); portEXIT_CRITICAL(&candadoUid_);
+      politica_.cambioTarjeta(uid, n, b);
+      almacen_->borrar(b);
+      enCola_ = politica_.cuantas();
+      if (b.n) Serial.printf("[COLA] otra tarjeta: se borran %u consultas de la anterior\n", (unsigned)b.n);
+    }
+    if (almacen_ && reposo_ && !sdOcupada_ && !consultaPendiente_ && wifiArriba() && holaEnviado_ && politica_.cuantas() && (int32_t)(millis() - tProximaCola_) >= 0) vaciarCola();
+    if (almacen_ && reposo_ && !sdOcupada_ && !consultaPendiente_ && wifiArriba() && holaEnviado_ && !frasesAlDia_ && (int32_t)(millis() - tProximasFrases_) >= 0) bajarFrases();
     Evento e;
     while (xQueueReceive(colaEventos_, &e, 0) == pdTRUE) {
       if (millis() - e.ms > VIDA_EVENTO_MS) { descartados_++; continue; }   // una tarjeta de hace 10 s no abre un turno

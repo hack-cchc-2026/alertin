@@ -17,6 +17,9 @@ g++ "${opciones[@]}" -I"$lib/protocolo" -I"$lib/maquina" "$aqui/test_maquina.cpp
 g++ "${opciones[@]}" -I"$lib/prueba_wifi" -I"$lib/enlace_wifi" "$aqui/test_prueba_wifi.cpp" -o "$tmp/alertin-test-prueba-wifi"
 "$tmp/alertin-test-prueba-wifi"
 
+g++ "${opciones[@]}" -I"$lib/cola_sd" "$aqui/test_cola.cpp" -o "$tmp/alertin-test-cola"
+"$tmp/alertin-test-cola"
+
 # Traducción trama ↔ JSON del modo wifi: necesita ArduinoJson (se incluye como «sistema» para que sus avisos no frenen la compilación).
 json_src="${ARDUINOJSON_SRC:-}"
 if [ -z "$json_src" ]; then json_src="$(ls -d "$aqui"/../../.pio/libdeps/*/ArduinoJson/src 2>/dev/null | head -1 || true)"; fi

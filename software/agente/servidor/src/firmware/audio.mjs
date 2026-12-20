@@ -32,6 +32,8 @@ export const modeloTts = () => (process.env.MODULO_TTS_MODELO || '').trim() || c
 let fetchImpl = (...a) => globalThis.fetch(...a);
 /** Solo para pruebas: reemplaza fetch de ElevenLabs (STT y TTS), sin red ni créditos. */
 export function _usarFetch(f) { fetchImpl = f || ((...a) => globalThis.fetch(...a)); }
+/** El fetch vigente de ElevenLabs, para los demás módulos del firmware (diferida.mjs). */
+export const fetchElevenLabs = (...a) => fetchImpl(...a);
 
 // ───────── WAV ─────────
 /** PCM s16le mono 16 kHz → WAV (cabecera de 44 bytes). */

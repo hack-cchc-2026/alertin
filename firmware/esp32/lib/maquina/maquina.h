@@ -71,6 +71,8 @@ class Maquina {
   void vivo(uint32_t ms) { tPcVisto_ = ms; modoLocal_ = false; }
   // Cuánto espera la respuesta tras AUDIO_FIN. Por USB el PC contesta en ~1 s (8 s por defecto). Por wifi la respuesta incluye subir el
   // audio, la voz a texto, el agente y el texto a voz: se midieron 5 a 12 s, así que ese modo pide más. Fuera de 2 a 60 s se ignora.
+  // Sin red no hay quien conteste: acepta la tarjeta sin esperar los 30 s del silencio del PC (lo llama el firmware cuando sabe que no hay wifi).
+  void forzarLocal() { modoLocal_ = true; }
   bool fijarEsperaPc(uint32_t ms) { if (ms < 2000 || ms > 60000) return false; esperaPcMs_ = ms; return true; }
 
   Estado estado() const { return estado_; }

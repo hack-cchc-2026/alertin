@@ -12,6 +12,7 @@
 #include <Arduino.h>
 #include "amarilla.h"
 #include "enlace_wifi.h"
+#include "cola_sd.h"
 
 namespace red {
 
@@ -58,6 +59,14 @@ class Red {
   void vozListo() { estadoVoz_ = V_NADA; }
   bool sdOcupada() const { return sdOcupada_; }     // el loop no sondea el lector mientras la red lee la SD (mismo bus SPI)
 
+  // Modo sin red. Sin red (o con el servidor caído) la consulta se guarda cifrada en la SD y se manda al volver; mientras tanto suena la
+  // frase pregrabada «en_cola». Las frases las baja de la plataforma cuando hay red. Reglas en lib/cola_sd/cola_politica.h.
+  void iniciarCola();                                               // tras montar la SD: clave nueva en RAM y carpeta vacía
+  void tarjetaPresentada(const uint8_t* uid, size_t n);             // cada lectura del RC522: otra tarjeta borra la cola de la anterior
+  void fijarReposo(bool r) { reposo_ = r; }                         // la cola y las frases solo usan la SD cuando nadie la necesita
+  size_t consultasEnCola() const { return enCola_; }
+  uint32_t entregadas() const { return entregadas_; }
+
   uint32_t okCuenta() const { return okCuenta_; }
   bool wifiArriba() const;
 
@@ -70,6 +79,13 @@ class Red {
   void enviarEvento(const char* json);
   void enviarTelemetria();
   void hacerConsulta();
+  bool abrirHttp(const char* ruta);
+  bool empujarVoz(Stream& s, uint32_t total, uint32_t& faltan);
+  void reproducirFrase(const char* id);
+  bool encolarConsulta(uint32_t bytes);
+  void vaciarCola();
+  void bajarFrases();
+  bool bajarFrase(const char* id);
   void notarRespuesta(int codigo);
   void servidor(const char* estado, const String& detalle) { if (c_.pantalla) c_.pantalla->fijar("SERVIDOR", estado, detalle); }
 
@@ -86,6 +102,17 @@ class Red {
   volatile uint8_t estadoVoz_ = V_NADA;
   volatile bool consultaPendiente_ = false, sdOcupada_ = false;
   char rutaVoz_[24] = {0};
+  // Modo sin red. La cola y las frases las toca SOLO la tarea de red (el loop avisa con banderas).
+  cola::Politica politica_;
+  cola::Almacen* almacen_ = nullptr;
+  uint8_t uidActual_[cola::MAX_UID] = {0};
+  volatile uint8_t uidActualN_ = 0;
+  volatile bool tarjetaNueva_ = false, reposo_ = false;
+  volatile uint32_t enCola_ = 0, entregadas_ = 0;
+  char idsCola_[cola::MAX_ITEMS][33] = {{0}};
+  uint32_t tProximaCola_ = 0, tProximasFrases_ = 0;
+  bool frasesAlDia_ = false;
+  portMUX_TYPE candadoUid_ = portMUX_INITIALIZER_UNLOCKED;
   ew::ConfigRemota cfgConocida_;
   volatile uint32_t okCuenta_ = 0;
   // El loop escribe el HOLA una vez y después enciende `holaValido_`; la tarea lo manda tras cada (re)conexión.

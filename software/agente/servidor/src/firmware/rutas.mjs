@@ -5,6 +5,8 @@
 //   POST /modulo/evento              lo mismo que el puente (tarjeta, boton, hola, estado, error, consulta), módulo = el del token
 //   POST /modulo/audio               WAV o PCM 16 kHz ≤ 15 s; JSON con audio_url, o el WAV directo con `Accept: audio/wav`
 //   GET  /modulo/audio/<id>.wav|.pcm un solo uso, vence en 2 min
+//   POST /modulo/audio/diferida      consulta guardada sin red (cola cifrada del módulo): contesta por WhatsApp (diferida.mjs)
+//   GET  /modulo/frases · /modulo/frases/<id>   frases pregrabadas para la MicroSD del módulo (frases.mjs)
 //   GET  /modulo/ping                eco para medir ida y vuelta
 // Panel (loopback o DEMO_TOKEN, igual que /demo):
 //   GET  /firmware · GET /firmware/api/estado · POST /firmware/api/frecuencia · POST /firmware/api/tts · GET /firmware/api/ping
@@ -23,6 +25,8 @@ import { EN_NUBE } from '../config.mjs';
 import { consultaPorVoz, tomarAudioUnUso, hablar, tono, pcmAWav, MAX_BYTES_AUDIO, ID_AUDIO } from './audio.mjs';
 import { cfg } from '../config.mjs';
 import { rutaEsquema } from './esquema/rutas.mjs';
+import { consultaDiferida } from './diferida.mjs';
+import { listaFrases, fraseWav } from './frases.mjs';
 
 const PAGINA = path.join(import.meta.dirname, 'pagina.html');
 const FUENTES = path.join(import.meta.dirname, '..', '..', 'fuentes');
@@ -154,6 +158,28 @@ async function rutaModulo(req, res, url, esLocal) {
       ...(desconexion_ms ? { desconexion_registrada_s: Math.round(desconexion_ms / 1000) } : {}),
       ...control,
     }), true;
+  }
+
+  if (metodo === 'GET' && p === '/modulo/frases') return json(res, 200, listaFrases()), true;
+  const mf = p.match(/^\/modulo\/frases\/([a-z_]{2,20})$/);
+  if (metodo === 'GET' && mf) {
+    const f = dentroDeFrecuencia(`frases:${modulo}`, { ventanaMs: 600_000, max: 30 });
+    if (!f.ok) return json(res, 429, { error: 'demasiadas descargas de frases', reintentar_ms: f.reintentar_ms }), true;
+    const r = await fraseWav(mf[1]);
+    return r.ok ? (wav(res, r.wav), true) : (json(res, r.status, { error: r.error }), true);
+  }
+
+  if (metodo === 'POST' && p === '/modulo/audio/diferida') {
+    const f = dentroDeFrecuencia(`dif:${modulo}`, { minMs: q.panel ? 0 : 1500, ventanaMs: 600_000, max: 20 });
+    if (!f.ok) return json(res, 429, { error: 'demasiadas consultas diferidas seguidas', reintentar_ms: f.reintentar_ms }, { 'Retry-After': String(Math.ceil(f.reintentar_ms / 1000)) }), true;
+    let buf;
+    try { buf = await leerCuerpo(req, MAX_BYTES_AUDIO); }
+    catch (e) { return json(res, e.status || 400, { error: e.status === 413 ? 'audio demasiado grande' : e.message }), true; }
+    const h = req.headers;
+    const r = await consultaDiferida(modulo, buf, String(h['content-type'] || ''), {
+      id: String(h['x-alertin-id'] || '').toLowerCase(), uid: String(h['x-alertin-tarjeta'] || '').toUpperCase(), edadS: Number(h['x-alertin-edad']),
+    });
+    return json(res, r.status, r.cuerpo), true;
   }
 
   if (metodo === 'POST' && p === '/modulo/audio') {
