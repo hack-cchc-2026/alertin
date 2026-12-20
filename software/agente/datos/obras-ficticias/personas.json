@@ -106,6 +106,12 @@
       "nombre": "Patricio Lagos",
       "correo": "patricio.lagos@andes-ficticia.cl",
       "telefono": "+56955550202"
+    },
+    {
+      "id": "P13",
+      "nombre": "Operador de grúa (ficticio)",
+      "correo": null,
+      "telefono": "+56955550113"
     }
   ],
   "membresias": [
@@ -314,6 +320,16 @@
       "entra_por": "telefono",
       "revocada_en": "2026-12-10T18:00:00-03:00",
       "revocada_por": "M-A01"
+    },
+    {
+      "id": "M-H13",
+      "persona_id": "P13",
+      "obra_id": "CCHC",
+      "rol": "operador_grua",
+      "estado": "activa",
+      "entra_por": "telefono",
+      "nombre_en_obra": "Vicente",
+      "partida": "Grúa torre GT-1"
     }
   ],
   "invitaciones": [

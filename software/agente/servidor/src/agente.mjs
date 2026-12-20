@@ -423,16 +423,16 @@ async function responderConsulta(ctx, texto, { canal = 'radio', motor, idEvento 
     case 'anotacion_plano': {
       const a = plan.args || {};
       // Varios pilares en un mensaje («pilares C3 y C4 …»): una anotación por cruce, misma lámina y mismo texto.
-      if (!unCruce && a.cruces?.length > 1 && a.texto) {
+      if (!unCruce && (a.items?.length > 1 || (a.cruces?.length > 1 && a.texto))) {
         const mem = await ultimaLamina(ctx);
         const lamCod = a.lamina || mem?.codigo || (a.piso != null && a.piso < 0 ? `S${String(-a.piso).padStart(2, '0')}` : a.piso != null ? `P${String(a.piso).padStart(2, '0')}` : null);
         if (!lamCod) return fin({ decision: 'aclarar', voz: 'Primero pídeme el plano, o dime en qué lámina anoto.' });
         const rs = [];
-        for (const c of a.cruces.slice(0, 6)) rs.push(await responderConsulta(ctx, `anota en la lámina ${lamCod} eje ${c.letra} con ${c.numero} que ${a.texto}`, { canal, motor: 'reglas', idEvento: idEvento ? `${idEvento}-${c.letra}${c.numero}` : null, unCruce: true }));
+        for (const c of a.cruces.slice(0, 6)) rs.push(await responderConsulta(ctx, `anota en la lámina ${lamCod} eje ${c.letra} con ${c.numero} que ${c.texto || a.texto}`, { canal, motor: 'reglas', idEvento: idEvento ? `${idEvento}-${c.letra}${c.numero}` : null, unCruce: true }));
         const ok = rs.filter((r) => r.decision === 'propuesta').length;
         base.acciones.push(...rs.flatMap((r) => r.acciones || []));
         const malos = a.cruces.slice(0, 6).filter((_, i) => rs[i].decision !== 'propuesta').map((c) => `${c.letra}-${c.numero}`);
-        return fin({ decision: ok ? 'propuesta' : 'aclarar', voz: ok ? `${ok} anotaciones propuestas en ${lamCod}${malos.length ? `; sin cruce ${malos.join(', ')}` : ''}. Al WhatsApp.` : rs[0].voz, fuente: `plataforma de planos · ${lamCod}` });
+        return fin({ decision: ok ? 'propuesta' : 'aclarar', voz: ok ? `${ok} pilares anotados en ${lamCod}${malos.length ? `; sin cruce ${malos.join(', ')}` : ''}. Al WhatsApp.` : rs[0].voz, fuente: `plataforma de planos · ${lamCod}` });
       }
       if (a.cruces?.length === 1 && (!a.eje_letra || !a.eje_numero)) { a.eje_letra = a.cruces[0].letra; a.eje_numero = a.cruces[0].numero; }
       if (!a.eje_letra || !a.eje_numero) return fin({ decision: 'aclarar', voz: 'Dime el cruce: un eje con letra y otro con número, como C con 4.' });
