@@ -287,6 +287,15 @@
     "subcontratista": {
       "nombre": "Subcontratista",
       "permisos": {}
+    },
+    "operador_grua": {
+      "nombre": "Operador de grúa",
+      "permisos": {
+        "planos_vigentes": "P",
+        "avance_fisico": "P",
+        "documentos_obra": "P",
+        "calidad": "P"
+      }
     }
   },
   "quien_ve": {
