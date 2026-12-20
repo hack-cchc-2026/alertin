@@ -32,7 +32,7 @@ después seguridad (llamada y traducción).
 | 1:50 | 30 s | **Demo 2 · Borrador en Gmail** | Martín, Rodrigo | Organigrama | Gmail de Martín |
 | 2:20 | 35 s | **Demo 3 · Alerta por llamada** | Vicho, Rodrigo, Alertín | Organigrama: Vicente en verde | Teléfono de Rodrigo en altavoz |
 | 2:55 | 30 s | **Demo 4 · Creole** | Rodrigo, Alertín | Organigrama: Rodrigo en verde; cuadro ES/HT | Cámara sobre la radio de Jean |
-| 3:25 | 10 s | Remate: el registro | Rodrigo | Resumen: lo que hizo Alertín | — |
+| 3:25 | 5 s | Remate: el registro | Rodrigo | Resumen: lo que hizo Alertín | — |
 | 3:35 | 20 s | **Escalabilidad** | Rodrigo | Presentación (vuelve sola al cierre) | — |
 | 3:55 | 20 s | **Equipo y cierre** | Rodrigo | Presentación: equipo y cierre | — |
 | ~4:15 | ~45 s | Tiempo libre al final | — | — | — |
@@ -153,10 +153,9 @@ radio. Traducción automática; las frases de seguridad las revisamos.»
 - **Precalentar** la escena 4 una vez antes de subir (el primer audio en creole pasa de 5 s; el segundo sale de caché).
 - El creole lo escribió una IA. Si nadie que lo hable lo revisó, se dice «traducción automática» (ya está en la frase).
 
-### 3:25 · Remate: el registro (10 s)
+### 3:25 · Remate: el registro (5 s)
 
-**Rodrigo:** «Todo lo que vieron quedó registrado: qué se pidió, qué hizo Alertín y qué cargo lo pidió. No guardamos
-audio.»
+**Rodrigo:** «Todo queda registrado. Sin audio.»
 *(Vicho: tecla **C** en la presentación, o vuelve al escritorio 1: ya está en escalabilidad.)*
 
 - Si el Resumen todavía no muestra los eventos en vivo (pedido de T0 a T1 y T3), se muestra el panel de demo, con las
@@ -164,14 +163,13 @@ audio.»
 
 ### 3:35 · Escalabilidad (20 s) · concreto
 
-**Rodrigo:** «Alertín no reemplaza las plataformas de la obra: se conecta a ellas. Lee la planificación, los planos y el
-ERP que ya usan; lo que cambia algo queda como propuesta. Una radio Alertín por cargo. Lo que sigue: treinta días de
-piloto en una obra socia.»
+**Rodrigo:** «Alertín no reemplaza las plataformas de la obra: se conecta a ellas. Una radio Alertín por cargo. Lo que
+sigue: treinta días de piloto en una obra socia.»
 
 ### 3:55 · Equipo y cierre (20 s) · firme y lento
 
-**Rodrigo:** «Somos Martín, en hardware; Vicente, en firmware; y yo, Rodrigo, en software. Lo construimos este fin de
-semana; lo que traíamos de antes está declarado en el repositorio.»
+**Rodrigo:** «Somos Martín, en hardware; Vicente, en firmware; y yo, Rodrigo, en software. Todo lo construimos este fin
+de semana.»
 *(Pausa.)*
 «La obra ya habla por radio. Ahora la radio actúa. Somos Alertín.»
 *(Silencio. No decir «gracias» hasta que aplaudan.)*
@@ -259,6 +257,7 @@ Lo mismo que en [`PITCH.md`](PITCH.md#lo-que-no-se-dice). Además:
 - «Sin botón», «nadie le pidió nada», «escucha los canales»: hoy no hay oyente de canal.
 - «Revisión vigente»: el mensaje dice «modelo de referencia».
 - «Consulta, edita y sube datos»: es solo lectura (regla 6).
+- Final corto (Rodrigo, 20-dic): remate, escalabilidad y cierre sin frases agregadas; el tiempo es para la demo.
 - «Monitor en vivo», si el Resumen no muestra los eventos reales.
 - Velocidades de viento («42 km/h»): no hay anemómetro.
 - Que Alertín «aprueba» o «envía»: aprueba y envía una persona.
