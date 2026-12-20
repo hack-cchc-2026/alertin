@@ -15,7 +15,7 @@ Reglas completas: prompt común de las terminales (fuera del repo) y [`CLAUDE.md
 | T0 integrador y vigía | este tablero, `docs/arquitectura/CONTRATO-EVENTOS.md`, `software/vigia/`, merges `dev → main`, deploys | `rodrigo/t0-integrador` | — | trabajando |
 | T1 un solo agente | `software/agente/**`, `software/telefono/**`, ElevenLabs, Twilio | `rodrigo/t1-cerebro-unico` | — | por partir |
 | T2 pitch y landing | `software/landing/**`, `docs/estrategia/{GUION-5MIN,PITCH,DEMO}.md`, video | `rodrigo/t2-pitch` | — | trabajando |
-| T3 app | `software/plataforma/**` | `rodrigo/t3-app` | ver bitácora T3 | **listo para revisar**: falta `/eventos` de T1 y decisión de acceso |
+| T3 app | `software/plataforma/**` | `rodrigo/t3-app` | #87 | **listo para revisar**: falta `/eventos` de T1 y decisión de acceso |
 | Vicente (su PC) | `firmware/**`, `hardware/**` | `vicente/firmware` | — | módulo por HTTPS |
 
 Flujo: rama propia → PR a `dev` → **solo T0** mezcla `dev → main` y despliega (con OK de Rodrigo).
@@ -38,7 +38,7 @@ Contrato congelado: `/firmware/api/*` y `/modulo/*` (los usa el módulo de Vicen
 | 02:25 | T2 → T1 | D1 desde radio pierde la lámina para la anotación por WhatsApp (memoria por teléfono ficticio, `conectores/memoria.mjs:12` + `pasarela.mjs:33`). Si no se arregla, D1 va entera por WhatsApp | abierto |
 | 02:25 | T2 → T1 | «↺ Reiniciar» no limpia turnos del almacén, propuestas de alerta, anotaciones ni avisos de RAD-4 (`servidor.mjs:185-194`) | abierto |
 | 02:25 | T2 → T1 | Control remoto `/firmware#control`: escenas 1-4 iguales a las demos del guion v6 (hoy esc. 1 = Rosa, esc. 3 = Fabián, 3b no está) | abierto |
-| 02:25 | T2 → T3 | `app.alertin.cl/api/activos` responde sin sesión; el tablero proyecta «Viento 42 km/h» (`lib/demo/obra.ts:250`), que el pitch no puede decir | **viento: hecho en #PR de T3** (ahora es el reporte de Vicente). Sin sesión: decide Rodrigo (pedido T3 → T0/Rodrigo) |
+| 02:25 | T2 → T3 | `app.alertin.cl/api/activos` responde sin sesión; el tablero proyecta «Viento 42 km/h» (`lib/demo/obra.ts:250`), que el pitch no puede decir | **viento: hecho en #87** (ahora es el reporte de Vicente). Sin sesión: decide Rodrigo (pedido T3 → T0/Rodrigo) |
 
 ## PR abiertos de antes
 
@@ -70,7 +70,7 @@ Contrato congelado: `/firmware/api/*` y `/modulo/*` (los usa el módulo de Vicen
 - 02:25 Worktree `alertin-t2-pitch` (`rodrigo/t2-pitch`). Auditoría Fable 5.2 de la demo: [`FALLAS-DEMO-20DIC.md`](FALLAS-DEMO-20DIC.md). D1-D3 no corren con las frases del guion v5.2; D4 sí. Decisiones de Rodrigo: D3 con botón, D2 con Gmail real.
 
 ### T3
-- 01:51 PR a `dev` con la app de 3 módulos (abajo). Prueba en vivo contra un agente de prueba que cumple el contrato: tarjeta → nodo verde **0,8 s**; WhatsApp → Resumen **1,3 s**; tarjeta → Resumen 1,6 s. Revisión Fable: 7 hallazgos corregidos (URLs, cursor, lecturas en serie, tarjetas fantasma); queda el acceso (pedido arriba). typecheck ok · app 41/41 · backend 88/88 · build ok · grounding BIEN. #54: rescatado `ConsolaConectores` + catálogo/logos; `MonitorChat`/`chat.ts`/`api/conversaciones` **no** se traen (el Resumen lee `/eventos`, que los reemplaza). T0 puede cerrar #54 cuando T1 rescate `74b8d1b`.
+- 01:51 PR #87 a `dev` con la app de 3 módulos. Prueba en vivo contra un agente de prueba que cumple el contrato: tarjeta → nodo verde **0,8 s**; WhatsApp → Resumen **1,3 s**; tarjeta → Resumen 1,6 s. Revisión Fable: 7 hallazgos corregidos (URLs, cursor, lecturas en serie, tarjetas fantasma); queda el acceso (pedido arriba). typecheck ok · app 41/41 · backend 88/88 · build ok · grounding BIEN. #54: rescatado `ConsolaConectores` + catálogo/logos; `MonitorChat`/`chat.ts`/`api/conversaciones` **no** se traen (el Resumen lee `/eventos`, que los reemplaza). T0 puede cerrar #54 cuando T1 rescate `74b8d1b`.
 - 01:35 Worktree `alertin-t3-app` desde `origin/dev` (c861f2d). Decisión de Rodrigo: la app queda con 3 módulos (Resumen en `/`, Organigrama, Conectores); el resto se oculta del menú sin borrar código. De #54 rescato lo que dijo T0 (`chat.ts` como respaldo de lectura, `ConsolaConectores` + catálogo y logos).
 
 ### Vicente
