@@ -86,3 +86,63 @@ Pruebas de la lógica sin placa: `firmware/esp32/pruebas/nativas/correr.sh` (pro
 - **Todo lo que suena, junto y guiado:** `python3 -I firmware/puente/prueba_sonido.py` (pasos 1 a 5: pitidos, volumen, tarjeta aceptada y
   rechazada, botón con tarjeta, botón sin tarjeta). Te pregunta qué oíste y entrega un resumen. `--solo 1,2` corre solo esos pasos.
   Sus pruebas sin placa: `python3 -I firmware/puente/test_prueba_sonido.py`.
+
+## Probar el wifi (placa ↔ PC, sin USB de datos)
+
+Comprueba que la placa llega por wifi a un servidor del PC, de forma estable, y que puede mandarle un `.wav` completo. No usa
+micrófono, parlante ni lector: solo wifi. El cable USB solo da energía y sirve para grabar.
+
+**Qué necesitas:** la placa con el `prueba_wifi` grabado, el PC en la **misma red** (la placa solo usa **2,4 GHz**) y, si quieres ver el
+resultado en una pantalla, la placa amarilla: `D32` de esta placa → `IO27` del CN1 de la amarilla, y `GND` con `GND`.
+
+1. **El wifi, fuera del repo.** `cp firmware/.env.example firmware/.env.local` y completa `WIFI_SSID` y `WIFI_CLAVE`. Ese archivo no se
+   sube a git. Al compilar, `pruebas/cargar_wifi.py` lo convierte en `include/wifi_local.h` (también ignorado).
+2. **El servidor, en el PC:** `python3 -I firmware/puente/servidor_prueba_wifi.py`. Imprime la IP del PC y cada pedido que llega.
+   Si el PC tiene un firewall, abre los puertos `5000/tcp` y `5001/udp` solo mientras pruebas.
+3. **La placa:** `cd firmware/esp32 && pio run -e prueba_wifi -t upload`.
+
+**Qué pasa y cómo se lee** (en la placa amarilla y en el log del servidor):
+
+| Dónde | Qué ves | Qué significa |
+|---|---|---|
+| Amarilla, `WIFI` | `OK 10.67.20.77 -61 dBm` | conectada, con esa IP y señal |
+| | `FALLA no ve la red (2,4 GHz?)` | la placa no encuentra ese nombre: ¿red solo de 5 GHz o nombre mal escrito? |
+| | `FALLA clave mala?` · `FALLA sin wifi en .env.local` | la clave no sirve · falta el archivo del paso 1 |
+| Amarilla, `SERVIDOR` | `OK ping 12ms perd 0/20 \| wav OK 85ms` | lo bueno: ping rápido, sin pérdidas, `.wav` entero (CRC igual) |
+| | `AVISO …` | llegó, pero se perdieron 3 o más de los últimos 20 pings |
+| | `FALLA no encuentro el servidor` | nadie contestó al UDP 5001 y no hay `SERVIDOR_IP` en el `.env.local` |
+| | `FALLA ping FALLA (-1)` | no hay conexión TCP (−1 = sin respuesta; 404, etc. = respondió otra cosa) |
+| | `FALLA … wav CRC MAL` / `wav RECHAZADO` / `wav SIN RESP` | el `.wav` llegó distinto · el PC lo rechazó (ver su log) · no hubo respuesta |
+| Servidor | `PING #7 desde 10.67.20.77 · señal -61 dBm …` | un ping cada 2 s; si falta alguno aparece «hueco» |
+| | `WAV de …: wav ok 1.00 s 16000 Hz 16 bit 1 canal ~500 Hz crc 9a8d6ad4` | el `.wav` llegó entero y con un tono de 500 Hz |
+
+**Reinicio automático.** Si pasan **60 s sin lograr un ping bueno** (por ejemplo el celular se aleja, el wifi se cuelga o cierras el
+servidor), la placa avisa a la amarilla («reiniciando: sin servidor») y se reinicia sola. El contador sobrevive al reinicio, y en la línea
+`WIFI` aparece `R1`, `R2`… (cuántos reinicios seguidos lleva sin lograr hablar con el servidor). Un solo ping bueno lo borra. Tras 5
+reinicios seguidos el plazo sube a 5 min, para no reiniciar en bucle si la falta es larga. Para probarlo sin mover el celular: cierra el
+servidor con Ctrl+C, espera 60 s (la placa se reinicia y la amarilla muestra `R1`) y vuélvelo a abrir (en 10 s a 20 s vuelve a `OK` y `R1` desaparece).
+
+El `.wav` se repite al apretar el botón CONSULTA (D27) y cada 60 s. Si la red no deja que la placa encuentre al PC sola, pon la IP que
+imprime el servidor en `SERVIDOR_IP` del `.env.local` y vuelve a grabar. Si el wifi de la sala aísla a los clientes entre sí, el ping falla
+aunque la clave sea buena: prueba con el hotspot del celular.
+
+Pruebas sin placa: `python3 -I firmware/puente/test_servidor_prueba_wifi.py` y `firmware/esp32/pruebas/nativas/correr.sh`.
+
+## Probar el módulo por wifi (placa ↔ servidor del agente, sin USB de datos)
+
+Es el firmware de verdad (`src/main.cpp`), no una prueba: lector, botón, LED y parlante, hablando directo con el servidor del agente.
+
+1. **PC.** En `firmware/.env.local`: `WIFI_SSID`, `WIFI_CLAVE`, `SERVIDOR_URL=http://<ip del PC>:8790` (la IP **de la red a la que se conecta la placa**; cámbiala si cambias de red) y `TOKEN_MODULO` (`openssl rand -hex 24`). Ver `firmware/.env.example`.
+2. **Servidor** (Node 20 o más; una vez: `cd software/agente/servidor && npm ci --ignore-scripts`):
+   `cd software/agente/servidor && MODULOS_TOKENS="RAD-2=$(grep ^TOKEN_MODULO= ../../../firmware/.env.local | cut -d= -f2)" MODULOS_TARJETAS="RAD-2=04D49C" npm start`
+   Abre el firewall mientras pruebas (`sudo ufw allow 8790/tcp`) y ciérralo después (`sudo ufw delete allow 8790/tcp`).
+3. **Placa.** `cd firmware/esp32 && pio run -e modulo_wifi -t upload`. Monitor: `pio device monitor -e modulo_wifi`.
+4. **Qué mirar.** En el navegador, `http://localhost:8790/firmware`: el módulo `RAD-2` aparece con su versión, en línea, con wifi, memoria y estado. En la placa amarilla (D32 → IO27, GND con GND): `WIFI OK <ip> <dBm>` y `SERVIDOR OK rtt <ms> ms  v0.1.0`.
+5. **Reinicio automático.** Cierra el servidor con Ctrl+C: a los 60 s la amarilla dice «reiniciando: sin servidor», la placa se reinicia y muestra `R1`. Ábrelo de nuevo y en segundos vuelve a `OK` y `R1` desaparece.
+
+6. **Control desde la web.** En `/firmware`, sección Control: sube el volumen a 40 y «Aplicar»: en la siguiente telemetría la amarilla pasa a `CONFIG OK v1 vol 40 plazo 60` y el panel dice «aplicada». «led» con `parpadeo_rapido` hace parpadear el LED 5 s; «sonido» con `aceptada` pita; «ping» adelanta el reporte; «reiniciar» reinicia la placa en reposo (la amarilla avisa «reinicio pedido por la web»). Apaga y enciende la placa: el volumen queda.
+
+Lo que todavía **no** hace por wifi: la consulta por voz (el audio se manda en el hito de voz) y la cola en la SD.
+Con una tarjeta real, el servidor necesita el alias de UID (`MODULOS_TARJETAS=RAD-2=<UID real>><UID ficticio>`, ver `.env.example` del servidor).
+
+**Sin placa:** `bash firmware/pruebas-pc.sh` incluye `contrato_servidor.py`, que arranca el servidor real en tu PC y le manda lo que armaría la placa.

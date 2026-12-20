@@ -5,9 +5,12 @@
 //   POST /modulo/evento              lo mismo que el puente (tarjeta, boton, hola, estado, error, consulta), módulo = el del token
 //   POST /modulo/audio               WAV o PCM 16 kHz ≤ 15 s; JSON con audio_url, o el WAV directo con `Accept: audio/wav`
 //   GET  /modulo/audio/<id>.wav|.pcm un solo uso, vence en 2 min
+//   POST /modulo/audio/diferida      consulta guardada sin red (cola cifrada del módulo): contesta por WhatsApp (diferida.mjs)
+//   GET  /modulo/frases · /modulo/frases/<id>   frases pregrabadas para la MicroSD del módulo (frases.mjs)
 //   GET  /modulo/ping                eco para medir ida y vuelta
 // Panel (loopback o DEMO_TOKEN, igual que /demo):
 //   GET  /firmware · GET /firmware/api/estado · POST /firmware/api/frecuencia · POST /firmware/api/tts · GET /firmware/api/ping
+//   POST /firmware/api/config {modulo, volumen_pct?, plazo_reinicio_s?} · POST /firmware/api/comando {modulo, tipo, param?}  (control.mjs)
 //   GET  /firmware/api/audio/<id>.wav (audios de laboratorio, ver lab.mjs) · GET /firmware/api/modulos (resumen por dispositivo)
 // Monitor de solo lectura (MONITOR_TOKEN, para incrustar en la plataforma): SOLO los GET de LECTURA_MONITOR; todo lo demás 403.
 //   GET /firmware?vista=monitor&modulo=RAD-2 → vista compacta sin nada que escriba, incrustable en app.alertin.cl.
@@ -18,14 +21,18 @@ import { log } from '../bitacora.mjs';
 import { eventoModulo, turnosActivos } from '../modulo.mjs';
 import { moduloDeToken, traeBearer, dentroDeFrecuencia, leerCuerpo, modulosPermitidos, ID_MODULO, tarjetaAsignada, aliasTarjeta } from './modulos.mjs';
 import { estadoCuota } from '../cuota-elevenlabs.mjs';
-import { registrarMuestra, resumen, estadoVersion, listarVersiones, UMBRAL_SIN_SENAL_MS, fijarIntervalo, intervaloDe } from './telemetria.mjs';
+import { registrarMuestra, resumen, estadoVersion, listarVersiones, UMBRAL_SIN_SENAL_MS, fijarIntervalo, intervaloDe, cargarRegistro, guardarRegistro } from './telemetria.mjs';
 import { leerLab, labActivo, LAB_MS } from './lab.mjs';
+import { fijarConfig, pedirComando, respuestaControl, ESQUEMA_CONFIG, COMANDOS } from './control.mjs';
 import { EN_NUBE } from '../config.mjs';
 import { consultaPorVoz, tomarAudioUnUso, hablar, tono, pcmAWav, MAX_BYTES_AUDIO, ID_AUDIO } from './audio.mjs';
 import { cfg } from '../config.mjs';
 import { tomarAvisos, ultimoAviso } from '../herramientas/traduccion.mjs';
 import { rutaEsquema, ANCESTROS_MONITOR } from './esquema/rutas.mjs';
 export { ANCESTROS_MONITOR };
+import { consultaDiferida } from './diferida.mjs';
+import { listaFrases, fraseWav } from './frases.mjs';
+import { subirVersion, listarVersiones as listarOta, desplegar, cancelar, binarioPara, clavePublica, resumenDe, TAM_MAX } from './ota.mjs';
 
 const PAGINA = path.join(import.meta.dirname, 'pagina.html');
 const FUENTES = path.join(import.meta.dirname, '..', '..', 'fuentes');
@@ -118,7 +125,7 @@ export async function rutaFirmware(req, res, url, { esLocal, leerJson }) {
         return json(res, 200, { mensajes: [{ tipo: 'rol', cargo: null, nombre: null, permitido: false }, { tipo: 'led', color: 'naranjo', modo: 'parpadeo' }], voz: 'Esta tarjeta no está asignada a este módulo.' }), true;
       }
     }
-    const r = await eventoModulo({ ...ev, modulo: q.modulo, fuente: 'wifi' });
+    const r = await eventoModulo({ ...ev, modulo: q.modulo, fuente: 'wifi' });   // la tarjeta física ya viene traducida al UID de la obra (arriba)
     json(res, r.error ? 400 : 200, r);
     return true;
   }
@@ -147,12 +154,47 @@ export async function rutaFirmware(req, res, url, { esLocal, leerJson }) {
       const r = await resumen(), mod = String(url.searchParams.get('modulo') || '').toUpperCase();
       return json(res, 200, { ...r, modulos: ID_MODULO.test(mod) ? r.modulos.filter((m) => m.modulo === mod) : r.modulos, laboratorio: { local: false, audio_entrada: labActivo(), vence_min: LAB_MS / 60000 }, monitor: true }), true;
     }
-    if (metodo === 'GET' && p === '/firmware/api/estado') return json(res, 200, { ...(await resumen()), cuota: await estadoCuota(), laboratorio: { local: !EN_NUBE, audio_entrada: labActivo(), vence_min: LAB_MS / 60000 }, permitidos: modulosPermitidos(), voz: cfg.modo('voz'), stt: cfg.modo('stt'), base: base(req) }), true;
+    if (metodo === 'GET' && p === '/firmware/api/estado') return json(res, 200, { ...(await resumen()), cuota: await estadoCuota(), laboratorio: { local: !EN_NUBE, audio_entrada: labActivo(), vence_min: LAB_MS / 60000 }, permitidos: modulosPermitidos(), control: { config: ESQUEMA_CONFIG, comandos: COMANDOS }, voz: cfg.modo('voz'), stt: cfg.modo('stt'), base: base(req) }), true;
     if (metodo === 'GET' && p === '/firmware/api/ping') return json(res, 200, { ok: true, servidor_ms: Date.now() }), true;
     if (metodo === 'POST' && p === '/firmware/api/frecuencia') {
       const { modulo, intervalo_s } = await leerJson(req);
       const ok = await fijarIntervalo(String(modulo || '').toUpperCase(), Number(intervalo_s));
       return json(res, ok ? 200 : 400, ok ? { ok: true } : { error: 'intervalo_s debe ser 1, 2 o 5' }), true;
+    }
+    if (metodo === 'POST' && (p === '/firmware/api/config' || p === '/firmware/api/comando')) {
+      // Control remoto del módulo (lista cerrada y rangos en control.mjs). Mismo acceso que el resto del panel.
+      const { modulo, ...resto } = await leerJson(req);
+      const id = String(modulo || '').toUpperCase();
+      const o = p.endsWith('/config') ? await fijarConfig(id, resto) : await pedirComando(id, resto);
+      const { status = 200, ...cuerpo } = o;
+      return json(res, o.ok ? 200 : status, cuerpo, o.status === 429 ? { 'Retry-After': '10' } : {}), true;
+    }
+    // Actualización remota (ota.mjs). Mismo acceso que el resto del panel; el token del módulo NO sirve aquí.
+    if (metodo === 'GET' && p === '/firmware/api/ota') {
+      const { modulos } = await resumen();
+      return json(res, 200, { clave_configurada: Boolean(clavePublica()), versiones: await listarOta(), despliegues: modulos.filter((m) => m.ota).map((m) => ({ modulo: m.modulo, corre: m.version || null, ...resumenDe(m.ota) })) }), true;
+    }
+    if (metodo === 'POST' && p === '/firmware/api/ota/subir') {
+      // Cuerpo = el .bin tal cual; el manifiesto (.ota.json de firmar_ota.py) va en base64 en la cabecera X-Alertin-Manifiesto.
+      let manifiesto, binario;
+      try { manifiesto = JSON.parse(Buffer.from(String(req.headers['x-alertin-manifiesto'] || ''), 'base64').toString('utf8')); }
+      catch { return json(res, 400, { error: 'falta o es inválida la cabecera X-Alertin-Manifiesto (el .ota.json en base64)' }), true; }
+      try { binario = await leerCuerpo(req, TAM_MAX + 1); }
+      catch (e) { return json(res, e.status || 400, { error: e.message }), true; }
+      const o = await subirVersion(manifiesto, binario);
+      const { status = 200, ...cuerpo } = o;
+      if (o.ok) log('aviso', `OTA: versión ${o.version} subida${o.ya_estaba ? ' (ya estaba)' : ''}`, { servicio: 'firmware' });
+      return json(res, o.ok ? 200 : status, cuerpo), true;
+    }
+    if (metodo === 'POST' && (p === '/firmware/api/ota/desplegar' || p === '/firmware/api/ota/cancelar')) {
+      const { modulo, version, confirmo } = await leerJson(req);
+      const id = String(modulo || '').toUpperCase();
+      if (!ID_MODULO.test(id)) return json(res, 400, { error: 'módulo inválido' }), true;
+      const r = await cargarRegistro(id);
+      const o = p.endsWith('/desplegar') ? await desplegar(r, String(version || ''), { confirmo }) : cancelar(r);
+      if (o.ok) { await guardarRegistro(r, true, Date.now()); log('aviso', `OTA ${p.endsWith('/desplegar') ? `aprobada v${version}` : 'cancelada'} en ${id}`, { servicio: 'firmware' }); }
+      const { status = 200, ...cuerpo } = o;
+      return json(res, o.ok ? 200 : status, cuerpo), true;
     }
     // Audio del aviso traducido para el control remoto (solo panel; un solo uso, vence en 2 min).
     const av = p.match(/^\/firmware\/api\/audio-aviso\/([0-9a-f]{32})\.wav$/);
@@ -202,12 +244,50 @@ async function rutaModulo(req, res, url, esLocal) {
     if (q.panel && EN_NUBE) return json(res, 403, { error: 'simular módulo solo en local' }), true;
     const { registro, desconexion_ms } = await registrarMuestra(modulo, cuerpo, { fuente: q.panel ? 'simulado' : 'wifi' });
     const ultima = (await listarVersiones())[0]?.version || null;
+    const control = await respuestaControl(modulo, cuerpo);
     return json(res, 200, {
       ok: true, modulo, servidor_ms: Date.now(), eco_seq: Number.isInteger(cuerpo.seq) ? cuerpo.seq : null,
       intervalo_s: await intervaloDe(modulo), umbral_sin_senal_s: UMBRAL_SIN_SENAL_MS / 1000,
       version_registrada: ultima, estado_version: estadoVersion(registro.version, ultima), avisos: q.panel ? [] : await tomarAvisos(modulo),
       ...(desconexion_ms ? { desconexion_registrada_s: Math.round(desconexion_ms / 1000) } : {}),
+      ...control,
     }), true;
+  }
+
+  // El firmware aprobado para ESTE módulo: solo la versión de su despliegue vivo, y solo con su propio token (no el del panel).
+  const mo = p.match(/^\/modulo\/ota\/([0-9.]{5,11})$/);
+  if (metodo === 'GET' && mo) {
+    if (q.panel) return json(res, 403, { error: 'el firmware solo se entrega a un módulo con su token' }), true;
+    const f = dentroDeFrecuencia(`ota:${modulo}`, { ventanaMs: 600_000, max: 6 });
+    if (!f.ok) return json(res, 429, { error: 'demasiadas descargas de firmware', reintentar_ms: f.reintentar_ms }, { 'Retry-After': String(Math.ceil(f.reintentar_ms / 1000)) }), true;
+    const r = await cargarRegistro(modulo);
+    const b = await binarioPara(r, mo[1]);
+    if (!b) return json(res, 403, { error: 'no hay una actualización aprobada con esa versión para este módulo' }), true;
+    log('aviso', `OTA: ${modulo} descarga v${mo[1]} (${b.length} bytes)`, { servicio: 'firmware' });
+    res.writeHead(200, { 'Content-Type': 'application/octet-stream', 'Content-Length': b.length, 'Cache-Control': 'no-store' });
+    return res.end(b), true;
+  }
+
+  if (metodo === 'GET' && p === '/modulo/frases') return json(res, 200, listaFrases()), true;
+  const mf = p.match(/^\/modulo\/frases\/([a-z_]{2,20})$/);
+  if (metodo === 'GET' && mf) {
+    const f = dentroDeFrecuencia(`frases:${modulo}`, { ventanaMs: 600_000, max: 30 });
+    if (!f.ok) return json(res, 429, { error: 'demasiadas descargas de frases', reintentar_ms: f.reintentar_ms }), true;
+    const r = await fraseWav(mf[1]);
+    return r.ok ? (wav(res, r.wav), true) : (json(res, r.status, { error: r.error }), true);
+  }
+
+  if (metodo === 'POST' && p === '/modulo/audio/diferida') {
+    const f = dentroDeFrecuencia(`dif:${modulo}`, { minMs: q.panel ? 0 : 1500, ventanaMs: 600_000, max: 20 });
+    if (!f.ok) return json(res, 429, { error: 'demasiadas consultas diferidas seguidas', reintentar_ms: f.reintentar_ms }, { 'Retry-After': String(Math.ceil(f.reintentar_ms / 1000)) }), true;
+    let buf;
+    try { buf = await leerCuerpo(req, MAX_BYTES_AUDIO); }
+    catch (e) { return json(res, e.status || 400, { error: e.status === 413 ? 'audio demasiado grande' : e.message }), true; }
+    const h = req.headers;
+    const r = await consultaDiferida(modulo, buf, String(h['content-type'] || ''), {
+      id: String(h['x-alertin-id'] || '').toLowerCase(), uid: String(h['x-alertin-tarjeta'] || '').toUpperCase(), edadS: Number(h['x-alertin-edad']),
+    });
+    return json(res, r.status, r.cuerpo), true;
   }
 
   if (metodo === 'POST' && p === '/modulo/audio') {

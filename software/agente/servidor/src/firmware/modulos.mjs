@@ -81,7 +81,7 @@ export function leerCuerpo(req, max) {
 // Denegación por defecto: un módulo con token y sin lista no acepta ninguna tarjeta. La tarjeta prueba posesión, no
 // persona; en obra real se usará una tarjeta con autenticación criptográfica (roadmap en FIRMWARE-SERVIDOR.md).
 // Alias (19-dic): «UID real>UID ficticio» deja usar la tarjeta física sin que el UID real llegue a los datos de la obra:
-// MODULOS_TARJETAS=RAD-2=B140081D>04D49C|04B211. La asignada es la ficticia; el UID real solo sirve para traducir.
+// MODULOS_TARJETAS=RAD-2=AA0000B1>04D49C|04B211. La asignada es la ficticia; el UID real solo sirve para traducir.
 function entradasDe(modulo, v) {
   for (const par of String(v || '').split(',')) {
     const i = par.indexOf('=');
@@ -101,3 +101,5 @@ export function aliasTarjeta(modulo, uid, v = process.env.MODULOS_TARJETAS) {
   return e ? e[1] : u;
 }
 export const tarjetaAsignada = (modulo, uid) => !!uid && tarjetasDe(modulo).has(String(uid).toUpperCase());
+/** ¿Este UID del turno (ya traducido a la obra) pertenece a una tarjeta asignada a este módulo? El audio lo revisa con el UID del turno. */
+export const turnoAsignado = (modulo, uidDelTurno) => tarjetaAsignada(modulo, uidDelTurno);

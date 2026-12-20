@@ -45,7 +45,7 @@ ALIAS = {   # abreviaturas de las citas de CONTEXTO.md
     "cfg": "software/agente/servidor/src/config.mjs", "pas": "software/agente/servidor/src/pasarela.mjs",
     "dec": "docs/contexto/DECISIONES.md", "demo": "docs/estrategia/DEMO.md",
     "arq": "docs/arquitectura/ARQUITECTURA.md", "hw": "hardware/MATERIALES-Y-PINES.md",
-    "contrib": "CONTRIBUTING.md", "claude": "CLAUDE.md",
+    "contrib": "CONTRIBUTING.md", "claude": "CLAUDE.md", "fsrv": "docs/arquitectura/FIRMWARE-SERVIDOR.md",
     # plataforma (software/plataforma/)
     "esq": "software/plataforma/backend/supabase/migrations/0001_esquema.sql",
     "rls": "software/plataforma/backend/supabase/migrations/0002_rls.sql",

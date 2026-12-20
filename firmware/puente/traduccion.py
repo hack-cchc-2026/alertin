@@ -12,11 +12,12 @@ import protocolo as p
 
 # Copia de TARJETAS_DEMO de software/agente/servidor/src/servidor.mjs (datos ficticios). test_traduccion.py avisa si se desfasa.
 TARJETAS_DEMO = {
-    "maestro": ("04D49C", "Maestro · Rosa Díaz"),
-    "jefe_terreno": ("04B211", "Jefe de terreno · Andrés Soto"),
+    "maestro": ("04D49C", "Maestra · Rosa Díaz (ficticia)"),
+    "jefe_terreno": ("04B211", "Jefe de terreno · Martín"),
     "capataz": ("04C35A", "Capataz · Luis Paredes"),
-    "administrador": ("04A17F", "Administradora · Camila Rojas"),
+    "administrador": ("04A17F", "Administrador · Rodrigo Requena"),
     "revocada": ("049901", "Tarjeta revocada"),
+    "supervisor_coreano": ("04E5A1", "Supervisor de montaje · Park Ji-ho (ficticio, coreano)"),
 }
 
 # Las tarjetas reales NO se escriben en el repo: viven en un archivo del PC que mapea UID real → UID ficticio de la demo.
