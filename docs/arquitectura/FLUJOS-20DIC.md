@@ -12,6 +12,16 @@ llamada saliente, módulo de radio y panel.
 
 Rutas relativas a `software/agente/servidor/src/` salvo que se indique otra cosa.
 
+> **Nota de vigencia (20-dic, 01:40).** Mientras se escribía esta auditoría entraron a la rama tres commits
+> (`26e97ac`, `e4cb203`, `8508f63`: entrada `cerebro.entrar()`, modelo propio para la voz en `/voz/llm/chat/completions`,
+> sesión firmada en la llamada saliente, `GET /eventos` y transcripción por turno). Los números de línea de este
+> documento corresponden a `b315098`; en `agente.mjs` quedan corridos unas 13 líneas desde la 223. Esos commits apuntan
+> a C2, C3, A5, A6 y M3, y con ellos `npm test` da 295 de 295 (verificado en `8508f63`); su contenido no fue auditado
+> aquí. Siguen vigentes en `8508f63` (verificado con `grep`): C4 (`conectores/memoria.mjs:12`,
+> `herramientas/whatsapp.mjs:39`, `herramientas/llamada.mjs:73`), C5 (`clasificar.mjs:244-245`, y la condición de canal
+> ahora en `agente.mjs:489`) y M1 (`medios/interpretar.mjs:14`). C1 depende de la configuración del agente de voz, que
+> no está en el repo.
+
 ## 1. Tabla por canal
 
 | Canal | Entrada | Identidad (cómo se fija) | Pasarela | Herramienta o modelo | Salida | Registro | Cómo lo ve la app |
