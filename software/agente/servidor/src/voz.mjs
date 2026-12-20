@@ -28,7 +28,7 @@ export async function sesionSaliente({ destino, alerta, canal, hora }) {
   return sesion;
 }
 
-export const TOPES_VOZ = { diaNumero: 5, diaTotal: 60 };
+export const TOPES_VOZ = { diaNumero: 30, diaTotal: 150 }; // 20-dic: demos seguidas (antes 5 y 60)
 const VIGENCIA_ALERTA_MS = 10 * 60 * 1000;
 // Llamada de alerta: hasta 4 intentos si el operador devuelve «ocupado» o falla (pasa con teléfonos libres: el operador
 // rechaza la llamada repetida si es inmediata, por eso hay pausa creciente), y 1 reintento si nadie contesta.
