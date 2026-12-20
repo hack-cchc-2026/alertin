@@ -105,7 +105,8 @@ export async function enviarPlanoA(ctx, texto, pedido, { canal, responderFn, ult
 /** ¿El pedido de borrador trae un plano? → { marcar } o null. */
 export function pedidoPlanoEnCorreo(texto) {
   const t = String(texto || '');
-  if (!/\b(correo|mail|borrador)\b/i.test(t) || !/\b(con|adjunt\w*)\s+(?:el\s+|la\s+)?(?:plano|l[aá]mina|planta|[SP]-?\s?\d{2}\b)/i.test(t)) return null;
+  // 20-dic: «¿podrías enviar ese plano al jefe de terreno… en un borrador?» también adjunta (antes pedía «con el plano»).
+  if (!/\b(correo|mail|borrador)\b/i.test(t) || !(/\b(con|adjunt\w*)\s+(?:el\s+|la\s+)?(?:plano|l[aá]mina|planta|detalle|[SP]-?\s?\d{2}\b)/i.test(t) || /\b(ese|este|esa|esta)\s+(plano|l[aá]mina|planta|detalle)\b/i.test(t))) return null;
   return { marcar: MARCAR.test(t) };
 }
 
