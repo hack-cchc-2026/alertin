@@ -58,6 +58,12 @@ export async function twimlElevenLabs({ desde, hacia, direccion, variables, prim
 
 export const twimlDecir = (t) => `<?xml version="1.0" encoding="UTF-8"?><Response><Say language="es-MX">${String(t).replace(/[<>&]/g, '')}</Say><Hangup/></Response>`;
 
+/** Saludo de la llamada de alerta: corto y ejecutivo (≈15 palabras), termina en la pregunta. */
+export function primerMensajeAlerta({ alerta, canal = '' }) {
+  const c = String(canal || '').replace(/^en\s+/i, '').trim();
+  return `Alertín, alerta${c ? ` en ${c}` : ''}: ${String(alerta).trim()}. ¿Te digo dónde es o qué hacer?`;
+}
+
 /** Llamada de alerta (C0). Sin montos ni datos personales en el texto (regla 5): eso lo arma quien llama. */
 export async function llamarConAlerta({ destino, alerta, canal = '', hora = '', intento = 1 }, fetchImpl = fetch) {
   if (!vozLista()) throw new Error('faltan variables de voz');
@@ -65,10 +71,17 @@ export async function llamarConAlerta({ destino, alerta, canal = '', hora = '', 
   const to = normalizar(destino);
   if (!/^\+\d{8,15}$/.test(to)) throw new Error('destino inválido');
   const id = crypto.randomUUID();
-  await almacen.escribir(`voz/alertas/${id}.json`, { alerta: String(alerta).slice(0, 300), canal: String(canal || '').slice(0, 80), hora: String(hora || '').slice(0, 20), destino: to, intento, vence: Date.now() + VIGENCIA_ALERTA_MS }, { ttlDias: 1 });
   const k = encodeURIComponent(env('VOZ_SECRETO'));
+  // Más rápido (19-dic): el TwiML del agente se pide ANTES de marcar y va dentro de la llamada (parámetro Twiml), así
+  // al contestar el agente habla de inmediato, sin la vuelta Twilio → /voz/saliente → almacén → ElevenLabs. Si
+  // ElevenLabs no responde, se marca igual con la URL de siempre (/voz/saliente decide en el momento).
+  const [, twimlDirecto] = await Promise.all([
+    almacen.escribir(`voz/alertas/${id}.json`, { alerta: String(alerta).slice(0, 300), canal: String(canal || '').slice(0, 80), hora: String(hora || '').slice(0, 20), destino: to, intento, vence: Date.now() + VIGENCIA_ALERTA_MS }, { ttlDias: 1 }),
+    twimlElevenLabs({ desde: env('TWILIO_VOICE_FROM'), hacia: to, direccion: 'outbound', primerMensaje: primerMensajeAlerta({ alerta, canal }), variables: { tipo_llamada: 'saliente_alerta', alerta: String(alerta).slice(0, 300), canal: canal || 'ninguno', hora_alerta: hora || 'sin hora' } }, fetchImpl)
+      .then((x) => (x.length < 3800 ? x : null)).catch((e) => { log('aviso', `TwiML directo no disponible (${e.message}): marco con URL`, { servicio: 'voz' }); return null; }),
+  ]);
   const form = new URLSearchParams({
-    To: to, From: env('TWILIO_VOICE_FROM'), Url: `${cfg.urlPublica}/voz/saliente?k=${k}&id=${id}`, Method: 'POST', Timeout: '30', TimeLimit: '300',
+    To: to, From: env('TWILIO_VOICE_FROM'), ...(twimlDirecto ? { Twiml: twimlDirecto } : { Url: `${cfg.urlPublica}/voz/saliente?k=${k}&id=${id}`, Method: 'POST' }), Timeout: '30', TimeLimit: '300',
     StatusCallback: `${cfg.urlPublica}/voz/estado?k=${k}&id=${id}`, StatusCallbackMethod: 'POST', StatusCallbackEvent: 'completed',
   });
   const res = await fetchImpl(`https://api.twilio.com/2010-04-01/Accounts/${env('TWILIO_PARENT_SID')}/Calls.json`, {
@@ -116,12 +129,12 @@ export async function rutaVozSaliente(req, res, url) {
     await almacen.borrar(`voz/alertas/${id}.json`).catch(() => {}); // se usa una vez
   }
   if (!a || a.vence < Date.now()) return xml(res, twimlDecir('Hola, habla Alertín. Esta alerta ya no está vigente.'));
-  const primer = `Hola, habla Alertín. Alerta${a.canal ? ` en ${a.canal}` : ''}: ${a.alerta}. ¿Quieres que te diga dónde es y qué hago?`;
+  const primer = primerMensajeAlerta(a);
   try {
     return xml(res, await twimlElevenLabs({ desde: env('TWILIO_VOICE_FROM'), hacia: a.destino, direccion: 'outbound', primerMensaje: primer, variables: { tipo_llamada: 'saliente_alerta', alerta: a.alerta, canal: a.canal || 'ninguno', hora_alerta: a.hora || 'ahora' } }));
   } catch (e) {
     log('error', `Voz saliente: ${e.message}`, { servicio: 'voz' });
-    return xml(res, twimlDecir(`${primer.replace('¿Quieres que te diga dónde es y qué hago?', '')} Te mando el detalle por WhatsApp.`));
+    return xml(res, twimlDecir(`${primer.replace('¿Te digo dónde es o qué hacer?', '')} Te mando el detalle por WhatsApp.`));
   }
 }
 

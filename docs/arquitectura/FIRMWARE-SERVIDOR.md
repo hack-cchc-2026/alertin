@@ -230,6 +230,57 @@ equipo hizo antes (vidrio, barra lateral, sensores en tiempo real), con el acent
 - **Probar:** consulta por voz con el micrófono del PC o un WAV de ejemplo, texto a voz y ping. Como el módulo «PANEL».
 - **Eventos** y **Contrato** (los curl de este servidor).
 
+## Monitor de solo lectura en la plataforma
+
+Para que la plataforma (app.alertin.cl) muestre el monitor **de cada dispositivo** sin entregar la llave del panel.
+`DEMO_TOKEN` escribe (escenas, frecuencia, texto a voz, simular): no se usa en la plataforma.
+
+| Qué | Cómo |
+|---|---|
+| Token | `MONITOR_TOKEN` en el servidor del agente: ≥ 32 caracteres (`openssl rand -hex 24`), distinto de `DEMO_TOKEN`. Vacío o corto = no hay monitor (fail-closed). Comparación en tiempo constante. |
+| Dónde va | Cabecera `x-alertin-token`. `?token=` solo para **abrir** `/firmware` y `/firmware/esquema`: la página lo guarda en `sessionStorage`, lo saca de la URL y después lo manda en la cabecera. |
+| Qué abre (solo `GET`) | `/firmware`, `/firmware/`, `/firmware/api/estado`, `/firmware/api/ping`, `/firmware/api/modulos`, `/firmware/esquema*`, `/firmware/api/audio/<id>.wav` (el ▶ del panel Voz). |
+| Qué no abre (`403`) | Todo lo demás: `POST /firmware/api/*` (frecuencia, tts), `/modulo/*` (también «Simular módulo»), `/demo/*` (control remoto y escenas), `/estado`, el panel, alertas y memoria. |
+| Estado | Con el token del monitor, `/firmware/api/estado` no trae la cuota de la cuenta, la lista de módulos permitidos ni la URL base; con `?modulo=RAD-2` trae solo ese dispositivo. |
+
+### Vista de monitor
+
+`GET /firmware?vista=monitor&modulo=RAD-2` (con el token del monitor la vista es de monitor aunque no venga `vista`):
+
+- Un dispositivo: `modulo` (validado `^[A-Z0-9][A-Z0-9-]{0,19}$`) queda fijo y el título es «Monitor · RAD-2» con un punto de
+  estado (en línea, sin señal o simulado) y la última señal.
+- Sin barra lateral: Firmware, Sensores, Voz y Eventos pasan a pestañas compactas arriba. Voz y Eventos quedan lado a lado.
+- Fuera: Control remoto, Probar, Contrato, «Simular módulo», «Frecuencia», el selector de módulos, la cuota de ElevenLabs y
+  el enlace al esquema. «Pausar» queda (solo pausa el dibujo en el navegador).
+- `?tema=claro|oscuro` opcional, para calzar con la plataforma.
+- Pensada para un iframe de ~1200 × 800.
+
+**Incrustación.** Con vista de monitor, `/firmware` y `/firmware/esquema` mandan
+`Content-Security-Policy: … frame-ancestors https://app.alertin.cl http://localhost:3420 http://localhost:3430` y no mandan
+`X-Frame-Options`. La vista normal sigue con `frame-ancestors 'none'`. La plataforma, por su lado, tiene que permitir el
+servidor del agente en su `frame-src` (su `vercel.json` hoy manda `X-Frame-Options: DENY` para sí misma, que no afecta a
+lo que ella incrusta, pero su CSP sí).
+
+```html
+<iframe src="https://<servidor-del-agente>/firmware?vista=monitor&modulo=RAD-2&token=<MONITOR_TOKEN>"
+        width="1200" height="800" style="border:0" title="Monitor del módulo RAD-2"></iframe>
+```
+
+### Lista de dispositivos
+
+`GET /firmware/api/modulos` (token del monitor o del panel, en cabecera):
+
+```json
+{ "modulos": [ { "modulo": "RAD-2", "en_linea": true, "ultima_senal": "2026-12-19T21:16:45.711Z", "version_firmware": "1.2.0",
+  "estado_version": "al_dia", "wifi_rssi": -58, "maquina": "reposo" } ] }
+```
+
+Sin `PANEL` (no es un dispositivo). Un módulo simulado trae además `"simulado": true`. **En línea** = última señal hace ≤ 15 s.
+
+**Límite conocido.** El token del monitor viaja en el `src` del iframe: cualquiera con sesión en la plataforma que mire el
+HTML lo ve. Solo lee el estado de los módulos (sin cuota, sin escribir), pero si eso no alcanza, la plataforma debe pedir
+los datos desde su servidor (proxy) y no exponer el token. Rotarlo = cambiar la variable y volver a desplegar.
+
 ## Referencia para la ESP (Arduino, ESP32)
 
 Sin decodificar MP3: la respuesta es PCM 16 kHz mono, lista para I2S. Esquema mínimo (HTTPClient del core de Arduino):
@@ -298,6 +349,7 @@ Vicente; el servidor acepta las dos formas (WAV o PCM crudo).
 | `MODULOS_TARJETAS` | `RAD-2=<uid>\|<uid>,RAD-4=<uid>`. Tarjetas que acepta cada módulo con token. Sin lista, ninguna. |
 | `ELEVENLABS_TOPE_DIA` | Tope global diario de llamadas a ElevenLabs (por defecto 400). |
 | `FIRMWARE_AUDIO_LAB` | `1` = el panel «Voz» retiene el WAV de entrada (memoria, 10 máx., 15 min). Apagado por defecto; se ignora en la nube. |
+| `MONITOR_TOKEN` | Monitor de solo lectura para la plataforma (≥ 32 caracteres, distinto de `DEMO_TOKEN`). Ver «Monitor de solo lectura en la plataforma». |
 | `MODULO_TTS_MODELO` | Modelo de texto a voz para el módulo. Vacío = `ELEVENLABS_MODEL`. Para bajar latencia, `eleven_flash_v2_5`. |
 
 Usa también `ELEVENLABS_API_KEY`, `ELEVENLABS_VOICE_ID` y `ELEVENLABS_STT_MODEL`, que ya existían. Sin ellas todo corre

@@ -11,12 +11,15 @@
 // Panel (loopback o DEMO_TOKEN, igual que /demo):
 //   GET  /firmware · GET /firmware/api/estado · POST /firmware/api/frecuencia · POST /firmware/api/tts · GET /firmware/api/ping
 //   POST /firmware/api/config {modulo, volumen_pct?, plazo_reinicio_s?} · POST /firmware/api/comando {modulo, tipo, param?}  (control.mjs)
-//   GET  /firmware/api/audio/<id>.wav (audios de laboratorio, ver lab.mjs)
+//   GET  /firmware/api/audio/<id>.wav (audios de laboratorio, ver lab.mjs) · GET /firmware/api/modulos (resumen por dispositivo)
+// Monitor de solo lectura (MONITOR_TOKEN, para incrustar en la plataforma): SOLO los GET de LECTURA_MONITOR; todo lo demás 403.
+//   GET /firmware?vista=monitor&modulo=RAD-2 → vista compacta sin nada que escriba, incrustable en app.alertin.cl.
 import fs from 'node:fs';
+import crypto from 'node:crypto';
 import path from 'node:path';
 import { log } from '../bitacora.mjs';
 import { eventoModulo } from '../modulo.mjs';
-import { moduloDeToken, traeBearer, dentroDeFrecuencia, leerCuerpo, modulosPermitidos, ID_MODULO, tarjetaAsignada, uidResuelto } from './modulos.mjs';
+import { moduloDeToken, traeBearer, dentroDeFrecuencia, leerCuerpo, modulosPermitidos, ID_MODULO, tarjetaAsignada, aliasTarjeta } from './modulos.mjs';
 import { estadoCuota } from '../cuota-elevenlabs.mjs';
 import { registrarMuestra, resumen, estadoVersion, listarVersiones, UMBRAL_SIN_SENAL_MS, fijarIntervalo, intervaloDe } from './telemetria.mjs';
 import { leerLab, labActivo, LAB_MS } from './lab.mjs';
@@ -24,7 +27,8 @@ import { fijarConfig, pedirComando, respuestaControl, ESQUEMA_CONFIG, COMANDOS }
 import { EN_NUBE } from '../config.mjs';
 import { consultaPorVoz, tomarAudioUnUso, hablar, tono, pcmAWav, MAX_BYTES_AUDIO, ID_AUDIO } from './audio.mjs';
 import { cfg } from '../config.mjs';
-import { rutaEsquema } from './esquema/rutas.mjs';
+import { rutaEsquema, ANCESTROS_MONITOR } from './esquema/rutas.mjs';
+export { ANCESTROS_MONITOR };
 import { consultaDiferida } from './diferida.mjs';
 import { listaFrases, fraseWav } from './frases.mjs';
 
@@ -34,6 +38,38 @@ const MAX_TELEMETRIA = 4096;
 const tarjetasVistas = new Map(); // modulo → Map(uid → ms)
 const json = (res, status, obj, extra = {}) => { res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...extra }); res.end(JSON.stringify(obj)); };
 const wav = (res, buf, extra = {}) => { res.writeHead(200, { 'Content-Type': 'audio/wav', 'Content-Length': buf.length, 'Cache-Control': 'no-store', ...extra }); res.end(buf); };
+// ── Monitor de solo lectura ──
+/** Token del monitor (MONITOR_TOKEN): ≥ 32 caracteres o no hay acceso (fail-closed). Comparación en tiempo constante. */
+export function monitorOk(dado) {
+  const tok = (process.env.MONITOR_TOKEN || '').trim();
+  if (tok.length < 32 || typeof dado !== 'string') return false;
+  const a = Buffer.from(dado), b = Buffer.from(tok);
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
+}
+// ?token= solo para ABRIR las páginas (la página lo guarda en sessionStorage y después lo manda en la cabecera).
+const ABRIR_MONITOR = new Set(['/firmware', '/firmware/', '/firmware/esquema']);
+const esMonitor = (req, url) => monitorOk(req.headers['x-alertin-token']) || (req.method === 'GET' && ABRIR_MONITOR.has(url.pathname) && monitorOk(url.searchParams.get('token')));
+/** Lo único que abre el token del monitor: lectura. Sin frecuencia, tts, simular, /modulo/*, /demo/* ni el panel. */
+export const LECTURA_MONITOR = (metodo, p) => metodo === 'GET' && (
+  ['/firmware', '/firmware/', '/firmware/api/estado', '/firmware/api/ping', '/firmware/api/modulos', '/firmware/esquema'].includes(p)
+  || p.startsWith('/firmware/esquema/') || /^\/firmware\/api\/audio\/[0-9a-f]{24}\.wav$/.test(p));
+// Quién puede incrustar la vista de monitor (ANCESTROS_MONITOR, en esquema/rutas.mjs). La vista normal sigue con 'none'.
+const CSP_FIRMWARE = "default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' blob: data:; font-src 'self'; connect-src 'self'";
+/** Página /firmware; en vista de monitor el servidor marca <html> (el módulo ya validado) para que no dependa solo del cliente. */
+function pagina(monitor, modulo) {
+  const html = fs.readFileSync(PAGINA, 'utf8');
+  if (!monitor) return html;
+  return html.replace('<html lang="es" data-tema="oscuro">', `<html lang="es" data-tema="oscuro" data-vista="monitor"${modulo ? ` data-modulo="${modulo}"` : ''}>`);
+}
+/** Resumen chico por dispositivo para que la plataforma liste módulos (sin PANEL, que es el del panel). */
+export async function resumenModulos() {
+  const { modulos } = await resumen();
+  return modulos.filter((m) => m.modulo !== 'PANEL').map((m) => ({
+    modulo: m.modulo, en_linea: Boolean(m.en_linea), ultima_senal: m.ultima || null, version_firmware: m.version || null,
+    estado_version: m.estado_version, wifi_rssi: m.wifi_rssi ?? null, maquina: m.maquina ?? null, ...(m.fuente === 'simulado' ? { simulado: true } : {}),
+  }));
+}
+
 const base = (req) => cfg.urlPublica || `http://${String(req.headers.host || 'localhost').replace(/[^a-zA-Z0-9.:[\]-]/g, '')}`;
 
 /**
@@ -61,6 +97,8 @@ export async function rutaFirmware(req, res, url, { esLocal, leerJson }) {
     fs.createReadStream(path.join(FUENTES, path.basename(p))).pipe(res);
     return true;
   }
+  // El token del monitor nunca habla como módulo ni como panel (sin él, /modulo/* sigue igual: 401 sin Bearer).
+  if (p.startsWith('/modulo/') && !traeBearer(req) && !esLocal(req) && esMonitor(req, url)) return json(res, 403, { error: 'el token del monitor es de solo lectura' }), true;
   if (p.startsWith('/modulo/') && p !== '/modulo/evento') return rutaModulo(req, res, url, esLocal);
   if (p === '/modulo/evento' && traeBearer(req)) {
     // El módulo directo por wifi usa el MISMO contrato que el puente; el módulo es el del token, no el del cuerpo.
@@ -72,7 +110,8 @@ export async function rutaFirmware(req, res, url, { esLocal, leerJson }) {
     if (!lim(`ev:${q.modulo}`, { ventanaMs: 60_000, max: 120 })) return true;
     if (ev?.tipo === 'consulta' && !lim(`consulta:${q.modulo}`, { ventanaMs: 60_000, max: 10 })) return true;
     if (ev?.tipo === 'tarjeta') {
-      const uid = String(ev.uid || '').toUpperCase().slice(0, 20);
+      const uid = aliasTarjeta(q.modulo, String(ev.uid || '').toUpperCase().slice(0, 20));
+      if (ev.uid) ev.uid = uid; // la tarjeta física se traduce a su UID de la obra (el real no sigue adelante)
       const vistas = tarjetasVistas.get(q.modulo) || new Map();
       for (const [u, t] of vistas) if (Date.now() - t > 60_000) vistas.delete(u);
       if (!vistas.has(uid) && vistas.size >= 3) return json(res, 429, { error: 'demasiadas tarjetas distintas en un minuto', reintentar_ms: 60_000 }, { 'Retry-After': '60' }), true;
@@ -84,18 +123,27 @@ export async function rutaFirmware(req, res, url, { esLocal, leerJson }) {
         return json(res, 200, { mensajes: [{ tipo: 'rol', cargo: null, nombre: null, permitido: false }, { tipo: 'led', color: 'naranjo', modo: 'parpadeo' }], voz: 'Esta tarjeta no está asignada a este módulo.' }), true;
       }
     }
-    // Tarjeta física: el UID real se cambia por el ficticio antes de resolver la persona (ver modulos.mjs).
-    const evFinal = ev?.tipo === 'tarjeta' ? { ...ev, uid: uidResuelto(q.modulo, String(ev.uid || '').toUpperCase().slice(0, 20)) } : ev;
-    const r = await eventoModulo({ ...evFinal, modulo: q.modulo, fuente: 'wifi' });
+    const r = await eventoModulo({ ...ev, modulo: q.modulo, fuente: 'wifi' });   // la tarjeta física ya viene traducida al UID de la obra (arriba)
     json(res, r.error ? 400 : 200, r);
     return true;
   }
   if (p === '/firmware' || p.startsWith('/firmware/')) {
-    if (!esLocal(req)) return json(res, 403, { error: 'solo desde el PC de la demo (o con DEMO_TOKEN)' }), true;
+    const panel = esLocal(req), monitor = !panel && esMonitor(req, url);
+    if (!panel && !monitor) return json(res, 403, { error: 'solo desde el PC de la demo (o con DEMO_TOKEN)' }), true;
+    if (monitor && !LECTURA_MONITOR(metodo, p)) return json(res, 403, { error: 'el token del monitor es de solo lectura' }), true;
+    // Vista de monitor: con ?vista=monitor o, siempre, con el token del monitor.
+    const vistaMonitor = monitor || url.searchParams.get('vista') === 'monitor';
     if (metodo === 'GET' && (p === '/firmware' || p === '/firmware/')) {
-      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'Content-Security-Policy': "default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' blob: data:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'" });
-      res.end(fs.readFileSync(PAGINA));
+      const mod = String(url.searchParams.get('modulo') || '').toUpperCase();
+      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'Content-Security-Policy': `${CSP_FIRMWARE}; ${vistaMonitor ? ANCESTROS_MONITOR : "frame-ancestors 'none'"}` });
+      res.end(pagina(vistaMonitor, ID_MODULO.test(mod) ? mod : null));
       return true;
+    }
+    if (metodo === 'GET' && p === '/firmware/api/modulos') return json(res, 200, { modulos: await resumenModulos() }), true;
+    if (metodo === 'GET' && p === '/firmware/api/estado' && monitor) {
+      // El monitor ve lo del dispositivo; sin cuota de la cuenta, lista de módulos permitidos ni URL base.
+      const r = await resumen(), mod = String(url.searchParams.get('modulo') || '').toUpperCase();
+      return json(res, 200, { ...r, modulos: ID_MODULO.test(mod) ? r.modulos.filter((m) => m.modulo === mod) : r.modulos, laboratorio: { local: false, audio_entrada: labActivo(), vence_min: LAB_MS / 60000 }, monitor: true }), true;
     }
     if (metodo === 'GET' && p === '/firmware/api/estado') return json(res, 200, { ...(await resumen()), cuota: await estadoCuota(), laboratorio: { local: !EN_NUBE, audio_entrada: labActivo(), vence_min: LAB_MS / 60000 }, permitidos: modulosPermitidos(), control: { config: ESQUEMA_CONFIG, comandos: COMANDOS }, voz: cfg.modo('voz'), stt: cfg.modo('stt'), base: base(req) }), true;
     if (metodo === 'GET' && p === '/firmware/api/ping') return json(res, 200, { ok: true, servidor_ms: Date.now() }), true;
@@ -125,7 +173,7 @@ export async function rutaFirmware(req, res, url, { esLocal, leerJson }) {
       if (v.cuota) return json(res, 429, { error: v.motivo }), true;
       return json(res, 502, { error: v.motivo }), true;
     }
-    if (p === '/firmware/esquema' || p.startsWith('/firmware/esquema/')) { if (rutaEsquema(req, res, p)) return true; } // Esquema del módulo: esquema/rutas.mjs
+    if (p === '/firmware/esquema' || p.startsWith('/firmware/esquema/')) { if (rutaEsquema(req, res, p, { incrustable: vistaMonitor })) return true; } // Esquema del módulo: esquema/rutas.mjs
     return json(res, 404, { error: 'ruta desconocida' }), true;
   }
   return false;

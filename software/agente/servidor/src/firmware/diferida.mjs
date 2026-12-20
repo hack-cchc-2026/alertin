@@ -12,7 +12,7 @@ import { responder } from '../agente.mjs';
 import { transcribirAudio } from '../medios/interpretar.mjs';
 import { whatsappEnviar } from '../herramientas/whatsapp.mjs';
 import { leerAudio, pcmAWav, fetchElevenLabs } from './audio.mjs';
-import { tarjetaAsignada, uidResuelto } from './modulos.mjs';
+import { tarjetaAsignada, aliasTarjeta } from './modulos.mjs';
 import { registrarConsulta } from './telemetria.mjs';
 
 export const ID_DIFERIDA = /^[0-9a-f]{32}$/;
@@ -35,8 +35,9 @@ export async function consultaDiferida(modulo, buf, tipo, { id, uid, edadS }) {
   const previa = await leerSeguro(clave(id));
   if (previa) return { status: 200, cuerpo: { ok: true, repetida: true, decision: previa.decision || null } };   // la respuesta se perdió: no se repite la acción
   if (edadS > MAX_EDAD_S) return { status: 410, cuerpo: { error: `consulta de hace más de ${MAX_EDAD_S / 60} min: se descarta`, decision: 'vencida' } };
-  if (!tarjetaAsignada(modulo, uid)) return { status: 403, cuerpo: { error: 'tarjeta no asignada a este módulo', decision: 'sin_turno' } };
-  const r = resolverTarjeta(uidResuelto(modulo, uid));
+  const uidObra = aliasTarjeta(modulo, uid);       // la tarjeta física se traduce al UID de la obra, igual que en /modulo/evento
+  if (!tarjetaAsignada(modulo, uidObra)) return { status: 403, cuerpo: { error: 'tarjeta no asignada a este módulo', decision: 'sin_turno' } };
+  const r = resolverTarjeta(uidObra);
   if (!r.ok) return { status: 403, cuerpo: { error: 'tarjeta no válida', decision: 'rechazada' } };
   const a = leerAudio(buf, tipo);
   if (!a.ok) return { status: a.status, cuerpo: { error: a.error } };

@@ -11,7 +11,9 @@
     "start": "node src/servidor.mjs",
     "test": "node --test test/",
     "conocimiento": "node src/conocimiento/compilar.mjs",
-    "subir-planos-bim": "node scripts/subir-planos-bim.mjs"
+    "subir-planos-bim": "node scripts/subir-planos-bim.mjs",
+    "monitor": "node scripts/monitor.mjs",
+    "latencia": "node scripts/latencia.mjs"
   },
   "optionalDependencies": {
     "@anthropic-ai/sdk": "^1.23.0"

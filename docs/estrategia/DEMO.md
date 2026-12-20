@@ -3,6 +3,9 @@
 Versión 18-dic-2026, noche. Cuatro pruebas en vivo dentro del pitch de 5 minutos ([`PITCH.md`](PITCH.md)), entre el
 minuto 1:30 y el 3:40. Cada prueba tiene su escena animada en la [presentación](presentacion/), que hace de plan B.
 
+> **20-dic:** el orden en escena y las frases exactas de las 5 escenas están en [`GUION-5MIN.md`](GUION-5MIN.md), con el
+> control remoto en `/firmware › Control remoto`. Esta página queda como referencia de las pruebas.
+
 > La demo manda. Mejor una prueba que sale perfecta que cuatro a medias. Todo lo que pasa en escena se puede disparar a
 > mano desde el panel de demo (`software/agente/`) si algo falla.
 
@@ -41,7 +44,7 @@ de correo.
 
 Datos **ficticios** de la obra demo, servidos por la plataforma de Alertín. Para la demo se deja
 `ALERTIN_ASISTENCIA_RESPALDO=demo`: si la plataforma no responde, el respaldo local dice lo mismo (con un 401 no: el panel
-marca «error: credencial (401)» y hay que corregir `ALERTIN_ASISTENCIA_TOKEN` antes de subir). Se hace por WhatsApp con el teléfono de la administradora o del jefe de terreno. Guion de 3 frases:
+marca «error: credencial (401)» y hay que corregir `ALERTIN_ASISTENCIA_TOKEN` antes de subir). Se hace por WhatsApp con el teléfono del administrador (Rodrigo) o del jefe de terreno. Guion de 3 frases:
 
 1. Administradora, por WhatsApp: **«¿A qué hora llegó Pedro Soto?»** → «Sí, Pedro Soto (capataz de moldaje) marcó
    entrada hoy a las 07:42 en el control de acceso. (datos de ejemplo de la obra demo)».

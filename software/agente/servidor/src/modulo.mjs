@@ -3,6 +3,7 @@
 import { resolverTarjeta } from './pasarela.mjs';
 import { responder } from './agente.mjs';
 import { log } from './bitacora.mjs';
+import { registrarIntento } from './intentos.mjs';
 import { leerSeguro, escribirSeguro, almacen } from './almacen.mjs';
 import { registrarMuestra, registrarError } from './firmware/telemetria.mjs';
 import { ID_MODULO } from './firmware/modulos.mjs';
@@ -10,6 +11,9 @@ import { ID_MODULO } from './firmware/modulos.mjs';
 const TURNO_MS = 30 * 60 * 1000; // 30 min sin uso (personas.json, turnos_ejemplo)
 const turnos = new Map();         // modulo → { ctx, abierto, ultimo }
 const modulos = new Map();        // modulo → último hola/estado
+
+/** Panel «Reiniciar datos»: cierra los turnos en memoria (las tarjetas hay que volver a pasarlas). */
+export function reiniciarTurnos() { turnos.clear(); }
 
 export const estadoModulos = () => ({
   modulos: Object.fromEntries(modulos),
@@ -68,6 +72,7 @@ export async function eventoModulo(ev = {}) {
         turnos.delete(modulo);
         if (claveTurno(modulo)) await almacen.borrar(claveTurno(modulo)).catch(() => {});
         log('aviso', `Tarjeta ${ev.uid || '(vacía)'} rechazada: ${r.motivo}`, { modulo, turno: false });
+        registrarIntento({ tipo: 'tarjeta_rechazada', motivo: r.motivo, canal: 'radio', modulo });
         return { mensajes: [{ tipo: 'rol', cargo: null, nombre: null, permitido: false }, { tipo: 'led', color: 'naranjo', modo: 'parpadeo' }], voz: r.texto };
       }
       const ahora = Date.now();

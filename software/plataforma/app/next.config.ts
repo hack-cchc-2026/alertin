@@ -3,6 +3,15 @@ import type { NextConfig } from 'next';
 const supabase = process.env.NEXT_PUBLIC_SUPABASE_URL ?? '';
 const supabaseWs = supabase.replace(/^https:/, 'wss:');
 const esProduccion = process.env.NODE_ENV === 'production';
+// Servidor del agente: el monitor de cada módulo se incrusta desde ahí (Dispositivos → Abrir monitor). Solo el origen.
+const agente = (() => {
+  try {
+    const u = new URL(process.env.ALERTIN_AGENTE_URL ?? '');
+    return u.protocol === 'https:' ? u.origin : '';
+  } catch {
+    return '';
+  }
+})();
 
 const comunes = [
   { key: 'X-Content-Type-Options', value: 'nosniff' },
@@ -20,6 +29,7 @@ const cspApp = [
   "img-src 'self' data:",
   `connect-src 'self'${supabase ? ` ${supabase} ${supabaseWs}` : ''}`,
   "form-action 'self' https://accounts.google.com" + (supabase ? ` ${supabase}` : ''),
+  `frame-src ${agente || "'none'"}`,
   "frame-ancestors 'none'",
   "base-uri 'none'",
 ].join('; ');

@@ -270,21 +270,16 @@ test('S3-3: un módulo solo acepta las tarjetas asignadas a él; sin lista, ning
   assert.deepEqual([...M.tarjetasDe('RAD-9')], []);
 });
 
-test('alias de tarjeta física: el UID real abre el turno de la persona ficticia, el ficticio no vale al presentarlo y el audio sigue andando', async () => {
+test('alias de tarjeta física: el UID real abre el turno de la persona ficticia y el audio sigue andando', async () => {
   M._olvidarFrecuencias();
-  // El ficticio (público) presentado directo NO sirve: solo está asignado su alias real. Ni siquiera abre el turno.
-  const directo = await tarjeta('04C35A');
-  assert.equal(directo.mensajes[0].permitido, false);
-  assert.equal((await audio(wav(1))).status, 403, 'sin turno');
   // El real (en minúsculas, como llegue) resuelve a la persona de la demo.
   const ok = await tarjeta('a1b2c3d4');
   assert.equal(ok.mensajes[0].permitido, true);
   assert.equal(ok.mensajes[0].cargo, 'Capataz');
   assert.equal((await audio(wav(1))).status, 200, 'el turno abierto por alias sigue valiendo para la consulta de voz');
-  assert.equal(M.tarjetaAsignada('RAD-2', '04C35A'), false);
-  assert.equal(M.tarjetaAsignada('RAD-2', 'A1B2C3D4'), true);
-  assert.equal(M.uidResuelto('RAD-2', 'a1b2c3d4'), '04C35A');
-  assert.equal(M.uidResuelto('RAD-2', '04D49C'), '04D49C', 'sin alias, el mismo');
+  assert.equal(M.tarjetaAsignada('RAD-2', '04C35A'), true, 'la asignada es la de la obra (ficticia)');
+  assert.equal(M.aliasTarjeta('RAD-2', 'a1b2c3d4'), '04C35A');
+  assert.equal(M.aliasTarjeta('RAD-2', '04D49C'), '04D49C', 'sin alias, el mismo');
   assert.equal(M.turnoAsignado('RAD-2', '04C35A'), true);
   assert.equal(M.turnoAsignado('RAD-4', '04C35A'), false);
   // El UID real no queda escrito en ningún archivo de estado ni de bitácora.
@@ -296,7 +291,7 @@ test('alias de tarjeta física: el UID real abre el turno de la persona ficticia
 
 test('alias de tarjeta: sintaxis rara no rompe ni abre nada', () => {
   const v = 'RAD-2=A1B2C3D4>04C35A|>04C35A|ZZZZ>04C35A|A1B2C3D4>|0A0B0C0D>04B2,RAD-4=04B211';
-  assert.deepEqual([...M.tarjetasDe('RAD-2', v)].sort(), ['0A0B0C0D', 'A1B2C3D4']);   // solo las entradas bien armadas; «>04C35A», «ZZZZ>…» y «A1B2C3D4>» se ignoran
+  assert.deepEqual([...M.tarjetasDe('RAD-2', v)].sort(), ['04B2', '04C35A']);   // solo las entradas bien armadas; «>04C35A», «ZZZZ>…» y «A1B2C3D4>» se ignoran
   assert.deepEqual([...M.tarjetasDe('RAD-4', v)], ['04B211']);
 });
 
@@ -534,7 +529,6 @@ test('diferida: la tarjeta asignada fija el cargo; contesta por WhatsApp y repet
 test('diferida: rechaza lo que no debe (tarjeta ajena, vencida, sin id, sin token, ficticia)', async () => {
   assert.equal((await diferida(pcm(1), cab({ 'X-Alertin-Tarjeta': 'DEADBEEF' }))).status, 403, 'tarjeta no asignada al módulo');
   assert.equal((await diferida(pcm(1), cab({ 'X-Alertin-Tarjeta': 'a1b2c3d4' }), TOK_B)).status, 403, 'tarjeta de otro módulo');
-  assert.equal((await diferida(pcm(1), cab({ 'X-Alertin-Tarjeta': '04C35A' }))).status, 403, 'el UID ficticio no se presenta');
   const v = await diferida(pcm(1), cab({ 'X-Alertin-Edad': '601' }));
   assert.equal(v.status, 410); assert.equal((await v.json()).decision, 'vencida');
   assert.equal((await diferida(pcm(1), cab({ 'X-Alertin-Edad': '-1' }))).status, 400);

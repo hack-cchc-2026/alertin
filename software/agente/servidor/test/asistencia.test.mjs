@@ -130,9 +130,15 @@ test('ambigua: pide aclarar con nombre y cargo de los candidatos, SIN horas', as
 });
 
 test('ambigua también en el respaldo local («Soto» → dos personas)', async () => {
-  const r = await responder(ctx(ADMIN), 'asistencia de Soto', { canal: 'whatsapp' });
-  assert.equal(r.decision, 'aclarar');
-  assert.doesNotMatch(textos(r), /\d{1,2}:\d{2}/);
+  // El respaldo de la obra demo ya no tiene dos «Soto» (20-dic, elenco del organigrama): se prueba con uno de juguete.
+  asis._usarRespaldo({ obra: 'CCHC', fuente: 'prueba', registros: [
+    { persona: 'Pedro Soto', cargo: 'capataz', presente: true, hora_entrada: '07:42' },
+    { persona: 'Ana Soto', cargo: 'maestra', presente: true, hora_entrada: '07:50' }] });
+  try {
+    const r = await responder(ctx(ADMIN), 'asistencia de Soto', { canal: 'whatsapp' });
+    assert.equal(r.decision, 'aclarar');
+    assert.doesNotMatch(textos(r), /\d{1,2}:\d{2}/);
+  } finally { asis._usarRespaldo(null); }
 });
 
 test('404: «No encontré a … en el control de acceso de hoy»', async () => {

@@ -279,8 +279,12 @@ const L = D.layout, R = L.redes, CABLES = D.cables, POR_N = new Map(CABLES.map((
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const SANS = 'Montserrat, system-ui, sans-serif', MONO = 'ui-monospace, Menlo, Consolas, monospace';
-const TOKEN = (() => { const q = new URLSearchParams(location.search).get('token'); if (q) { sessionStorage.setItem('alertin-token', q); history.replaceState(null, '', location.pathname + location.hash); } return sessionStorage.getItem('alertin-token') || ''; })();
-if (TOKEN) for (const a of [$('#volver'), $('#volver2')]) a.href = '/firmware?token=' + encodeURIComponent(TOKEN);
+const PARAMS = new URLSearchParams(location.search);
+const TOKEN = (() => { const q = PARAMS.get('token'); if (q) { sessionStorage.setItem('alertin-token', q); const sin = new URLSearchParams(PARAMS); sin.delete('token'); history.replaceState(null, '', location.pathname + (sin.size ? '?' + sin : '') + location.hash); } return sessionStorage.getItem('alertin-token') || ''; })();
+// Volver a /firmware conservando la vista de monitor (incrustada en la plataforma) y el módulo.
+const VOLVER = new URLSearchParams(); if (TOKEN) VOLVER.set('token', TOKEN);
+for (const k of ['vista', 'modulo']) if (PARAMS.get(k)) VOLVER.set(k, PARAMS.get(k));
+if (VOLVER.size) for (const a of [$('#volver'), $('#volver2')]) a.href = '/firmware?' + VOLVER;
 
 // ── Estado ──
 const CLAVE = 'alertin-esquema-conectados-v1';

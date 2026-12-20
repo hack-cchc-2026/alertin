@@ -28,7 +28,7 @@ export function resolverTarjeta(uid, d = datos()) {
   return {
     ok: true,
     ctx: Object.freeze({
-      uid: u, persona_id: p.id, nombre: p.nombre, telefono: p.telefono, correo: p.correo,
+      uid: u, persona_id: p.id, nombre: m.nombre_en_obra || p.nombre, telefono: p.telefono, correo: p.correo,
       membresia_id: m.id, cargo: m.rol, cargo_nombre: cargo.nombre,
       obra_id: obra.id, obra_nombre: obra.nombre, version_politica: d.politica.version,
       pide_codigo_turno: Boolean(t.pide_codigo_turno),
@@ -58,7 +58,8 @@ export function resolverTelefono(from, d = datos(), { pid: pidPortal = null } = 
   const dig = soloDigitos(from);
   if (dig.length < 8) return { ok: false, motivo: 'telefono_invalido', texto: NO_REGISTRADO };
   // pidPortal: cargo que un admin fijó en el portal para este número vinculado (portal/vincular.mjs). Lo fija el servidor.
-  const pid = (/^P\d{2}$/.test(String(pidPortal || '')) ? pidPortal : null) || acreditadosEnv().get(dig) || d.personas.personas.find((x) => soloDigitos(x.telefono) === dig)?.id;
+  // WHATSAPP_ACREDITADOS manda sobre el vínculo del portal: es la lista que fija el administrador de la demo (19-dic).
+  const pid = acreditadosEnv().get(dig) || (/^P\d{2}$/.test(String(pidPortal || '')) ? pidPortal : null) || d.personas.personas.find((x) => soloDigitos(x.telefono) === dig)?.id;
   const p = pid && d.personas.personas.find((x) => x.id === pid);
   if (!p) return { ok: false, motivo: 'telefono_no_acreditado', texto: NO_REGISTRADO };
   const demo = obraDemo();
@@ -74,7 +75,7 @@ export function resolverTelefono(from, d = datos(), { pid: pidPortal = null } = 
   return {
     ok: true,
     ctx: Object.freeze({
-      uid: null, persona_id: p.id, nombre: p.nombre, telefono: `+${dig}`, correo: p.correo,
+      uid: null, persona_id: p.id, nombre: m.nombre_en_obra || p.nombre, telefono: `+${dig}`, correo: p.correo,
       membresia_id: m.id, cargo: m.rol, cargo_nombre: cargo.nombre,
       obra_id: obra.id, obra_nombre: obra.nombre, version_politica: d.politica.version,
       pide_codigo_turno: false, entra_por: 'whatsapp',
@@ -125,5 +126,5 @@ export function administradorDeObra(obraId, d = datos()) {
   const m = d.personas.membresias.find((x) => x.obra_id === obraId && x.rol === 'administrador_obra' && x.estado === 'activa');
   if (!m) return null;
   const p = d.personas.personas.find((x) => x.id === m.persona_id);
-  return p ? { ...p, cargo: 'administrador_obra', cargo_nombre: 'Administrador de obra' } : null;
+  return p ? { ...p, nombre: m.nombre_en_obra || p.nombre, cargo: 'administrador_obra', cargo_nombre: 'Administrador de obra' } : null;
 }

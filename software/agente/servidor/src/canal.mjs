@@ -7,6 +7,8 @@ import { log, guardarJsonl } from './bitacora.mjs';
 
 const DEDUPE_MS = 60 * 1000;
 const recientes = new Map(); // canal+motivos → hora
+/** Panel «Reiniciar datos»: olvida qué alertas ya sonaron (la siguiente vuelve a llamar). */
+export function reiniciarCanal() { recientes.clear(); }
 
 export async function transcripcionCanal({ canal, texto, forzar = false } = {}) {
   const t0 = Date.now();
@@ -25,7 +27,7 @@ export async function transcripcionCanal({ canal, texto, forzar = false } = {}) 
   }
   recientes.set(clave, Date.now());
   log('aviso', `🚨 ${def.nombre}: ${g.etiquetas.join(' + ')}${g.lugar.texto ? ` · ${g.lugar.texto}` : ''}`, { canal, grave: true });
-  const llamada = await alertarAdministrador(obra.id, obra.nombre, { origen: `en el ${def.nombre.split(' (')[0].toLowerCase()}`, etiquetas: g.etiquetas, lugar: g.lugar.texto });
+  const llamada = await alertarAdministrador(obra.id, obra.nombre, { origen: `en el ${def.nombre.split(' (')[0].toLowerCase()}`, etiquetas: g.etiquetas, lugar: g.lugar.texto, motivos: g.motivos, canal, canalNombre: def.nombre.split(' (')[0].toLowerCase() });
   const ms = Date.now() - t0;
   guardarJsonl('alertas.jsonl', { origen: 'oyente_canal', canal, obra: obra.id, transcripcion: tramo, motivos: g.motivos, lugar: g.lugar.texto, llamada: llamada.ok, modo: llamada.modo, ms });
   log(ms <= 10000 ? 'ok' : 'aviso', `Alerta → llamada en ${(ms / 1000).toFixed(1)} s (meta ≤ 10 s)`, { canal });

@@ -63,8 +63,20 @@ qué ve cada cargo. La app **no usa ni necesita** la llave de servidor.
    (`vercel.json` lo fija en `nextjs`).
 3. Dejar activado **«Include files outside the Root Directory in the Build Step»**: la copia de la consola lee
    `../frontend/`. Si se apaga, `/conectores` queda vacío (el build avisa y sigue).
-4. Variables (Production y Preview): `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. Nada más.
+4. Variables (Production y Preview): `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`; para los módulos
+   de cintura, `ALERTIN_AGENTE_URL` y `ALERTIN_MONITOR_TOKEN` (solo servidor; cambiar la URL pide redesplegar).
 5. Agregar la URL de Vercel en Supabase → Authentication → URL Configuration (ver [`../backend/README.md`](../backend/README.md)).
+
+## Módulos de cintura en Dispositivos (cómo se conecta)
+
+1. El módulo manda telemetría cada 1 s al servidor del agente (`software/agente`, `/modulo/telemetria`, con su token).
+2. La app lee, **desde el servidor** y con timeout de 3 s, `GET {ALERTIN_AGENTE_URL}/firmware/api/modulos` con la cabecera
+   `x-alertin-token: {ALERTIN_MONITOR_TOKEN}` → `[{modulo, en_linea, ultima_senal, version_firmware, estado_version, wifi_rssi, maquina}]`.
+3. `/dispositivos` muestra una tarjeta por módulo; «Abrir monitor» lleva a `/dispositivos/RAD-2`, que incrusta
+   `{AGENTE}/firmware?vista=monitor&modulo=RAD-2&token=…` (y el esquema en `/firmware/esquema`). La CSP permite ese origen.
+4. El token de monitor es de **solo lectura** (el agente rechaza escrituras con él) y solo llega a los cargos que ven Dispositivos.
+5. Sin las dos variables o sin respuesta del agente: «Ningún módulo conectado todavía», nunca un error. Código:
+   `src/lib/modulos-cintura.ts` (puro, con pruebas), `src/lib/agente-servidor.ts`, `src/components/ModulosCintura.tsx`.
 
 ## Cómo se lee el módulo (qué muestra y qué no)
 
