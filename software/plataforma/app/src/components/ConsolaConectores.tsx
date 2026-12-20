@@ -59,7 +59,7 @@ function Caras({ usan, max = 5 }: { usan: { nodo: string }[]; max?: number }) {
 
 // Estado real del conector, con el MISMO dato del monitor del agente que la franja del Resumen.
 function EstadoVivo({ v }: { v: Vivo | null }) {
-  if (!v) return <i className="cx-punto" aria-label="Conectado" />;
+  if (!v) return <span className="cx-vivo is-ejemplo" title="De ejemplo: no está conectado de verdad"><i aria-hidden />Ejemplo</span>;
   return <span className={`cx-vivo is-${v.estado}`} title={v.motivo}><i aria-hidden />{v.texto}</span>;
 }
 
@@ -128,9 +128,9 @@ export function ConsolaConectores({ puedeCambiar }: { puedeCambiar: boolean }) {
                   <Logo c={c} tam={46} />
                   <span className="cx-uso__txt">
                     <b>{c.n}</b>
-                    <span className="cx-uso__fila"><Caras usan={u.usan} />{estadoConector(salud, u.id) ? <EstadoVivo v={estadoConector(salud, u.id)} /> : null}</span>
+                    <span className="cx-uso__fila"><Caras usan={u.usan} /><EstadoVivo v={estadoConector(salud, u.id)} /></span>
                   </span>
-                  {estadoConector(salud, u.id) ? null : <i className="cx-punto" aria-label="Conectado" />}
+
                 </button>
               </li>
             );
@@ -184,8 +184,9 @@ export function ConsolaConectores({ puedeCambiar }: { puedeCambiar: boolean }) {
               <div>
                 <h2 id="cx-hoja-t">{sel.n}</h2>
                 <div className="cx-hoja__est">
-                  {uso ? <span className="g-est is-pos">Conectado</span> : <span className="g-est">Disponible</span>}
-                  {uso && estadoConector(salud, sel.id) ? <EstadoVivo v={estadoConector(salud, sel.id)} /> : null}
+                  {/* Con medición (WhatsApp, llamada, Gmail, planos, radio) manda el estado REAL; nunca un «Conectado» de adorno. */}
+                  {uso && estadoConector(salud, sel.id) ? <EstadoVivo v={estadoConector(salud, sel.id)} />
+                    : uso ? <span className="g-est">En uso · ejemplo</span> : <span className="g-est">Disponible</span>}
                   <span className="g-est">{ACCESO[sel.st] ?? sel.st}</span>
                 </div>
               </div>
@@ -244,7 +245,7 @@ export function ConsolaConectores({ puedeCambiar }: { puedeCambiar: boolean }) {
             <div className="cx-hoja__pie">
               {uso ? (
                 <>
-                  <button type="button" className="g-btn" onClick={() => avisar(`${sel.n}: conexión de ejemplo OK`)}>Probar conexión</button>
+                  <button type="button" className="g-btn" onClick={() => { const v = estadoConector(salud, sel.id); avisar(v ? `${sel.n}: ${v.texto.toLowerCase()} · ${v.motivo}` : `${sel.n}: de ejemplo, no está conectado de verdad`); }}>Probar conexión</button>
                   <button type="button" className="g-btn g-btn--neg" disabled={!puedeCambiar} title={bloqueo} onClick={() => desconectar(sel.id)}>Desconectar</button>
                 </>
               ) : (

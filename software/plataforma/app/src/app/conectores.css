@@ -133,3 +133,5 @@
 .cx-mas { justify-self: center; margin: 14px auto 0; display: flex; }
 .cx-vivo { flex: none; white-space: nowrap; }
 @media (max-width: 640px) { .cx-uso__fila { flex-wrap: wrap; justify-content: flex-start; } .cx-uso__txt { width: 100%; } }
+.cx-vivo.is-ejemplo { color: var(--g-ink-2); }
+.cx-vivo.is-ejemplo i { background: transparent; box-shadow: inset 0 0 0 1.5px var(--g-ink-3); }
