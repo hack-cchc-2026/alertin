@@ -3,6 +3,10 @@
 Versión 18-dic-2026, noche. Va con la presentación de [`presentacion/`](presentacion/) (15 escenas) y con el plan de
 demo de [`DEMO.md`](DEMO.md). La versión anterior, del 12-dic, quedó en [`previo/PITCH.md`](previo/PITCH.md).
 
+> **20-dic, v6:** el orden, los tiempos y las frases los manda [`GUION-5MIN.md`](GUION-5MIN.md) v6 (apertura con Alertín,
+> demo rehecha). Las láminas están en `alertin.cl/presentacion`. Lo de abajo sigue valiendo para las preguntas del jurado
+> y «Lo que no se dice».
+
 **Presenta:** Rodrigo. **En escena:** Martín (radio y tarjetas) y Vicente (computador y teléfono proyectado).
 En la presentación, la tecla **N** abre estas mismas notas y **T** arranca el cronómetro.
 

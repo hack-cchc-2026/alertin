@@ -3,7 +3,10 @@
 Versión 18-dic-2026, noche. Cuatro pruebas en vivo dentro del pitch de 5 minutos ([`PITCH.md`](PITCH.md)), entre el
 minuto 1:30 y el 3:40. Cada prueba tiene su escena animada en la [presentación](presentacion/), que hace de plan B.
 
-> **20-dic:** el orden en escena y las frases exactas de las 5 escenas están en [`GUION-5MIN.md`](GUION-5MIN.md), con el
+> **20-dic, v6:** la demo se rehízo contra el código (ver [`FALLAS-DEMO-20DIC.md`](FALLAS-DEMO-20DIC.md)). Manda
+> [`GUION-5MIN.md`](GUION-5MIN.md) v6: frases exactas, plan B por escena y precarga.
+>
+> **20-dic (antes):** el orden en escena y las frases exactas de las 5 escenas están en [`GUION-5MIN.md`](GUION-5MIN.md), con el
 > control remoto en `/firmware › Control remoto`. Esta página queda como referencia de las pruebas.
 
 > La demo manda. Mejor una prueba que sale perfecta que cuatro a medias. Todo lo que pasa en escena se puede disparar a
