@@ -240,7 +240,7 @@ export function clasificarIntencion(texto) {
   const lugar = extraerLugar(texto);
   const g = clasificarGravedad(texto);
   // Borrador pedido explícitamente («prepara un correo a Fabián…»): lo envía una persona.
-  const pideCorreo = /\b(prepara\w*|redacta\w*|escribe\w*|deja\w*|arma\w*|haz|hazme|manda\w*|envia\w*|genera\w*)\b.{0,30}\b(correo|mail|email|borrador)\b|\b(correo|mail|email|borrador)\s+(a|al|para)\b/.test(t);
+  const pideCorreo = /\b(prepar\w*|redact\w*|escrib\w*|dej\w*|arm\w*|haz|hazme|hac\w*|mand\w*|envia\w*|gener\w*)\b.{0,30}\b(correo|mail|email|borrador)\b|\b(correo|mail|email|borrador)\s+(a|al|para)\b/.test(t);
   const esProveedor = /\b(proveedor|camion|despacho|hormigonera|factura)\b/.test(t);
   // C0 primero, siempre: si además piden un correo, después de la llamada queda el borrador (args.borrador).
   if (g.grave) return { tipo: 'seguridad', args: { motivos: g.motivos, etiquetas: g.etiquetas, lugar: lugar.texto, ...(pideCorreo && !esProveedor ? { borrador: String(texto).slice(0, 500) } : {}) } };

@@ -58,7 +58,7 @@ export function eml({ de, para, asunto, cuerpo, adjunto = null }) {
     const nombre = String(adjunto.nombre || 'plano.png').replace(/[^\w.-]/g, '_').slice(0, 80);
     return [
       ...(de ? [`From: ${limpio(de)}`] : []),
-      `To: ${limpio(para)}`,
+      ...(para ? [`To: ${limpio(para)}`] : []),
       `Subject: ${enc(asunto)}`,
       'MIME-Version: 1.0',
       `Content-Type: multipart/mixed; boundary="${lim}"`,
@@ -80,7 +80,7 @@ export function eml({ de, para, asunto, cuerpo, adjunto = null }) {
   }
   return [
     ...(de ? [`From: ${limpio(de)}`] : []),
-    `To: ${limpio(para)}`,
+    ...(para ? [`To: ${limpio(para)}`] : []),
     `Subject: ${enc(asunto)}`,
     'MIME-Version: 1.0',
     'Content-Type: text/plain; charset=UTF-8',
@@ -194,10 +194,11 @@ export function redactarLibre(ctx, contacto, texto) {
  * El destinatario real de la demo sale SOLO de CORREO_DESTINO; si no, el correo ficticio (.example) del directorio.
  */
 export async function correoContacto(ctx, { texto, adjunto = null, contactoEquipo = null }) {
-  const contacto = buscarContacto(texto) || contactoEquipo;
-  if (!contacto) return { ok: false, motivo: 'sin_contacto', texto: 'No tengo ese contacto en la obra. Dime el nombre de nuevo.' };
+  // Sin destinatario reconocible («prepárame un borrador de lo que sea»): igual queda el borrador, sin «Para», y lo completa
+  // quien lo revisa en su Gmail (20-dic, demo). Nunca envía (regla 6).
+  const contacto = buscarContacto(texto) || contactoEquipo || { nombre: 'sin destinatario', llamar: 'equipo', rol: 'destinatario por completar', empresa: ctx.obra_nombre, correo: '' };
   const { asunto, cuerpo, motivo } = redactarLibre(ctx, contacto, texto);
-  const para = cfg.correoDestino || contacto.correo;
+  const para = cfg.correoDestino || contacto.correo || '';
   const raw = eml({ de: process.env.GMAIL_REMITENTE, para, asunto, cuerpo, adjunto });
   const base = { herramienta: 'correo.contacto', contacto: contacto.nombre, llamar: contacto.llamar, contacto_rol: contacto.rol, empresa: contacto.empresa, para, asunto, motivo, ...(adjunto ? { adjunto: adjunto.nombre } : {}) };
   return guardarBorrador(raw, base, `${contacto.llamar} (${contacto.rol})`, asunto, { ctx, para, cuerpo, adjunto });
