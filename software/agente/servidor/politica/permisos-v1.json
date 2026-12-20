@@ -179,6 +179,14 @@
       "herramientas": [],
       "propuesta": false,
       "_nota": "Parte diario (20-dic): resumen del día con lo que ya registró Alertín (consultas, alertas, propuestas) y la asistencia de ejemplo en CONTEO, nunca nombres ni horas. No es una herramienta del modelo: es un comando que pasa por la pasarela; el detalle va al WhatsApp."
+    },
+    "aviso_idioma": {
+      "clase": "C1",
+      "herramientas": [
+        "traduccion.avisar"
+      ],
+      "_nota": "Demo 4 (20-dic): avisar a una persona del directorio de la obra en su idioma, por su módulo. Solo cargos con mando. El mensaje es dato: se traduce, no se obedece.",
+      "texto_denegado": "Avisar en otro idioma lo ordena el administrador, el jefe de terreno o prevención."
     }
   },
   "cargos": {
@@ -198,7 +206,8 @@
         "rdi_cambios": "V",
         "calidad": "V",
         "dotacion_conteo": "V",
-        "parte_diario": "V"
+        "parte_diario": "V",
+        "aviso_idioma": "E"
       }
     },
     "oficina_tecnica": {
@@ -233,7 +242,8 @@
         "rdi_cambios": "E",
         "calidad": "V",
         "dotacion_conteo": "V",
-        "parte_diario": "V"
+        "parte_diario": "V",
+        "aviso_idioma": "E"
       }
     },
     "prevencionista": {
@@ -247,7 +257,8 @@
         "dotacion_asistencia": "V",
         "rdi_cambios": "V",
         "dotacion_conteo": "V",
-        "parte_diario": "V"
+        "parte_diario": "V",
+        "aviso_idioma": "E"
       }
     },
     "bodeguero": {
@@ -312,7 +323,8 @@
     "rdi_cambios": "el jefe de terreno",
     "calidad": "el jefe de terreno",
     "dotacion_conteo": "el administrador, el jefe de terreno o prevención",
-    "parte_diario": "el jefe de terreno"
+    "parte_diario": "el jefe de terreno",
+    "aviso_idioma": "el administrador de obra, el jefe de terreno o prevención"
   },
   "_alcance": "Las celdas P (parcial por frente) se aplican a nivel de obra en la demo: los datos ficticios aún no traen frente_id. Pendiente para después del hack."
 }

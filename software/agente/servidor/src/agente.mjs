@@ -30,6 +30,7 @@ import { cargoAfirmado, esOrdenIgnorar, registrarIntento, VOZ_SUPLANTACION } fro
 import { proponerCorreoAlerta, avisoPropuesta, confirmarPropuesta, buscarPropuesta, propuestasPendientes } from './correo-alerta.mjs';
 import { COMANDO_APROBAR_VOZ, registrarPropuesta, aprobarUltima } from './propuestas.mjs';
 import { COMANDO_PARTE, parteDiario } from './parte.mjs';
+import { pedidoTraduccion, avisarEnIdioma, destinatario } from './herramientas/traduccion.mjs';
 
 export const MAX_PALABRAS_VOZ = 15;
 /** Lo único que la bitácora y el panel guardan de una respuesta de asistencia. */
@@ -205,6 +206,9 @@ export async function responder(ctx, texto, opciones = {}) {
   // Aprobación por voz (20-dic): solo por radio y solo la última propuesta de la MISMA tarjeta (propuestas.mjs).
   if (canal === 'radio' && COMANDO_APROBAR_VOZ.test(texto)) return aprobarPorVoz(ctx, Date.now());
   if (COMANDO_PARTE.test(texto)) return comandoParte(ctx, canal, Date.now());
+  const pt = pedidoTraduccion(texto);
+  // Solo si hay «que <mensaje>» y la persona está en el directorio con otro idioma; si no, sigue la consulta normal.
+  if (pt?.mensaje && destinatario(ctx.obra_id, pt)) return comandoTraduccion(ctx, pt, canal, Date.now());
   const r = await responderConsulta(ctx, texto, opciones);
   if (canal === 'radio' && r.decision === 'propuesta') {
     const p = await registrarPropuesta(ctx, r, texto).catch(() => null);
@@ -230,6 +234,24 @@ async function aprobarPorVoz(ctx, t0) {
   const w = await whatsappEnviar({ para: ctx.telefono, texto: `Alertín · Aprobado por ${ctx.cargo_nombre} con su tarjeta: ${a.p.resumen}${a.p.fuente ? ` (fuente: ${a.p.fuente})` : ''}. Queda registrado; Alertín no envía correos ni publica en la plataforma de planos: eso lo hace una persona.`.slice(0, 1500) });
   log('accion', `✔ Propuesta ${a.p.id} aprobada por voz por ${ctx.cargo_nombre} (misma tarjeta)`, { servicio: 'propuestas', cargo: ctx.cargo, propuesta: a.p.id, estado: 'aprobada' });
   return fin({ decision: 'aprobada', propuesta: a.p.id, fuente: a.p.fuente, acciones: [w], voz: 'Confirmado. Queda registrado y te llega al WhatsApp.' });
+}
+
+/** «Avísale al supervisor coreano que …» (demo 4). La pasarela decide antes; el destinatario sale del directorio. */
+async function comandoTraduccion(ctx, pedido, canal, t0) {
+  const d = decidir(ctx, 'aviso_idioma', canal);
+  const fin = (o) => {
+    const r = { tipo: 'traduccion', motor: 'reglas', acciones: [], ...o, voz: vozSegura(o.voz), ms: Date.now() - t0 };
+    log('voz', `🔊 «${r.voz}»`, { decision: r.decision, cargo: ctx.cargo, tipo: r.tipo, fuente: r.fuente || null });
+    guardarJsonl('bitacora.jsonl', { evento: 'consulta', cargo: ctx.cargo, obra: ctx.obra_id, tipo: r.tipo, decision: r.decision, motor: r.motor, fuente: r.fuente || null, voz: r.voz, ms: r.ms, version_politica: ctx.version_politica || null });
+    return r;
+  };
+  if (d.decision === 'denegada') {
+    log('aviso', `Pasarela: ${ctx.cargo_nombre} · aviso_idioma → denegada (${d.regla})`, { servicio: 'pasarela', cargo: ctx.cargo, decision: 'denegada' });
+    return fin({ decision: 'denegada', regla: d.regla, voz: d.texto });
+  }
+  log('info', `Pasarela: ${ctx.cargo_nombre} · aviso_idioma → permitida (${d.regla})`, { servicio: 'pasarela', cargo: ctx.cargo, decision: 'permitida' });
+  const a = await avisarEnIdioma(ctx, pedido);
+  return fin({ decision: a.decision, regla: a.regla, voz: a.voz, fuente: a.fuente, traduccion: a.ok ? { para: a.destino.nombre, cargo: a.destino.cargo, modulo: a.destino.modulo, idioma: a.idioma, es: a.texto_es, texto: a.texto, audio: a.audio_panel } : null });
 }
 
 /** «Parte diario» (radio o WhatsApp). Pasa por la pasarela; por radio solo cifras, el detalle al WhatsApp. */

@@ -307,6 +307,24 @@ bool consultar(const int16_t* pcm, size_t muestras) {
 el archivo en trozos con `http.sendRequest("POST", &archivo, tamaño)`, o bajar el tope de captura en la prueba. Decide
 Vicente; el servidor acepta las dos formas (WAV o PCM crudo).
 
+## Avisos al módulo (demo 4, 20-dic)
+
+El servidor no le habla al módulo por su cuenta: el módulo **retira** sus avisos. Hoy el único aviso es el de la demo 4
+(«Alertín, avísale al supervisor coreano que…»): el texto en el idioma de quien lleva el módulo y su audio.
+
+| Cómo | Cuándo | Respuesta |
+|---|---|---|
+| `GET /modulo/avisos` con `Authorization: Bearer $TOKEN_MODULO` | cada 1 s mientras haya turno de tarjeta (tope 150/min) | `{ modulo, avisos: [{ id, de, para, idioma, texto, texto_es, audio_url }] }` |
+| Campo `avisos` en la respuesta de `POST /modulo/telemetria` | en cada telemetría (sin pedir nada extra) | lo mismo · **usa uno solo de los dos canales**: el aviso sale por el primero que lo retire |
+| Puente del PC: `GET /modulo/avisos?audio=b64` con `x-alertin-token: $DEMO_TOKEN` y `x-alertin-modulo: RAD-4` | cada 1 s | igual, pero con `audio_wav_b64` (WAV PCM 16 kHz mono) en vez de `audio_url` |
+
+- Cada aviso se entrega **una sola vez** y vence a los 2 min. `audio_url` es `/modulo/audio/<id>.wav` (un solo uso, solo
+  para el módulo del token): se reproduce igual que la respuesta de una consulta.
+- Si no hay audio (cuota de ElevenLabs o voz caída), `audio_url` viene `null`: el módulo muestra el aviso con LED y el
+  texto sigue en el monitor y en el control remoto.
+- `GET /firmware/api/activos` (token del monitor o del panel): quién tiene turno de tarjeta abierto y quién recibió el
+  último aviso; lo usa el organigrama de la plataforma para encender a la persona en verde. Sin teléfonos ni UID.
+
 ## Variables nuevas (sin valores)
 
 | Variable | Para qué |

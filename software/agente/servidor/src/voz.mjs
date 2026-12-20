@@ -12,7 +12,7 @@ import crypto from 'node:crypto';
 import { cfg } from './config.mjs';
 import { log, guardarJsonl } from './bitacora.mjs';
 import { almacen, claveSegura } from './almacen.mjs';
-import { resolverTelefono } from './pasarela.mjs';
+import { variablesLlamada } from './voz-herramientas.mjs';
 
 export const TOPES_VOZ = { diaNumero: 5, diaTotal: 60 };
 const VIGENCIA_ALERTA_MS = 10 * 60 * 1000;
@@ -102,17 +102,26 @@ const leerForm = (req) => new Promise((ok, mal) => {
 });
 const xml = (res, cuerpo) => { res.writeHead(200, { 'Content-Type': 'text/xml; charset=utf-8', 'Cache-Control': 'no-store' }); res.end(cuerpo); };
 
+/** Saludo de la llamada entrante: corto, con el cargo que fijó el servidor (no el que diga quien llama). */
+export function primerMensajeEntrante(quien) {
+  if (!quien?.acreditado) return 'Alertín. Tu número no está acreditado: te ayudo con seguridad e información general. ¿Qué necesitas?';
+  const pila = String(quien.ctx.nombre || '').split(' ')[0];
+  return `Alertín. Hola ${pila}, ${quien.ctx.cargo_nombre.toLowerCase()}. ¿Qué necesitas?`;
+}
+
 export async function rutaVozEntrante(req, res, url) {
   if (!secretoOk(url)) { res.writeHead(403); return res.end(); }
   const p = await leerForm(req);
   const desde = normalizar(p.From);
   if (!vozLista()) return xml(res, twimlDecir('Hola, habla Alertín. Ahora no puedo conversar por teléfono. Escríbeme por WhatsApp a este mismo número.'));
   if (!(await vozDentroDelTope(desde))) return xml(res, twimlDecir('Hola, habla Alertín. Por hoy no puedo tomar más llamadas de este número. Escríbeme por WhatsApp.'));
-  const quien = resolverTelefono(desde);
-  log('info', `📞 Llamada entrante de ${enmascarar(desde)} (${quien.ok ? quien.ctx.cargo_nombre : 'visitante'})`, { servicio: 'voz' });
-  guardarJsonl('llamadas.jsonl', { herramienta: 'voz.entrante', de: enmascarar(desde), acreditado: quien.ok, cargo: quien.ok ? quien.ctx.cargo : null });
+  // Identidad por caller ID (regla 3): cargo y obra los fija el servidor; el agente de voz recibe una sesión firmada
+  // para sus herramientas (voz-herramientas.mjs). Lo que diga quien llama no cambia el cargo.
+  const quien = variablesLlamada(desde);
+  log('info', `📞 Llamada entrante de ${enmascarar(desde)} (${quien.acreditado ? quien.ctx.cargo_nombre : 'número no acreditado'})`, { servicio: 'voz', llamada_entrante: true });
+  guardarJsonl('llamadas.jsonl', { herramienta: 'voz.entrante', de: enmascarar(desde), acreditado: quien.acreditado, cargo: quien.acreditado ? quien.ctx.cargo : null });
   try {
-    return xml(res, await twimlElevenLabs({ desde, hacia: env('TWILIO_VOICE_FROM'), direccion: 'inbound', variables: { tipo_llamada: 'entrante', alerta: 'ninguna', canal: 'ninguno', hora_alerta: 'sin hora' } }));
+    return xml(res, await twimlElevenLabs({ desde, hacia: env('TWILIO_VOICE_FROM'), direccion: 'inbound', primerMensaje: primerMensajeEntrante(quien), variables: quien.variables }));
   } catch (e) {
     log('error', `Voz entrante: ${e.message}`, { servicio: 'voz' });
     return xml(res, twimlDecir('Hola, habla Alertín. Ahora no puedo conversar. Escríbeme por WhatsApp a este mismo número.'));

@@ -72,17 +72,18 @@ test('parte diario: el maestro no lo recibe; el administrador recibe cifras por 
   for (const nombre of ['Pedro Soto', 'Rosa Díaz', 'Martín', 'Rodrigo', '07:42']) assert.ok(!r.parte.includes(nombre), nombre);
 });
 
-test('las escenas disponibles corren en orden y quedan ok con milisegundos; la 4 (traducción) queda pendiente; reiniciar deja «listo»', async () => {
+test('las escenas disponibles corren en orden y quedan ok con milisegundos; la 4 (traducción) ya está lista; reiniciar deja «listo»', async () => {
   await reiniciarDemo();
   const e0 = escenasEstado();
-  assert.equal(e0[4].estado, 'pendiente', 'la traducción la arma otra terminal');
+  assert.equal(e0[4].estado, 'listo', 'la traducción (demo 4) existe');
+  assert.match(e0[4].frases[0], /Administrador · Rodrigo Requena: «Alertín, avísale al supervisor coreano/);
   assert.equal(e0.asistencia.extra, true);
   assert.match(e0[1].frases[0], /Jefe de terreno · Martín: «Alertín, genera una anotación/);
-  assert.equal((await correrEscena(4)).status, 409);
   for (const n of Object.keys(ESCENAS).filter((k) => e0[k].disponible)) {
     const r = await correrEscena(n);
     assert.equal(r.estado, 'ok', `escena ${n}: ${JSON.stringify(r.pasos)}`);
     assert.equal(typeof r.ms, 'number');
+    if (n === '4') assert.match(r.pasos[0].traduccion.texto, /인양 작업을 중지합니다/);
   }
   const e = escenasEstado();
   assert.ok(Object.values(e).every((x) => x.estado === 'ok' || x.estado === 'pendiente'));
@@ -108,7 +109,8 @@ test('rutas: /demo/escena, /demo/reiniciar y el control remoto en /firmware, sol
     assert.equal((await fetch(`${base}/demo/escena/9`, { method: 'POST' })).status, 404);
     const r2 = await fetch(`${base}/demo/reiniciar`, { method: 'POST' });
     assert.equal((await r2.json()).ok, true);
-    assert.equal((await fetch(`${base}/demo/escena/4`, { method: 'POST' })).status, 409);
+    const r4 = await fetch(`${base}/demo/escena/4`, { method: 'POST' });
+    assert.equal(r4.status, 200); assert.equal((await r4.json()).estado, 'ok', 'escena 4 (traducción) operativa');
     const f = await fetch(`${base}/firmware`);
     assert.equal(f.status, 200); assert.match(await f.text(), /id="control"[\s\S]*Control remoto/);
     assert.equal((await fetch(`${base}/mesa`)).status, 404, 'la mesa se sacó (20-dic)');

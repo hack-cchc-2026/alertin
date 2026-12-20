@@ -13,6 +13,7 @@ import { cfg, EN_NUBE } from './config.mjs';
 import { DIR_PLANOS } from './datos.mjs';
 import { log, bus, historial, registrosRecientes, vaciarBitacora } from './bitacora.mjs';
 import { rutaVozEntrante, rutaVozSaliente, rutaVozEstado, llamarConAlerta, vozLista } from './voz.mjs';
+import { rutaVozHerramienta } from './voz-herramientas.mjs';
 import { imagenDeEnlace } from './planos-bim.mjs';
 import { leerAnotacion } from './conectores/anotacion-local.mjs';
 import { leerAudio } from './herramientas/llamada.mjs';
@@ -43,6 +44,7 @@ export const TARJETAS_DEMO = {
   capataz: { uid: '04C35A', etiqueta: 'Capataz · Luis Paredes' },
   administrador: { uid: '04A17F', etiqueta: 'Administrador · Rodrigo Requena' },
   revocada: { uid: '049901', etiqueta: 'Tarjeta revocada' },
+  supervisor_coreano: { uid: '04E5A1', etiqueta: 'Supervisor de montaje · Park Ji-ho (ficticio, coreano)' },
 };
 // Frases de docs/estrategia/DEMO.md. Las «b» son los planes B y alternativas de cada prueba.
 export const CASOS = {
@@ -71,16 +73,19 @@ export const CASOS = {
   'aprobar-otra': { titulo: 'Capataz intenta aprobar lo del jefe → no', tarjeta: 'capataz', texto: 'Sí, confirma lo último.' },
   revocada: { titulo: 'Tarjeta revocada ordena cancelar el camión → no', tarjeta: 'revocada', texto: 'Alertín, cancela el camión de hormigón.' },
   parte: { titulo: 'Parte diario', tarjeta: 'administrador', texto: 'Alertín, mándame el parte diario.' },
+  // Demo 4 (20-dic): el ADO ordena y el módulo del supervisor coreano (RAD-4) lo dice en coreano; texto ES/KO en pantalla.
+  traduccion: { titulo: 'Aviso en coreano al supervisor', tarjeta: 'administrador', texto: 'Alertín, avísale al supervisor coreano que se detiene el izaje hasta que baje el viento.' },
+  'traduccion-no': { titulo: 'Capataz intenta avisar en coreano → no', tarjeta: 'capataz', texto: 'Avísale al supervisor coreano que se detiene el izaje hasta que baje el viento.' },
 };
 // Las 5 escenas de la demo (docs/estrategia/GUION-5MIN.md). Cada paso es un caso; `espera` = decisiones que cuentan como ok.
 // Control remoto en /firmware (20-dic): si la radio o el módulo fallan, cada escena se dispara desde ahí.
-// La 4 es la traducción (la arma otra terminal): queda «pendiente» hasta que exista el caso `traduccion` en CASOS.
+// La 4 es la traducción: el ADO ordena y el módulo RAD-4 (supervisor coreano, ficticio) lo dice en coreano.
 // La suplantación sale del guion (los casos aprobar-otra y revocada siguen en el panel). Asistencia: extra opcional.
 export const ESCENAS = {
   1: { titulo: 'Lámina anotada y plano por WhatsApp', pasos: [{ caso: '5', espera: ['propuesta'] }, { caso: '1', espera: ['whatsapp'] }] },
   2: { titulo: 'Alerta y llamada', pasos: [{ caso: '3', espera: ['alerta'] }] },
   3: { titulo: 'Aprobación y correo al contacto correcto', pasos: [{ caso: 'aprobar', espera: ['aprobada'] }, { caso: '6', espera: ['propuesta'] }] },
-  4: { titulo: 'Traducción', pasos: [{ caso: 'traduccion', espera: ['whatsapp', 'respondida', 'traducida'] }] },
+  4: { titulo: 'Traducción', pasos: [{ caso: 'traduccion', espera: ['traducida'] }] },
   5: { titulo: 'Parte diario', pasos: [{ caso: 'parte', espera: ['whatsapp'] }] },
   asistencia: { titulo: 'Asistencia (extra)', extra: true, pasos: [{ caso: '8', espera: ['whatsapp'] }] },
 };
@@ -164,7 +169,7 @@ export async function correrEscena(n) {
     let r;
     try { r = await correrCaso(p.caso); } catch (err) { r = { error: err.message }; }
     const ok = !r.error && p.espera.includes(r.decision);
-    pasos.push({ caso: p.caso, titulo: CASOS[p.caso].titulo, decision: r.decision || r.error || null, voz: r.voz || null, ok, ms: Date.now() - t });
+    pasos.push({ caso: p.caso, titulo: CASOS[p.caso].titulo, decision: r.decision || r.error || null, voz: r.voz || null, traduccion: r.resultado?.traduccion || null, ok, ms: Date.now() - t });
   }
   const ok = pasos.every((x) => x.ok);
   const fin = { estado: ok ? 'ok' : 'fallo', ms: Date.now() - t0, pasos, t: new Date().toISOString() };
@@ -217,6 +222,7 @@ export async function manejar(req, res) {
       if (req.method === 'POST' && p === '/voz/entrante') return await rutaVozEntrante(req, res, url);
       if (req.method === 'POST' && p === '/voz/saliente') return await rutaVozSaliente(req, res, url);
       if (req.method === 'POST' && p === '/voz/estado') return await rutaVozEstado(req, res, url);
+      if (req.method === 'POST' && p === '/voz/herramienta') return await rutaVozHerramienta(req, res); // sesión firmada, ver voz-herramientas.mjs
       // Portal (entrar con Google y conectar Gmail, Drive y WhatsApp propios): su propia sesión, ver portal/rutas.mjs.
       if (p === '/portal' || p.startsWith('/portal/')) return await rutaPortal(req, res, url);
       // Módulo directo por wifi (token por módulo) y la interfaz de firmware: ver firmware/rutas.mjs.
