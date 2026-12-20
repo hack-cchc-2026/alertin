@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { clasificar, haceCuanto, juntarEventos, normalizarEventos, tarjetasNuevas, urlSegura } from './eventos.ts';
+import { clasificar, esAlmacen, esGmail, haceCuanto, juntarEventos, normalizarEventos, tarjetasNuevas, urlSegura } from './eventos.ts';
 
 const T = '2026-12-20T15:00:00.000Z';
 const ev = (x: Record<string, unknown>) => ({ id: 'e1', t: T, tipo: 'consulta', titulo: '¿Revisión del S01?', ...x });
@@ -22,11 +22,20 @@ test('normaliza eventos del contrato y descarta lo que no calza', () => {
   assert.equal(b.adjunto?.url, 'https://x.blob.vercel-storage.com/a.png');
 });
 
-test('urlSegura acepta https y rutas internas, nada más', () => {
-  assert.equal(urlSegura('/logos/a.svg'), '/logos/a.svg');
-  assert.equal(urlSegura('//evil.com/a'), null);
-  assert.equal(urlSegura('data:image/png;base64,xx'), null);
-  assert.equal(urlSegura('https://mail.google.com/mail/u/0/#drafts'), 'https://mail.google.com/mail/u/0/#drafts');
+test('urlSegura: solo https y solo los hosts permitidos', () => {
+  assert.equal(urlSegura('/logos/a.svg', esGmail), null);
+  assert.equal(urlSegura('/\\evil.com/a', esGmail), null);
+  assert.equal(urlSegura('data:image/png;base64,xx', esAlmacen), null);
+  assert.equal(urlSegura('https://evil.com/#drafts', esGmail), null);
+  assert.equal(urlSegura('https://mail.google.com/mail/u/0/#drafts', esGmail), 'https://mail.google.com/mail/u/0/#drafts');
+  assert.equal(urlSegura('https://abc.private.blob.vercel-storage.com/p.png', esAlmacen), 'https://abc.private.blob.vercel-storage.com/p.png');
+});
+
+test('derivado y real se reconocen aunque el agente mande solo el nombre', () => {
+  const ahora = Date.parse(T);
+  const d = tarjetasNuevas(new Set(), [{ nodo: 'AO', modulo: 'RAD-2', tipo: 'tarjeta' }], [{ id: 'AO', nombre: 'Rodrigo Requena', cargo: 'Administrador de obra' }], ahora);
+  const real = normalizarEventos([ev({ id: 'r2', tipo: 'tarjeta', titulo: 'Rodrigo validado', quien: { nombre: 'Rodrigo' } })]);
+  assert.deepEqual(juntarEventos(d, real).map((e) => e.id), ['r2']);
 });
 
 test('tarjetas nuevas: solo las que aparecen, y el evento real reemplaza al derivado', () => {

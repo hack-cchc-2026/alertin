@@ -56,19 +56,24 @@ function useActivos() {
   const [aviso, setAviso] = useState<AvisoIdioma>(null);
   useEffect(() => {
     let vivo = true;
+    let reloj: ReturnType<typeof setTimeout> | null = null;
     const leer = async () => {
-      if (document.hidden) return;
       try {
         const r = await fetch('/api/activos', { cache: 'no-store' });
         if (!r.ok || !vivo) return;
-        const j = (await r.json()) as LecturaActivos;
+        const j = (await r.json()) as LecturaActivos & { conectado?: boolean };
+        if (j.conectado === false) return;   // sin respuesta del agente ≠ nadie activo: queda lo último
         setActivos(Object.fromEntries(j.activos.map((a) => [a.nodo, { tipo: a.tipo, modulo: a.modulo }])));
         setAviso(j.aviso);
       } catch { /* sin red: queda lo último */ }
     };
-    leer();
-    const t = setInterval(leer, 1000);
-    return () => { vivo = false; clearInterval(t); };
+    // Una lectura a la vez; la siguiente 1 s después de que termina la anterior.
+    const ciclo = async () => {
+      if (!document.hidden) await leer();
+      if (vivo) reloj = setTimeout(ciclo, 1000);
+    };
+    void ciclo();
+    return () => { vivo = false; if (reloj) clearTimeout(reloj); };
   }, []);
   return { activos, aviso };
 }

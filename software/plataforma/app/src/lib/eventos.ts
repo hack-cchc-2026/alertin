@@ -25,22 +25,26 @@ export type Evento = {
 };
 
 export const MAX_EVENTOS = 200;
+/** «Rodrigo Requena» y «rodrigo» son la misma persona: el agente puede mandar solo el nombre. */
+export const primerNombre = (s: unknown) => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().split(/\s+/)[0]?.toLowerCase() ?? '';
 const txt = (v: unknown, n: number) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, n) : null);
 const obj = (v: unknown) => (v && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, unknown>) : null);
 const de = <T extends string>(v: unknown, lista: readonly T[]) => (lista.includes(v as T) ? (v as T) : null);
 
-/** Solo https o rutas internas de la app: nada de javascript:, data: ni http plano. */
-export function urlSegura(v: unknown): string | null {
+/** Solo https y solo hosts permitidos: nada de rutas relativas, javascript:, data:, http plano ni otros dominios. */
+export function urlSegura(v: unknown, hosts: (h: string) => boolean): string | null {
   const s = txt(v, 2000);
-  if (!s) return null;
-  if (s.startsWith('/') && !s.startsWith('//')) return s;
+  if (!s || /[\\\u0000-\u001f]/.test(s)) return null;
   try {
     const u = new URL(s);
-    return u.protocol === 'https:' ? u.toString() : null;
+    return u.protocol === 'https:' && hosts(u.hostname) ? u.toString() : null;
   } catch {
     return null;
   }
 }
+// «Abrir en Gmail» abre solo Gmail. Las miniaturas, solo el Blob de Vercel o el servidor del agente.
+export const esGmail = (h: string) => h === 'mail.google.com';
+export const esAlmacen = (h: string) => h.endsWith('.blob.vercel-storage.com') || h === 'alertin-agente.vercel.app';
 
 /** Respuesta de GET /eventos ({ eventos } o arreglo) → lista limpia del más viejo al más nuevo. */
 export function normalizarEventos(json: unknown): Evento[] {
@@ -65,8 +69,8 @@ export function normalizarEventos(json: unknown): Evento[] {
       fuente: txt(r.fuente, 80),
       estado: de(r.estado, ['ok', 'pendiente', 'error'] as const) ?? 'ok',
       severidad: de(r.severidad, ['info', 'aviso', 'critica'] as const),
-      adjunto: a ? { tipo: txt(a.tipo, 20) ?? 'archivo', url: urlSegura(a.url_firmada ?? a.url), miniatura: urlSegura(a.miniatura) } : null,
-      borrador: b && txt(b.para, 120) ? { para: txt(b.para, 120)!, asunto: txt(b.asunto, 160) ?? '(sin asunto)', gmail_url: urlSegura(b.gmail_url) } : null,
+      adjunto: a ? { tipo: txt(a.tipo, 20) ?? 'archivo', url: urlSegura(a.url_firmada ?? a.url, esAlmacen), miniatura: urlSegura(a.miniatura, esAlmacen) } : null,
+      borrador: b && txt(b.para, 120) ? { para: txt(b.para, 120)!, asunto: txt(b.asunto, 160) ?? '(sin asunto)', gmail_url: urlSegura(b.gmail_url, esGmail) } : null,
       propuesta: p && txt(p.texto, 280) ? { codigo: txt(p.codigo, 40), texto: txt(p.texto, 280)!, espera: txt(p.espera, 120) } : null,
     });
   }
@@ -80,7 +84,7 @@ export function juntarEventos(antes: Evento[], nuevos: Evento[]): Evento[] {
   let lista = [...porId.values()];
   const reales = lista.filter((e) => e.tipo === 'tarjeta' && !e.derivado);
   lista = lista.filter((e) => !(e.derivado && e.tipo === 'tarjeta' && reales.some((r) =>
-    r.quien?.nombre === e.quien?.nombre && Math.abs(Date.parse(r.t) - Date.parse(e.t)) < 90_000)));
+    primerNombre(r.quien?.nombre) === primerNombre(e.quien?.nombre) && Math.abs(Date.parse(r.t) - Date.parse(e.t)) < 90_000)));
   return lista.sort((x, y) => x.t.localeCompare(y.t)).slice(-MAX_EVENTOS);
 }
 

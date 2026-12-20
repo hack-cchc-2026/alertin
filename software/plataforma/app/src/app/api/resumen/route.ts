@@ -14,7 +14,9 @@ export async function GET(request: Request) {
   const sinCache = { 'Cache-Control': 'no-store' };
   if (!puedeVer(await rolDemo(), 'monitor')) return Response.json({ error: 'sin acceso' }, { status: 403, headers: sinCache });
   const d = new URL(request.url).searchParams.get('desde');
-  const desde = d && !Number.isNaN(Date.parse(d)) ? new Date(d).toISOString() : null;
+  // `desde` acotado a las últimas 3 h: nadie pide la historia entera al agente.
+  const piso = Date.now() - 3 * 3600_000;
+  const desde = new Date(d && !Number.isNaN(Date.parse(d)) ? Math.max(Date.parse(d), piso) : piso).toISOString();
   const [ev, act] = await Promise.all([leerEventosAgente(desde), leerActivosAgente()]);
   const o = ev.json && typeof ev.json === 'object' ? (ev.json as { ahora?: unknown }) : {};
   return Response.json({
@@ -22,6 +24,7 @@ export async function GET(request: Request) {
     fuente: ev.estado,
     ahora: typeof o.ahora === 'string' ? o.ahora : new Date().toISOString(),
     activos: normalizarActivos(act, ORGANIGRAMA),
+    activosOk: act !== null,   // sin respuesta ≠ nadie activo: la app no reinicia su base con una lectura fallida
     conectado: act !== null || ev.estado === 'ok',
   }, { headers: sinCache });
 }

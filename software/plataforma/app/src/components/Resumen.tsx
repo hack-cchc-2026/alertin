@@ -12,7 +12,7 @@ import type { LecturaActivos } from '@/lib/activos';
 // Resumen de la obra: lo que más se muestra en la demo. Poco texto, vivo y ordenado.
 // Se actualiza solo: /api/resumen cada 1 s (eventos del agente + tarjetas) y /api/salud cada 30 s. Sin recargar.
 
-type Respuesta = { eventos: Evento[]; fuente: string; ahora: string; activos: LecturaActivos; conectado: boolean };
+type Respuesta = { eventos: Evento[]; fuente: string; ahora: string; activos: LecturaActivos; activosOk: boolean; conectado: boolean };
 export type AlertaObra = { id: string; titulo: string; detalle: string; piso: string; prioridad: string };
 
 const CADA_MS = 1000;
@@ -48,11 +48,17 @@ function useResumen() {
   const [nuevos, setNuevos] = useState<Record<string, number>>({});
   const desde = useRef<string | null>(null);
   const antes = useRef<Set<string> | null>(null);
+  const vistos = useRef<Set<string>>(new Set());
 
   useEffect(() => {
     let vivo = true;
+    let reloj: ReturnType<typeof setTimeout> | null = null;
+    // Una lectura a la vez: la siguiente se agenda cuando termina la anterior (sin respuestas fuera de orden).
+    const ciclo = async () => {
+      if (!document.hidden) await leer();
+      if (vivo) reloj = setTimeout(ciclo, CADA_MS);
+    };
     const leer = async () => {
-      if (document.hidden) return;
       try {
         const q = desde.current ?? new Date(Date.now() - 3 * 3600_000).toISOString();
         const r = await fetch(`/api/resumen?desde=${encodeURIComponent(q)}`, { cache: 'no-store' });
@@ -60,19 +66,26 @@ function useResumen() {
         const j = (await r.json()) as Respuesta;
         const ahora = Date.now();
         // La primera lectura fija la base: quien ya estaba activo no cuenta como «tarjeta nueva».
-        const derivados = antes.current ? tarjetasNuevas(antes.current, j.activos.activos, PERSONAS, ahora) : [];
-        antes.current = new Set(j.activos.activos.filter((a) => a.tipo === 'tarjeta').map((a) => a.nodo));
-        const llegan = [...j.eventos, ...derivados];
-        if (desde.current && llegan.length) setNuevos((m) => ({ ...m, ...Object.fromEntries(llegan.map((e) => [e.id, ahora])) }));
-        setEventos((xs) => juntarEventos(xs, llegan));
-        setActivos(j.activos);
+        // Una lectura fallida de activos no toca la base (si no, todos «pasarían su tarjeta» al volver la señal).
+        let derivados: Evento[] = [];
+        if (j.activosOk) {
+          derivados = antes.current ? tarjetasNuevas(antes.current, j.activos.activos, PERSONAS, ahora) : [];
+          antes.current = new Set(j.activos.activos.filter((a) => a.tipo === 'tarjeta').map((a) => a.nodo));
+          setActivos(j.activos);
+        }
+        const llegan = [...j.eventos, ...derivados].filter((e) => !vistos.current.has(e.id));
+        const primera = vistos.current.size === 0 && !desde.current;
+        llegan.forEach((e) => vistos.current.add(e.id));
+        if (!primera && llegan.length) setNuevos((m) => ({ ...m, ...Object.fromEntries(llegan.map((e) => [e.id, ahora])) }));
+        if (llegan.length) setEventos((xs) => juntarEventos(xs, llegan));
         setEstado({ conectado: j.conectado, fuente: j.fuente, leido: true });
-        desde.current = j.ahora;
+        // El cursor avanza solo si /eventos respondió, y con 15 s de traslape (eventos guardados tarde no se pierden;
+        // los repetidos los descarta `vistos`).
+        if (j.fuente === 'ok') desde.current = new Date(Date.parse(j.ahora) - 15_000).toISOString();
       } catch { /* sin red: queda lo último */ }
     };
-    leer();
-    const t = setInterval(leer, CADA_MS);
-    return () => { vivo = false; clearInterval(t); };
+    void ciclo();
+    return () => { vivo = false; if (reloj) clearTimeout(reloj); };
   }, []);
   return { eventos, activos, estado, nuevos };
 }
@@ -126,7 +139,8 @@ function FilaEvento({ e, ahora, nuevo }: { e: Evento; ahora: number; nuevo: bool
 
 function TarjetaBorrador({ e, ejemplo }: { e: Evento; ejemplo?: boolean }) {
   const b = e.borrador!;
-  const mini = e.adjunto?.miniatura ?? e.adjunto?.url ?? null;
+  const [rota, setRota] = useState(false);   // URL firmada vencida: vuelve al ícono del plano
+  const mini = rota ? null : e.adjunto?.miniatura ?? e.adjunto?.url ?? null;
   return (
     <article className="rs-borr">
       <header className="rs-borr__cab">
@@ -143,7 +157,7 @@ function TarjetaBorrador({ e, ejemplo }: { e: Evento; ejemplo?: boolean }) {
         <div className="rs-borr__adj">
           {mini ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={mini} alt={`Plano adjunto · ${e.fuente ?? ''}`} loading="lazy" />
+            <img src={mini} alt={`Plano adjunto · ${e.fuente ?? ''}`} loading="lazy" onError={() => setRota(true)} />
           ) : (
             <span className="rs-borr__plano" aria-hidden><Ic d="M4 4h16v16H4zM4 10h16M10 4v16M14 14l3 3" tam={26} /></span>
           )}
