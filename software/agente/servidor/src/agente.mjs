@@ -657,9 +657,14 @@ async function responderConsulta(ctx, texto, { canal = 'radio', motor, idEvento 
         adjunto = p.adjunto;
       }
       // Destinatario del equipo de la obra («a Martín»): directorio real; el correo de demo sale de CORREO_DESTINO.
-      const quienEq = String(texto).match(/\b(?:a|al|para)\s+([a-záéíóúñ]+)/i)?.[1];
-      const eq = quienEq ? buscarDestinatario(ctx.obra_id, quienEq) : null;
-      const contactoEquipo = eq && eq.persona_id !== ctx.persona_id && cfg.correoDestino ? { nombre: eq.nombre, llamar: eq.nombre, rol: eq.cargo_nombre.toLowerCase(), empresa: ctx.obra_nombre, correo: cfg.correoDestino } : null;
+      // Todas las candidatas («para enviárselo a Martín»: la primera, «enviárselo», no es nadie) y también el cargo dicho.
+      let eq = null;
+      for (const m of String(texto).matchAll(/\b(?:a|al|a la|para)\s+([a-záéíóúñ]+(?:\s+de\s+(?:terreno|obra))?)/gi)) {
+        eq = buscarDestinatario(ctx.obra_id, m[1]) || buscarDestinatario(ctx.obra_id, m[1].split(/\s+/)[0]);
+        if (eq) break;
+      }
+      // El correo real del equipo no está en el repo (público): CORREO_DESTINO si existe; si no, el borrador va sin «Para».
+      const contactoEquipo = eq && eq.persona_id !== ctx.persona_id ? { nombre: eq.nombre, llamar: eq.nombre, rol: eq.cargo_nombre.toLowerCase(), empresa: ctx.obra_nombre, correo: cfg.correoDestino || '' } : null;
       const c = await correoContacto(ctx, { texto: plan.args?.texto || texto, adjunto, contactoEquipo });
       base.acciones.push(c);
       if (!c.ok) return fin({ decision: 'aclarar', voz: c.texto || 'No pude dejar el borrador. Avísale al jefe de terreno.' });
