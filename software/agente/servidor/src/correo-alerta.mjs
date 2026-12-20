@@ -15,7 +15,7 @@ import { registrarIntento } from './intentos.mjs';
 
 export const OBRA_DIRECTORIO = 'CCHC'; // el directorio ficticio es de una obra (regla 3)
 const VIGENCIA_MS = 24 * 60 * 60 * 1000;
-const clave = (obra) => `correo-alerta/${String(obra).replace(/[^A-Za-z0-9_-]/g, '')}.json`;
+const clave = (obra) => `correo-alerta/${String(obra).toLowerCase().replace(/[^a-z0-9_-]/g, '')}.json`; // el almacén solo acepta minúsculas
 const limpio = (s, n = 200) => String(s || '').replace(/[\r\n]+/g, ' ').slice(0, n);
 
 // En memoria además del almacén: si el almacén falla, la propuesta de esta instancia no se pierde (regla 13).
