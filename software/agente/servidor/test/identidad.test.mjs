@@ -82,3 +82,12 @@ test('eml con adjunto: base64 correcto y sin inyección de cabeceras en el nombr
   assert.doesNotMatch(raw, /\r\nBcc:/);
   assert.match(raw, /AQID/);
 });
+
+test('«↺ Reiniciar» borra también la memoria de láminas y anotaciones del almacén', async () => {
+  const { reiniciarDemo } = await import('../src/servidor.mjs');
+  const t = resolverTarjeta('04:B2:11').ctx;
+  await recordarLamina(t, { codigo: 'S01', revision: 'R03' });
+  const r = await reiniciarDemo();
+  assert.ok(r.ok);
+  assert.equal(await ultimaLamina(t), null);
+});

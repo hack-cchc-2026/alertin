@@ -84,3 +84,6 @@ export function laminaEnTexto(t) {
   const m = String(t || '').match(/l[áa]mina\s+([A-Z]{1,2})-?(\d{2})\b(?:[^.\n]{0,12}?rev\.?\s*(R\d{2}))?/i);
   return m ? { codigo: `${m[1].toUpperCase()}${m[2]}`, revision: m[3] ? m[3].toUpperCase() : null } : null;
 }
+
+/** «↺ Reiniciar» de la demo: olvida láminas, anotaciones y pendientes en memoria (el almacén lo borra reiniciarDemo). */
+export function _reiniciarMemoriaObra() { ultimas.clear(); anotacionesMem.clear(); pendientes.clear(); }

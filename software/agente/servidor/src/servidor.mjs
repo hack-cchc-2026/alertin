@@ -37,7 +37,8 @@ import { rutaEntrante, rutaEstado } from './whatsapp-entrante.mjs';
 import { listarConectores, modosConectores } from './conectores/registro.mjs';
 import { rutaPortal } from './portal/rutas.mjs';
 import { rutaFirmware, monitorOk } from './firmware/rutas.mjs';
-import { confirmarPropuesta, propuestasPendientes } from './correo-alerta.mjs';
+import { confirmarPropuesta, propuestasPendientes, _reiniciarPropuestasAlerta } from './correo-alerta.mjs';
+import { _reiniciarMemoriaObra } from './conectores/memoria.mjs';
 import { estadoMonitor } from './monitor.mjs';
 
 export const TARJETAS_DEMO = {
@@ -190,9 +191,19 @@ export async function reiniciarDemo() {
   reiniciarTurnos();
   reiniciarCanal();
   estadoEscenas.clear();
+  // Pedido de T2 (20-dic): también lo que vive en el almacén (sobrevive a la función de Vercel): turnos de los módulos,
+  // propuestas de alerta, anotaciones y pendientes, últimas láminas y avisos de idioma de los módulos.
+  _reiniciarMemoriaObra();
+  _reiniciarPropuestasAlerta();
+  const PREFIJOS = ['modulo/turnos/', 'correo-alerta/', 'anotaciones/', 'anotacion-pendiente/', 'lamina/', 'firmware/avisos/'];
+  let borrados = 0;
+  for (const pre of PREFIJOS) {
+    const lista = await almacen.listar(pre).catch(() => []);
+    for (const { clave } of lista) { await almacen.borrar(clave).catch(() => {}); borrados++; }
+  }
   const corte = await marcarCorte();
-  log('ok', '↺ Datos de la demo reiniciados: sin turnos, sin propuestas, escenas en «listo»', { reinicio: true });
-  return { ok: true, corte, obras };
+  log('ok', `↺ Datos de la demo reiniciados: sin turnos, propuestas, anotaciones ni avisos (${borrados} en el almacén), escenas en «listo»`, { reinicio: true });
+  return { ok: true, corte, obras, borrados };
 }
 
 /** El router entero: lo usan `npm start` (node:http) y la función de Vercel (api/index.mjs). */

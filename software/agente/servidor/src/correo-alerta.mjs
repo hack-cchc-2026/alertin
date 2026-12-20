@@ -129,3 +129,6 @@ export async function confirmarPropuesta(ctx, idCorto, canal = 'whatsapp') {
 }
 
 export function _vaciarCorreosAlerta() { cache.clear(); }
+
+/** «↺ Reiniciar» de la demo: vacía la caché de propuestas de alerta (el almacén lo borra reiniciarDemo). */
+export function _reiniciarPropuestasAlerta() { cache.clear(); }
