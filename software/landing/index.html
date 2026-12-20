@@ -7,7 +7,8 @@
 // PLATAFORMA: si app.alertin.cl todavía no apunta a Vercel, pon la URL del deploy.
 // WHATSAPP: número en formato internacional sin «+» ni espacios (ej. 569XXXXXXXX). Vacío = no se muestra.
 window.ALERTIN={
- PLATAFORMA:'https://app.alertin.cl/onboarding',
+ PLATAFORMA:'https://app.alertin.cl/',
+ RETORNO:'escala', // al volver de la demo se salta aquí (escalabilidad, equipo, cierre)
  PLATAFORMA_INICIO:'https://app.alertin.cl',
  CONECTORES:'https://conectores.alertin.cl',
  PORTAL:'https://alertin-agente.vercel.app/portal',
@@ -79,6 +80,12 @@ img{display:block;max-width:100%}
 #saltar{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:25;display:none}
 body.cine-on #saltar.v{display:inline-flex}
 @media (prefers-reduced-motion:reduce){.cine{display:none}}
+.full.retrato img{object-position:50% 28%}
+.full.retrato::after{background:radial-gradient(60% 75% at 50% 40%,transparent 35%,rgba(5,4,3,.6) 65%,#050403 92%),linear-gradient(0deg,#050403 0,rgba(5,4,3,.7) 22%,transparent 50%)}
+#apertura .sub{margin-left:auto;margin-right:auto}
+#apertura .centro{text-align:center;align-self:end;padding-bottom:9vh}
+#apertura h1{font-size:clamp(64px,11vw,160px);line-height:.9;letter-spacing:-.045em;text-shadow:0 10px 60px #000}
+.ir-demo-g{display:inline-flex;align-items:center;gap:12px;margin-top:26px;padding:18px 30px;border-radius:999px;background:linear-gradient(135deg,var(--or),#ff8a3d);color:#120d09;font:800 20px Montserrat;text-decoration:none;box-shadow:0 16px 44px rgba(242,107,29,.45)}
 .full.abajo::after{background:linear-gradient(90deg,rgba(18,13,9,.95) 0%,rgba(18,13,9,.62) 48%,rgba(18,13,9,.12) 100%),linear-gradient(0deg,rgba(18,13,9,.9),transparent 40%)}
 .tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:30px;height:min(50svh,520px)}
 .tri figure{margin:0;position:relative;border-radius:24px;overflow:hidden;border:1px solid var(--edge);clip-path:inset(100% 0 0 0 round 24px);transition:clip-path 1.2s var(--ease);transition-delay:calc(var(--d,0)*160ms)}
@@ -431,7 +438,7 @@ body.presentar #ayuda{display:block}
 <body>
 <script>{const q=new URLSearchParams(location.search);if(q.has('presentar'))document.body.classList.add('presentar','cine-on')}</script>
 <a id="marca" href="#inicio" aria-label="Alertín, inicio"><i><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="24" cy="38" r="7" fill="#120d09"/><path d="M34 30a12 12 0 0 1 0 16M40 22a21 21 0 0 1 0 32" stroke="#120d09" stroke-width="6" fill="none" stroke-linecap="round"/></svg></i>Alertín</a>
-<a id="entrar" href="https://app.alertin.cl/onboarding" rel="noopener">Entrar a la plataforma<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4l4 4-4 4" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+<a id="entrar" class="ir-demo" href="https://app.alertin.cl/" target="_blank" rel="noopener">Entrar a la plataforma<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4l4 4-4 4" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
 <div id="pista" aria-hidden="true"><span></span>Desliza</div>
 <canvas id="fondo"></canvas>
 <div class="grano"></div>
@@ -441,15 +448,25 @@ body.presentar #ayuda{display:block}
 <div id="cursor" aria-hidden="true"></div>
 <main id="deck">
 
+<!-- 0 · APERTURA: Alertín, el agente en obra -->
+<section class="s" id="apertura" data-t="0" data-n="Alertín">
+ <div class="full retrato"><img src="/img/alertin-heroe.webp" alt="Alertín, el agente de obra, con la mirada en la sombra del casco"></div>
+ <div class="wrap centro">
+  <h1 class="a" style="--d:1">Alertín<span class="or">.</span></h1>
+  <p class="sub a" style="--d:2">El agente de la obra.</p>
+ </div>
+ <aside class="nota"><b>[0:00 · Apertura, 8 s · negro, aparece Alertín]</b> Silencio dos segundos. «Él es Alertín.» Pausa. «Y vive en la radio.»</aside>
+</section>
+
 <!-- 1 · DOLOR -->
-<section class="s" id="inicio" data-t="0" data-n="Dolor">
- <div class="cine d3"><video data-src="vid/inicio.mp4" muted playsinline preload="none" aria-hidden="true"></video></div>
- <div class="full abajo"><img src="img/obra-gruas-atardecer.webp" alt="Grúas torre de una obra al atardecer"></div>
+<section class="s" id="inicio" data-t="8" data-n="La radio">
+ <div class="cine d3"><video data-src="/vid/inicio.mp4" muted playsinline preload="none" aria-hidden="true"></video></div>
+ <div class="full abajo"><img src="/img/obra-gruas-atardecer.webp" alt="Grúas torre de una obra al atardecer"></div>
  <div class="wrap">
   <span class="chip a"><span class="dot"></span>Canal 2 · ¿me copia?</span>
   <div class="ondas a" style="--d:1" id="vu1"></div>
-  <h1 class="a" style="--d:2">La obra habla<br>por <span class="or">radio</span>.</h1>
-  <p class="sub a" style="--d:3">Y no es un canal: son más de diez.</p>
+  <h1 class="a" style="--d:2">Toda obra necesita<br>una <span class="or">radio</span>.</h1>
+  <p class="sub a" style="--d:3">Es el canal oficial de comunicación. Y no es un canal: son más de diez.</p>
   <div class="tx" id="tx1">
    <div class="a" style="--d:4"><b>GRÚA</b>«Rigger, ¿me copia? Se está moviendo la carga.»</div>
    <div class="a" style="--d:5"><b>BOMBA</b>«¿Y el mixer de las once?»</div>
@@ -457,12 +474,12 @@ body.presentar #ayuda{display:block}
    <div class="a" style="--d:7"><b>PREVENCIÓN</b><span class="x">«Se dijo por radio. Nadie lo anotó.»</span></div>
   </div>
  </div>
- <aside class="nota"><b>[0:00 · Dolor, 30 s · radio en la mano, dos segundos de silencio]</b> Por la radio: «Canal dos, ¿me copia?». «En la obra se habla por radio. Y no es un canal: <b>son más de diez</b>. La grúa con el rigger, la bomba, bodega, prevención.»</aside>
+ <aside class="nota"><b>[0:08 · La radio y el dolor, 30 s · radio en la mano]</b> Por la radio: «Canal dos, ¿me copia?». «Toda obra necesita una radio: es el canal oficial de comunicación. Y no es un canal: <b>son más de diez</b>. La grúa con el rigger, la bomba, bodega, prevención.»</aside>
 </section>
 
 <!-- 2 · AHÍ SE PIERDE -->
 <section class="s" id="se-pierde" data-t="10" data-n="Ahí se pierde">
- <div class="cine d2"><video data-src="vid/se-pierde.mp4" muted playsinline preload="none" aria-hidden="true"></video></div>
+ <div class="cine d2"><video data-src="/vid/se-pierde.mp4" muted playsinline preload="none" aria-hidden="true"></video></div>
  <div class="wrap">
   <h2 class="a">Ahí pasa lo importante.<br><span class="or">Y ahí se pierde.</span></h2>
   <p class="sub a" style="--d:1;max-width:40ch">Nadie lo documenta. Nadie alerta.</p>
@@ -481,13 +498,13 @@ body.presentar #ayuda{display:block}
 
 <!-- 3 · ESO ES PLATA -->
 <section class="s" id="costo" data-t="18" data-n="Eso es plata">
- <div class="cine d3"><video data-src="vid/costo.mp4" muted playsinline preload="none" aria-hidden="true"></video></div>
+ <div class="cine d3"><video data-src="/vid/costo.mp4" muted playsinline preload="none" aria-hidden="true"></video></div>
  <div class="wrap">
   <h2 class="a">Cuando el viento para la grúa,<br><span class="hat">eso es plata</span>.</h2>
   <div class="tri">
-   <figure style="--d:1"><img src="img/grua-cielo.webp" alt="Grúa torre contra el cielo"><figcaption class="chip"><span class="dot"></span>Grúa detenida</figcaption></figure>
-   <figure style="--d:2"><img src="img/camion-hormigon.webp" alt="Camión de hormigón descargando en obra"><figcaption class="chip"><span class="dot"></span>Mixers esperando</figcaption></figure>
-   <figure style="--d:3"><img src="img/cuadrilla-revision.webp" alt="Cuadrilla con casco y chaleco revisando en terreno"><figcaption class="chip"><span class="dot"></span>Cuadrilla parada</figcaption></figure>
+   <figure style="--d:1"><img src="/img/grua-cielo.webp" alt="Grúa torre contra el cielo"><figcaption class="chip"><span class="dot"></span>Grúa detenida</figcaption></figure>
+   <figure style="--d:2"><img src="/img/camion-hormigon.webp" alt="Camión de hormigón descargando en obra"><figcaption class="chip"><span class="dot"></span>Mixers esperando</figcaption></figure>
+   <figure style="--d:3"><img src="/img/cuadrilla-revision.webp" alt="Cuadrilla con casco y chaleco revisando en terreno"><figcaption class="chip"><span class="dot"></span>Cuadrilla parada</figcaption></figure>
   </div>
   <p class="tarde a" style="--d:4"><span class="dot"></span>Y el administrador, fuera de terreno, se entera tarde.</p>
  </div>
@@ -502,7 +519,7 @@ body.presentar #ayuda{display:block}
    <p class="sub a" style="--d:1">La radio de tu obra, con cerebro.</p>
    <div class="costos"><span class="chip a" style="--d:2">Escucha</span><span class="chip a" style="--d:3">Entiende</span><span class="chip a" style="--d:4">Razona</span><span class="chip a" style="--d:5">Actúa</span></div>
   </div>
-  <div class="heroe a" style="--d:1" id="heroe"><img src="img/modulo-heroe.webp" alt="Radio Alertín con botones CONSULTA y REPORTE y lector de tarjeta"></div>
+  <div class="heroe a" style="--d:1" id="heroe"><img src="/img/modulo-heroe.webp" alt="Radio Alertín con botones CONSULTA y REPORTE y lector de tarjeta"></div>
  </div>
  <aside class="nota"><b>[0:30 · Solución, 20 s · sube la energía]</b> «Por eso hicimos Alertín: <b>la radio de tu obra, con cerebro.</b> Escucha, entiende, razona y actúa.»</aside>
 </section>
@@ -512,15 +529,15 @@ body.presentar #ayuda{display:block}
  <div class="wrap">
   <h2 class="a">Por <span class="or">dentro</span>.</h2>
   <p class="sub a" style="--d:1">Cinco piezas impresas en 3D. Electrónica de catálogo.</p>
-  <img id="explFb" class="a" style="--d:2" src="img/modulo-explotado.webp" alt="Radio Alertín con sus piezas separadas: tapa, lector de tarjeta, micrófono, ESP32, batería, botones y clip">
+  <img id="explFb" class="a" style="--d:2" src="/img/modulo-explotado.webp" alt="Radio Alertín con sus piezas separadas: tapa, lector de tarjeta, micrófono, ESP32, batería, botones y clip">
  </div>
  <aside class="nota"><b>[0:36 · de pasada, sin detenerse]</b> El 3D se abre solo. No se narra: se avanza a «Cómo funciona». Si un jurado pregunta: lector de tarjeta, micrófono, ESP32, batería para el turno y dos botones que se distinguen con guante.</aside>
 </section>
 
 <!-- 5 · CÓMO -->
 <section class="s" id="como" data-t="38" data-n="Cómo actúa">
- <div class="cine d2"><video data-src="vid/como.mp4" muted playsinline preload="none" aria-hidden="true"></video></div>
- <div class="full tenue"><img src="img/radio-chaleco.webp" alt="Radio portátil enganchada al chaleco"></div>
+ <div class="cine d2"><video data-src="/vid/como.mp4" muted playsinline preload="none" aria-hidden="true"></video></div>
+ <div class="full tenue"><img src="/img/radio-chaleco.webp" alt="Radio portátil enganchada al chaleco"></div>
  <div class="wrap">
   <h2 class="a">Escucha. Entiende.<br>Razona. <span class="or">Actúa.</span></h2>
   <div class="flujo">
@@ -542,8 +559,8 @@ body.presentar #ayuda{display:block}
 
 <!-- 6 · DEMO -->
 <section class="s" id="demo" data-t="50" data-n="Un día en la obra">
- <div class="cine d3"><video data-src="vid/demo.mp4" muted playsinline preload="none" aria-hidden="true"></video></div>
- <div class="full tenue"><img src="img/estructura-obra.webp" alt="Edificio en obra gruesa con trabajadores en los pisos"></div>
+ <div class="cine d3"><video data-src="/vid/demo.mp4" muted playsinline preload="none" aria-hidden="true"></video></div>
+ <div class="full tenue"><img src="/img/estructura-obra.webp" alt="Edificio en obra gruesa con trabajadores en los pisos"></div>
  <div class="wrap">
   <span class="rec a"><i></i>EN VIVO</span>
   <h2 class="a" style="--d:1;margin-top:18px">Un día en la obra.<br><span class="hat">Cuatro demos.</span></h2>
@@ -554,18 +571,19 @@ body.presentar #ayuda{display:block}
    <div class="glass a" style="--d:5"><small class="nro">3 · Seguridad</small><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="22" fill="#F26B1D"/><path d="M17 14c2 0 3 4 3 5s-2 2-2 3 4 6 6 6 2-2 3-2 5 1 5 3-2 4-4 4c-7 0-15-8-15-15 0-2 2-4 4-4z" fill="#fff"/></svg><b>La llamada</b></div>
    <div class="glass a" style="--d:6"><small class="nro">4 · Seguridad</small><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="22" fill="#FFC629"/><path d="M13 16h14M20 13v3M16 16c1 5 5 9 10 10M25 16c-1 5-5 9-10 11M27 35l5-12 5 12M29 31h6" fill="none" stroke="#120d09" stroke-width="2.6" stroke-linecap="round"/></svg><b>La traducción</b></div>
   </div>
+  <a class="ir-demo ir-demo-g a" style="--d:7" href="https://app.alertin.cl/" target="_blank" rel="noopener">Ir a la demo<svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path d="M3 8h9M8.5 4l4 4-4 4" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
  </div>
- <aside class="nota"><b>[0:50 · entrada, 5 s]</b> «Vamos a simular un día en la obra.» Vicho hace clic en «Entrar a la plataforma». <b>[0:55 · organigrama y tarjetas, 15 s]</b> Los tres pasan su tarjeta, a la vista: «Cada uno pasa su tarjeta y el organigrama sabe quién está en la obra y qué puede pedir. <b>Yo soy el administrador. Martín, jefe de terreno. Vicente, operador de grúa.</b>» <b>[1:10 · pantalla dividida, 20 s]</b> «A la izquierda, la obra: quién está activo. A la derecha, el teléfono de Martín, en vivo. Investigamos: seguridad y productividad son las dimensiones de mayor impacto en obra. Cuatro demos. Partimos con productividad.» <b>Si algo falla:</b> «Esto pasa en obra todos los días: por eso Alertín nunca te deja en silencio» y se pasa a la escena animada de esa demo.</aside>
+ <aside class="nota"><b>[0:50 · entrada, 5 s]</b> «Vamos a simular un día en la obra.» Vicho hace clic en «Ir a la demo» (abre el Resumen en otra pestaña; la presentación queda esperando en el cierre). <b>[0:55 · organigrama y tarjetas, 15 s]</b> Los tres pasan su tarjeta, a la vista: «Cada uno pasa su tarjeta y el organigrama sabe quién está en la obra y qué puede pedir. <b>Yo soy el administrador. Martín, jefe de terreno. Vicente, operador de grúa.</b>» <b>[1:10 · pantalla dividida, 20 s]</b> «A la izquierda, la obra: quién está activo. A la derecha, el teléfono de Martín, en vivo. Investigamos: seguridad y productividad son las dimensiones de mayor impacto en obra. Cuatro demos. Partimos con productividad.» <b>Si algo falla:</b> «Esto pasa en obra todos los días: por eso Alertín nunca te deja en silencio» y se pasa a la escena animada de esa demo.</aside>
 </section>
 
 <!-- 7 · DEMO 1 · PLANOS POR WHATSAPP -->
 <section class="s demo" id="whatsapp" data-t="90" data-n="1 · Planos">
- <div class="cine d2"><video data-src="vid/whatsapp.mp4" muted playsinline preload="none" aria-hidden="true"></video></div>
+ <div class="cine d2"><video data-src="/vid/whatsapp.mp4" muted playsinline preload="none" aria-hidden="true"></video></div>
  <div class="two">
   <div>
    <span class="chip a"><span class="dot" style="background:#25D366"></span>Demo 1 · Martín, jefe de terreno</span>
    <h2 class="a" style="--d:1;margin-top:16px">Pide el plano.<br><span class="ok">Lo anota</span> en terreno.</h2>
-   <p class="sub a" style="--d:2">Lámina correcta, revisión vigente y anotada en terreno. Nadie subió a la oficina técnica.</p>
+   <p class="sub a" style="--d:2">La lámina correcta, con su revisión, anotada en terreno. Nadie subió a la oficina técnica.</p>
   </div>
   <div class="tel a" style="--d:1"><div class="pant wa"><div class="isla"></div>
    <div class="top"><div class="av">A</div><div><div class="nm">Alertín · Obra</div><div class="es" id="waEs">en línea</div></div></div>
@@ -578,12 +596,12 @@ body.presentar #ayuda{display:block}
    <div class="bar"><div></div><span></span></div>
   </div></div>
  </div>
- <aside class="nota"><b>[1:30 · Demo 1, 30 s · MARTÍN, botón y radio]</b> «Alertín, mándame la planta del subterráneo menos uno.» <b>[llega la lámina S01, rev. R03; la radio dice «Te la mando al WhatsApp»]</b> Martín, por WhatsApp: «Anota tres pilares cualquiera: dos con avance cien por ciento y el otro con problema.» <b>[vuelve la lámina con nubes en C-4, E-6 y G-8]</b> Rodrigo: «Lámina correcta, revisión vigente, y anotada en terreno. <b>Nadie subió a la oficina técnica.</b>» Plan B: escena 1 del control remoto.</aside>
+ <aside class="nota"><b>[1:15 · Demo 1, 35 s · MARTÍN pasa su tarjeta, luego WhatsApp]</b> «Mándame la planta del subterráneo menos uno.» <b>[llega la lámina S01 con su revisión]</b> «Anota con nubes tres pilares: dos de ellos con avance 100 % y el otro con problema.» <b>[nubes en C-4 y E-6 avance, G-8 problema]</b> Rodrigo: «La lámina correcta, con su revisión, anotada en terreno. <b>Nadie subió a la oficina técnica.</b> Y queda como propuesta hasta que alguien la aprueba.» Si en 15 s no llega nada: esta lámina es el plan C.</aside>
 </section>
 
 <!-- 8 · DEMO 2 · GMAIL -->
 <section class="s demo" id="correo" data-t="120" data-n="2 · Gmail">
- <div class="full tenue"><img src="img/plano-en-obra.webp" alt="Plano impreso revisado en terreno"></div>
+ <div class="full tenue"><img src="/img/plano-en-obra.webp" alt="Plano impreso revisado en terreno"></div>
  <div class="two">
   <div>
    <span class="chip a"><span class="dot" style="background:#EA4335"></span>Demo 2 · Gmail</span>
@@ -600,7 +618,7 @@ body.presentar #ayuda{display:block}
    <div class="pie" style="padding-top:0"><span class="cita" id="mCita">Al administrador le llega el aviso por WhatsApp.</span></div>
   </div>
  </div>
- <aside class="nota"><b>[2:00 · Demo 2, 30 s · MARTÍN, por WhatsApp]</b> «Prepara un borrador al administrador de obra con las anotaciones.» <b>[en el Gmail del teléfono de Martín aparece el borrador con la lámina adjunta; Martín lo revisa y aprieta Enviar]</b> Rodrigo, levantando su teléfono: «Me llegó, con el plano adjunto. <b>Alertín propone: una persona revisa y envía.</b>» (Cambio: Martín deja de compartir; Rodrigo comparte su teléfono en Meet.)</aside>
+ <aside class="nota"><b>[1:50 · Demo 2, 30 s · MARTÍN, por WhatsApp]</b> «Prepara un borrador al administrador de obra con el plano anotado.» <b>[en el Gmail del teléfono de Martín aparece el borrador con la lámina adjunta; Martín lo revisa y aprieta Enviar]</b> Rodrigo, levantando su teléfono: «Me llegó, con el plano adjunto. <b>Alertín propone: una persona revisa y envía.</b>» (Cambio: Martín deja de compartir; Rodrigo comparte su teléfono en Meet.). Si el Gmail real no está probado: «Alertín deja el correo redactado para el administrador, con el plano. Lo revisa y lo envía una persona», sin Enviar en escena.</aside>
 </section>
 
 <!-- 9 · DEMO 3 · LLAMADA -->
@@ -622,12 +640,12 @@ body.presentar #ayuda{display:block}
    <div class="btns" id="cBtns"><span class="r"><svg viewBox="0 0 24 24"><path d="M3 15c5-5 13-5 18 0l-2 3-4-2v-3c-2-1-4-1-6 0v3l-4 2z"/></svg></span><span class="g"><svg viewBox="0 0 24 24"><path d="M6 3c1 0 2 3 2 4s-1 1-1 2 3 5 5 5 1-1 2-1 4 1 4 2-1 3-3 3C9 18 3 12 3 6c0-2 2-3 3-3z"/></svg></span></div>
   </div></div>
  </div>
- <aside class="nota"><b>[2:30 · Demo 3, 30 s · tensión, aguantar el silencio]</b> Rodrigo: «Ahora, seguridad.» <b>VICHO, por el canal de la grúa, sin botón:</b> «Ojo, hay viento… la carga está pendulando.» <b>[Silencio. Suena el teléfono de Rodrigo: altavoz.]</b> Alertín: «Hola, habla Alertín. Alerta en el canal de la grúa: viento fuerte en maniobra. ¿Te digo dónde es o qué hacer?» Rodrigo: «¿Qué hago?» Alertín: detener el izaje y despejar bajo la carga. Rodrigo, al jurado: «Nadie le pidió nada. Alertín escucha los canales que la obra declara y, <b>cuando es grave, no manda un mensaje: llama</b>.» Si da «ocupado», se espera el reintento en silencio. Plan B: caso 3b del control remoto.</aside>
+ <aside class="nota"><b>[2:20 · Demo 3, 35 s · tensión, aguantar el silencio]</b> Rodrigo: «Ahora, seguridad.» <b>VICHO pasa su tarjeta y aprieta el botón de la radio:</b> «Alertín, hay viento, la carga está pendulando.» <b>[Silencio. Suena el teléfono de Rodrigo: altavoz.]</b> Alertín: «Alerta en el canal de la grúa: viento fuerte en maniobra. ¿Te digo qué hacer?» Rodrigo: «¿Qué hago?» Alertín: detener el izaje y despejar bajo la carga. Rodrigo, al jurado: «Vicente lo reportó por su radio y, en segundos, el administrador tiene una llamada. <b>Cuando es grave, Alertín no manda un mensaje: llama</b>.» Si da «ocupado», se espera el reintento en silencio. Plan B: caso 3b del control remoto.</aside>
 </section>
 
 <!-- 10 · DEMO 4 · TRADUCCIÓN -->
 <section class="s demo" id="traduccion" data-t="180" data-n="4 · Traducción">
- <div class="full tenue"><img src="img/moldaje.webp" alt="Moldaje de una losa en obra"></div>
+ <div class="full tenue"><img src="/img/moldaje.webp" alt="Moldaje de una losa en obra"></div>
  <div class="two">
   <div>
    <span class="chip a"><span class="dot" style="background:var(--hat)"></span>Demo 4 · traducción</span>
@@ -666,13 +684,13 @@ body.presentar #ayuda{display:block}
    <div class="fila" role="row"><span role="cell">07:59</span><span role="cell">«Avísale a Jean que se detiene el izaje»</span><span role="cell">Aviso en creole a la radio de Jean</span><span role="cell">Administrador de obra</span></div>
   </div>
  </div>
- <aside class="nota"><b>[3:30 · remate, 10 s, pegado a la demo 4]</b> «Todo lo que vieron quedó en el monitor: <b>qué se dijo, qué se hizo y quién lo aprobó.</b> Sin audio y sin nombres en el canal.»</aside>
+ <aside class="nota"><b>[3:25 · remate, 5 s, pegado a la demo 4]</b> «Todo queda registrado. <b>Sin audio.</b>» Tecla C: vuelve al cierre.</aside>
 </section>
 
 <!-- 12 · ESCALABILIDAD -->
 <section class="s" id="escala" data-t="220" data-n="Escalabilidad">
- <div class="cine d3"><video data-src="vid/piloto.mp4" muted playsinline preload="none" aria-hidden="true"></video></div>
- <div class="full abajo"><img src="img/gruas-violeta.webp" alt="Grúas torre contra el cielo del atardecer"></div>
+ <div class="cine d3"><video data-src="/vid/piloto.mp4" muted playsinline preload="none" aria-hidden="true"></video></div>
+ <div class="full abajo"><img src="/img/gruas-violeta.webp" alt="Grúas torre contra el cielo del atardecer"></div>
  <div class="wrap">
   <h2 class="a">No reemplaza.<br><span class="hat">Se conecta.</span></h2>
   <p class="sub a" style="--d:1;max-width:40ch">Lee la planificación, los planos y el ERP que la obra ya usa. Lo que cambia, lo aprueba una persona.</p>
@@ -698,19 +716,19 @@ body.presentar #ayuda{display:block}
    </div>
   </div>
   <div class="collage">
-   <img class="g a" style="--d:1" src="img/hack-01-modulo-en-caja.webp" alt="Radio Alertín armada en su caja">
-   <img class="a" style="--d:2" src="img/lab-04-esp32-componentes.webp" alt="ESP32 y componentes">
-   <img class="a" style="--d:3" src="img/lab-03-impresoras-3d.webp" alt="Impresoras 3D del laboratorio">
-   <img class="a" style="--d:4" src="img/hack-02-radios-y-kit.webp" alt="Radios y kit de componentes">
-   <img class="a" style="--d:5" src="img/lab-01-equipo-en-el-lab.webp" alt="El equipo trabajando en el laboratorio">
+   <img class="g a" style="--d:1" src="/img/hack-01-modulo-en-caja.webp" alt="Radio Alertín armada en su caja">
+   <img class="a" style="--d:2" src="/img/lab-04-esp32-componentes.webp" alt="ESP32 y componentes">
+   <img class="a" style="--d:3" src="/img/lab-03-impresoras-3d.webp" alt="Impresoras 3D del laboratorio">
+   <img class="a" style="--d:4" src="/img/hack-02-radios-y-kit.webp" alt="Radios y kit de componentes">
+   <img class="a" style="--d:5" src="/img/lab-01-equipo-en-el-lab.webp" alt="El equipo trabajando en el laboratorio">
   </div>
  </div>
- <aside class="nota"><b>[4:00 · Equipo, firme y lento]</b> «Somos <b>Martín, en hardware; Vicente, en firmware; y yo, Rodrigo, en software.</b> Todo lo que vieron lo construimos este fin de semana.» (Pausa.)</aside>
+ <aside class="nota"><b>[4:00 · Equipo, firme y lento]</b> «Somos <b>Martín, en hardware; Vicente, en firmware; y yo, Rodrigo, en software.</b> Todo lo construimos este fin de semana.» (Pausa.)</aside>
 </section>
 
 <!-- 14 · CIERRE -->
 <section class="s" id="cierre" data-t="250" data-n="Cierre">
- <div class="cine d3"><video data-src="vid/cierre.mp4" muted playsinline preload="none" aria-hidden="true"></video></div>
+ <div class="cine d3"><video data-src="/vid/cierre.mp4" muted playsinline preload="none" aria-hidden="true"></video></div>
  <div class="wrap">
   <h2 class="a cierre-t">La obra ya habla por radio.<br><span class="or">Ahora la radio escucha y actúa.</span></h2>
   <p class="somos a" style="--d:2">Somos Alert<span class="or">í</span>n.</p>
@@ -721,8 +739,8 @@ body.presentar #ayuda{display:block}
 
 <!-- 15 · PERMISOS (apoyo para preguntas) -->
 <section class="s" id="roles" data-t="260" data-n="Permisos">
- <div class="cine d2"><video data-src="vid/roles.mp4" muted playsinline preload="none" aria-hidden="true"></video></div>
- <div class="full tenue"><img src="img/enfierradura.webp" alt="Trabajador sobre la enfierradura de una losa"></div>
+ <div class="cine d2"><video data-src="/vid/roles.mp4" muted playsinline preload="none" aria-hidden="true"></video></div>
+ <div class="full tenue"><img src="/img/enfierradura.webp" alt="Trabajador sobre la enfierradura de una losa"></div>
  <div class="two">
   <div>
    <span class="chip a"><span class="dot"></span>Para preguntas</span>
@@ -760,7 +778,7 @@ body.presentar #ayuda{display:block}
   <h2 class="a" style="--d:1">Todo <span class="or">Alertín</span>,<br>en un lugar.</h2>
   <p class="sub a" style="--d:2">Entra con tu cuenta de Google, acepta el consentimiento y conecta tus herramientas.</p>
   <nav class="hub" aria-label="Accesos de Alertín">
-   <a class="glass prin a" style="--d:3" data-k="PLATAFORMA" href="https://app.alertin.cl/onboarding" rel="noopener"><em>Empieza aquí</em><b>Plataforma</b><small>Organigrama de la obra, dispositivos, permisos y registro de lo que hace el agente.</small></a>
+   <a class="glass prin a" style="--d:3" data-k="PLATAFORMA" href="https://app.alertin.cl/" rel="noopener"><em>Empieza aquí</em><b>Plataforma</b><small>Organigrama de la obra, dispositivos, permisos y registro de lo que hace el agente.</small></a>
    <a class="glass a" style="--d:4" data-k="CONECTORES" href="https://conectores.alertin.cl" rel="noopener"><em>Integraciones</em><b>Conectores</b><small>Drive, Gmail, Calendar, planos y las herramientas que ya usa la obra.</small></a>
    <a class="glass a" style="--d:5" data-k="PORTAL" href="https://alertin-agente.vercel.app/portal" rel="noopener"><em>En vivo</em><b>Portal del agente</b><small>Conversaciones, alertas y llamadas que Alertín ya ejecutó.</small></a>
    <a class="glass a" style="--d:6" data-k="WHATSAPP" href="#" rel="noopener" hidden><em>Pruébalo</em><b>Habla con Alertín</b><small>Escríbele por WhatsApp y pregúntale por la obra.</small></a>
@@ -774,7 +792,7 @@ body.presentar #ayuda{display:block}
 
 <div id="puntos" aria-label="Escenas"></div>
 <div id="nav"><button id="prev" aria-label="Escena anterior">↑</button><button id="next" aria-label="Escena siguiente">↓</button></div>
-<div id="ayuda">↑↓ escenas · V videos de entrada · N notas · T cronómetro · R repetir · B negro · F pantalla completa</div>
+<div id="ayuda">↑↓ escenas · C volver de la demo (cierre) · V videos de entrada · N notas · T cronómetro · R repetir · B negro · F pantalla completa</div>
 <div id="notas" class="glass"><div class="txt" id="nTxt"></div><div class="reloj"><span id="nT">0:00</span><small id="nObj">objetivo 0:00</small><small id="nSig"></small></div></div>
 <div id="etq" aria-hidden="true"></div>
 <button id="saltar" class="chip">Saltar video · Enter</button>
@@ -971,7 +989,7 @@ requestAnimationFrame(draw);
 // landing pública: links desde window.ALERTIN, pista de scroll y avance automático opcional (?auto)
 {
  const C=window.ALERTIN||{};
- $('entrar').href=C.PLATAFORMA||$('entrar').href;
+ 
  document.querySelectorAll('.hub a[data-k]').forEach(a=>{const k=a.dataset.k;
   if(k==='WHATSAPP'){const n=String(C.WHATSAPP||'').replace(/\D/g,'');if(n){a.href='https://wa.me/'+n+'?text='+encodeURIComponent(C.WHATSAPP_TEXTO||'Hola');a.hidden=false}return}
   if(k==='ONEPAGER'){if(!C.ONEPAGER)return;a.href=C.ONEPAGER;fetch(C.ONEPAGER,{method:'HEAD'}).then(r=>{if(r.ok&&/pdf/.test(r.headers.get('content-type')||''))a.hidden=false}).catch(()=>{});return}
@@ -989,16 +1007,26 @@ requestAnimationFrame(draw);
 const ini=S.findIndex(s=>'#'+s.id===location.hash);
 if(ini>0){S[ini].scrollIntoView();}
 addEventListener('hashchange',()=>{const i=S.findIndex(s=>'#'+s.id===location.hash);if(i>=0&&i!==cur)ir(i)});
+// demo en vivo: «Ir a la demo» abre el Resumen de la app en otra pestaña y deja la presentación esperando en el
+// cierre (escalabilidad → equipo → cierre), para que al volver no se repitan láminas. También ?desde=demo, #cierre-demo o la tecla C.
+{
+ const C=window.ALERTIN||{},ret=()=>S.findIndex(s=>s.id===(C.RETORNO||'escala'));
+ const alCierre=()=>{const i=ret();if(i>=0&&i!==cur){ir(i);history.replaceState(null,'',location.pathname+location.search.replace(/[?&]desde=demo/,'')+'#'+S[i].id)}};
+ document.querySelectorAll('.ir-demo').forEach(a=>{if(C.PLATAFORMA)a.href=C.PLATAFORMA;a.addEventListener('click',()=>setTimeout(alCierre,400))});
+ const q=new URLSearchParams(location.search);
+ if(q.get('desde')==='demo'||location.hash==='#cierre-demo')setTimeout(alCierre,50);
+ addEventListener('keydown',e=>{if((e.key==='c'||e.key==='C')&&!e.metaKey&&!e.ctrlKey&&!e.altKey)alCierre()});
+}
 }
 </script>
-<script type="importmap">{"imports":{"three":"./lib/three/three.module.js"}}</script>
+<script type="importmap">{"imports":{"three":"/lib/three/three.module.js"}}</script>
 <script type="module">
 // Módulo Alertín en 3D: el modelo real del repo (hardware/modulo-cintura/modulo.glb, comprimido con meshopt).
 // Se arma al entrar a «Alertín», se abre en «Por dentro» y vuelve en el cierre.
 import * as THREE from 'three';
-import {GLTFLoader} from './lib/three/GLTFLoader.js';
-import {MeshoptDecoder} from './lib/three/meshopt_decoder.module.js';
-import {RoomEnvironment} from './lib/three/RoomEnvironment.js';
+import {GLTFLoader} from '/lib/three/GLTFLoader.js';
+import {MeshoptDecoder} from '/lib/three/meshopt_decoder.module.js';
+import {RoomEnvironment} from '/lib/three/RoomEnvironment.js';
 {
 const cv=document.getElementById('tres'),etq=document.getElementById('etq');
 const quiet=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1028,7 +1056,7 @@ addEventListener('escena',e=>{const prev=id;id=e.detail;cur=EST[id]||OFF;
  etq.classList.toggle('v',id==='por-dentro')});
 let mx=0,my=0;addEventListener('pointermove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5},{passive:true});
 const L=new GLTFLoader();L.setMeshoptDecoder(MeshoptDecoder);
-import('./img/modulo-glb.js').then(md=>{const bin=Uint8Array.from(atob(md.default),c=>c.charCodeAt(0));L.parse(bin.buffer,'',g=>{
+import('/img/modulo-glb.js').then(md=>{const bin=Uint8Array.from(atob(md.default),c=>c.charCodeAt(0));L.parse(bin.buffer,'',g=>{
  const m=g.scene;const box=new THREE.Box3().setFromObject(m),c=box.getCenter(new THREE.Vector3()),sz=box.getSize(new THREE.Vector3());
  const k=.16/Math.max(sz.x,sz.y,sz.z);m.scale.multiplyScalar(k);m.position.copy(c).multiplyScalar(-k);rot.add(m);
  m.traverse(o=>{if(EX[o.name])piezas.push({o,a:o.position.clone(),b:new THREE.Vector3(...EX[o.name])});if(/^Cables/.test(o.name))cables.push(o)});

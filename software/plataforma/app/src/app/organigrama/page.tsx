@@ -12,7 +12,7 @@ export default function Pagina({ searchParams }: { searchParams: Promise<{ obra?
   const enLinea = radios.filter((n) => n.radio!.estado === 'en_linea').length;
   return (
     <MarcoDemo searchParams={searchParams} seccion="organigrama" nombre="Organigrama de obra"
-      bajada={`Toca a una persona para ver su perfil, sus conectores y sus permisos · ${ORGANIGRAMA.length} personas · ${enLinea}/${radios.length} radios en línea · ${CONECTORES.length} conectores`}>
+      bajada={`Toca a una persona para ver su módulo y sus permisos · ${ORGANIGRAMA.length} personas · ${enLinea}/${radios.length} módulos en línea`}>
       {(rol) => (
         <section className="panel org-panel">
           <Organigrama rol={rol} yo={nodoDeRol(rol)} />

@@ -1,228 +1,264 @@
-# Guion de 5 minutos · v5 (pizarra del 19-dic)
+# Guion de 5 minutos · v6 (20-dic, demo rehecha con lo que el sistema hace hoy)
 
-Versión 19-dic-2026, noche. Reemplaza a la v4 (5 escenas, de la tarde). Sale de dos fuentes, en este orden:
+Versión 20-dic-2026, madrugada. Reemplaza a la v5.2. Qué cambió y por qué:
 
-1. **La foto de la pizarra** (19-dic, noche): Dolor 30 s · Solución 20 s · Demo 3,5 min (5 s + 15 s + 20 s + 2:50) ·
-   Escalabilidad 20 s · Equipo y cierre 20 s. Demos: 1.º planos por WhatsApp (Martín) · 2.º Gmail (Rodrigo) ·
-   3.º llamada (Vicho) · 4.º traducción. Pantalla: organigrama a la izquierda, teléfono a la derecha.
-2. **La reunión «Demo flow and platform modules» (Granola, 19-dic)**: tres módulos (Monitor, Organigrama, Conectores),
-   pantalla dividida con el teléfono por Google Meet, tarjetas NFC que encienden el perfil en verde y las cuatro fases.
+1. **Apertura nueva** (Rodrigo): parte con Alertín, el agente en obra (retrato 3D, fondo negro). Después la radio:
+   «Toda obra necesita una radio. Es el canal oficial de comunicación». Desde ahí, el pitch como estaba.
+2. **La demo se rehízo** contra el código, no contra el deseo. La auditoría
+   [`FALLAS-DEMO-20DIC.md`](FALLAS-DEMO-20DIC.md) probó que con la v5.2 la D1, la D2 y la D3 no daban lo que decía el
+   guion. Cada escena de abajo dice **qué se dice**, **qué pasa de verdad**, **de qué depende** y **su plan B**.
+3. **Decisiones de Rodrigo (02:20):** D3 = Vicho reporta **con tarjeta y botón** (no hay oyente de canal); D2 = **Gmail
+   real** con el plano adjunto (T1 conecta el OAuth).
+4. **alertin.cl sigue siendo la presentación**, ahora con Alertín de primera escena. «Entrar a la plataforma» / «Ir a la
+   demo» abren el Resumen de la app y dejan la presentación esperando en escalabilidad: al volver no se repite nada
+   (tecla **C** o `?desde=demo`).
 
-Si esta página choca con `PITCH.md` en el orden o en los tiempos, manda esta. Las frases de «Lo que no se dice» de
-`PITCH.md` siguen valiendo.
+**Tesis:** Alertín **es** la radio de la obra, con cerebro. La demo muestra primero productividad (plano y correo) y
+después seguridad (llamada y traducción).
 
-**Estrategia de tiempo (Rodrigo, corregida el 19-dic noche):** todo va **seguido, sin huecos**: dolor, solución,
-demo, escalabilidad y cierre terminan cerca de las 4:20. El tiempo libre (unos 40 s) queda **al final**, después de
-«Somos Alertín», y es el que absorbe los cambios de pantalla, el reintento de la llamada o cualquier falla. Nunca se
-deja un hueco a mitad del pitch.
-
-**Tesis (19-dic noche):** Alertín **es** la radio de la obra, con cerebro. Ya no se dice «un módulo al lado de la radio».
-El dolor tiene que calzar con la demo: la obra tiene tres frentes (seguridad, calidad y productividad) y la demo muestra
-los dos de mayor impacto: primero **productividad** (plano y correo), después **seguridad** (llamada y traducción).
+**Estrategia de tiempo:** todo seguido, sin huecos. El contenido termina cerca de las 4:20; el tiempo libre (~40 s) va
+**al final**, después de «Somos Alertín», y absorbe cambios de pantalla, reintentos y fallas.
 
 ## El reloj completo
 
 | Reloj | Dura | Bloque | Quién habla | Pantalla izquierda | Pantalla derecha |
 |---|---|---|---|---|---|
-| 0:00 | 30 s | **Dolor** | Rodrigo | Presentación (alertin.cl) a pantalla completa | — |
-| 0:30 | 20 s | **Solución** | Rodrigo | Presentación: Alertín y cómo funciona | — |
-| 0:50 | 5 s | Demo · entrada | Rodrigo | Clic en «Entrar a la plataforma» → app.alertin.cl | — |
-| 0:55 | 15 s | Demo · organigrama y tarjetas | Rodrigo, los tres pasan tarjeta | Organigrama a pantalla completa: los perfiles se encienden en verde | — |
-| 1:10 | 20 s | Demo · la pantalla de la demo | Rodrigo | Organigrama (se angosta a la mitad) | Entra el teléfono de Martín por Meet |
-| 1:30 | 30 s | **Demo 1 · Planos por WhatsApp** | Martín, Rodrigo | Organigrama: Martín activo | Teléfono de Martín: WhatsApp |
-| 2:00 | 30 s | **Demo 2 · Gmail** | Martín, Rodrigo | Organigrama: Martín activo y el administrador avisado | Teléfono de Martín: Gmail |
-| 2:30 | 30 s | **Demo 3 · Llamada** | Vicho, Rodrigo, Alertín | Organigrama: Vicente activo | Teléfono de Rodrigo: llamada entrante, en altavoz |
-| 3:00 | 30 s | **Demo 4 · Traducción** | Rodrigo, Alertín | Organigrama: el capataz haitiano activo | Cámara sobre la radio Alertín: el mensaje en creole |
-| 3:30 | 10 s | Remate: el monitor | Rodrigo | Monitor | — |
-| 3:40 | 20 s | **Escalabilidad** | Rodrigo | Presentación: conectores | — |
-| 4:00 | 20 s | **Equipo y cierre** | Rodrigo | Presentación: equipo y cierre | — |
-| ~4:20 | ~40 s | Tiempo libre al final | — | — | — |
+| 0:00 | 8 s | **Apertura: Alertín** | Rodrigo | Presentación: Alertín a pantalla completa | — |
+| 0:08 | 27 s | **La radio y el dolor** | Rodrigo | Presentación: «Toda obra necesita una radio» → «Eso es plata» | — |
+| 0:35 | 20 s | **Solución** | Rodrigo | Presentación: Alertín y cómo actúa | — |
+| 0:55 | 5 s | Demo · entrada | Rodrigo | Clic en «Ir a la demo» → Resumen de la app | — |
+| 1:00 | 15 s | Demo · la pantalla | Rodrigo | Resumen (organigrama) a la mitad | Teléfono de Martín por Meet |
+| 1:15 | 35 s | **Demo 1 · Plano anotado por WhatsApp** | Martín, Rodrigo | Organigrama: Martín en verde | WhatsApp de Martín |
+| 1:50 | 30 s | **Demo 2 · Borrador en Gmail** | Martín, Rodrigo | Organigrama | Gmail de Martín |
+| 2:20 | 35 s | **Demo 3 · Alerta por llamada** | Vicho, Rodrigo, Alertín | Organigrama: Vicente en verde | Teléfono de Rodrigo en altavoz |
+| 2:55 | 30 s | **Demo 4 · Creole** | Rodrigo, Alertín | Organigrama: Rodrigo en verde; cuadro ES/HT | Cámara sobre la radio de Jean |
+| 3:25 | 5 s | Remate: el registro | Rodrigo | Resumen: lo que hizo Alertín | — |
+| 3:35 | 20 s | **Escalabilidad** | Rodrigo | Presentación (vuelve sola al cierre) | — |
+| 3:55 | 20 s | **Equipo y cierre** | Rodrigo | Presentación: equipo y cierre | — |
+| ~4:15 | ~45 s | Tiempo libre al final | — | — | — |
 | 5:00 | | Fin | | | |
-
-Los relojes de la tabla son la meta. En escena todo corre seguido: si la llamada se alarga (al locutarla dura unos
-36 s), lo que viene se corre unos segundos y el tiempo libre del final se achica. El remate del monitor va pegado a
-la demo 4, no en un hueco.
 
 ## Quién está dónde
 
 | Persona | Lugar | Lleva | Hace |
 |---|---|---|---|
-| **Rodrigo** | Al centro, sin atril | Su tarjeta de administrador de obra (ADO) y su teléfono (recibe la llamada) | Narra todo. En la demo 3 contesta en altavoz. En la demo 4 da la orden a Alertín. |
-| **Martín** | A la izquierda del escenario | Radio + módulo en la cintura, tarjeta de jefe de terreno y su teléfono compartiendo en Meet | Demos 1 y 2: pide el plano por radio y trabaja en WhatsApp y Gmail. |
-| **Vicente («Vicho»)** | A la derecha, en el computador que se proyecta | Radio en el canal de la grúa, tarjeta de operador de grúa | Opera las pantallas (atajos abajo) y el control remoto. En la demo 3 reporta por radio. |
+| **Rodrigo** | Al centro, sin atril | Su tarjeta de administrador de obra (B140081D) y su teléfono (recibe la llamada) | Narra todo. Contesta la llamada en altavoz (D3). Da la orden en creole (D4). |
+| **Martín** | Izquierda | Su teléfono compartiendo en Meet y su tarjeta de jefe de terreno (700AC212) | D1 y D2 desde su WhatsApp y su Gmail. Sostiene la radio de Jean en D4. |
+| **Vicente («Vicho»)** | Derecha, en el computador que se proyecta | La radio Alertín (RAD-2) y su tarjeta de operador de grúa (73084495) | Opera las pantallas. En D3 pasa su tarjeta y reporta por la radio. Es el plan B (control remoto). |
+
+**Una sola radio física, una tarjeta a la vez.** El módulo guarda un turno: la última tarjeta que pasó es la que está
+en verde. Por eso las tarjetas no se pasan las tres juntas al principio: cada uno pasa la suya **cuando le toca hablar**.
 
 ## Guion palabra por palabra
 
-> Ritmo: frases cortas, pausas largas. Dos segundos de silencio antes de la primera palabra y antes del cierre. Se
-> mira al jurado, nunca a la pantalla. Durante la demo, Rodrigo narra lo que va a pasar **antes** de que pase y
-> calla mientras pasa.
+> Ritmo: frases cortas, pausas largas. Se mira al jurado, nunca a la pantalla. En la demo Rodrigo narra lo que va a
+> pasar **antes** y calla mientras pasa.
 
-### 0:00 · Dolor (30 s) · energía baja, concreta
+### 0:00 · Apertura: Alertín (8 s) · negro, presencia
 
-*(Radio en la mano. Suena el pitido del walkie y el ruido de canal, bajo. Dos segundos. La aprieta.)*
+*(Pantalla en negro. Aparece Alertín: casco blanco, chaleco, la mirada en la sombra. Dos segundos de silencio.)*
 
-**Rodrigo** *(por la radio):* «Canal dos, ¿me copia?» *(ruido de respuesta)*
-«En la obra se habla por radio. Y no es un canal: son más de diez. La grúa con el rigger, la bomba, bodega,
-prevención. Ahí pasa lo más importante de la obra… y ahí se pierde: nadie lo documenta, nadie alerta.
-Cuando el viento para la grúa, los camiones mixer esperan afuera, uno tras otro, y la cuadrilla queda parada. Eso es
-plata. Y el administrador, que no estaba en terreno, se entera tarde.»
+**Rodrigo:** «Él es Alertín.» *(pausa)* «Trabaja en la obra… y vive en la radio.»
 
-### 0:30 · Solución (20 s) · sube
+### 0:08 · La radio y el dolor (27 s) · energía baja, concreta
 
-**Rodrigo:** «Por eso hicimos Alertín: la radio de tu obra, con cerebro. Escucha, entiende, razona y actúa. Si es
-urgente, te llama. Si es formal, te deja un borrador para que lo apruebes. Si es un detalle rápido, WhatsApp.»
+*(Radio en la mano. Suena el pitido del walkie y el ruido de canal, bajo. La aprieta.)*
 
-### 0:50 · Demo · entrada (5 s)
+**Rodrigo** *(por la radio):* «Canal dos, ¿me copia?»
+«Toda obra necesita una radio: es el canal oficial de comunicación. Y no es un canal: son más de diez. La grúa con el
+rigger, la bomba, bodega, prevención. Ahí pasa lo más importante de la obra… y ahí se pierde: nadie lo documenta,
+nadie alerta. Cuando el viento para la grúa, los mixer esperan afuera y la cuadrilla queda parada. Eso es plata. Y el
+administrador, que no estaba en terreno, se entera tarde.»
+
+### 0:35 · Solución (20 s) · sube
+
+**Rodrigo:** «Por eso hicimos Alertín: la radio de tu obra, con cerebro. Pasas tu tarjeta, aprietas el botón y pides.
+Entiende quién eres y qué puedes ver. Si es un detalle, WhatsApp. Si es formal, te deja un borrador. Si es grave, te
+llama.»
+
+### 0:55 · Entrada (5 s)
 
 **Rodrigo:** «Vamos a simular un día en la obra.»
-*(Vicho hace clic en «Entrar a la plataforma».)*
+*(Vicho: clic en «Entrar a la plataforma». Se abre el Resumen de la app en el escritorio 2; la presentación queda esperando en
+escalabilidad.)*
 
-### 0:55 · Organigrama y tarjetas (15 s) · ritmo
+### 1:00 · La pantalla (15 s) · calmado
 
-*(Los tres pasan su tarjeta por la radio, uno tras otro y a la vista del público; cada foto se enciende en verde en
-el organigrama.)*
+*(Vicho: Resumen a la izquierda, Meet con el teléfono de Martín a la derecha.)*
 
-**Rodrigo:** «Cada uno pasa su tarjeta y el organigrama sabe quién está en la obra y qué puede pedir. Yo soy el
-administrador. Martín, jefe de terreno. Vicente, operador de grúa.»
+**Rodrigo:** «A la izquierda, la obra: quién está activo. A la derecha, el teléfono de Martín, en vivo. La obra tiene
+tres frentes: seguridad, calidad y productividad. Partimos con productividad.»
 
-### 1:10 · La pantalla de la demo (20 s) · calmado
+### 1:15 · Demo 1 · Plano anotado por WhatsApp (35 s) · demostrar, no explicar
 
-*(Vicho: el organigrama pasa a la mitad izquierda; a la derecha entra el teléfono de Martín por Meet.)*
+*(Martín pasa su tarjeta por la radio: se enciende en verde.)*
+**Martín** *(escribe o dicta por WhatsApp):* «Mándame la planta del subterráneo menos uno.»
+*(Llega la lámina S01 con su revisión y la fuente.)*
+**Martín** *(por WhatsApp):* «Anota con nubes tres pilares: dos de ellos con avance 100 % y el otro con problema.»
+*(Vuelve la lámina con nubes en C-4 y E-6 «avance 100 %» y en G-8 «problema».)*
+**Rodrigo:** «La lámina correcta, con su revisión, anotada en terreno. Nadie subió a la oficina técnica. Y las
+anotaciones quedan como propuesta hasta que alguien las aprueba.»
 
-**Rodrigo:** «A la izquierda, la obra: quién está activo. A la derecha, el teléfono de Martín, en vivo. Investigamos:
-seguridad y productividad son las dimensiones de mayor impacto en obra. Cuatro demos. Partimos con productividad.»
+- **Por qué por WhatsApp y no por radio:** si el plano se pide por radio, la anotación por WhatsApp hoy pregunta «¿En
+  qué lámina?» (la radio guarda la lámina con otro número). Si T1 cierra ese pedido antes del congelamiento, la primera
+  frase vuelve a la radio: «Alertín, mándame la planta del subterráneo menos uno» → «Te la mando al WhatsApp».
+- **Ojo con la frase:** «dos **de ellos**» y «100 %» en número. «Dos con avance cien por ciento» da cuatro anotaciones.
+- **Depende de:** que la planta S01 y los pilares estén cargados en producción (los verifica T0 antes de subir).
 
-### 1:30 · Demo 1 · Planos por WhatsApp (30 s) · demostrar, no explicar
+### 1:50 · Demo 2 · Borrador en Gmail (30 s) · seguro
 
-**Martín** *(botón, por radio):* «Alertín, mándame la planta del subterráneo menos uno.»
-*(Llega al WhatsApp la lámina S01, rev. R03. El módulo dice «Te la mando al WhatsApp».)*
-**Martín** *(por WhatsApp, audio o texto):* «Anota tres pilares cualquiera: dos con avance cien por ciento y el otro con
-problema.»
-*(Vuelve la lámina con nubes en C-4, E-6 y G-8.)*
-**Rodrigo:** «Lámina correcta, revisión vigente, y anotada en terreno. Nadie subió a la oficina técnica.»
-
-### 2:00 · Demo 2 · Gmail (30 s) · seguro
-
-**Martín** *(por WhatsApp):* «Prepara un borrador al administrador de obra con las anotaciones.»
-*(En Gmail del teléfono de Martín aparece el borrador, con la lámina adjunta. A Rodrigo le llega el aviso por WhatsApp.)*
-*(Martín lo revisa y aprieta Enviar.)*
+**Martín** *(por WhatsApp):* «Prepara un borrador al administrador de obra con el plano anotado.»
+*(En el Gmail de Martín aparece el borrador con la lámina anotada adjunta. Martín lo abre, lo revisa y aprieta Enviar.)*
 **Rodrigo** *(levanta su teléfono):* «Me llegó, con el plano adjunto. Alertín propone: una persona revisa y envía.»
 
-*(Cambio: Martín deja de compartir; Rodrigo comparte su teléfono en Meet. 5 s del colchón.)*
+- **Depende de (T1, pedido en el TABLERO):** Gmail de Martín conectado con OAuth y el adjunto. Martín tiene que iniciar
+  sesión con Google una vez antes de subir.
+- **Si a la hora del congelamiento el Gmail real no está probado tres veces seguidas**, se dice la versión honesta y
+  Martín muestra el WhatsApp: «Alertín deja el correo redactado para el administrador, con el plano. No lo envía: lo
+  revisa y lo envía una persona.» Sin «Enviar» en escena.
+- **Antes de la D2 tiene que haber anotaciones** (las deja la D1). Si la D1 falló, la D2 responde «Primero anota en el
+  plano»: se salta directo a la D3.
 
-### 2:30 · Demo 3 · Llamada (30 s) · tensión, aguantar el silencio
+*(Cambio: Martín deja de compartir; Rodrigo comparte su teléfono en Meet.)*
+
+### 2:20 · Demo 3 · Alerta por llamada (35 s) · tensión, aguantar el silencio
 
 **Rodrigo:** «Ahora, seguridad.»
-**Vicho** *(por el canal de la grúa, como conversación cualquiera, sin botón):* «Ojo, hay viento… la carga está
-pendulando.»
-*(Silencio. Nadie habla. Suena el teléfono de Rodrigo: altavoz.)*
-**Alertín** *(en altavoz):* «Hola, habla Alertín. Alerta en el canal de la grúa: viento fuerte en maniobra. ¿Te digo
-dónde es o qué hacer?»
+*(Vicho pasa su tarjeta por la radio: se enciende en verde. Aprieta el botón.)*
+**Vicho** *(por la radio):* «Alertín, hay viento, la carga está pendulando.»
+*(Silencio. Suena el teléfono de Rodrigo: altavoz. Contesta Alertín con la voz de Carlos de Chile.)*
+**Alertín** *(en altavoz):* «Alerta en el canal de la grúa: viento fuerte en maniobra. ¿Te digo qué hacer?»
 **Rodrigo:** «¿Qué hago?»
-*(Alertín responde: detener el izaje y despejar bajo la carga.)*
-**Rodrigo** *(al jurado):* «Nadie le pidió nada. Alertín escucha los canales que la obra declara y, cuando es grave,
-no manda un mensaje: llama.»
+*(Alertín: detener el izaje y despejar bajo la carga.)*
+**Rodrigo** *(al jurado):* «Vicente lo reportó por su radio y, en segundos, el administrador tiene una llamada. Cuando
+es grave, Alertín no manda un mensaje: llama.»
 
-*(Si el primer intento da «ocupado», el reintento suma unos 25 s: se espera en silencio, sale del colchón.)*
+- **Depende de (T1):** que la llamada diga la frase de arriba (hoy dice «alerta en reportada por…» y agrega «gente
+  bajo carga suspendida»). Si no se arregla, se ensaya con la frase que diga y se cita igual.
+- **Se ensaya solo «¿Qué hago?»**: es lo único que el agente de voz contesta bien sin consultar al servidor.
+- Si da «ocupado», el reintento suma ~25 s: se espera en silencio (sale del tiempo libre).
 
-### 3:00 · Demo 4 · Traducción (30 s) · firme
+### 2:55 · Demo 4 · Creole (30 s) · firme
 
-*(Vicho: la mitad derecha pasa a la cámara que enfoca la radio Alertín del capataz.)*
-**Rodrigo** *(su tarjeta, botón):* «Alertín, avísale a Jean, el capataz de moldaje, que se detiene el izaje hasta que
-baje el viento.»
-*(La radio de Jean lo dice en creole haitiano: «Jean, nou kanpe leve chaj yo jiskaske van an bese.»; en pantalla se ve
-el texto en español y en creole.)*
+*(Vicho: la mitad derecha pasa a la cámara que enfoca la radio de Jean, que sostiene Martín.)*
+*(Rodrigo pasa su tarjeta por la radio: vuelve a quedar él en verde. Aprieta el botón.)*
+**Rodrigo:** «Alertín, avísale al capataz haitiano que se detiene el izaje hasta que baje el viento.»
+*(La radio de Jean lo dice en creole: «Jean, nou kanpe leve chaj yo jiskaske van an bese.» En el Resumen aparece el
+cuadro con el español y el creole.)*
 **Rodrigo:** «En las obras de Chile trabajan muchos haitianos. Alertín les dice lo mismo, en su idioma, por la misma
-radio.»
+radio. Traducción automática; las frases de seguridad las revisamos.»
 
-> **Por qué creole y no coreano (20-dic):** en las obras chilenas hay muchos más trabajadores haitianos que coreanos.
-> «Jean Pierre Louis», capataz de moldaje, es una persona **ficticia** de la obra demo. El texto en creole lo tiene que
-> revisar alguien que lo hable antes de subir; si no se puede, se dice igual y se aclara «traducción automática».
+- **Se dice «capataz haitiano», no «Jean»:** si la voz a texto escribe «Yan», cae a seguridad y llama otra vez al
+  teléfono de Rodrigo.
+- **Precalentar** la escena 4 una vez antes de subir (el primer audio en creole pasa de 5 s; el segundo sale de caché).
+- El creole lo escribió una IA. Si nadie que lo hable lo revisó, se dice «traducción automática» (ya está en la frase).
 
-### Remate de la demo (10 s, pegado a la demo 4)
+### 3:25 · Remate: el registro (5 s)
 
-**Rodrigo:** «Todo lo que vieron quedó en el monitor: qué se dijo, qué se hizo y quién lo aprobó. Sin audio y sin
-nombres en el canal.»
+**Rodrigo:** «Todo queda registrado. Sin audio.»
+*(Vicho: tecla **C** en la presentación, o vuelve al escritorio 1: ya está en escalabilidad.)*
 
-### 4:20 · Escalabilidad (20 s) · concreto
+- Si el Resumen todavía no muestra los eventos en vivo (pedido de T0 a T1 y T3), se muestra el panel de demo, con las
+  líneas reales de lo que pasó. No se dice «monitor en vivo» si no lo es.
 
-**Rodrigo:** «Alertín no reemplaza las plataformas de la obra: se conecta a ellas. Consulta, edita y sube datos a la
-planificación, a los planos y al ERP que ya usan. Una radio Alertín por cargo. Lo que sigue: treinta días de piloto en
-una obra socia.»
+### 3:35 · Escalabilidad (20 s) · concreto
 
-### 4:40 · Equipo y cierre (20 s) · firme y lento
+**Rodrigo:** «Alertín no reemplaza las plataformas de la obra: se conecta a ellas. Una radio Alertín por cargo. Lo que
+sigue: treinta días de piloto en una obra socia.»
 
-**Rodrigo:** «Somos Martín, en hardware; Vicente, en firmware; y yo, Rodrigo, en software. Todo lo que vieron lo
-construimos este fin de semana.»
+### 3:55 · Equipo y cierre (20 s) · firme y lento
+
+**Rodrigo:** «Somos Martín, en hardware; Vicente, en firmware; y yo, Rodrigo, en software. Todo lo construimos este fin
+de semana.»
 *(Pausa.)*
-«La obra ya habla por radio. Ahora la radio escucha y actúa. Somos Alertín.»
+«La obra ya habla por radio. Ahora la radio actúa. Somos Alertín.»
 *(Silencio. No decir «gracias» hasta que aplaudan.)*
 
-### Tiempo libre (~40 s, al final)
+### Tiempo libre (~45 s, al final)
 
-Lo que quede hasta las 5:00 es margen: absorbe los cambios de pantalla, el reintento de la llamada o una falla. Si
-llega entero, se usa para la primera pregunta del jurado.
+Absorbe cambios de pantalla, el reintento de la llamada o una falla. Si llega entero, es para la primera pregunta.
 
 ## Orquestación de pantallas (la maneja Vicho)
 
-Un solo computador al proyector, con **dos escritorios**: escritorio 1 = presentación (alertin.cl, pantalla completa);
-escritorio 2 = demo (Chrome con dos ventanas lado a lado: izquierda `app.alertin.cl/organigrama`, derecha la pestaña
-de Google Meet con la persona que comparte).
+Un computador al proyector, **dos escritorios**: escritorio 1 = presentación (`alertin.cl/?presentar`,
+pantalla completa); escritorio 2 = demo (Chrome con dos ventanas lado a lado: izquierda el Resumen de la app, derecha
+Google Meet con quien comparte).
 
 | Momento | Gesto de Vicho | Qué queda proyectado |
 |---|---|---|
-| 0:50 | Clic en «Entrar a la plataforma» (abre el escritorio 2 ya preparado) | Organigrama a pantalla completa |
-| 1:10 | Atajo de mosaico: organigrama a la izquierda, Meet a la derecha | Pantalla dividida; Martín ya está compartiendo |
-| 2:30 | En Meet: fija a Rodrigo («Fijar») apenas comparte | Teléfono de Rodrigo a la derecha |
-| 3:00 | En Meet: fija la cámara del teléfono que enfoca la radio de Jean (la sostiene Martín) | Radio con el mensaje en creole |
-| 3:40 | Vuelve al escritorio 1, escena de conectores | Presentación |
+| 0:55 | Clic en «Entrar a la plataforma» (abre el Resumen; la presentación salta sola a escalabilidad) y pasa al escritorio 2 | Resumen |
+| 1:00 | Atajo de mosaico: Resumen a la izquierda, Meet a la derecha | Pantalla dividida; Martín ya comparte |
+| 2:15 | En Meet: fija a Rodrigo apenas comparte | Teléfono de Rodrigo |
+| 2:20 | Pasa su tarjeta y reporta por la radio (D3) | — |
+| 2:55 | En Meet: fija la cámara que enfoca la radio de Jean | Radio con el creole |
+| 3:35 | Vuelve al escritorio 1 (ya está en escalabilidad; si no, tecla C) | Presentación |
 
-**Reglas de Meet (para que no haya acople ni ruido):**
+**Reglas de Meet:** el computador entra sin micrófono y con el sonido del Meet en silencio. Los teléfonos con micrófono
+y sonido apagados en Meet; la llamada suena por el altavoz del teléfono de Rodrigo. «No molestar» para todo menos
+WhatsApp, Gmail y el número de Alertín. Meet abierto y los tres conectados antes de subir. **Probar antes** que compartir
+pantalla sobreviva a una llamada entrante en el teléfono de Rodrigo.
 
-- El computador entra a Meet **sin micrófono y con el sonido del Meet en silencio**: solo muestra.
-- Los teléfonos entran **con micrófono y sonido apagados en Meet**. La llamada de la demo 3 suena por el altavoz del
-  teléfono de Rodrigo y el micrófono de sala la toma, no Meet.
-- Los teléfonos con «No molestar» para todo **menos** WhatsApp, Gmail y la llamada del número de Alertín.
-- Meet abierto y los tres ya conectados **antes de subir**; Martín comparte desde el minuto 0.
+## Plan B y plan C, escena por escena
 
-## Plan B y plan C
-
-Regla de 8 segundos: si lo que se dijo no produce nada en pantalla en 8 s, Vicho aprieta el botón de esa demo en el
-control remoto (`/firmware#control`). Si el botón falla, Rodrigo dice la frase de rescate y se pasa a la escena animada
-de la presentación. La falla no se explica.
+**Regla de 15 segundos** (antes 8: un WhatsApp con imagen o el creole tardan más que eso y el plan B salía encima del
+resultado, duplicando mensajes y llamadas). Si en 15 s no aparece nada, Vicho aprieta el botón de esa demo en el control
+remoto (`/firmware#control`). Si el botón falla, Rodrigo dice la frase de rescate y se pasa a la lámina animada de esa
+demo en la presentación. La falla no se explica.
 
 > Frase de rescate: «Esto pasa en obra todos los días: por eso Alertín nunca te deja en silencio.»
 
-| Demo | Plan B (control remoto) | Plan C (escena animada) |
-|---|---|---|
-| 1 · Planos | Escena **1** | Escena 7 de la presentación |
-| 2 · Gmail | Escena **3** (borrador con aprobación) | Escena 8 |
-| 3 · Llamada | Caso **3b** (canal grúa → llamada); si no, escena **2** (prevención) | Escena 9, con su audio |
-| 4 · Traducción | Escena **4** (hoy «pendiente»: hay que construirla) | Se salta y va el remate; el tiempo libre del final crece |
-
-## Lo que falta para que esto corra (antes de las 9:00 del domingo)
-
-| # | Pieza | Estado al 19-dic 22:45 | Dueño |
+| Demo | Plan B (control remoto) | ¿Produce lo mismo? | Plan C (lámina animada) |
 |---|---|---|---|
-| 1 | Caso `traduccion` en el agente (orden del ADO → mensaje en creole haitiano a la radio del capataz) y su escena 4 | **No existe**: el control remoto lo marca «pendiente» | Rodrigo (software) |
-| 2 | Capataz haitiano en el organigrama (Jean Pierre Louis, ficticio, con tarjeta e idioma `ht`) | No existe | Rodrigo |
-| 3 | Demo 2: confirmar el destinatario del borrador (administrador de obra o arquitecto) | La pizarra dice «enviar ADO por Gmail»; las notas dicen «al arquitecto» | Equipo |
-| 4 | Sesión de Google Meet fija, con los tres teléfonos probados compartiendo pantalla | Por probar | Vicho |
-| 5 | Tarjetas NFC: que cada pasada encienda el perfil en el organigrama en menos de 1 s | Por medir en vivo | Martín y Vicho |
-| 6 | Ensayo completo cronometrado, anotando dónde se gastó el colchón | Por hacer | Los tres |
+| 1 · Plano anotado | Escena **1** | **Hoy no**: manda el plano con la tarjeta de otra persona y una sola anotación. Pedido a T1: igualarla a la D1 | Lámina «1 · Planos» |
+| 2 · Gmail | Escena **3** | **Hoy no**: deja un borrador a otra persona sobre otro tema. Pedido a T1 | Lámina «2 · Gmail» |
+| 3 · Llamada | Caso **3b** | Sí (misma llamada), pero hoy está en `/demo`, no en el control remoto. Pedido a T1 | Lámina «3 · Llamada», con su audio |
+| 4 · Creole | Escena **4** | **Sí** | Lámina «4 · Traducción» |
+
+Mientras T1 no iguale las escenas 1 y 3, **para la D1 y la D2 conviene ir directo al plan C** (la lámina animada)
+antes que apretar un botón que muestra otra cosa.
+
+## Precarga: antes de subir (lista pegada al computador)
+
+1. Rodrigo y Martín le escriben al número de Alertín ese mismo día (ventana de 24 h de WhatsApp).
+2. Apagar el verde que quedó de los ensayos: pasar una tarjeta inválida por la radio.
+3. Borrar propuestas y anotaciones de los ensayos («↺ Reiniciar» hoy no las borra todas: pedido a T1).
+4. Correr la escena 4 una vez (precalienta el creole) y vaciar los avisos de RAD-4.
+5. T0 confirma `WHATSAPP_DESTINO`, `LLAMADA_DESTINO`, `CORREO_DESTINO` y que la planta S01 con pilares está en
+   producción.
+6. Martín con sesión de Google iniciada en su Gmail (D2).
+7. La presentación abierta en `alertin.cl/?presentar`; el Resumen precargado en el escritorio 2.
+
+## Lo que falta para que esto corra
+
+| # | Pieza | Dueño | Estado |
+|---|---|---|---|
+| 1 | Gmail real con OAuth y plano adjunto | T1 | pedido 02:25 |
+| 2 | Aviso del borrador al administrador (hoy le llega a Martín) | T1 | pedido 02:25 |
+| 3 | Frase de la llamada de la D3 | T1 | pedido 02:25 |
+| 4 | Escenas 1-4 del control remoto iguales a las demos; 3b en el control remoto | T1 | pedido 02:25 |
+| 5 | «↺ Reiniciar» que limpie todo | T1 | pedido 02:25 |
+| 6 | URL del Resumen para «Ir a la demo» / «Entrar a la plataforma» | T3 | pedido 01:50 |
+| 7 | Resumen con los eventos en vivo | T1 + T3 | pedido de T0 01:50 |
+| 8 | Ensayo cronometrado con estas frases exactas | Los tres | por hacer |
 
 ## Ensayos
 
-Se anota a qué hora del reloj **termina** cada bloque y cuánto colchón se gastó.
-
-| # | Foco | Dolor+Sol. | Entrada | D1 | D2 | D3 | D4 | Colchón usado | Total | Qué falló |
-|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | Recorrido completo con el control remoto | | | | | | | | | |
-| 2 | Todo en vivo por radio y Meet | | | | | | | | | |
-| 3 | Fallo provocado en la demo 1 → plan B y C | | | | | | | | | |
-| 4 | General, en la sala, con la pantalla real | | | | | | | | | |
+| # | Foco | Apert.+Dolor+Sol. | D1 | D2 | D3 | D4 | Colchón usado | Total | Qué falló |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | Recorrido con las frases exactas | | | | | | | | |
+| 2 | Todo en vivo por radio y Meet | | | | | | | | |
+| 3 | Falla provocada en la D1 → plan C | | | | | | | | |
+| 4 | General, en la sala | | | | | | | | |
 
 ## Lo que no se dice
 
-Lo mismo que en [`PITCH.md`](PITCH.md#lo-que-no-se-dice). Además: no decir que Alertín «aprueba» ni «envía»; la persona
-aprueba y la persona envía. No nombrar plataformas de terceros por su marca en escalabilidad.
+Lo mismo que en [`PITCH.md`](PITCH.md#lo-que-no-se-dice). Además:
+
+- «Sin botón», «nadie le pidió nada», «escucha los canales»: hoy no hay oyente de canal.
+- «Revisión vigente»: el mensaje dice «modelo de referencia».
+- «Consulta, edita y sube datos»: es solo lectura (regla 6).
+- Final corto (Rodrigo, 20-dic): remate, escalabilidad y cierre sin frases agregadas; el tiempo es para la demo.
+- «Monitor en vivo», si el Resumen no muestra los eventos reales.
+- Velocidades de viento («42 km/h»): no hay anemómetro.
+- Que Alertín «aprueba» o «envía»: aprueba y envía una persona.
+- Plataformas de terceros por su marca.

@@ -14,8 +14,8 @@ Reglas completas: prompt común de las terminales (fuera del repo) y [`CLAUDE.md
 |---|---|---|---|---|
 | T0 integrador y vigía | este tablero, `docs/arquitectura/CONTRATO-EVENTOS.md`, `software/vigia/`, merges `dev → main`, deploys | `rodrigo/t0-integrador` | — | trabajando |
 | T1 un solo agente | `software/agente/**`, `software/telefono/**`, ElevenLabs, Twilio | `rodrigo/t1-cerebro-unico` | — | por partir |
-| T2 pitch y landing | `software/landing/**`, `docs/estrategia/{GUION-5MIN,PITCH,DEMO}.md`, video | `rodrigo/t2-pitch` | — | por partir |
-| T3 app | `software/plataforma/**` | `rodrigo/t3-app` | — | trabajando: Resumen + Organigrama + Conectores |
+| T2 pitch y landing | `software/landing/**`, `docs/estrategia/{GUION-5MIN,PITCH,DEMO}.md`, video | `rodrigo/t2-pitch` | — | trabajando |
+| T3 app | `software/plataforma/**` | `rodrigo/t3-app` | #87 | **listo para revisar**: falta `/eventos` de T1 y decisión de acceso |
 | Vicente (su PC) | `firmware/**`, `hardware/**` | `vicente/firmware` | — | módulo por HTTPS |
 
 Flujo: rama propia → PR a `dev` → **solo T0** mezcla `dev → main` y despliega (con OK de Rodrigo).
@@ -27,9 +27,19 @@ Contrato congelado: `/firmware/api/*` y `/modulo/*` (los usa el módulo de Vicen
 |---|---|---|---|
 | 01:50 | T0 → T1 | Implementar `GET /eventos` según el contrato (§3) y escribir cada evento en el almacén al momento | abierto |
 | 01:50 | T0 → T3 | Resumen lee `/eventos` + `/monitor.json` y organigrama `/firmware/api/activos` (contrato §4) | abierto |
-| 01:50 | T3 → T2 | URL exacta del Resumen para el botón «Entrar a la plataforma» (hoy va a `/onboarding`) | **respondido 02:20: `https://app.alertin.cl/`** (la raíz abre el Resumen; no uses `/onboarding`) |
-| 02:20 | T3 → T1 | Sumar `GET /eventos` y `GET /monitor.json?probar=0` a `LECTURA_MONITOR` (`firmware/rutas.mjs`): hoy `/monitor.json` exige `DEMO_TOKEN`/local y la app solo tiene el token del monitor (contrato §2 asume que lo lee) | abierto |
-| 02:20 | T3 → T1 | Emitir también `tipo: tarjeta` en `/eventos` al validar tarjeta (mientras no esté, la app deriva el verde de `/firmware/api/activos`) | abierto |
+| 01:50 | T3 → T2 | URL exacta del Resumen para el botón «Entrar a la plataforma» (hoy va a `/onboarding`) | **respondido 01:35: `https://app.alertin.cl/`** (la raíz abre el Resumen; no uses `/onboarding`) |
+| 01:35 | T3 → T1 | Sumar `GET /eventos` y `GET /monitor.json?probar=0` a `LECTURA_MONITOR` (`firmware/rutas.mjs`): hoy `/monitor.json` exige `DEMO_TOKEN`/local y la app solo tiene el token del monitor (contrato §2 asume que lo lee) | abierto |
+| 01:51 | T3 → T0/Rodrigo | **Decisión antes de desplegar:** app.alertin.cl no tiene login (modo ejemplo). Con `/eventos` vivo, el Resumen mostrará a cualquiera nombres, cargos, títulos de WhatsApp/llamadas y destinatarios de borradores. Opciones: protección de Vercel en `alertin-app` (recomendado para la demo) o dejarla pública con eventos solo de datos ficticios | abierto |
+| 01:51 | T3 → T1 | Formato que espera la app: `quien.nombre` igual al organigrama («Rodrigo Requena», «Martín», «Vicente») o al menos el nombre de pila; `/eventos` ordenado por `t` y devolviendo los **más nuevos** si pasa de `limite` | abierto |
+| 01:35 | T3 → T1 | Emitir también `tipo: tarjeta` en `/eventos` al validar tarjeta (mientras no esté, la app deriva el verde de `/firmware/api/activos`) | abierto |
+| 02:25 | T2 → T1 | **D2 Gmail real (decisión de Rodrigo 02:20):** OAuth de Gmail de Martín (pedírselo con el paso exacto) + borrador con la lámina anotada **adjunta** (hoy `herramientas/correo.mjs:52-64` es text/plain sin adjunto y queda como .eml) | abierto |
+| 02:25 | T2 → T1 | El aviso «borrador listo» al administrador llega al chat de Martín: usar `respuestaEntrante.exit` en `agente.mjs:382` y quitar «de demo» del texto (`agente.mjs:377`) | abierto |
+| 02:25 | T2 → T1 | **D3 = Vicho reporta con tarjeta y botón (decisión de Rodrigo):** la llamada hoy dice «alerta en reportada por operador de grúa desde el módulo» y agrega «gente bajo carga suspendida» por «pendulando» (`voz.mjs:62-65`, `clasificar.mjs:42`). Frase de Vicho: «Alertín, hay viento, la carga está pendulando» | abierto |
+| 02:25 | T2 → T1 | D1 desde radio pierde la lámina para la anotación por WhatsApp (memoria por teléfono ficticio, `conectores/memoria.mjs:12` + `pasarela.mjs:33`). Si no se arregla, D1 va entera por WhatsApp | abierto |
+| 02:25 | T2 → T1 | «↺ Reiniciar» no limpia turnos del almacén, propuestas de alerta, anotaciones ni avisos de RAD-4 (`servidor.mjs:185-194`) | abierto |
+| 02:25 | T2 → T1 | Control remoto `/firmware#control`: escenas 1-4 iguales a las demos del guion v6 (hoy esc. 1 = Rosa, esc. 3 = Fabián, 3b no está) | abierto |
+| 02:25 | T2 → T3 | `app.alertin.cl/api/activos` responde sin sesión; el tablero proyecta «Viento 42 km/h» (`lib/demo/obra.ts:250`), que el pitch no puede decir | **viento: hecho en #87** (ahora es el reporte de Vicente). Sin sesión: decide Rodrigo (pedido T3 → T0/Rodrigo) |
+| 03:30 | T2 → T0 | **Desplegar alertin.cl** (PR #88, no se despliega sola) solo con OK de Rodrigo: misma presentación de siempre, ahora con Alertín de primera escena y «Entrar a la plataforma» → Resumen con retorno al cierre. Verificar 1440 y 390 en vivo | abierto |
 
 ## PR abiertos de antes
 
@@ -58,8 +68,11 @@ Contrato congelado: `/firmware/api/*` y `/modulo/*` (los usa el módulo de Vicen
 ### T1
 
 ### T2
+- 02:25 Worktree `alertin-t2-pitch` (`rodrigo/t2-pitch`). Auditoría Fable 5.2 de la demo: [`FALLAS-DEMO-20DIC.md`](FALLAS-DEMO-20DIC.md). D1-D3 no corren con las frases del guion v5.2; D4 sí. Decisiones de Rodrigo: D3 con botón, D2 con Gmail real.
+- 03:30 alertin.cl sigue siendo la presentación (corrección de Rodrigo: nada de landing aparte). Primera escena = Alertín; «Entrar a la plataforma» → Resumen y retorno al cierre (tecla C, `?desde=demo`). Guion v6. Falta: URL del Resumen (T3), video v6.
 
 ### T3
-- 02:20 Worktree `alertin-t3-app` desde `origin/dev` (c861f2d). Decisión de Rodrigo: la app queda con 3 módulos (Resumen en `/`, Organigrama, Conectores); el resto se oculta del menú sin borrar código. De #54 rescato lo que dijo T0 (`chat.ts` como respaldo de lectura, `ConsolaConectores` + catálogo y logos).
+- 01:51 PR #87 a `dev` con la app de 3 módulos. Prueba en vivo contra un agente de prueba que cumple el contrato: tarjeta → nodo verde **0,8 s**; WhatsApp → Resumen **1,3 s**; tarjeta → Resumen 1,6 s. Revisión Fable: 7 hallazgos corregidos (URLs, cursor, lecturas en serie, tarjetas fantasma); queda el acceso (pedido arriba). typecheck ok · app 41/41 · backend 88/88 · build ok · grounding BIEN. #54: rescatado `ConsolaConectores` + catálogo/logos; `MonitorChat`/`chat.ts`/`api/conversaciones` **no** se traen (el Resumen lee `/eventos`, que los reemplaza). T0 puede cerrar #54 cuando T1 rescate `74b8d1b`.
+- 01:35 Worktree `alertin-t3-app` desde `origin/dev` (c861f2d). Decisión de Rodrigo: la app queda con 3 módulos (Resumen en `/`, Organigrama, Conectores); el resto se oculta del menú sin borrar código. De #54 rescato lo que dijo T0 (`chat.ts` como respaldo de lectura, `ConsolaConectores` + catálogo y logos).
 
 ### Vicente

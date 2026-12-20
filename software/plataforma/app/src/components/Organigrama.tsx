@@ -48,27 +48,48 @@ const lado = (a: string, b: string) => `M${cx(a) + tam(a) / 2 + 6},${centroY(a)}
 const CLAVE = 'alertin.permisos-demo.v1';
 type Cambios = Record<string, PermisosPersona>;
 
-// Quién está activo (tarjeta pasada o aviso recibido): se consulta cada 1,5 s mientras la pestaña está visible.
+// Quién está activo (tarjeta pasada o aviso recibido): se consulta cada 1 s mientras la pestaña está visible
+// (meta: el nodo se pone verde en menos de 2 s después de pasar la tarjeta).
+type Activo = { tipo: 'tarjeta' | 'aviso'; modulo: string | null };
 function useActivos() {
-  const [activos, setActivos] = useState<Record<string, 'tarjeta' | 'aviso'>>({});
+  const [activos, setActivos] = useState<Record<string, Activo>>({});
   const [aviso, setAviso] = useState<AvisoIdioma>(null);
   useEffect(() => {
     let vivo = true;
+    let reloj: ReturnType<typeof setTimeout> | null = null;
     const leer = async () => {
-      if (document.hidden) return;
       try {
         const r = await fetch('/api/activos', { cache: 'no-store' });
         if (!r.ok || !vivo) return;
-        const j = (await r.json()) as LecturaActivos;
-        setActivos(Object.fromEntries(j.activos.map((a) => [a.nodo, a.tipo])));
+        const j = (await r.json()) as LecturaActivos & { conectado?: boolean };
+        if (j.conectado === false) return;   // sin respuesta del agente ≠ nadie activo: queda lo último
+        setActivos(Object.fromEntries(j.activos.map((a) => [a.nodo, { tipo: a.tipo, modulo: a.modulo }])));
         setAviso(j.aviso);
       } catch { /* sin red: queda lo último */ }
     };
-    leer();
-    const t = setInterval(leer, 1500);
-    return () => { vivo = false; clearInterval(t); };
+    // Una lectura a la vez; la siguiente 1 s después de que termina la anterior.
+    const ciclo = async () => {
+      if (!document.hidden) await leer();
+      if (vivo) reloj = setTimeout(ciclo, 1000);
+    };
+    void ciclo();
+    return () => { vivo = false; if (reloj) clearTimeout(reloj); };
   }, []);
   return { activos, aviso };
+}
+
+const claseEstado = (n: NodoObra, a: Activo | undefined) =>
+  a ? (a.tipo === 'tarjeta' ? ' org-activo' : ' org-avisado') : n.radio?.estado === 'sin_senal' ? ' org-sin-senal' : !n.radio ? ' org-sin-radio' : '';
+
+function Leyenda({ activos }: { activos: number }) {
+  return (
+    <ul className="org-leyenda" aria-label="Colores">
+      <li className="is-activo"><i aria-hidden />Activo y validado{activos ? <b>{activos}</b> : null}</li>
+      <li className="is-linea"><i aria-hidden />Radio en línea</li>
+      <li className="is-aviso"><i aria-hidden />Recibió aviso</li>
+      <li className="is-off"><i aria-hidden />Sin señal</li>
+    </ul>
+  );
 }
 
 export function Organigrama({ rol, yo }: { rol: RolDemo; yo: string }) {
@@ -110,6 +131,7 @@ export function Organigrama({ rol, yo }: { rol: RolDemo; yo: string }) {
 
   return (
     <>
+      <Leyenda activos={Object.values(activos).filter((a) => a.tipo === 'tarjeta').length} />
       <div className="org-marco" data-izq={corte.izq} data-der={corte.der}>
         <div className="org-lienzo-envoltura" ref={envoltura}>
           <div className="org-lienzo" style={{ width: ANCHO, height: ALTO, zoom: escala }}>
@@ -130,7 +152,7 @@ export function Organigrama({ rol, yo }: { rol: RolDemo; yo: string }) {
               <button
                 key={n.id}
                 type="button"
-                className={`org-persona org-asesor${n.id === yo ? ' org-yo' : ''}${sel?.id === n.id ? ' org-sel' : ''}${activos[n.id] ? ' org-activo' : ''}`}
+                className={`org-persona org-asesor${n.id === yo ? ' org-yo' : ''}${sel?.id === n.id ? ' org-sel' : ''}${claseEstado(n, activos[n.id])}`}
                 style={{ left: ITO_X - ITO.foto / 2, top: ITO_Y - ITO.foto / 2 - 4 }}
                 onClick={() => setSel(n)}
                 aria-label={`${n.nombre}, ${n.cargo}. Ver perfil`}
@@ -145,7 +167,7 @@ export function Organigrama({ rol, yo }: { rol: RolDemo; yo: string }) {
               <button
                 key={n.id}
                 type="button"
-                className={`org-persona${n.id === yo ? ' org-yo' : ''}${sel?.id === n.id ? ' org-sel' : ''}${activos[n.id] ? ' org-activo' : ''}`}
+                className={`org-persona${n.id === yo ? ' org-yo' : ''}${sel?.id === n.id ? ' org-sel' : ''}${claseEstado(n, activos[n.id])}`}
                 style={{ left: cx(n.id) - W / 2, top: arriba(n.id), width: W }}
                 onClick={() => setSel(n)}
                 aria-label={`${n.nombre}, ${n.cargo}. Ver perfil`}
@@ -165,28 +187,28 @@ export function Organigrama({ rol, yo }: { rol: RolDemo; yo: string }) {
 
       {/* Celular: lista jerárquica */}
       <ul className="org-lista">
-        <NodoLista id="AO" yo={yo} onSel={setSel} />
+        <NodoLista id="AO" yo={yo} onSel={setSel} activos={activos} />
       </ul>
 
       {/* Portal: el vidrio del panel (backdrop-filter) atraparía un position: fixed dentro de la tarjeta */}
-      {sel ? createPortal(<Perfil key={sel.id} n={sel} rol={rol} yo={yo} onCerrar={() => setSel(null)} />, document.body) : null}
+      {sel ? createPortal(<Perfil key={sel.id} n={sel} rol={rol} yo={yo} activo={activos[sel.id]} onCerrar={() => setSel(null)} />, document.body) : null}
     </>
   );
 }
 
-function NodoLista({ id, yo, onSel }: { id: string; yo: string; onSel: (n: NodoObra) => void }) {
+function NodoLista({ id, yo, onSel, activos }: { id: string; yo: string; onSel: (n: NodoObra) => void; activos: Record<string, Activo> }) {
   const n = ORGANIGRAMA.find((x) => x.id === id)!;
   const hijos = ORGANIGRAMA.filter((h) => h.depende === id);
   return (
     <li>
-      <button type="button" className={`org-fila${n.id === yo ? ' org-yo' : ''}`} onClick={() => onSel(n)}>
+      <button type="button" className={`org-fila${n.id === yo ? ' org-yo' : ''}${claseEstado(n, activos[n.id])}`} onClick={() => onSel(n)}>
         <Avatar nombre={n.nombre} area={n.area} foto={n.foto} tam={44} />
         <span className="org-quien">
           <span className="org-nombre">{n.nombre}</span>
           <span className="org-cargo">{n.cargo}{n.id === yo ? <em className="org-tu"> · tú</em> : null}</span>
         </span>
       </button>
-      {hijos.length ? <ul>{hijos.map((h) => <NodoLista key={h.id} id={h.id} yo={yo} onSel={onSel} />)}</ul> : null}
+      {hijos.length ? <ul>{hijos.map((h) => <NodoLista key={h.id} id={h.id} yo={yo} onSel={onSel} activos={activos} />)}</ul> : null}
     </li>
   );
 }
@@ -195,7 +217,7 @@ function leerCambios(): Cambios {
   try { return JSON.parse(localStorage.getItem(CLAVE) ?? '{}') as Cambios; } catch { return {}; }
 }
 
-function Perfil({ n, rol, yo, onCerrar }: { n: NodoObra; rol: RolDemo; yo: string; onCerrar: () => void }) {
+function Perfil({ n, rol, yo, activo, onCerrar }: { n: NodoObra; rol: RolDemo; yo: string; activo?: Activo; onCerrar: () => void }) {
   const base = permisosDe(n.id);
   const conectores = conectoresDe(n.id);
   const [cambios, setCambios] = useState<PermisosPersona>({});
@@ -232,8 +254,11 @@ function Perfil({ n, rol, yo, onCerrar }: { n: NodoObra; rol: RolDemo; yo: strin
           <span className="perfil-foto"><Avatar nombre={n.nombre} area={n.area} foto={n.foto} tam={148} /></span>
           <h3>{n.nombre}</h3>
           <p className="perfil-cargo">{n.cargo}</p>
-          <p className="perfil-meta">
-            {n.radio ? <><span className={`punto punto-${n.radio.estado}`} aria-hidden /> Radio {n.radio.id} · {n.radio.estado === 'en_linea' ? 'en línea' : 'sin señal'}</> : 'Sin radio asignada'}
+          {activo?.tipo === 'tarjeta' ? (
+            <p className="perfil-activo" role="status"><i aria-hidden />Activo y validado{activo.modulo ? ` · tarjeta en ${activo.modulo}` : ''}</p>
+          ) : null}
+          <p className="perfil-radio">
+            {n.radio ? <><span className={`punto punto-${n.radio.estado}`} aria-hidden /> Módulo <b>{activo?.modulo ?? n.radio.id}</b> · {activo?.tipo === 'tarjeta' || n.radio.estado === 'en_linea' ? 'en línea' : 'sin señal'} · tarjeta {n.radio.tarjeta}</> : 'Sin módulo asignado'}
           </p>
           <p className="perfil-rotulo">{n.equipo ? 'Equipo Alertín · datos de obra de ejemplo' : 'Persona ficticia · retrato ilustrado'}</p>
           {conectores.length ? (
