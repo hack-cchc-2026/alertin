@@ -30,13 +30,13 @@ const CORREO = /\b(correo|mail|borrador)\b/i;
 const DESTINO = /(?:^|\s)(?:un\s+(?:mensaje|whatsapp|wsp|recado)\s+)?(?:a|al|a la)\s+(jef[ea] de terreno|oficina t[eé]cnica|administrador(?:a)? de obra|operador de (?:la )?gr[uú]a|[a-záéíóúñ]+)(?=[\s.,;:!?¿¡]|$)/i;
 const PENDIENTE_MS = 5 * 60_000;
 // 20-dic: «envíale un mensaje a Martín en creole: …» / «dile a Martín en kreyòl que …» → WhatsApp en creole haitiano + español.
-const IDIOMA_MSG = /(?:^|\s)(?:en\s+)?(creole|kr[eé]y[oò]l|kreol[eé]?|criollo|haitiano)(?:\s+haitiano)?\b[\s,:]*/i;
+const IDIOMA_MSG = /(?:^|\s)(?:en\s+)?(creole|kr[eé]y[oò]l|kreol[eé]?|criollo|haitiano|ingl[eé]s|english)(?:\s+haitiano)?(?=[\s,.:;!?]|$)[\s,:]*/i;
 export function idiomaDelMensaje(texto) {
   const t = String(texto || '');
   const m = t.match(IDIOMA_MSG);
   if (!m) return { idioma: null, texto: t };
   const limpio = (t.slice(0, m.index) + ' ' + t.slice(m.index + m[0].length)).replace(/^\s*(?:que|diciendo(?:le)?(?:\s+que)?|:|,|-)\s*/i, '').replace(/\s+/g, ' ').trim();
-  return { idioma: 'ht', texto: limpio };
+  return { idioma: /^(ingl|english)/i.test(m[1]) ? 'en' : 'ht', texto: limpio };
 }
 const claveP = (ctx) => `mensaje-pendiente/${claveSegura(`${ctx.obra_id}:${ctx.persona_id || ctx.telefono}`)}.json`;
 
@@ -88,7 +88,7 @@ export async function mensajePersona(ctx, pedido, { canal }) {
   if (id.idioma && id.texto.length >= 2) {
     texto = id.texto.charAt(0).toUpperCase() + id.texto.slice(1);
     const tr = await traducir(texto, id.idioma);
-    if (tr.ok) { cuerpo = `🇭🇹 ${tr.texto} · 🇨🇱 ${texto}`; enCreole = true; log('accion', `🌐 Mensaje en creole haitiano · ES: «${texto}» · HT: «${tr.texto}»`, { servicio: 'traduccion' }); }
+    if (tr.ok) { cuerpo = `${id.idioma === 'en' ? '🇬🇧' : '🇭🇹'} ${tr.texto} · 🇨🇱 ${texto}`; enCreole = true; log('accion', `🌐 Mensaje en ${id.idioma === 'en' ? 'inglés' : 'creole haitiano'} · ES: «${texto}» · HT: «${tr.texto}»`, { servicio: 'traduccion' }); }
     else cuerpo = texto;
   }
   // Fuera del contexto de respuesta: este WhatsApp va al destinatario, no a quien pidió.
@@ -96,7 +96,7 @@ export async function mensajePersona(ctx, pedido, { canal }) {
   base.acciones.push({ ...enviado, destinatario: dest.cargo });
   log('accion', `✉️ Mensaje de ${ctx.cargo_nombre} a ${dest.cargo_nombre} (${enviado.modo})`, { servicio: 'whatsapp', cargo: ctx.cargo, destino: dest.cargo });
   if (enviado.ok === false) return { ...base, decision: 'sin_fuente', voz: `No pude mandárselo a ${dest.nombre}. Inténtalo de nuevo.` };
-  return { ...base, decision: 'whatsapp', voz: enCreole ? `Listo, se lo mandé a ${dest.nombre} en creole haitiano.` : id.idioma ? `Se lo mandé a ${dest.nombre} en español: no pude traducirlo.` : `Listo, se lo mandé a ${dest.nombre}.` };
+  return { ...base, decision: 'whatsapp', voz: enCreole ? `Listo, se lo mandé a ${dest.nombre} en ${id.idioma === 'en' ? 'inglés' : 'creole haitiano'}.` : id.idioma ? `Se lo mandé a ${dest.nombre} en español: no pude traducirlo.` : `Listo, se lo mandé a ${dest.nombre}.` };
 }
 
 /** ¿Quedó un «¿Qué le digo a X?» vigente? (sin consumirlo). Por teléfono, el texto del recado también pide «sí». */
