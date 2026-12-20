@@ -15,6 +15,7 @@ import { MONTO } from '../montos.mjs';
 import { log } from '../bitacora.mjs';
 import { datos } from '../datos.mjs';
 import { traducir } from './traduccion.mjs';
+import { llamarConAlerta, vozLista } from '../voz.mjs';
 
 // Regla 2 (revisión Fable): manda recados quien puede escribir a terceros en la matriz (correo_contacto = E).
 // Los demás cargos igual pueden escribirle a su jefatura (administrador o jefe de terreno): reportar hacia arriba.
@@ -105,3 +106,59 @@ export async function hayPendiente(ctx, ahora = Date.now()) {
 }
 /** «no», «olvídalo», «cancela»: suelta el pendiente sin mandar nada. */
 export const CANCELA = /^\s*(?:alert[ií]n[,:]?\s*)?(?:(?:no|nada|olv[ií]dalo|d[eé]jalo|cancela(?:lo)?|ya no|mejor no)[\s,.!]*)+$/i;
+
+// ── «Llama a Martín y dile que venga a mi oficina» (20-dic, pedido de Rodrigo) ──
+// Llama DIRECTO al teléfono de la persona del directorio (no a LLAMADA_DESTINO, que es el destino de las alertas C0)
+// y la voz de Alertín le da el recado de entrada; después la persona puede conversar con Alertín.
+const VERBO_LLAMAR = /(?:^|[\s,¿¡])(ll[aá]m(?:a|ale|alo|ala|es)|hazle una llamada|haz una llamada|marca(?:le)?)(?=[\s,]|$)/i;
+export function pedidoLlamada(texto) {
+  const t = String(texto || '').replace(/^\s*alert[ií]n[,:]?\s*/i, '').trim();
+  const v = t.match(VERBO_LLAMAR);
+  if (!v) return null;
+  const resto = t.slice(v.index + v[0].length);
+  const d = resto.match(DESTINO);
+  if (!d) return null;
+  const quien = d[1].trim();
+  if (/^(el|la|los|las|mi|m[ií]|me|todos|emergencia|ambulancia|bomberos)$/i.test(quien)) return null;
+  let msg = resto.slice(d.index + d[0].length)
+    .replace(/^\s*(?:,|:|-|y|e)?\s*(?:(?:dile|d[ií]gale|av[ií]sale|cu[eé]ntale|p[ií]dele)\s*(?:que\s+)?|para\s+(?:decirle|avisarle|pedirle)\s*(?:que\s+)?|diciéndole\s*(?:que\s+)?|que\s+)?/i, '')
+    .replace(/^[«"]|[»"]$/g, '').trim();
+  return { quien, texto: msg.length >= 2 ? msg : null };
+}
+
+/** Recado: «venga a mi oficina» → «que vayas a su oficina» (2.ª persona para quien recibe, 3.ª para quien pide). */
+function recadoParaDestino(msg) {
+  return String(msg)
+    .replace(/\bvenga\b/gi, 'vayas').replace(/\bvenir\b/gi, 'ir').replace(/\bme llame\b/gi, 'lo llames')
+    .replace(/\bmi oficina\b/gi, 'su oficina').replace(/\bmi\b/gi, 'su').replace(/\bconmigo\b/gi, 'con él')
+    .replace(/[.!]+$/, '');
+}
+
+export async function llamarPersona(ctx, pedido) {
+  const base = { tipo: 'llamada_persona', motor: 'reglas', acciones: [], fuente: 'directorio de la obra' };
+  const dest = buscarDestinatario(ctx.obra_id, pedido.quien);
+  if (!dest) return { ...base, decision: 'aclarar', voz: `No tengo a ${pedido.quien} en el directorio de la obra.` };
+  if (dest.persona_id === ctx.persona_id) return { ...base, decision: 'aclarar', voz: '¿A quién llamo? Ese eres tú.' };
+  if (!puedeMandar(ctx, dest)) return { ...base, decision: 'denegada', voz: `Tu cargo no llama a ${dest.nombre}. Pídeselo a tu jefe de terreno.`, regla: 'denegacion_por_defecto' };
+  if (!dest.telefono || !/^\+\d{8,15}$/.test(dest.telefono)) return { ...base, decision: 'sin_fuente', voz: `${dest.nombre} no tiene teléfono acreditado en la obra.` };
+  if (pedido.texto && MONTO.test(pedido.texto)) return { ...base, decision: 'denegada', voz: 'Montos por llamada no. Te lo mando por WhatsApp.', regla: 'c4_nunca_por_voz' };
+  const nombre1 = String(dest.nombre || '').split(/\s+/)[0];
+  const recado = pedido.texto ? `${ctx.nombre} te pide que ${recadoParaDestino(pedido.texto)}` : `${ctx.nombre} te necesita. Llámalo apenas puedas`;
+  const primer = `Hola ${nombre1}, habla Alertín. ${recado}. ¿Le confirmo que vas?`;
+  if (!vozLista()) {
+    const w = await respuestaEntrante.exit(() => whatsappEnviar({ para: dest.telefono, texto: `Alertín · ${ctx.nombre} (${ctx.cargo_nombre.toLowerCase()}): ${recado}.` }));
+    base.acciones.push({ ...w, destinatario: dest.cargo });
+    return { ...base, decision: 'whatsapp', voz: `No pude llamar. Se lo mandé a ${dest.nombre} por WhatsApp.` };
+  }
+  try {
+    const r = await llamarConAlerta({ destino: dest.telefono, alerta: `Recado de ${ctx.nombre} (${ctx.cargo_nombre}): ${recado}`, canal: 'recado', primerMensaje: primer });
+    base.acciones.push({ herramienta: 'llamada.persona', modo: 'real', call_sid: r.call_sid, destinatario: dest.cargo });
+    log('accion', `📞 Llamada de ${ctx.cargo_nombre} a ${dest.cargo_nombre}: «${recado}»`, { servicio: 'llamada', cargo: ctx.cargo, destino: dest.cargo });
+    return { ...base, decision: 'llamada', voz: `Listo, estoy llamando a ${dest.nombre} para decirle que ${recadoParaDestino(pedido.texto || 'lo llame').replace(/\bvayas\b/, 'vaya')}.`.replace(/\bsu oficina\b/, 'tu oficina') };
+  } catch (e) {
+    log('error', `Llamada a ${dest.cargo_nombre} falló: ${e.message}`, { servicio: 'llamada' });
+    const w = await respuestaEntrante.exit(() => whatsappEnviar({ para: dest.telefono, texto: `Alertín · ${ctx.nombre} (${ctx.cargo_nombre.toLowerCase()}): ${recado}.` }));
+    base.acciones.push({ ...w, destinatario: dest.cargo });
+    return { ...base, decision: 'whatsapp', voz: `No pude llamar a ${dest.nombre}; se lo mandé por WhatsApp.` };
+  }
+}
