@@ -27,3 +27,10 @@ test('correo del equipo desde CORREOS_EQUIPO (nunca del repo)', async () => {
   assert.equal(correoEquipo('P03', 'P03=no-es-correo'), null);
   assert.equal(correoEquipo('P03', undefined), null);
 });
+
+test('borrador: «enviar ese plano … en un borrador» pide adjuntar el plano', async () => {
+  const { pedidoPlanoEnCorreo } = await import('../src/herramientas/enviar-plano.mjs');
+  assert.ok(pedidoPlanoEnCorreo('¿podría enviar ese plano urgente al jefe de terreno? en un correo, en un borrador'));
+  assert.ok(pedidoPlanoEnCorreo('déjame un borrador a Martín con el detalle del subterráneo uno'));
+  assert.equal(pedidoPlanoEnCorreo('prepárame un borrador para Martín diciéndole que venga'), null);
+});
