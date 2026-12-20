@@ -14,6 +14,8 @@ import { DIR_PLANOS } from './datos.mjs';
 import { log, bus, historial, registrosRecientes, vaciarBitacora } from './bitacora.mjs';
 import { rutaVozEntrante, rutaVozSaliente, rutaVozEstado, llamarConAlerta, vozLista } from './voz.mjs';
 import { rutaVozHerramienta } from './voz-herramientas.mjs';
+import { rutaVozLlm } from './voz-llm.mjs';
+import { listarEventos } from './eventos.mjs';
 import { imagenDeEnlace } from './planos-bim.mjs';
 import { leerAnotacion } from './conectores/anotacion-local.mjs';
 import { leerAudio } from './herramientas/llamada.mjs';
@@ -34,7 +36,7 @@ import { obraDemo } from './datos.mjs';
 import { rutaEntrante, rutaEstado } from './whatsapp-entrante.mjs';
 import { listarConectores, modosConectores } from './conectores/registro.mjs';
 import { rutaPortal } from './portal/rutas.mjs';
-import { rutaFirmware } from './firmware/rutas.mjs';
+import { rutaFirmware, monitorOk } from './firmware/rutas.mjs';
 import { confirmarPropuesta, propuestasPendientes } from './correo-alerta.mjs';
 import { estadoMonitor } from './monitor.mjs';
 
@@ -226,6 +228,13 @@ export async function manejar(req, res) {
       if (req.method === 'POST' && p === '/voz/saliente') return await rutaVozSaliente(req, res, url);
       if (req.method === 'POST' && p === '/voz/estado') return await rutaVozEstado(req, res, url);
       if (req.method === 'POST' && p === '/voz/herramienta') return await rutaVozHerramienta(req, res); // sesión firmada, ver voz-herramientas.mjs
+      // Cerebro único: el agente de voz usa nuestro cerebro como Custom LLM (secreto + sesión firmada, ver voz-llm.mjs).
+      if (req.method === 'POST' && (p === '/voz/llm/chat/completions' || p === '/voz/llm/v1/chat/completions')) return await rutaVozLlm(req, res);
+      // Eventos en vivo para la app (CONTRATO-EVENTOS.md §3): solo lectura con el token del monitor.
+      if (req.method === 'GET' && p === '/eventos') {
+        if (!monitorOk(String(req.headers['x-alertin-token'] || ''))) return json(res, 401, { error: 'falta x-alertin-token' });
+        return json(res, 200, await listarEventos({ desde: url.searchParams.get('desde'), limite: url.searchParams.get('limite') }));
+      }
       // Portal (entrar con Google y conectar Gmail, Drive y WhatsApp propios): su propia sesión, ver portal/rutas.mjs.
       if (p === '/portal' || p.startsWith('/portal/')) return await rutaPortal(req, res, url);
       // Módulo directo por wifi (token por módulo) y la interfaz de firmware: ver firmware/rutas.mjs.
