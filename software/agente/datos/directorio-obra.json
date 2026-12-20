@@ -13,7 +13,18 @@
       ],
       "rol": "Contratista de terminaciones del S-1",
       "empresa": "Terminaciones Ejemplo (ficticia)",
-      "correo": "fabian.morales@terminaciones-ejemplo.example"
+      "correo": "fabian.morales@terminaciones-ejemplo.example",
+      "alertas": {
+        "lugares": [
+          "subterraneo 1",
+          "s-1",
+          "s1"
+        ],
+        "canales": [
+          "terminaciones-s1"
+        ],
+        "motivos": []
+      }
     },
     {
       "id": "DIR-ITO",
@@ -30,7 +41,14 @@
       ],
       "rol": "ITO externo (inspección técnica de obra)",
       "empresa": "Inspección Ejemplo (ficticia)",
-      "correo": "ito@inspeccion-ejemplo.example"
+      "correo": "ito@inspeccion-ejemplo.example",
+      "alertas": {
+        "lugares": [],
+        "canales": [],
+        "motivos": [
+          "derrumbe"
+        ]
+      }
     },
     {
       "id": "DIR-ELE",
@@ -47,7 +65,41 @@
       ],
       "rol": "Contratista eléctrico",
       "empresa": "Eléctrica Ejemplo (ficticia)",
-      "correo": "obras@electrica-ejemplo.example"
+      "correo": "obras@electrica-ejemplo.example",
+      "alertas": {
+        "lugares": [],
+        "canales": [],
+        "motivos": [
+          "electrico"
+        ]
+      }
+    },
+    {
+      "id": "DIR-GRU",
+      "nombre": "Marcela Fuentes (ficticia)",
+      "llamar": "Marcela",
+      "alias": [
+        "marcela",
+        "grua",
+        "grúa",
+        "contratista de grua",
+        "contratista de grúa",
+        "izaje"
+      ],
+      "rol": "Supervisora de la empresa de grúas",
+      "empresa": "Grúas Ejemplo (ficticia)",
+      "correo": "supervision@gruas-ejemplo.example",
+      "alertas": {
+        "lugares": [],
+        "canales": [
+          "grua"
+        ],
+        "motivos": [
+          "viento",
+          "carga_suspendida"
+        ]
+      }
     }
-  ]
+  ],
+  "_alertas": "Tras una alerta grave (llamada al administrador), Alertín PROPONE un correo al contacto responsable según canal, lugar o motivo (campo alertas). Queda pendiente hasta que un cargo con permiso lo confirma; confirmado, queda como BORRADOR, nunca se envía."
 }

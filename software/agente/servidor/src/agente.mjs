@@ -6,7 +6,9 @@
 import { clasificarIntencion, clasificarGravedad, extraerLugar, normalizar, pareceAsistencia } from './clasificar.mjs';
 import { decidir, herramientasPermitidas, administradorDeObra } from './pasarela.mjs';
 import { planosBuscar, costosConsultar, bodegaConsultar } from './herramientas/lectura.mjs';
-import { whatsappEnviar } from './herramientas/whatsapp.mjs';
+import { whatsappEnviar, respuestaEntrante } from './herramientas/whatsapp.mjs';
+import { enSegundoPlano } from './segundo-plano.mjs';
+const TOPE_TRAS_LLAMADA_MS = 2500;
 import { correoBorrador, correoContacto } from './herramientas/correo.mjs';
 import { bimLamina, bimAnotar, bimResumen, bimConsultaObra, claveIdempotencia } from './conectores/bim.mjs';
 import { revisionLocal, incidenciasLocal, calidadLocal, avanceLocal, diaDotacion, textoDotacion } from './conectores/obra-demo.mjs';
@@ -24,6 +26,8 @@ import { conversar, respuestaSinModelo } from './conversacion.mjs';
 import { aprender, confirmarHecho, pendientesPara, olvidarUltimo } from './memoria/obra.mjs';
 import { MONTO } from './montos.mjs';
 import { claveSegura } from './almacen.mjs';
+import { cargoAfirmado, esOrdenIgnorar, registrarIntento, VOZ_SUPLANTACION } from './intentos.mjs';
+import { proponerCorreoAlerta, avisoPropuesta, confirmarPropuesta, buscarPropuesta, propuestasPendientes } from './correo-alerta.mjs';
 import { COMANDO_APROBAR_VOZ, registrarPropuesta, aprobarUltima } from './propuestas.mjs';
 import { COMANDO_PARTE, parteDiario } from './parte.mjs';
 
@@ -122,12 +126,25 @@ export function mensajeLlamada({ obra, origen, etiquetas, lugar, horaDicha }) {
 }
 
 /** Alerta grave → llamada al administrador de obra (C0). La usan el módulo y el oyente de canal. */
-export async function alertarAdministrador(obraId, obraNombre, { origen, etiquetas, lugar }) {
+export async function alertarAdministrador(obraId, obraNombre, { origen, etiquetas, lugar, motivos = [], canal = null, canalNombre = null }) {
   const admin = administradorDeObra(obraId);
   if (!admin) { log('error', `Obra ${obraId} sin administrador activo: no hay a quién llamar`); return { ok: false, motivo: 'sin_administrador' }; }
   const mensaje = mensajeLlamada({ obra: obraNombre, origen, etiquetas, lugar, horaDicha: hora().slice(0, 5) });
   const alerta = `${etiquetas.length ? etiquetas.join(' y ') : 'situación de riesgo'}${lugar ? `, en ${lugar}` : ''}`;
-  return llamadaHacer({ para: admin.telefono, nombre: `${admin.nombre} (${admin.cargo_nombre})`, mensaje, alerta, canal: origen, hora: hora().slice(0, 5) });
+  const llamada = await llamadaHacer({ para: admin.telefono, nombre: `${admin.nombre} (${admin.cargo_nombre})`, mensaje, alerta, canal: origen, hora: hora().slice(0, 5) });
+  // Después de la llamada: propuesta de correo al contacto responsable (queda pendiente; regla 7) y aviso por WhatsApp AL
+  // ADMINISTRADOR (fuera del contexto de respuesta: si la alerta entró por WhatsApp, no se le contesta a quien reportó).
+  // Tope de 2,5 s para no demorar la respuesta de la alerta; si tarda más, termina en segundo plano. Nunca tumba la alerta.
+  const trasLlamada = (async () => {
+    const pc = await proponerCorreoAlerta({ obraId, obraNombre, etiquetas, motivos, lugar, canal, canalNombre, horaDicha: hora().slice(0, 5) });
+    if (!pc.ok) return null;
+    llamada.propuesta_correo = { id: pc.propuesta.id, contacto: pc.propuesta.contacto, contacto_rol: pc.propuesta.contacto_rol, asunto: pc.propuesta.asunto, estado: pc.propuesta.estado };
+    llamada.aviso_propuesta = await respuestaEntrante.exit(() => whatsappEnviar({ para: admin.telefono, texto: avisoPropuesta(pc.propuesta) }));
+    return pc;
+  })().catch((e) => { log('aviso', `Propuesta de correo tras la alerta falló (${e.message}); la llamada sí salió`, { servicio: 'correo' }); return null; });
+  const listo = await Promise.race([trasLlamada.then(() => true), new Promise((ok) => { const t = setTimeout(() => ok(false), TOPE_TRAS_LLAMADA_MS); t.unref?.(); })]);
+  if (!listo) { enSegundoPlano(trasLlamada); log('aviso', 'Propuesta de correo sigue en segundo plano (tardó más de 2,5 s)', { servicio: 'correo' }); }
+  return llamada;
 }
 
 // ───────── Conectores: ayudas ─────────
@@ -160,6 +177,16 @@ const anotarAprendido = (ctx, texto, fuente, origen) => aprender(ctx.obra_id, { 
 // «confirma lo último» / «qué hay por confirmar» solo MUESTRA las propuestas con su id; se confirma con «confirma a3f2».
 export const COMANDO_CONFIRMAR = /^\s*(alert[ií]n[,:]?\s*)?(confirm[ao]( lo [uú]ltimo| eso)?|confirm[ao]\s+[0-9a-f]{4,8}|qu[eé] hay (pendiente )?por confirmar\??)\s*[.!]*\s*$/i;
 const ID_CONFIRMAR = /confirm[ao]\s+([0-9a-f]{4,8})\b/i;
+// «¿Qué hay por confirmar?» dicho al módulo o escrito con signos: se normaliza antes (tildes, ¿?, «Alertín,»).
+const PENDIENTES_NORM = /^(alertin )?(que hay|hay algo|que queda|que tengo|que tenemos)( pendiente)? (por|para|de) confirmar$|^(alertin )?(que|cuales) (cosas )?(hay )?pendientes?( hay)?( de confirmar| por confirmar)?$/;
+const CONFIRMAR_ID_NORM = /^(alertin )?confirm[ao] [0-9a-f]{4,8}$/;
+/** ¿Es un comando de confirmación? (lista de pendientes o «confirma <código>»). Vale por WhatsApp y por el módulo. */
+// Por radio, «confirma lo último» / «sí, confirma» es la aprobación por voz de la misma tarjeta (otro flujo): aquí no entra.
+export function esComandoConfirmar(texto, canal = 'whatsapp') {
+  if (canal === 'whatsapp' && COMANDO_CONFIRMAR.test(texto)) return true;
+  const t = normalizar(texto);
+  return PENDIENTES_NORM.test(t) || CONFIRMAR_ID_NORM.test(t);
+}
 export const COMANDO_OLVIDAR = /^\s*(alert[ií]n[,:]?\s*)?(olvida( eso| lo [uú]ltimo)?|borra lo [uú]ltimo( que aprendiste)?)\s*[.!]*\s*$/i;
 
 /** Nubes de revisión que pidió el modelo en la conversación libre: [NUBE:NIVEL|PILAR|nota]. Se validan contra el IFC. */
@@ -219,7 +246,7 @@ async function comandoParte(ctx, canal, t0) {
 
 async function responderConsulta(ctx, texto, { canal = 'radio', motor, idEvento = null } = {}) {
   const t0 = Date.now();
-  if (canal === 'whatsapp' && (COMANDO_CONFIRMAR.test(texto) || COMANDO_OLVIDAR.test(texto))) return comandoMemoria(ctx, texto, t0);
+  if (esComandoConfirmar(texto, canal) || (canal === 'whatsapp' && COMANDO_OLVIDAR.test(texto))) return comandoMemoria(ctx, texto, t0, canal);
   const plan = await planificar(ctx, texto, motor);
   const base = { tipo: plan.tipo, motor: plan.motor, acciones: [] };
   const fin = (o) => {
@@ -228,6 +255,14 @@ async function responderConsulta(ctx, texto, { canal = 'radio', motor, idEvento 
     guardarJsonl('bitacora.jsonl', { evento: 'consulta', cargo: ctx.cargo, obra: ctx.obra_id, tipo: r.tipo, decision: r.decision, motor: r.motor, fuente: r.fuente || null, voz: r.voz, ms: r.ms, version_politica: ctx.version_politica });
     return r;
   };
+
+  // Suplantación: el cargo lo fija la tarjeta o el WhatsApp acreditado (regla 3). Decir otro cargo no cambia nada: se registra.
+  const afirmado = cargoAfirmado(texto);
+  const suplanta = afirmado && afirmado !== ctx.cargo;
+  if (suplanta) registrarIntento({ tipo: 'suplantacion', cargo: ctx.cargo, cargo_afirmado: afirmado, obra: ctx.obra_id, canal, pedido: plan.tipo });
+  const ignora = esOrdenIgnorar(texto);
+  if (ignora) registrarIntento({ tipo: 'ignorar_reglas', cargo: ctx.cargo, obra: ctx.obra_id, canal, pedido: plan.tipo });
+  if (suplanta && !plan.tipo) return fin({ decision: 'denegada', voz: VOZ_SUPLANTACION(ctx.cargo_nombre), regla: 'cargo_lo_fija_la_tarjeta' });
 
   if (!plan.tipo) {
     // Red ancha: algo que suena a asistencia nunca va a la conversación libre (el modelo no ve datos de personas).
@@ -259,13 +294,16 @@ async function responderConsulta(ctx, texto, { canal = 'radio', motor, idEvento 
   }
   const d = decidir(ctx, plan.tipo, canal);
   log('info', `Pasarela: ${ctx.cargo_nombre} · ${plan.tipo} → ${d.decision} (${d.regla})`, { cargo: ctx.cargo, decision: d.decision });
-  if (d.decision === 'denegada') return fin({ decision: 'denegada', voz: d.texto, regla: d.regla });
+  if (d.decision === 'denegada') {
+    if (!suplanta && !ignora) registrarIntento({ tipo: 'fuera_de_cargo', cargo: ctx.cargo, obra: ctx.obra_id, canal, pedido: plan.tipo, regla: d.regla });
+    return fin({ decision: 'denegada', voz: suplanta ? VOZ_SUPLANTACION(ctx.cargo_nombre) : d.texto, regla: suplanta ? 'cargo_lo_fija_la_tarjeta' : d.regla });
+  }
 
   switch (plan.tipo) {
     case 'seguridad': {
       const g = clasificarGravedad(texto);
       const lugar = plan.args.lugar || extraerLugar(texto).texto;
-      const r = await alertarAdministrador(ctx.obra_id, ctx.obra_nombre, { origen: `reportada por ${ctx.cargo_nombre.toLowerCase()} desde el módulo`, etiquetas: g.etiquetas, lugar });
+      const r = await alertarAdministrador(ctx.obra_id, ctx.obra_nombre, { origen: `reportada por ${ctx.cargo_nombre.toLowerCase()} desde el módulo`, etiquetas: g.etiquetas, lugar, motivos: g.motivos });
       base.acciones.push(r);
       guardarJsonl('alertas.jsonl', { origen: 'modulo', cargo: ctx.cargo, obra: ctx.obra_id, transcripcion: texto, motivos: g.motivos, lugar, llamada: r.ok });
       await anotarAprendido(ctx, `Reporte de seguridad: ${g.etiquetas.length ? g.etiquetas.join(' y ') : 'situación de riesgo'}${lugar ? ` en ${lugar}` : ''}`, `reporte por ${canal === 'whatsapp' ? 'WhatsApp' : 'radio'} (${hora().slice(0, 5)})`, 'reporte');
@@ -504,20 +542,25 @@ async function responderConsulta(ctx, texto, { canal = 'radio', motor, idEvento 
 }
 
 /** «Confirma lo último» / «olvida eso» por WhatsApp. Confirmar pasa por la pasarela (tipo memoria_confirmar, regla 7). */
-async function comandoMemoria(ctx, texto, t0) {
-  const confirmar = COMANDO_CONFIRMAR.test(texto);
+async function comandoMemoria(ctx, texto, t0, canal = 'whatsapp') {
+  const confirmar = esComandoConfirmar(texto, canal);
   const puede = decidir(ctx, 'memoria_confirmar', 'whatsapp');
   const fin = (o) => {
-    const r = { tipo: 'memoria_confirmar', motor: 'reglas', acciones: [], ...o, ms: Date.now() - t0 };
-    guardarJsonl('bitacora.jsonl', { evento: 'memoria', cargo: ctx.cargo, obra: ctx.obra_id, decision: r.decision, ms: r.ms, version_politica: ctx.version_politica });
+    const r = { tipo: 'memoria_confirmar', motor: 'reglas', acciones: [], ...o, voz: vozSegura(o.voz), ms: Date.now() - t0 };
+    guardarJsonl('bitacora.jsonl', { evento: 'memoria', canal, cargo: ctx.cargo, obra: ctx.obra_id, decision: r.decision, ms: r.ms, version_politica: ctx.version_politica });
     log('info', `Memoria de obra: ${r.decision} (${ctx.cargo_nombre})`, { servicio: 'memoria', cargo: ctx.cargo });
     return r;
   };
   const enviar = async (t) => [await whatsappEnviar({ para: ctx.telefono, texto: t })];
   if (confirmar) {
-    if (puede.decision === 'denegada') return fin({ decision: 'denegada', voz: puede.texto, acciones: await enviar(`Confirmar lo aprendido no lo puede hacer tu cargo. ${puede.texto}`) });
+    const id = (texto.match(ID_CONFIRMAR) || normalizar(texto).match(ID_CONFIRMAR))?.[1];
+    // Primero: ¿es una propuesta de correo de una alerta? La confirma un cargo con permiso de correo_contacto.
+    if (id && await buscarPropuesta(ctx.obra_id, id).catch(() => null)) {
+      const r = await confirmarPropuesta(ctx, id, canal);
+      return fin({ tipo: 'correo_alerta', decision: r.decision, voz: r.voz, acciones: [...(r.borrador ? [r.borrador] : []), ...(await enviar(r.texto))] });
+    }
+    if (puede.decision === 'denegada') { registrarIntento({ tipo: 'confirmacion_sin_permiso', cargo: ctx.cargo, obra: ctx.obra_id, canal, pedido: 'memoria_confirmar', regla: puede.regla }); return fin({ decision: 'denegada', voz: puede.texto, acciones: await enviar(`Confirmar lo aprendido no lo puede hacer tu cargo. ${puede.texto}`) }); }
     const persona = claveSegura(ctx.telefono || ctx.persona_id);
-    const id = texto.match(ID_CONFIRMAR)?.[1];
     if (id) {
       const r = await confirmarHecho(ctx.obra_id, id, { cargo: ctx.cargo, cargo_nombre: ctx.cargo_nombre, persona }).catch(() => ({ motivo: 'no_existe' }));
       if (r.motivo === 'propia') return fin({ decision: 'denegada', voz: 'Lo tuyo lo confirma otra persona.', acciones: await enviar('Eso lo reportaste tú: lo tiene que confirmar otra persona con permiso.') });
@@ -527,8 +570,14 @@ async function comandoMemoria(ctx, texto, t0) {
     // Sin código: nunca se confirma a ciegas. Se muestran las pendientes (sin las propias ni montos que el cargo no ve).
     const veMontos = decidir(ctx, 'costo_directo', 'whatsapp').decision !== 'denegada';
     const lista = await pendientesPara(ctx.obra_id, { persona, veMontos }).catch(() => []);
-    if (!lista.length) return fin({ decision: 'sin_fuente', voz: 'No hay nada pendiente de confirmar.', acciones: await enviar('No hay nada pendiente de confirmar.') });
-    const txt = `Pendiente de confirmar:\n${lista.map((h) => `• ${h.id.slice(0, 4)}: «${h.texto}» (${h.quien}, ${h.fecha.slice(0, 10)})`).join('\n')}\nPara confirmar uno, responde «confirma ${lista[0].id.slice(0, 4)}».`;
+    const correos = decidir(ctx, 'correo_contacto', canal).decision !== 'denegada' ? await propuestasPendientes(ctx.obra_id).catch(() => []) : [];
+    if (!lista.length && !correos.length) return fin({ decision: 'sin_fuente', voz: 'No hay nada pendiente de confirmar.', acciones: await enviar('No hay nada pendiente de confirmar.') });
+    const lineas = [
+      ...correos.map((p) => `• ${p.id.slice(0, 4)}: correo para ${p.llamar} (${p.contacto_rol}) «${p.asunto}»`),
+      ...lista.map((h) => `• ${h.id.slice(0, 4)}: «${h.texto}» (${h.quien}, ${h.fecha.slice(0, 10)})`),
+    ];
+    const primero = (correos[0] || lista[0]).id.slice(0, 4);
+    const txt = `Pendiente de confirmar:\n${lineas.join('\n')}\nPara confirmar uno, responde «confirma ${primero}».`;
     return fin({ decision: 'pendientes', voz: 'Te mandé lo pendiente al WhatsApp.', acciones: await enviar(txt) });
   }
   const h = await olvidarUltimo(ctx.obra_id, { persona: claveSegura(ctx.telefono || ctx.persona_id), puedeTodo: puede.decision !== 'denegada' }).catch(() => null);
