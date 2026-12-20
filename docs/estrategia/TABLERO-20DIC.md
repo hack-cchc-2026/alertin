@@ -67,12 +67,12 @@ Contrato congelado: `/firmware/api/*` y `/modulo/*` (los usa el módulo de Vicen
 
 ### T1
 
-- 02:10 arranque: auditoría (Fable) → `docs/arquitectura/FLUJOS-20DIC.md`; consejo de 5 → híbrido A+B (5/5).
-- 03:30 cerebro único (`src/cerebro.mjs`): WhatsApp, medios, radio, panel y las dos llamadas entran por `entrar()`; eventos según el contrato.
-- 04:10 identidad por persona en todos los canales; directorio real (Rodrigo ADO, Martín JT, Vicente grúa); índice sin «administradora» ficticia.
-- 04:30 «mándale a Martín el plano S01 (marcado)» y «déjale un borrador a X con el plano» (adjunto) desde cualquier canal; nubes rojas con catálogo de pilares.
-- 04:50 agente de voz: rama `cerebro-unico-20dic` (prompt mínimo, siempre `consultar_obra`, base vacía, 33 términos de obra) · 15/19 pruebas del proveedor · **NO fusionada**. Custom LLM bloqueado por retención cero (decide Rodrigo).
-- 05:10 eval «misma pregunta, todos los canales»: **10/10 iguales** en WhatsApp, llamada entrante y radio; 0 fallas de forma por voz. `npm test` 350/350.
+- 01:38 auditoría (Fable) → `docs/arquitectura/FLUJOS-20DIC.md`; consejo de 5 → híbrido A+B (5/5).
+- 01:36 cerebro único (`src/cerebro.mjs`): WhatsApp, medios, radio, panel y las dos llamadas entran por `entrar()`; eventos según el contrato.
+- 01:46 identidad por persona en todos los canales; directorio real (Rodrigo ADO, Martín JT, Vicente grúa); índice sin «administradora» ficticia.
+- 01:54 «mándale a Martín el plano S01 (marcado)» y «déjale un borrador a X con el plano» (adjunto) desde cualquier canal; nubes rojas con catálogo de pilares.
+- 01:50 agente de voz: rama `cerebro-unico-20dic` (prompt mínimo, siempre `consultar_obra`, base vacía, 33 términos de obra) · 15/19 pruebas del proveedor · **NO fusionada**. Custom LLM bloqueado por retención cero (decide Rodrigo).
+- 01:56 eval «misma pregunta, todos los canales»: **10/10 iguales** en WhatsApp, llamada entrante y radio; 0 fallas de forma por voz. `npm test` 350/350.
 - Pendiente de T1: «↺ Reiniciar» completo y escenas 1-4 del control remoto (pedidos de T2).
 
 ### T2
