@@ -74,6 +74,8 @@ Contrato congelado: `/firmware/api/*` y `/modulo/*` (los usa el módulo de Vicen
 - 01:50 agente de voz: rama `cerebro-unico-20dic` (prompt mínimo, siempre `consultar_obra`, base vacía, 33 términos de obra) · 15/19 pruebas del proveedor · **NO fusionada**. Custom LLM bloqueado por retención cero (decide Rodrigo).
 - 01:56 eval «misma pregunta, todos los canales»: **10/10 iguales** en WhatsApp, llamada entrante y radio; 0 fallas de forma por voz. `npm test` 350/350.
 - Pendiente de T1: «↺ Reiniciar» completo y escenas 1-4 del control remoto (pedidos de T2).
+- 02:40 revisión Fable: recursión «el plano S01 a Martín», /eventos sin asistencia ni montos, tildes en destinatario → arreglado.
+- 02:55 mensaje a persona (pedido T0): «envíale un mensaje a Martín: …» desde cualquier canal; 2.ª revisión Fable atendida. PR #89 MERGEABLE, 355/355 → avisado a T0 para publicar.
 
 ### T2
 - 02:25 Worktree `alertin-t2-pitch` (`rodrigo/t2-pitch`). Auditoría Fable 5.2 de la demo: [`FALLAS-DEMO-20DIC.md`](FALLAS-DEMO-20DIC.md). D1-D3 no corren con las frases del guion v5.2; D4 sí. Decisiones de Rodrigo: D3 con botón, D2 con Gmail real.
