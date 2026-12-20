@@ -29,7 +29,9 @@ export function quienDe(ctx, modulo = null) {
   return { persona_id: ctx.persona_id || null, nombre: String(ctx.nombre || '').split(' ')[0] || null, cargo: ctx.cargo, modulo: modulo || null };
 }
 
-const clave = (e) => `${PREFIJO}${e.t.slice(0, 10)}/${e.t.replace(/[:.]/g, '-')}-${e.id.slice(3)}.json`;
+// El almacén solo acepta claves en minúsculas: la hora va como 2026-12-20t15-04-05-123z (ordena igual que el ISO).
+const marcaDe = (iso) => iso.replace(/[:.]/g, '-').toLowerCase();
+const clave = (e) => `${PREFIJO}${e.t.slice(0, 10)}/${marcaDe(e.t)}-${e.id.slice(3)}.json`;
 
 /**
  * Publica un evento. Nunca lanza (un evento perdido no puede tumbar una respuesta). → el evento o null.
@@ -72,7 +74,7 @@ export async function listarEventos({ desde, limite = 100 } = {}) {
   const dias = new Set([d.toISOString().slice(0, 10), ahora.toISOString().slice(0, 10)]);
   const claves = [];
   for (const dia of dias) claves.push(...(await almacen.listar(`${PREFIJO}${dia}/`).catch(() => [])));
-  const marca = d.toISOString().replace(/[:.]/g, '-');
+  const marca = marcaDe(d.toISOString());
   const nuevas = claves.map((c) => c.clave).filter((k) => k.split('/').pop() > marca).sort().slice(-lim);
   const eventos = (await Promise.all(nuevas.map((k) => almacen.leer(k).catch(() => null)))).filter(Boolean)
     .filter((e) => e.t > d.toISOString()).sort((a, b) => a.t.localeCompare(b.t));
