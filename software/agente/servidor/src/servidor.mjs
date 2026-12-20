@@ -4,6 +4,7 @@
 // Público con firma X-Twilio-Signature: POST /whatsapp/entrante y /whatsapp/estado (ver whatsapp-entrante.mjs)
 // Solo local o con DEMO_TOKEN: el panel, /estado, /conectores, /modulo/evento, /canal/transcripcion, /demo/*, /firmware
 // Con token del módulo (Authorization: Bearer, MODULOS_TOKENS): /modulo/telemetria, /modulo/audio, /modulo/evento, /modulo/ping
+import { aliasTarjeta } from './firmware/modulos.mjs';
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -283,7 +284,10 @@ export async function manejar(req, res) {
         return json(res, 200, r);
       }
       if (req.method === 'POST' && p === '/modulo/evento') {
-        const r = await eventoModulo(await leerJson(req));
+        const ev = await leerJson(req);
+        // Tarjeta física que llega por el puente del PC: mismo alias UID real>ficticio de MODULOS_TARJETAS.
+        if (ev?.tipo === 'tarjeta' && ev.uid && ev.modulo) ev.uid = aliasTarjeta(String(ev.modulo).toUpperCase(), ev.uid);
+        const r = await eventoModulo(ev);
         return json(res, r.error ? 400 : 200, r);
       }
       if (req.method === 'POST' && p === '/canal/transcripcion') {
