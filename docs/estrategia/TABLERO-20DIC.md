@@ -33,13 +33,16 @@ Contrato congelado: `/firmware/api/*` y `/modulo/*` (los usa el módulo de Vicen
 
 | PR | Qué | Decisión |
 |---|---|---|
-| #54 `rodrigo/plataforma-v2` | monitor tipo chat, radio 3D, conectores, propuestas, onboarding QR | en revisión (T0) |
-| #46 `rodrigo/llamada-reintentos` | reintentos de la llamada de alerta + WhatsApp | en revisión (T0) |
+| #54 `rodrigo/plataforma-v2` | monitor tipo chat, radio 3D, conectores, propuestas, onboarding QR | **se parte** (auditor, 01:55). T1 rescata el commit `74b8d1b` (`conversaciones.mjs` + ganchos + ruta; base de `/eventos`). T3 rescata `MonitorChat`, `lib/chat.ts`, `api/conversaciones`, `ConsolaConectores` + catálogo y logos. No se rescata: `Radio3D` (abre la CSP, +1,7 MB), onboarding/QR, `Encabezado`/`MarcoDemo` (quitan el rótulo «datos ficticios»). T0 cierra #54 cuando T1 y T3 avisen. |
+| #46 `rodrigo/llamada-reintentos` | reintentos de la llamada de alerta + WhatsApp | **entra tal cual** (sin conflictos, conserva `sesion=sin_sesion`, 5/5 pruebas). T1 lo mezcla a dev **antes** de tocar `voz.mjs`. Decidir si hoy baja `MAX_INTENTOS_OCUPADO` a 2 (hoy suena hasta 4 veces en ~20 s). |
 
 ## Bitácora
 
 ### T0
-- 01:45 Worktree `alertin-t0-integrador` desde `origin/dev` (b315098). Tablero y contrato v0.
+- 01:45 Worktree `alertin-t0-integrador` desde `origin/dev` (b315098). Tablero y contrato v0 (PR #80, en dev).
+- 01:55 Revisión de #46 y #54 (arriba). Vigía `software/vigia/` primera pasada: ver `MONITOR-Y-RESPALDO.md`.
+- 01:55 **Para T1:** el monitor pinta verde el motor aunque cae a reglas; WhatsApp falló 1 vez con 63019 (adjunto); 1 conversación de voz fallida a las 00:40 (ya corregida).
+- 01:55 **Para Rodrigo:** créditos de ElevenLabs al 85 % (quedan ~20.800 caracteres; reinicia el 21-dic).
 
 ### T1
 
