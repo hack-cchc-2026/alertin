@@ -244,7 +244,11 @@ export async function responder(ctx, texto, opciones = {}) {
   if (COMANDO_PARTE.test(texto)) return comandoParte(ctx, canal, Date.now());
   const pt = pedidoTraduccion(texto);
   // Solo si hay «que <mensaje>» y la persona está en el directorio con otro idioma; si no, sigue la consulta normal.
-  if (pt?.mensaje && destinatario(ctx.obra_id, pt)) return comandoTraduccion(ctx, pt, canal, Date.now());
+  // 20-dic: si nombra a otra persona del directorio (p. ej. «avísale a Martín en creole…»), es un recado por WhatsApp, no el aviso por radio.
+  const dt = pt?.mensaje ? destinatario(ctx.obra_id, pt) : null;
+  const pmT = dt ? pedidoMensaje(texto) : null;
+  const otroDest = pmT ? buscarDestinatario(ctx.obra_id, pmT.quien) : null;
+  if (dt && !(otroDest && otroDest.persona_id !== dt.persona_id)) return comandoTraduccion(ctx, pt, canal, Date.now());
   // «Mándale a Martín el plano S01 (con los pilares marcados)»: a otra persona del directorio, desde cualquier canal.
   const qe = opciones.sinEnvio ? null : quienEs(ctx, texto);
   if (qe) {
