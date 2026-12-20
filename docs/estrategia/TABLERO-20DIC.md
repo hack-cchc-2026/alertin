@@ -13,7 +13,7 @@ Reglas completas: prompt común de las terminales (fuera del repo) y [`CLAUDE.md
 | Terminal | Dueño de (carpetas) | Rama | PR | Estado |
 |---|---|---|---|---|
 | T0 integrador y vigía | este tablero, `docs/arquitectura/CONTRATO-EVENTOS.md`, `software/vigia/`, merges `dev → main`, deploys | `rodrigo/t0-integrador` | — | trabajando |
-| T1 un solo agente | `software/agente/**`, `software/telefono/**`, ElevenLabs, Twilio | `rodrigo/t1-cerebro-unico` | — | por partir |
+| T1 un solo agente | `software/agente/**`, `software/telefono/**`, ElevenLabs, Twilio | `rodrigo/t1-cerebro-unico` | PR a dev | listo para revisión: cerebro único + eval 10×3 (10/10) |
 | T2 pitch y landing | `software/landing/**`, `docs/estrategia/{GUION-5MIN,PITCH,DEMO}.md`, video | `rodrigo/t2-pitch` | — | trabajando |
 | T3 app | `software/plataforma/**` | `rodrigo/t3-app` | #87 | **listo para revisar**: falta `/eventos` de T1 y decisión de acceso |
 | Vicente (su PC) | `firmware/**`, `hardware/**` | `vicente/firmware` | — | módulo por HTTPS |
@@ -25,19 +25,19 @@ Contrato congelado: `/firmware/api/*` y `/modulo/*` (los usa el módulo de Vicen
 
 | Hora | De → para | Pedido | Estado |
 |---|---|---|---|
-| 01:50 | T0 → T1 | Implementar `GET /eventos` según el contrato (§3) y escribir cada evento en el almacén al momento | abierto |
+| 01:50 | T0 → T1 | Implementar `GET /eventos` según el contrato (§3) y escribir cada evento en el almacén al momento | **hecho T1** (`src/eventos.mjs`; `GET /eventos` con `x-alertin-token`) |
 | 01:50 | T0 → T3 | Resumen lee `/eventos` + `/monitor.json` y organigrama `/firmware/api/activos` (contrato §4) | abierto |
 | 01:50 | T3 → T2 | URL exacta del Resumen para el botón «Entrar a la plataforma» (hoy va a `/onboarding`) | **respondido 01:35: `https://app.alertin.cl/`** (la raíz abre el Resumen; no uses `/onboarding`) |
-| 01:35 | T3 → T1 | Sumar `GET /eventos` y `GET /monitor.json?probar=0` a `LECTURA_MONITOR` (`firmware/rutas.mjs`): hoy `/monitor.json` exige `DEMO_TOKEN`/local y la app solo tiene el token del monitor (contrato §2 asume que lo lee) | abierto |
+| 01:35 | T3 → T1 | Sumar `GET /eventos` y `GET /monitor.json?probar=0` a `LECTURA_MONITOR` (`firmware/rutas.mjs`): hoy `/monitor.json` exige `DEMO_TOKEN`/local y la app solo tiene el token del monitor (contrato §2 asume que lo lee) | **hecho T1**: `/eventos` y `/monitor.json` (sin sondas) con `x-alertin-token` |
 | 01:51 | T3 → T0/Rodrigo | **Decisión antes de desplegar:** app.alertin.cl no tiene login (modo ejemplo). Con `/eventos` vivo, el Resumen mostrará a cualquiera nombres, cargos, títulos de WhatsApp/llamadas y destinatarios de borradores. Opciones: protección de Vercel en `alertin-app` (recomendado para la demo) o dejarla pública con eventos solo de datos ficticios | abierto |
-| 01:51 | T3 → T1 | Formato que espera la app: `quien.nombre` igual al organigrama («Rodrigo Requena», «Martín», «Vicente») o al menos el nombre de pila; `/eventos` ordenado por `t` y devolviendo los **más nuevos** si pasa de `limite` | abierto |
-| 01:35 | T3 → T1 | Emitir también `tipo: tarjeta` en `/eventos` al validar tarjeta (mientras no esté, la app deriva el verde de `/firmware/api/activos`) | abierto |
-| 02:25 | T2 → T1 | **D2 Gmail real (decisión de Rodrigo 02:20):** OAuth de Gmail de Martín (pedírselo con el paso exacto) + borrador con la lámina anotada **adjunta** (hoy `herramientas/correo.mjs:52-64` es text/plain sin adjunto y queda como .eml) | abierto |
-| 02:25 | T2 → T1 | El aviso «borrador listo» al administrador llega al chat de Martín: usar `respuestaEntrante.exit` en `agente.mjs:382` y quitar «de demo» del texto (`agente.mjs:377`) | abierto |
-| 02:25 | T2 → T1 | **D3 = Vicho reporta con tarjeta y botón (decisión de Rodrigo):** la llamada hoy dice «alerta en reportada por operador de grúa desde el módulo» y agrega «gente bajo carga suspendida» por «pendulando» (`voz.mjs:62-65`, `clasificar.mjs:42`). Frase de Vicho: «Alertín, hay viento, la carga está pendulando» | abierto |
-| 02:25 | T2 → T1 | D1 desde radio pierde la lámina para la anotación por WhatsApp (memoria por teléfono ficticio, `conectores/memoria.mjs:12` + `pasarela.mjs:33`). Si no se arregla, D1 va entera por WhatsApp | abierto |
-| 02:25 | T2 → T1 | «↺ Reiniciar» no limpia turnos del almacén, propuestas de alerta, anotaciones ni avisos de RAD-4 (`servidor.mjs:185-194`) | abierto |
-| 02:25 | T2 → T1 | Control remoto `/firmware#control`: escenas 1-4 iguales a las demos del guion v6 (hoy esc. 1 = Rosa, esc. 3 = Fabián, 3b no está) | abierto |
+| 01:51 | T3 → T1 | Formato que espera la app: `quien.nombre` igual al organigrama («Rodrigo Requena», «Martín», «Vicente») o al menos el nombre de pila; `/eventos` ordenado por `t` y devolviendo los **más nuevos** si pasa de `limite` | **hecho T1**: `quien.nombre` = nombre de pila del directorio; `/eventos` ordenado por `t` y, si pasa de `limite`, los más nuevos |
+| 01:35 | T3 → T1 | Emitir también `tipo: tarjeta` en `/eventos` al validar tarjeta (mientras no esté, la app deriva el verde de `/firmware/api/activos`) | **hecho T1** (`modulo.mjs`, evento `tarjeta`) |
+| 02:25 | T2 → T1 | **D2 Gmail real (decisión de Rodrigo 02:20):** OAuth de Gmail de Martín (pedírselo con el paso exacto) + borrador con la lámina anotada **adjunta** (hoy `herramientas/correo.mjs:52-64` es text/plain sin adjunto y queda como .eml) | **código hecho T1** (multipart con el plano; Gmail propio en todos los canales). Falta humano: cliente OAuth web (`GOOGLE_CLIENT_ID/SECRET`) y que Martín conecte Gmail en `/portal`: pasos en `docs/arquitectura/CEREBRO-UNICO.md` |
+| 02:25 | T2 → T1 | El aviso «borrador listo» al administrador llega al chat de Martín: usar `respuestaEntrante.exit` en `agente.mjs:382` y quitar «de demo» del texto (`agente.mjs:377`) | **hecho T1** (va al número del ADO del directorio, sin «de demo») |
+| 02:25 | T2 → T1 | **D3 = Vicho reporta con tarjeta y botón (decisión de Rodrigo):** la llamada hoy dice «alerta en reportada por operador de grúa desde el módulo» y agrega «gente bajo carga suspendida» por «pendulando» (`voz.mjs:62-65`, `clasificar.mjs:42`). Frase de Vicho: «Alertín, hay viento, la carga está pendulando» | **hecho T1**: «alerta del operador de grúa por su módulo: carga pendulando y viento en la maniobra» |
+| 02:25 | T2 → T1 | D1 desde radio pierde la lámina para la anotación por WhatsApp (memoria por teléfono ficticio, `conectores/memoria.mjs:12` + `pasarela.mjs:33`). Si no se arregla, D1 va entera por WhatsApp | **hecho T1** (memoria por persona; la tarjeta usa el número acreditado) |
+| 02:25 | T2 → T1 | «↺ Reiniciar» no limpia turnos del almacén, propuestas de alerta, anotaciones ni avisos de RAD-4 (`servidor.mjs:185-194`) | **hecho T1** (borra 6 prefijos del almacén y la memoria) |
+| 02:25 | T2 → T1 | Control remoto `/firmware#control`: escenas 1-4 iguales a las demos del guion v6 (hoy esc. 1 = Rosa, esc. 3 = Fabián, 3b no está) | **hecho T1**: 1 = Martín planta S-1 + 3 pilares · 2 = borrador al ADO con la lámina adjunta · 3 = canal grúa (3b) · 4 = traducción; las de antes quedan como extras |
 | 02:25 | T2 → T3 | `app.alertin.cl/api/activos` responde sin sesión; el tablero proyecta «Viento 42 km/h» (`lib/demo/obra.ts:250`), que el pitch no puede decir | **viento: hecho en #87** (ahora es el reporte de Vicente). Sin sesión: decide Rodrigo (pedido T3 → T0/Rodrigo) |
 | 03:30 | T2 → T0 | **Desplegar alertin.cl** (PR #88, no se despliega sola) solo con OK de Rodrigo: misma presentación de siempre, ahora con Alertín de primera escena y «Entrar a la plataforma» → Resumen con retorno al cierre. Verificar 1440 y 390 en vivo | abierto |
 
@@ -66,6 +66,14 @@ Contrato congelado: `/firmware/api/*` y `/modulo/*` (los usa el módulo de Vicen
   público): cambiarlos por UID inventados. Si Vercel cambia el intermedio del certificado (hoy WR1), el módulo pierde https.
 
 ### T1
+
+- 02:10 arranque: auditoría (Fable) → `docs/arquitectura/FLUJOS-20DIC.md`; consejo de 5 → híbrido A+B (5/5).
+- 03:30 cerebro único (`src/cerebro.mjs`): WhatsApp, medios, radio, panel y las dos llamadas entran por `entrar()`; eventos según el contrato.
+- 04:10 identidad por persona en todos los canales; directorio real (Rodrigo ADO, Martín JT, Vicente grúa); índice sin «administradora» ficticia.
+- 04:30 «mándale a Martín el plano S01 (marcado)» y «déjale un borrador a X con el plano» (adjunto) desde cualquier canal; nubes rojas con catálogo de pilares.
+- 04:50 agente de voz: rama `cerebro-unico-20dic` (prompt mínimo, siempre `consultar_obra`, base vacía, 33 términos de obra) · 15/19 pruebas del proveedor · **NO fusionada**. Custom LLM bloqueado por retención cero (decide Rodrigo).
+- 05:10 eval «misma pregunta, todos los canales»: **10/10 iguales** en WhatsApp, llamada entrante y radio; 0 fallas de forma por voz. `npm test` 350/350.
+- Pendiente de T1: «↺ Reiniciar» completo y escenas 1-4 del control remoto (pedidos de T2).
 
 ### T2
 - 02:25 Worktree `alertin-t2-pitch` (`rodrigo/t2-pitch`). Auditoría Fable 5.2 de la demo: [`FALLAS-DEMO-20DIC.md`](FALLAS-DEMO-20DIC.md). D1-D3 no corren con las frases del guion v5.2; D4 sí. Decisiones de Rodrigo: D3 con botón, D2 con Gmail real.
