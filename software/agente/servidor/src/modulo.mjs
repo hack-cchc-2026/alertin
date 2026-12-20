@@ -1,7 +1,7 @@
 // Eventos del módulo (firmware/PROTOCOLO.md v1, traducidos por el puente del PC) o del módulo directo por wifi con su token.
 // Devuelve los mensajes PC → ESP32 que el puente debe escribir en la serie (una línea JSON cada uno).
 import { resolverTarjeta } from './pasarela.mjs';
-import { responder } from './agente.mjs';
+import { entrar } from './cerebro.mjs';
 import { log } from './bitacora.mjs';
 import { registrarIntento } from './intentos.mjs';
 import { leerSeguro, escribirSeguro, almacen } from './almacen.mjs';
@@ -111,7 +111,7 @@ export async function eventoModulo(ev = {}) {
       if (!texto) return { mensajes: [{ tipo: 'acuse' }], voz: 'No te escuché. Repite corto.' };
       log('info', `🎙️ ${t.ctx.cargo_nombre} (${ev.boton || 'consulta'}): «${texto}»`, { modulo });
       // Regla 13: nunca silencio. Si tarda más de 5 s, se avisa y la respuesta sigue por WhatsApp.
-      const r = await conPlazo(responder(t.ctx, texto, { canal: 'radio' }), 5000, { voz: 'Lo busco y te llega al WhatsApp.', decision: 'en_curso' });
+      const r = await conPlazo(entrar({ canal: modulo === 'PANEL' ? 'panel' : 'radio', ctx: t.ctx, texto, modulo }), 5000, { voz: 'Lo busco y te llega al WhatsApp.', decision: 'en_curso' });
       return { mensajes: [{ tipo: 'acuse' }], voz: r.voz, resultado: r };
     }
     default:

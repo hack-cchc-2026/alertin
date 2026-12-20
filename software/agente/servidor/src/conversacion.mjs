@@ -48,6 +48,12 @@ Reglas que no se rompen:
 - Si la persona te cuenta un hecho NUEVO de la obra (algo que pasó, cambió o se decidió), al final agrega en una línea
   aparte [APRENDIDO: el hecho en una frase, sin nombres ni teléfonos]. Solo uno, y solo si es un hecho de obra concreto.`;
 
+// Mismo cerebro por voz (radio, llamada entrante y saliente): solo cambia la forma de la salida.
+const VOZ = `ESTE TURNO ES POR VOZ (radio o teléfono), no por WhatsApp: responde en UNA frase de máximo 15 palabras, hablada,
+sin listas, sin markdown y sin enlaces. Primero el dato, con su fuente corta. Montos y datos personales nunca por voz: «Te lo
+mando al WhatsApp». Si el detalle no cabe, di lo esencial y «el detalle va a tu WhatsApp». Pisos hablados: S01 = «subterráneo
+menos uno», P09 = «piso nueve».`;
+
 const nombresTipos = (ctx) => tiposPermitidos(ctx).map((t) => `${t} (${datos().politica.tipos[t]?.clase || '?'})`).join(', ');
 
 async function llamarOpenRouter(system, mensajes, modelo) {
@@ -122,7 +128,7 @@ export function respuestaSinModelo(ctx) {
  * Responde en conversación libre. ctx = persona acreditada (o null = visitante: solo conocimiento público, sin obra).
  * → { texto, fuentes[], aprendido|null, modelo|null, simulado? }
  */
-export async function conversar(ctx, texto, { extra = '' } = {}) {
+export async function conversar(ctx, texto, { extra = '', voz = false } = {}) {
   const pregunta = String(texto || '').slice(0, 1500);
   const visitante = !ctx;
   // Asistencia: la conversación libre nunca la responde (pasa por la pasarela, una persona a la vez). Segunda barrera.
@@ -144,6 +150,7 @@ export async function conversar(ctx, texto, { extra = '' } = {}) {
   const quien = visitante ? 'visitante no acreditado: solo información pública de Alertín y del Hack, nada de la obra' : `cargo ${ctx.cargo_nombre}, obra ${ctx.obra_nombre}`;
   const system = [
     REGLAS,
+    voz ? VOZ : '',
     `<quien>${quien}</quien>`,
     `<puede_ver>${visitante ? 'solo información pública' : nombresTipos(ctx)}</puede_ver>`,
     `<conocimiento>\n${bloqueConocimiento(frags) || '(nada relevante)'}\n</conocimiento>`,
