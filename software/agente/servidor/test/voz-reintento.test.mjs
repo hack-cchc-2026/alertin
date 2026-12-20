@@ -16,7 +16,7 @@ const { _vaciarMemoria } = await import('../src/almacen.mjs');
 const voz = await import('../src/voz.mjs');
 
 let pedidas = [];
-const twilio = async (url, op) => { pedidas.push({ url: String(url), form: Object.fromEntries(new URLSearchParams(String(op.body))) }); return new Response(JSON.stringify({ sid: `CA${pedidas.length}`, status: 'queued' }), { status: 201 }); };
+const twilio = async (url, op) => { if (String(url).includes('elevenlabs')) return new Response('<?xml version="1.0"?><Response><Connect><Stream url="wss://x"/></Connect></Response>', { status: 200 }); pedidas.push({ url: String(url), form: Object.fromEntries(new URLSearchParams(String(op.body))) }); return new Response(JSON.stringify({ sid: `CA${pedidas.length}`, status: 'queued' }), { status: 201 }); };
 const resFalsa = () => { const r = { status: null, writeHead(s) { r.status = s; }, end() {} }; return r; };
 const reqForm = (campos) => { const cuerpo = new URLSearchParams(campos).toString(); return { on(ev, fn) { if (ev === 'data') fn(cuerpo); if (ev === 'end') fn(); } }; };
 const idDe = (form) => new URL(form.StatusCallback).searchParams.get('id');
@@ -28,6 +28,8 @@ test('la llamada de alerta pide a Twilio el aviso de término', async () => {
   const r = await voz.llamarConAlerta({ destino: '+56996745268', alerta: 'prueba' }, twilio);
   assert.equal(r.intento, 1);
   assert.equal(pedidas[0].form.StatusCallbackEvent, 'completed');
+  assert.match(pedidas[0].form.Twiml, /<Connect>/, 'el TwiML del agente va dentro de la llamada (sin vuelta por /voz/saliente)');
+  assert.equal(pedidas[0].form.Url, undefined);
   assert.match(pedidas[0].form.StatusCallback, /^https:\/\/alertin\.test\/voz\/estado\?k=s+&id=[0-9a-f-]{36}$/);
 });
 

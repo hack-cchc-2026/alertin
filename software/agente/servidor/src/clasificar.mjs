@@ -6,17 +6,34 @@ const num = (s) => (/^\d+$/.test(s) ? Number(s) : NUMEROS[s] ?? null);
 
 /** Lugar dicho en la frase: «losa 8», «piso ocho», «zona de acopio», «eje B». */
 export function extraerLugar(texto) {
-  const t = normalizar(texto);
-  const p = t.match(/\b(losa|piso|nivel)\s+(\d{1,2}|uno|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce|trece|catorce)\b/);
+  const t = normalizar(texto).replace(/(\d)\s*°/g, '$1');
+  const NUM = '(\\d{1,2}|uno|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce|trece|catorce)';
+  // «piso 4», «nivel 4», «losa 4», «planta piso 4», «piso -1», «nivel menos 1».
+  const p = t.match(new RegExp(`\\b(losa|piso|nivel|planta)\\s+(-\\s*|menos\\s+)?${NUM}\\b`));
+  // Ordinales: «cuarto piso», «primer nivel».
+  const ORD = { primer: 1, primero: 1, segundo: 2, tercer: 3, tercero: 3, cuarto: 4, quinto: 5, sexto: 6, septimo: 7, octavo: 8, noveno: 9, decimo: 10 };
+  const o = t.match(/\b(primer|primero|segundo|tercer|tercero|cuarto|quinto|sexto|septimo|octavo|noveno|decimo)\s+(piso|nivel)\b/);
   const z = t.match(/\bzona de ([a-z]+)/);
-  // Subterráneos: «S-1», «S01», «subterráneo menos uno», «subterráneo 1». Piso negativo.
-  const s = t.match(/\bs-?0?(\d)\b|\bsubterraneo (?:menos )?(\d|uno|dos|tres|cuatro|cinco|seis|siete|ocho|nueve)\b/);
-  const sub = s ? num(s[1] || s[2]) : null;
+  // Subterráneos: «S-1», «S01», «S 01», «subterráneo menos uno», «losa subterránea 01», «sótano 1». Piso negativo.
+  const s = t.match(/\bs\s?-?\s?0?(\d)\b|\b(?:subterrane[oa]s?|sotano|subsuelo)\s+(?:menos\s+|-\s*|n\s*)?0?(\d|uno|dos|tres|cuatro|cinco|seis|siete|ocho|nueve)\b/);
+  const sub = s ? num(s[1] || s[2]) : p && p[2] ? num(p[3]) : null;
   const b = t.match(/\b(bodega|acopio|faena|comedor|bano|banos)\b/);
   const e = t.match(/\beje\s+([a-e])\b/);
-  const piso = p ? num(p[2]) : sub ? -sub : null;
-  const partes = [p ? `${p[1]} ${num(p[2])}` : null, sub && b && !z ? `la ${b[1]} del subterráneo ${sub}` : sub ? `subterráneo ${sub}` : null, z ? `zona de ${z[1]}` : (b && !sub ? b[1] : null), e ? `eje ${e[1].toUpperCase()}` : null].filter(Boolean);
+  const pisoPos = p && !p[2] ? num(p[3]) : o ? ORD[o[1]] : null;
+  const piso = sub ? -sub : pisoPos;
+  const partes = [pisoPos != null && !sub ? `${p ? (p[1] === 'planta' ? 'piso' : p[1]) : o[2]} ${pisoPos}` : null, sub && b && !z ? `la ${b[1]} del subterráneo ${sub}` : sub ? `subterráneo ${sub}` : null, z ? `zona de ${z[1]}` : (b && !sub ? b[1] : null), e ? `eje ${e[1].toUpperCase()}` : null].filter(Boolean);
   return { piso, zona: z ? z[1] : (b ? b[1] : null), eje: e ? e[1].toUpperCase() : null, texto: partes.join(', ') || null };
+}
+
+/** Todos los cruces dichos: «pilares C3 y C4», «C-3, D-4», «eje C con 4». → [{ letra, numero }] */
+export function extraerCruces(texto) {
+  const out = [], vistos = new Set();
+  for (const m of String(texto).toLowerCase().matchAll(/\b([a-h])\s?-?\s?(\d{1,2})\b/g)) {
+    const k = `${m[1].toUpperCase()}-${Number(m[2])}`;
+    if (!vistos.has(k)) { vistos.add(k); out.push({ letra: m[1].toUpperCase(), numero: String(Number(m[2])) }); }
+  }
+  if (!out.length) { const e = extraerEjes(texto); if (e.letra && e.numero) out.push(e); }
+  return out;
 }
 
 // Señales de gravedad (seguridad, C0). Cualquier señal grave → llamada al administrador.
@@ -51,7 +68,9 @@ export function extraerEjes(texto) {
 export function textoAnotacion(texto) {
   const s = String(texto).replace(/[\r\n]+/g, ' ').trim();
   const m = s.match(/\b(?:indicando|diciendo|que diga|que dice|con (?:la )?nota|con (?:el )?texto|que se lea|nota)\s*:?\s*(?:que\s+)?(.+)$/i);
-  const m2 = m || s.match(/:\s*(.+)$/) || s.match(/\b(?:ejes?\s+[a-h]\s+(?:y|con)\s+(?:el\s+)?(?:eje\s+)?\w+|eje\s+\d{1,2}|[a-h]\s*-\s*\d{1,2})\s+(?:que|para)\s+(.+)$/i);
+  const m2 = m || s.match(/:\s*(.+)$/)
+    || s.match(/\b[a-h]\s?-?\s?\d{1,2}\b(?:\s*(?:,|y)\s*(?:el\s+)?(?:pilar\s+)?[a-h]\s?-?\s?\d{1,2}\b)*\s+(?:que|por|con|para|indicando)\s+(.+)$/i)
+    || s.match(/\banot\w*\b.*?\bque\s+(.+)$/i) || s.match(/\b(?:ejes?\s+[a-h]\s+(?:y|con)\s+(?:el\s+)?(?:eje\s+)?\w+|eje\s+\d{1,2}|[a-h]\s*-\s*\d{1,2})\s+(?:que|para)\s+(.+)$/i);
   const out = (m2 ? m2[1] : '').replace(/^["«]|["».]+$/g, '').trim();
   return out ? out.charAt(0).toUpperCase() + out.slice(1, 280) : null;
 }
@@ -152,6 +171,10 @@ export function clasificarIntencion(texto) {
   const esProveedor = /\b(proveedor|camion|despacho|hormigonera|factura)\b/.test(t);
   // C0 primero, siempre: si además piden un correo, después de la llamada queda el borrador (args.borrador).
   if (g.grave) return { tipo: 'seguridad', args: { motivos: g.motivos, etiquetas: g.etiquetas, lugar: lugar.texto, ...(pideCorreo && !esProveedor ? { borrador: String(texto).slice(0, 500) } : {}) } };
+  // Borrador al administrador de obra con las anotaciones (para aprobar la nueva revisión del plano).
+  if (/\b(prepara\w*|redacta\w*|arma\w*|haz\w*|deja\w*|manda\w*|envia\w*|genera\w*)\b.{0,40}\b(borrador|correo|mail)\b/.test(t) && (/\banotacion\w*/.test(t) || (/\b(administrador\w*|ado|ao)\b/.test(t) && /\b(plano|lamina|revision|cambios)\b/.test(t)))) {
+    return { tipo: 'borrador_anotaciones', args: {} };
+  }
   if (pideCorreo && !esProveedor) return { tipo: 'correo_contacto', args: { texto: String(texto).slice(0, 500) } };
   if (/\b(cuanto (cuesta|vale|sale|salio|cobran|se ha gastado|llevamos gastado)|costo|precio|presupuesto|monto|valor de)\b/.test(t)) {
     const partida = (t.match(/\b(enfierradura|fierro|moldaje|hormigonado|hormigon|cemento)\b/) || [])[1] || null;
@@ -183,9 +206,12 @@ export function clasificarIntencion(texto) {
   const ejes = extraerEjes(texto);
   if (/\banot\w*/.test(t) || (/\b(marca\w*|nota)\b/.test(t) && ejes.letra && ejes.numero)) {
     const lam = String(texto).toUpperCase().match(/\b(?:LAMINA|LÁMINA)\s+([A-Z]{1,2}-?\d{2})\b/);
-    return { tipo: 'anotacion_plano', args: { lamina: lam ? lam[1] : null, piso: lugar.piso, eje_letra: ejes.letra, eje_numero: ejes.numero, texto: textoAnotacion(texto) } };
+    return { tipo: 'anotacion_plano', args: { cruces: extraerCruces(texto), lamina: lam ? lam[1] : (String(texto).toUpperCase().match(/\b([SP])\s?-?\s?0?(\d{1,2})\b/) ? (([, l, n]) => `${l}${n.padStart(2, '0')}`)(String(texto).toUpperCase().match(/\b([SP])\s?-?\s?0?(\d{1,2})\b/)) : null), piso: lugar.piso, eje_letra: ejes.letra, eje_numero: ejes.numero, texto: textoAnotacion(texto) } };
   }
-  if (/\b(plano|planos|lamina|detalle|armadura|corte|elevacion|planta)\b/.test(t)) {
+  const pideAlgo = /\b(manda\w*|envia\w*|pasa\w*|necesit\w*|quiero|dame|muestra\w*|tienes|tiene|ver|busca\w*|comparte\w*)\b/.test(t);
+  const codPiso = (String(texto).toUpperCase().match(/\b([SP])\s?-?\s?0?(\d{1,2})\b/) || []);
+  if (/\b(plano|planos|lamina|laminas|detalle|armadura|corte|elevacion|planta|plantas)\b/.test(t) || ((pideAlgo || t.split(' ').length <= 4) && (lugar.piso != null || codPiso[1]) && !/\b(avance|como va|stock|sacos?|gente|personas)\b/.test(t))) {
+    if (lugar.piso == null && codPiso[1]) lugar.piso = codPiso[1] === 'S' ? -Number(codPiso[2]) : Number(codPiso[2]);
     const lam = String(texto).toUpperCase().match(/\b([AEI])-?(\d{2})\b/) || (lugar.piso < 0 ? [null, 'S', String(-lugar.piso).padStart(2, '0')] : null);
     const especialidad = /\b(arquitectura|planta|tabique|shaft)\b/.test(t) ? 'arquitectura' : 'estructura';
     return { tipo: 'planos_vigentes', args: { lamina: lam ? (lam[1] === 'S' ? `S${lam[2]}` : `${lam[1]}-${lam[2]}`) : null, piso: lugar.piso, especialidad } };
