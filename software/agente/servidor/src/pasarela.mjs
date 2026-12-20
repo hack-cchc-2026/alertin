@@ -28,7 +28,7 @@ export function resolverTarjeta(uid, d = datos()) {
   return {
     ok: true,
     ctx: Object.freeze({
-      uid: u, persona_id: p.id, nombre: m.nombre_en_obra || p.nombre, telefono: p.telefono, correo: p.correo,
+      uid: u, persona_id: p.id, nombre: m.nombre_en_obra || p.nombre, telefono: telefonoReal(p.id) || p.telefono, correo: p.correo,
       membresia_id: m.id, cargo: m.rol, cargo_nombre: cargo.nombre,
       obra_id: obra.id, obra_nombre: obra.nombre, version_politica: d.politica.version,
       pide_codigo_turno: Boolean(t.pide_codigo_turno),
@@ -47,6 +47,15 @@ export function acreditadosEnv(v = process.env.WHATSAPP_ACREDITADOS) {
     if (soloDigitos(tel) && /^P\d{2}$/.test(pid)) m.set(soloDigitos(tel), pid);
   }
   return m;
+}
+
+/**
+ * Teléfono real de una persona según WHATSAPP_ACREDITADOS (20-dic). La tarjeta y el WhatsApp de la misma persona
+ * tienen que llegar al mismo número: antes la tarjeta usaba el teléfono ficticio del repo y el envío se simulaba.
+ */
+export function telefonoReal(pid, v = process.env.WHATSAPP_ACREDITADOS) {
+  for (const [dig, id] of acreditadosEnv(v)) if (id === pid) return `+${dig}`;
+  return null;
 }
 
 /**

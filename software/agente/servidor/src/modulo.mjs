@@ -1,7 +1,9 @@
 // Eventos del módulo (firmware/PROTOCOLO.md v1, traducidos por el puente del PC) o del módulo directo por wifi con su token.
 // Devuelve los mensajes PC → ESP32 que el puente debe escribir en la serie (una línea JSON cada uno).
 import { resolverTarjeta } from './pasarela.mjs';
-import { responder } from './agente.mjs';
+import { responder, whatsappSalio } from './agente.mjs';
+import { whatsappEnviar } from './herramientas/whatsapp.mjs';
+import { enSegundoPlano } from './segundo-plano.mjs';
 import { log } from './bitacora.mjs';
 import { registrarIntento } from './intentos.mjs';
 import { leerSeguro, escribirSeguro, almacen } from './almacen.mjs';
@@ -66,6 +68,21 @@ export async function turnosActivos(listaModulos) {
 }
 
 const conPlazo = (p, ms, alVencer) => Promise.race([p, new Promise((ok) => setTimeout(() => ok(alVencer), ms))]);
+/** Lo que sale en la respuesta HTTP: sin teléfonos, sin el texto completo de los WhatsApp ni la voz original (reglas 5 y 14). */
+export const resultadoPublico = (r) => {
+  if (!r || typeof r !== 'object') return r;
+  const { voz_original: _v, ...resto } = r;
+  return { ...resto, acciones: (r.acciones || []).map((a) => (a && typeof a === 'object' ? { herramienta: a.herramienta || null, ok: a.ok ?? null, modo: a.modo || null, error: a.error || null, conector: a.conector || null } : a)) };
+};
+/** Regla 13: «si el modelo pasa de 4 s: Lo busco y te llega al WhatsApp». */
+export const PLAZO_AGENTE_MS = 4000;
+/** La voz ya dijo «te llega al WhatsApp»: si la respuesta tardía no mandó nada, se manda ahora. */
+export async function entregarTarde(ctx, tarde) {
+  if (!tarde || whatsappSalio(tarde.acciones) || !ctx?.telefono) return;
+  const texto = tarde.voz_original || tarde.voz;
+  if (!texto) return;
+  await whatsappEnviar({ para: ctx.telefono, texto: `Alertín · ${ctx.obra_nombre || ''}: ${texto}`.slice(0, 1500) });
+}
 
 export async function eventoModulo(ev = {}) {
   const modulo = String(ev.modulo || 'PANEL').slice(0, 40);
@@ -110,9 +127,12 @@ export async function eventoModulo(ev = {}) {
       if (!t) return { mensajes: [{ tipo: 'rol', cargo: null, nombre: null, permitido: false }], voz: 'Pasa tu tarjeta primero.' };
       if (!texto) return { mensajes: [{ tipo: 'acuse' }], voz: 'No te escuché. Repite corto.' };
       log('info', `🎙️ ${t.ctx.cargo_nombre} (${ev.boton || 'consulta'}): «${texto}»`, { modulo });
-      // Regla 13: nunca silencio. Si tarda más de 5 s, se avisa y la respuesta sigue por WhatsApp.
-      const r = await conPlazo(responder(t.ctx, texto, { canal: 'radio' }), 5000, { voz: 'Lo busco y te llega al WhatsApp.', decision: 'en_curso' });
-      return { mensajes: [{ tipo: 'acuse' }], voz: r.voz, resultado: r };
+      // Regla 13: nunca silencio. Si el agente pasa de 4 s, se avisa y la respuesta llega igual por WhatsApp.
+      const enCurso = { voz: 'Lo busco y te llega al WhatsApp.', decision: 'en_curso' };
+      const pr = responder(t.ctx, texto, { canal: 'radio' });
+      const r = await conPlazo(pr, PLAZO_AGENTE_MS, enCurso);
+      if (r === enCurso) enSegundoPlano(pr.then((tarde) => entregarTarde(t.ctx, tarde)));
+      return { mensajes: [{ tipo: 'acuse' }], voz: r.voz, resultado: resultadoPublico(r) };
     }
     default:
       return { error: `tipo desconocido: ${ev.tipo}` };

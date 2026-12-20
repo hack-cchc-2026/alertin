@@ -42,7 +42,7 @@ export async function whatsappEnviar({ para, texto, archivoPlano = null, mediaUr
   const registro = { herramienta: 'whatsapp.enviar', modo: real ? 'real' : 'simulado', para: destino, texto, media, archivoPlano };
   if (!real) {
     guardarJsonl('whatsapp.jsonl', aDisco({ ...registro, media: sinFirma(media) }));
-    log('accion', `WhatsApp (simulado) a ${destino}: «${enLog}»${archivoPlano ? ` + ${archivoPlano}` : ''}`, { servicio: 'whatsapp', modo: 'simulado', imagen });
+    log('accion', `WhatsApp (simulado) a …${String(destino || '').slice(-4)}: «${enLog}»${archivoPlano ? ` + ${archivoPlano}` : ''}`, { servicio: 'whatsapp', modo: 'simulado', imagen });
     return { ok: true, ...registro };
   }
   if (archivoPlano && !media) log('aviso', 'Falta URL_PUBLICA: el WhatsApp sale sin la imagen del plano');
