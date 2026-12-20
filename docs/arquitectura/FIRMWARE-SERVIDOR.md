@@ -131,7 +131,7 @@ todo viaja en la respuesta a la telemetría, que el módulo ya pide cada `interv
 - Panel: `POST /firmware/api/config` `{modulo, volumen_pct?, plazo_reinicio_s?}` y `POST /firmware/api/comando` `{modulo, tipo, param?}`, con el mismo acceso
   que el resto de `/firmware` (loopback o `DEMO_TOKEN`). **El token del módulo no sirve ahí.** `GET /firmware/api/estado` trae el esquema (`control`)
   y, por módulo, `control.config`, `control.aplicada_version` y `control.comandos`.
-- Pendiente de decidir: permisos por cargo para quien puede configurar (hoy basta el acceso al panel), cambio remoto de credenciales wifi y OTA.
+- Pendiente de decidir: permisos por cargo para quien puede configurar (hoy basta el acceso al panel), cambio remoto de credenciales wifi.
 
 ### `POST /modulo/evento`
 
@@ -207,7 +207,28 @@ consulta. `.wav` = 44 bytes de cabecera + PCM; `.pcm` = PCM crudo para escribir 
 No hay registro manual. Cada vez que un módulo reporta (HOLA del puente o `version_firmware` en la telemetría) una
 versión que no está en el historial, se agrega con la fecha y el módulo que la trajo. El panel muestra la versión de cada
 módulo contra la más nueva vista: al día, atrasado, adelantado o sin versión. Los datos simulados desde el panel no
-registran versiones. **No hay OTA ni subida de binarios** en esta versión.
+registran versiones.
+
+## Sin red: frases y consultas diferidas
+
+- `GET /modulo/frases` y `GET /modulo/frases/<id>`: frases pregrabadas (`en_cola`, `sin_tarjeta`, `lo_busco`) que la placa guarda en la MicroSD.
+- Si la consulta no llegó al servidor, la placa la guarda cifrada (AES-128-GCM, clave solo en RAM; máx. 5 y 10 min) y la manda al volver la red a
+  `POST /modulo/audio/diferida` con `X-Alertin-Id` (32 hex), `X-Alertin-Tarjeta` y `X-Alertin-Edad` (s).
+- El servidor valida que la tarjeta sea del módulo (`403`) y la edad (`410` sobre 600 s), no repite un id ya hecho y responde por WhatsApp, no por voz.
+
+## Actualización remota (OTA)
+
+Estado: probada con pruebas nativas y del servidor; **sin probar en la placa real**. Código: `lib/ota` (placa) y `src/firmware/ota.mjs`.
+
+1. `firmware/herramientas/firmar_ota.py generar-clave` deja la clave privada en `~/.alertin-ota/`, fuera del repo. La pública va en
+   `OTA_CLAVE_PUBLICA`, en `firmware/.env.local` y en el servidor. Sin ella no se acepta ninguna actualización.
+2. `firmar_ota.py firmar --bin firmware.bin --version 0.1.1` escribe el manifiesto `{placa, version, tam, sha256, firma}` (ECDSA P-256).
+3. `POST /firmware/api/ota/subir`: cuerpo = el `.bin`; manifiesto en base64 en `X-Alertin-Manifiesto`. Solo entra con firma válida.
+4. `POST /firmware/api/ota/desplegar` `{modulo, version, confirmo: true}`: una persona lo aprueba. `/cancelar` lo detiene y `GET /firmware/api/ota` lista.
+5. La orden `ota` viaja en la respuesta a la telemetría y la placa baja `GET /modulo/ota/<version>` con su token: solo la versión aprobada para ella.
+
+La placa verifica la firma antes de descargar y el SHA-256 antes de cambiar de partición, y no acepta versiones iguales o menores. La imagen nueva
+se confirma con wifi y una respuesta `200`; si no lo logra en 120 s, vuelve sola a la anterior e informa `revertida`.
 
 ## Interfaz `/firmware`
 
@@ -341,6 +362,24 @@ bool consultar(const int16_t* pcm, size_t muestras) {
 el archivo en trozos con `http.sendRequest("POST", &archivo, tamaño)`, o bajar el tope de captura en la prueba. Decide
 Vicente; el servidor acepta las dos formas (WAV o PCM crudo).
 
+## Avisos al módulo (demo 4, 20-dic)
+
+El servidor no le habla al módulo por su cuenta: el módulo **retira** sus avisos. Hoy el único aviso es el de la demo 4
+(«Alertín, avísale al supervisor coreano que…»): el texto en el idioma de quien lleva el módulo y su audio.
+
+| Cómo | Cuándo | Respuesta |
+|---|---|---|
+| `GET /modulo/avisos` con `Authorization: Bearer $TOKEN_MODULO` | cada 1 s mientras haya turno de tarjeta (tope 150/min) | `{ modulo, avisos: [{ id, de, para, idioma, texto, texto_es, audio_url }] }` |
+| Campo `avisos` en la respuesta de `POST /modulo/telemetria` | en cada telemetría (sin pedir nada extra) | lo mismo · **usa uno solo de los dos canales**: el aviso sale por el primero que lo retire |
+| Puente del PC: `GET /modulo/avisos?audio=b64` con `x-alertin-token: $DEMO_TOKEN` y `x-alertin-modulo: RAD-4` | cada 1 s | igual, pero con `audio_wav_b64` (WAV PCM 16 kHz mono) en vez de `audio_url` |
+
+- Cada aviso se entrega **una sola vez** y vence a los 2 min. `audio_url` es `/modulo/audio/<id>.wav` (un solo uso, solo
+  para el módulo del token): se reproduce igual que la respuesta de una consulta.
+- Si no hay audio (cuota de ElevenLabs o voz caída), `audio_url` viene `null`: el módulo muestra el aviso con LED y el
+  texto sigue en el monitor y en el control remoto.
+- `GET /firmware/api/activos` (token del monitor o del panel): quién tiene turno de tarjeta abierto y quién recibió el
+  último aviso; lo usa el organigrama de la plataforma para encender a la persona en verde. Sin teléfonos ni UID.
+
 ## Variables nuevas (sin valores)
 
 | Variable | Para qué |
@@ -357,7 +396,7 @@ simulado (el panel avisa y el texto a voz devuelve un tono).
 
 ## Lo que no hace (todavía)
 
-- OTA y subida de binarios.
+- Probar el OTA en la placa real y subir versiones desde la página `/firmware` (hoy, por la API).
 - Streaming de audio mientras se habla (hoy se manda al soltar el botón).
 - Cambios en el puente o en el firmware: el puente sigue igual; si Vicente quiere que el puente también mande la
   telemetría extendida, basta reenviar el JSON a `/modulo/telemetria` con el token del módulo.

@@ -465,6 +465,14 @@ body.g-app { font-family: var(--g-font); }
 .org-persona:focus-visible { outline: none; }
 .org-persona:focus-visible .org-foto, .org-persona.org-sel .org-foto { box-shadow: 0 0 0 3px var(--brand, #f26b1d), 0 14px 32px rgb(20 22 26 / .16); }
 .org-persona.org-yo .org-foto { background: var(--brand-2, #ffc629); }
+/* Activo ahora (tarjeta NFC pasada o aviso recibido): anillo verde que late; se ve a 10 m en la pantalla del pitch. */
+.org-persona.org-activo .org-foto { box-shadow: 0 0 0 5px #1fb85a, 0 0 0 11px rgb(31 184 90 / .28), 0 14px 32px rgb(20 22 26 / .16); animation: org-latido 1.6s ease-in-out infinite; }
+.org-persona.org-activo .org-nombre { color: #12823e; }
+@keyframes org-latido { 50% { box-shadow: 0 0 0 5px #1fb85a, 0 0 0 16px rgb(31 184 90 / .12), 0 14px 32px rgb(20 22 26 / .16); } }
+@media (prefers-reduced-motion: reduce) { .org-persona.org-activo .org-foto { animation: none; } }
+.org-aviso-idioma { position: absolute; z-index: 3; display: grid; gap: 6px; padding: 14px 16px; border-radius: 16px; background: #0f1a14; border: 1.5px solid #1fb85a; color: #fff; font-size: 15px; line-height: 1.35; box-shadow: 0 14px 32px rgb(0 0 0 / .3); }
+.org-aviso-idioma small { font-size: 11.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #7ee2a2; }
+.org-aviso-idioma span[lang]:not([lang="es"]) { font-size: 20px; font-weight: 600; color: #7ee2a2; word-break: keep-all; }
 .org-nombre { margin-top: 10px; font-weight: 700; font-size: 17px; line-height: 1.2; color: var(--g-ink, var(--tinta)); }
 .org-cargo { margin-top: 2px; font-size: 14.5px; line-height: 1.25; color: var(--g-ink-2, var(--tinta-2)); }
 .org-tu { font-style: normal; font-weight: 700; color: var(--brand-ink, var(--naranja)); }

@@ -7,6 +7,7 @@ import { LogoConector } from './LogoConector';
 import { ORGANIGRAMA, type NodoObra } from '@/lib/demo/obra';
 import { ACCIONES, conectoresDe, permisosDe, type Accion, type ConectorId, type PermisosPersona } from '@/lib/demo/conectores';
 import type { RolDemo } from '@/lib/demo/roles';
+import type { AvisoIdioma, LecturaActivos } from '@/lib/activos';
 
 // Árbol de la obra: foto en círculo, nombre y cargo. Nada más en el nodo; el resto está en el perfil.
 // Columna (puede ser fraccionaria) y fila de cada persona. 6 columnas x 4 filas.
@@ -14,7 +15,7 @@ import type { RolDemo } from '@/lib/demo/roles';
 const POS: Record<string, [number, number]> = {
   AO: [2.5, 0],
   CAL: [1, 1], JT: [2.5, 1], OT: [4, 1], PRA: [5, 1],
-  PR: [1, 2], JO: [2.5, 2], BOD: [4, 2],
+  PR: [1, 2], JO: [2.5, 2], BOD: [4, 2], SUPK: [5, 2],
   MAE: [0, 3], CAP1: [1, 3], CAP2: [2, 3], CAP3: [3, 3], GRU: [4, 3], RIG: [5, 3],
 };
 // Pensado para proyectar (1920x1080): letra grande, filas juntas y todo el árbol en una pantalla.
@@ -47,8 +48,32 @@ const lado = (a: string, b: string) => `M${cx(a) + tam(a) / 2 + 6},${centroY(a)}
 const CLAVE = 'alertin.permisos-demo.v1';
 type Cambios = Record<string, PermisosPersona>;
 
+// Quién está activo (tarjeta pasada o aviso recibido): se consulta cada 1,5 s mientras la pestaña está visible.
+function useActivos() {
+  const [activos, setActivos] = useState<Record<string, 'tarjeta' | 'aviso'>>({});
+  const [aviso, setAviso] = useState<AvisoIdioma>(null);
+  useEffect(() => {
+    let vivo = true;
+    const leer = async () => {
+      if (document.hidden) return;
+      try {
+        const r = await fetch('/api/activos', { cache: 'no-store' });
+        if (!r.ok || !vivo) return;
+        const j = (await r.json()) as LecturaActivos;
+        setActivos(Object.fromEntries(j.activos.map((a) => [a.nodo, a.tipo])));
+        setAviso(j.aviso);
+      } catch { /* sin red: queda lo último */ }
+    };
+    leer();
+    const t = setInterval(leer, 1500);
+    return () => { vivo = false; clearInterval(t); };
+  }, []);
+  return { activos, aviso };
+}
+
 export function Organigrama({ rol, yo }: { rol: RolDemo; yo: string }) {
   const [sel, setSel] = useState<NodoObra | null>(null);
+  const { activos, aviso } = useActivos();
   useEffect(() => {
     const k = (e: KeyboardEvent) => { if (e.key === 'Escape') setSel(null); };
     window.addEventListener('keydown', k);
@@ -94,11 +119,18 @@ export function Organigrama({ rol, yo }: { rol: RolDemo; yo: string }) {
               <path className="org-lateral" d={lado('OT', 'PRA')} />
               <path className="org-lateral" d={`M${cx('AO')},${ITO_Y} H${ITO_X - ITO.foto / 2 - 6}`} />
             </svg>
+            {aviso ? (
+              <div className="org-aviso-idioma" role="status" style={{ left: ANCHO - 360, top: 0, width: 360 }}>
+                <small>Alertín → {ORGANIGRAMA.find((x) => x.id === aviso.nodo)?.nombre ?? 'destinatario'} · {aviso.idioma === 'ko' ? 'en coreano' : aviso.idioma.toUpperCase()}</small>
+                <span lang="es">ES · {aviso.texto_es}</span>
+                <span lang={aviso.idioma}>{aviso.idioma.toUpperCase()} · {aviso.texto}</span>
+              </div>
+            ) : null}
             {ORGANIGRAMA.map((n) => n.id === 'ITOI' ? (
               <button
                 key={n.id}
                 type="button"
-                className={`org-persona org-asesor${n.id === yo ? ' org-yo' : ''}${sel?.id === n.id ? ' org-sel' : ''}`}
+                className={`org-persona org-asesor${n.id === yo ? ' org-yo' : ''}${sel?.id === n.id ? ' org-sel' : ''}${activos[n.id] ? ' org-activo' : ''}`}
                 style={{ left: ITO_X - ITO.foto / 2, top: ITO_Y - ITO.foto / 2 - 4 }}
                 onClick={() => setSel(n)}
                 aria-label={`${n.nombre}, ${n.cargo}. Ver perfil`}
@@ -113,7 +145,7 @@ export function Organigrama({ rol, yo }: { rol: RolDemo; yo: string }) {
               <button
                 key={n.id}
                 type="button"
-                className={`org-persona${n.id === yo ? ' org-yo' : ''}${sel?.id === n.id ? ' org-sel' : ''}`}
+                className={`org-persona${n.id === yo ? ' org-yo' : ''}${sel?.id === n.id ? ' org-sel' : ''}${activos[n.id] ? ' org-activo' : ''}`}
                 style={{ left: cx(n.id) - W / 2, top: arriba(n.id), width: W }}
                 onClick={() => setSel(n)}
                 aria-label={`${n.nombre}, ${n.cargo}. Ver perfil`}

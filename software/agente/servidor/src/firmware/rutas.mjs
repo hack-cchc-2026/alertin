@@ -18,7 +18,7 @@ import fs from 'node:fs';
 import crypto from 'node:crypto';
 import path from 'node:path';
 import { log } from '../bitacora.mjs';
-import { eventoModulo } from '../modulo.mjs';
+import { eventoModulo, turnosActivos } from '../modulo.mjs';
 import { moduloDeToken, traeBearer, dentroDeFrecuencia, leerCuerpo, modulosPermitidos, ID_MODULO, tarjetaAsignada, aliasTarjeta } from './modulos.mjs';
 import { estadoCuota } from '../cuota-elevenlabs.mjs';
 import { registrarMuestra, resumen, estadoVersion, listarVersiones, UMBRAL_SIN_SENAL_MS, fijarIntervalo, intervaloDe, cargarRegistro, guardarRegistro } from './telemetria.mjs';
@@ -27,6 +27,7 @@ import { fijarConfig, pedirComando, respuestaControl, ESQUEMA_CONFIG, COMANDOS }
 import { EN_NUBE } from '../config.mjs';
 import { consultaPorVoz, tomarAudioUnUso, hablar, tono, pcmAWav, MAX_BYTES_AUDIO, ID_AUDIO } from './audio.mjs';
 import { cfg } from '../config.mjs';
+import { tomarAvisos, ultimoAviso } from '../herramientas/traduccion.mjs';
 import { rutaEsquema, ANCESTROS_MONITOR } from './esquema/rutas.mjs';
 export { ANCESTROS_MONITOR };
 import { consultaDiferida } from './diferida.mjs';
@@ -52,7 +53,7 @@ const ABRIR_MONITOR = new Set(['/firmware', '/firmware/', '/firmware/esquema']);
 const esMonitor = (req, url) => monitorOk(req.headers['x-alertin-token']) || (req.method === 'GET' && ABRIR_MONITOR.has(url.pathname) && monitorOk(url.searchParams.get('token')));
 /** Lo único que abre el token del monitor: lectura. Sin frecuencia, tts, simular, /modulo/*, /demo/* ni el panel. */
 export const LECTURA_MONITOR = (metodo, p) => metodo === 'GET' && (
-  ['/firmware', '/firmware/', '/firmware/api/estado', '/firmware/api/ping', '/firmware/api/modulos', '/firmware/esquema'].includes(p)
+  ['/firmware', '/firmware/', '/firmware/api/estado', '/firmware/api/ping', '/firmware/api/modulos', '/firmware/api/activos', '/firmware/esquema'].includes(p)
   || p.startsWith('/firmware/esquema/') || /^\/firmware\/api\/audio\/[0-9a-f]{24}\.wav$/.test(p));
 // Quién puede incrustar la vista de monitor (ANCESTROS_MONITOR, en esquema/rutas.mjs). La vista normal sigue con 'none'.
 const CSP_FIRMWARE = "default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' blob: data:; font-src 'self'; connect-src 'self'";
@@ -141,6 +142,13 @@ export async function rutaFirmware(req, res, url, { esLocal, leerJson }) {
       return true;
     }
     if (metodo === 'GET' && p === '/firmware/api/modulos') return json(res, 200, { modulos: await resumenModulos() }), true;
+    // Quién está activo ahora (organigrama en verde): turnos abiertos por tarjeta y quién recibió el último aviso (90 s).
+    if (metodo === 'GET' && p === '/firmware/api/activos') {
+      const lista = [...(await resumen()).modulos.map((m) => m.modulo), ...modulosPermitidos(), 'PANEL', 'RAD-2', 'RAD-4'];
+      const [activos, av] = await Promise.all([turnosActivos(lista), ultimoAviso()]);
+      const aviso = av && Date.now() - av.t < 90_000 ? { nombre: av.para, modulo: av.modulo, idioma: av.idioma, texto_es: av.texto_es, texto: av.texto, t: av.t } : null;
+      return json(res, 200, { activos, aviso, ahora: Date.now() }), true;
+    }
     if (metodo === 'GET' && p === '/firmware/api/estado' && monitor) {
       // El monitor ve lo del dispositivo; sin cuota de la cuenta, lista de módulos permitidos ni URL base.
       const r = await resumen(), mod = String(url.searchParams.get('modulo') || '').toUpperCase();
@@ -188,6 +196,9 @@ export async function rutaFirmware(req, res, url, { esLocal, leerJson }) {
       const { status = 200, ...cuerpo } = o;
       return json(res, o.ok ? 200 : status, cuerpo), true;
     }
+    // Audio del aviso traducido para el control remoto (solo panel; un solo uso, vence en 2 min).
+    const av = p.match(/^\/firmware\/api\/audio-aviso\/([0-9a-f]{32})\.wav$/);
+    if (metodo === 'GET' && av && panel) { const b = await tomarAudioUnUso(av[1], null); return b ? wav(res, b) : json(res, 404, { error: 'audio vencido o ya escuchado' }), true; }
     const lab = p.match(/^\/firmware\/api\/audio\/([0-9a-f]{24})\.wav$/);
     if (metodo === 'GET' && lab) { const b = leerLab(lab[1]); return b ? wav(res, b) : json(res, 404, { error: 'audio de prueba vencido (15 min) o no retenido' }), true; }
     if (metodo === 'POST' && p === '/firmware/api/tts') {
@@ -215,6 +226,13 @@ async function rutaModulo(req, res, url, esLocal) {
 
   if (metodo === 'GET' && p === '/modulo/ping') return json(res, 200, { ok: true, modulo, servidor_ms: Date.now(), eco: url.searchParams.get('eco')?.slice(0, 20) || null }), true;
 
+  // Avisos para este módulo (demo 4: aviso en el idioma de quien lleva el módulo). Un solo retiro; el audio, un solo uso.
+  if (metodo === 'GET' && p === '/modulo/avisos') {
+    const f = dentroDeFrecuencia(`avisos:${modulo}`, { ventanaMs: 60_000, max: 150 });
+    if (!f.ok) return json(res, 429, { error: 'demasiado seguido', reintentar_ms: f.reintentar_ms }), true;
+    return json(res, 200, { modulo, avisos: await tomarAvisos(modulo, { conAudio: url.searchParams.get('audio') === 'b64' }) }), true;
+  }
+
   if (metodo === 'POST' && p === '/modulo/telemetria') {
     const f = dentroDeFrecuencia(`tel:${modulo}`, { minMs: 1000, ventanaMs: 60_000, max: 90 });
     if (!f.ok) return json(res, 429, { error: 'demasiado seguido: máximo 1 por segundo', reintentar_ms: f.reintentar_ms }, { 'Retry-After': String(Math.ceil(f.reintentar_ms / 1000)) }), true;
@@ -230,7 +248,7 @@ async function rutaModulo(req, res, url, esLocal) {
     return json(res, 200, {
       ok: true, modulo, servidor_ms: Date.now(), eco_seq: Number.isInteger(cuerpo.seq) ? cuerpo.seq : null,
       intervalo_s: await intervaloDe(modulo), umbral_sin_senal_s: UMBRAL_SIN_SENAL_MS / 1000,
-      version_registrada: ultima, estado_version: estadoVersion(registro.version, ultima),
+      version_registrada: ultima, estado_version: estadoVersion(registro.version, ultima), avisos: q.panel ? [] : await tomarAvisos(modulo),
       ...(desconexion_ms ? { desconexion_registrada_s: Math.round(desconexion_ms / 1000) } : {}),
       ...control,
     }), true;

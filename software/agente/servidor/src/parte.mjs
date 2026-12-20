@@ -58,11 +58,13 @@ export async function parteDiario(ctx) {
   const props = (await propuestasDeObra(obra)).filter((p) => diaDe(p.t) === hoy() && (!corte || p.t > corte));
   const porDecision = consultas.reduce((a, r) => ({ ...a, [r.decision]: (a[r.decision] || 0) + 1 }), {});
   const denegadas = porDecision.denegada || 0;
+  const llamadasEnt = regs.filter((r) => r.archivo === 'bitacora' && r.evento === 'llamada_entrante' && r.obra === obra);
+  const nLlamadas = new Set(llamadasEnt.map((r) => r.llamada || r.t)).size;
   const pendientes = props.filter((p) => p.estado === 'pendiente');
   const aprobadas = props.filter((p) => p.estado === 'aprobada');
   const ajenos = props.reduce((n, p) => n + (p.intentos_ajenos || 0), 0);
   const asis = asistenciaEjemplo(obra);
-  const cifras = { consultas: consultas.length, denegadas, alertas: alertas.length, propuestas: props.length, pendientes: pendientes.length, aprobadas: aprobadas.length, aprobaciones_negadas: ajenos, asistencia: asis };
+  const cifras = { consultas: consultas.length, denegadas, alertas: alertas.length, propuestas: props.length, pendientes: pendientes.length, aprobadas: aprobadas.length, aprobaciones_negadas: ajenos, asistencia: asis, llamadas_entrantes: nLlamadas };
 
   const plural = (n, s, p) => `${n} ${n === 1 ? s : p}`;
   const voz = `Hoy: ${plural(consultas.length, 'consulta', 'consultas')}, ${plural(alertas.length, 'alerta', 'alertas')}, ${plural(pendientes.length, 'propuesta pendiente', 'propuestas pendientes')}. Detalle al WhatsApp.`;
@@ -71,6 +73,7 @@ export async function parteDiario(ctx) {
     `Consultas: ${consultas.length}${consultas.length ? ` (${Object.entries(porDecision).map(([k, v]) => `${v} ${ETIQUETA[k] || k.replace('_', ' ')}`).join(', ')})` : ''}.`,
     `Alertas del canal: ${alertas.length}${alertas.map((a) => `\n• ${a.lugar || 'sin lugar'} · ${(a.motivos || []).join(', ')} · llamada ${a.llamada ? 'hecha' : 'no salió'}`).join('')}`,
     `Propuestas: ${props.length} (${plural(aprobadas.length, 'aprobada', 'aprobadas')}, ${plural(pendientes.length, 'pendiente', 'pendientes')})${props.map((p) => `\n• ${p.estado === 'aprobada' ? '✔' : '…'} ${p.cargo_nombre}: ${p.resumen}`).join('')}`,
+    nLlamadas ? `Llamadas entrantes: ${nLlamadas} (${plural(llamadasEnt.length, 'pedido', 'pedidos')}${llamadasEnt.some((r) => r.decision === 'por_confirmar') ? `, ${llamadasEnt.filter((r) => r.decision === 'por_confirmar').length} con «sí» pedido` : ''}).` : null,
     ajenos ? `Intentos de aprobar con otra tarjeta: ${ajenos} (negados).` : null,
     asis ? `Asistencia: ${asis.presentes} de ${asis.total} con entrada marcada (${asis.fuente}, datos ficticios).` : null,
     'Fuente: bitácora de Alertín de hoy. Sin audio, sin nombres.',

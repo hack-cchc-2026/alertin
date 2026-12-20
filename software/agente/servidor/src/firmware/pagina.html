@@ -373,6 +373,7 @@ select.field{flex:none;padding-right:12px}
 .c-franja .q,.c-franja .a{font-size:14px;line-height:1.35;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .c-franja .q{color:var(--ink-3)}.c-franja .a{color:var(--ink);font-weight:550}
 .c-franja .q small,.c-franja .a small{display:block;font:600 11px var(--font);color:var(--ink-4);text-transform:uppercase;letter-spacing:.04em;margin-bottom:2px}
+.c-franja .a.tr{-webkit-line-clamp:4}.c-franja .a.tr span{display:block}.c-franja .a.tr span[lang=ko]{font-size:16px;color:var(--acc)}
 .c-franja .vacio{grid-column:1/-1;font-size:13.5px;color:var(--ink-3)}
 .c-play{appearance:none;border:0;cursor:pointer;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--acc);color:#fff}
 .c-play svg{width:16px;height:16px}
@@ -513,7 +514,6 @@ html[data-vista="monitor"][data-tema="oscuro"] .toolbar .nav{background:rgba(255
    <a href="#firmware" data-i="0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="6.5" width="11" height="11" rx="2.2"/><path d="M10 3v3.5M14 3v3.5M10 17.5V21M14 17.5V21M3 10h3.5M3 14h3.5M17.5 10H21M17.5 14H21"/></svg><span>Firmware</span><i class="nav-badge" id="nav-badge" hidden title="Módulo atrasado"></i></a>
    <a href="#sensores" data-i="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h3l2.2-6 3.8 12 3-9 2 3H21"/></svg><span>Sensores</span><small class="nav-aside" id="nav-hz">0.0 Hz</small></a>
    <a href="#voz" data-i="2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg><span>Voz</span></a>
-   <a href="#control" data-i="6"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg><span>Control</span></a>
    <a href="#probar" data-i="3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 5.5v13l10-6.5Z" fill="currentColor"/></svg><span>Probar</span></a>
    <a href="#eventos" data-i="4"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="15" rx="3.2"/><path d="m7.5 9.5 3 2.5-3 2.5M12.5 15h4"/></svg><span>Eventos</span></a>
    <a href="#contrato" data-i="5"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.6 12a8.4 8.4 0 1 0 2.5-6"/><path d="M3.2 3.8v4.3h4.3"/><path d="M12 7.8v4.4l3 1.8"/></svg><span>Contrato</span></a>
@@ -553,6 +553,26 @@ html[data-vista="monitor"][data-tema="oscuro"] .toolbar .nav{background:rgba(255
      </header>
      <div class="c-escenas" id="c-escenas"><p class="hint">Cargando escenas…</p></div>
      <div class="c-franja" id="c-franja" aria-live="polite"><span class="vacio">Toca una escena: aquí aparece lo que se dijo y lo que respondió Alertín.</span></div>
+    </article>
+    <article class="card glass ctl-card">
+     <header class="card-head"><div><h2>Ajustes del módulo</h2><p>Parámetros y órdenes puntuales. Llegan al módulo en la respuesta a su próxima telemetría; no hay otro canal.</p></div></header>
+     <p class="hint" id="ctl-vacio">Elige un módulo que ya haya reportado.</p>
+     <div class="ctl" id="ctl-cuerpo" hidden>
+      <div>
+       <h3>Configuración</h3>
+       <div class="ctl-fila"><label for="ctl-volumen_pct" id="ctl-l-volumen_pct"></label><input id="ctl-volumen_pct" type="number" inputmode="numeric" step="1"></div>
+       <div class="ctl-fila"><label for="ctl-plazo_reinicio_s" id="ctl-l-plazo_reinicio_s"></label><input id="ctl-plazo_reinicio_s" type="number" inputmode="numeric" step="1"></div>
+       <div class="ctl-fila"><button type="button" class="btn-secondary" id="ctl-aplicar">Aplicar</button><span class="hint" id="ctl-cfg-estado"></span></div>
+       <p class="hint">El módulo la guarda en su memoria y la confirma al reportar; sigue valiendo si se apaga. Intervalo de envío: selector de arriba.</p>
+      </div>
+      <div>
+       <h3>Órdenes</h3>
+       <div class="ctl-fila" id="ctl-cmds"></div>
+       <p class="hint">Vencen a los 30 s si el módulo no las recibe. «Reiniciar» solo se cumple en reposo. Ninguna orden transmite por radio.</p>
+       <h3>Historial</h3>
+       <ol class="ctl-cola" id="ctl-cola"></ol>
+      </div>
+     </div>
     </article>
    </section>
 
@@ -601,29 +621,6 @@ html[data-vista="monitor"][data-tema="oscuro"] .toolbar .nav{background:rgba(255
       <ol class="voz-lista" id="voz-lista"></ol>
      </article>
     </section>
-
-    <section class="sec" id="control" aria-label="Control">
-    <article class="card glass ctl-card">
-     <header class="card-head"><div><h2>Control</h2><p>Parámetros y órdenes puntuales. Llegan al módulo en la respuesta a su próxima telemetría; no hay otro canal.</p></div></header>
-     <p class="hint" id="ctl-vacio">Elige un módulo que ya haya reportado.</p>
-     <div class="ctl" id="ctl-cuerpo" hidden>
-      <div>
-       <h3>Configuración</h3>
-       <div class="ctl-fila"><label for="ctl-volumen_pct" id="ctl-l-volumen_pct"></label><input id="ctl-volumen_pct" type="number" inputmode="numeric" step="1"></div>
-       <div class="ctl-fila"><label for="ctl-plazo_reinicio_s" id="ctl-l-plazo_reinicio_s"></label><input id="ctl-plazo_reinicio_s" type="number" inputmode="numeric" step="1"></div>
-       <div class="ctl-fila"><button type="button" class="btn-secondary" id="ctl-aplicar">Aplicar</button><span class="hint" id="ctl-cfg-estado"></span></div>
-       <p class="hint">El módulo la guarda en su memoria y la confirma al reportar; sigue valiendo si se apaga. Intervalo de envío: selector de arriba.</p>
-      </div>
-      <div>
-       <h3>Órdenes</h3>
-       <div class="ctl-fila" id="ctl-cmds"></div>
-       <p class="hint">Vencen a los 30 s si el módulo no las recibe. «Reiniciar» solo se cumple en reposo. Ninguna orden transmite por radio.</p>
-       <h3>Historial</h3>
-       <ol class="ctl-cola" id="ctl-cola"></ol>
-      </div>
-     </div>
-    </article>
-   </section>
 
     <section class="sec" id="eventos" aria-label="Eventos">
      <article class="card glass console-card">
@@ -1123,11 +1120,20 @@ function cFranja() {
   const dicho = frase.includes(':') ? frase.slice(frase.indexOf(':') + 1).trim() : frase;
   const ult = (e.pasos || []).at(-1);
   const resp = ult ? (ult.voz || ult.decision) : e.estado === 'corriendo' ? 'Pensando…' : '—';
+  const tr = ult?.traduccion; // demo 4: texto ES y en el idioma del destinatario
   $('#c-franja').innerHTML = `<span class="k">Escena ${e.extra ? '+' : esc(n)}</span>
     <span class="q"><small>${esc(quien)}</small>${esc(dicho)}</span>
-    <span class="a"><small>Alertín</small>${esc(resp)}</span>
+    ${tr ? `<span class="a tr"><small>Alertín → ${esc(tr.para)}${tr.modulo ? ` · módulo ${esc(tr.modulo)}` : ''}</small><span lang="es">ES · ${esc(tr.es)}</span><span lang="${esc(tr.idioma)}">${esc(tr.idioma.toUpperCase())} · ${esc(tr.texto)}</span></span>` : `<span class="a"><small>Alertín</small>${esc(resp)}</span>`}
     ${ult?.voz ? `<button type="button" class="c-play" id="c-play" aria-label="Escuchar la respuesta"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l10-6.5Z"/></svg></button>` : '<span></span>'}`;
-  const pl = $('#c-play'); if (pl) pl.onclick = () => cDecir(ult.voz, true);
+  const pl = $('#c-play'); if (pl) pl.onclick = () => (tr ? cAvisoAudio(tr, true) : cDecir(ult.voz, true));
+}
+// Audio del aviso traducido (un solo uso en el servidor): se baja una vez y se guarda para repetirlo desde la franja.
+const cAudios = new Map();
+async function cAvisoAudio(tr, siempre = false) {
+  if ((!siempre && cModo !== 'todo') || !tr?.audio) return;
+  let u = cAudios.get(tr.audio);
+  if (!u) { const r = await api(tr.audio); if (!r.ok) return cDecir(tr.texto, true); u = URL.createObjectURL(await r.blob()); cAudios.set(tr.audio, u); }
+  new Audio(u).play().catch(() => {});
 }
 async function cCargar() {
   const r = await api('/demo/escenas'); if (!r.ok) { $('#c-escenas').innerHTML = `<p class="hint">No pude leer las escenas (${r.status}).</p>`; return; }
@@ -1150,7 +1156,8 @@ async function cCorrer(n) {
   try {
     const r = await api('/demo/escena/' + encodeURIComponent(n), { method: 'POST' });
     const j = await r.json().catch(() => ({}));
-    cDecir((j.pasos || []).map((p) => p.voz).filter(Boolean).at(-1));
+    const trad = (j.pasos || []).map((p) => p.traduccion).filter(Boolean).at(-1);
+    if (trad) { cEscenas[n] = { ...cEscenas[n], pasos: j.pasos }; cAvisoAudio(trad); } else cDecir((j.pasos || []).map((p) => p.voz).filter(Boolean).at(-1));
   } finally { cCargar(); }
 }
 for (const m of document.querySelectorAll('.c-seg button')) m.onclick = () => { if (m.disabled) return; cModo = m.dataset.modo; document.querySelectorAll('.c-seg button').forEach((x) => x.setAttribute('aria-checked', String(x === m))); };

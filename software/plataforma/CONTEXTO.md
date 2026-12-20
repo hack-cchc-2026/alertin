@@ -26,9 +26,9 @@ Cada hecho lleva `[alias:línea «ancla»]` (alias: `ALIAS` en `ctx.py`) que `py
 - «En línea» se calcula: más de 15 s sin señal = sin señal; meta de latencia < 1 s [mdl:6 «LIMITE_SIN_SENAL_MS = 15_000»] [mdl:8 «META_LATENCIA_MS = 1_000»]. Lo no medido dice «sin medir»; la placa no mide batería [I].
 
 ## Contrato con el agente (solo lectura)
-- `POST /modulo/evento` recibe `hola`, `estado`, `error`, `tarjeta`, `boton`, `audio_fin`, `consulta` [mod:54 «case 'hola'»] [mod:61 «case 'error'»].
-- El módulo se identifica por el texto `modulo` del evento, sin lista que lo valide [mod:52 «const modulo = String(ev.modulo»] [I]. `RAD-2` es el id de la placa, fijo en el firmware, sin relación con la tarjeta [I].
-- Turno de 30 min; sin turno: «Pasa tu tarjeta primero.» [mod:10 «const TURNO_MS»] [mod:90 «Pasa tu tarjeta primero.»].
+- `POST /modulo/evento` recibe `hola`, `estado`, `error`, `tarjeta`, `boton`, `audio_fin`, `consulta` [mod:73 «case 'hola'»] [mod:80 «case 'error'»].
+- El módulo se identifica por el texto `modulo` del evento, sin lista que lo valide [mod:71 «const modulo = String(ev.modulo»] [I]. `RAD-2` es el id de la placa, fijo en el firmware, sin relación con la tarjeta [I].
+- Turno de 30 min; sin turno: «Pasa tu tarjeta primero.» [mod:11 «const TURNO_MS»] [mod:110 «Pasa tu tarjeta primero.»].
 - `OBRA_DEMO=CCHC` mueve las tarjetas de la obra A a Sede CChC con el mismo cargo [adat:29 «export const obraDemo»].
 - El protocolo v1 (`estado`: `maquina`, `heap`, `uptime_s`, `wifi_rssi`) está en el PR #26 de `vicente/firmware`; `dev` tiene el v0 [I]. El puente manda el UID como alias ficticio o `SIN-ALIAS`, y aún no manda `latencia_tarjeta_ms` ni `capturas` [I].
 

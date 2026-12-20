@@ -64,7 +64,7 @@ class Contrato(unittest.TestCase):
             omitir("falta ArduinoJson (cd firmware/esp32 && pio pkg install -e modulo_wifi)")
         cls.tmp = tempfile.mkdtemp(prefix="alertin-contrato-")
         cls.cli = os.path.join(cls.tmp, "ew_cli")
-        r = subprocess.run(["g++", "-std=c++17", "-O1", "-Wno-maybe-uninitialized", "-I", os.path.join(LIB, "protocolo"), "-I", os.path.join(LIB, "enlace_wifi"),
+        r = subprocess.run(["g++", "-std=c++17", "-O1", "-Wno-maybe-uninitialized", "-I", os.path.join(LIB, "protocolo"), "-I", os.path.join(LIB, "enlace_wifi"), "-I", os.path.join(LIB, "ota"),
                             "-isystem", json_src, os.path.join(AQUI, "ew_cli.cpp"), os.path.join(LIB, "protocolo", "protocolo.cpp"), "-o", cls.cli],
                            capture_output=True, text=True)
         if r.returncode:

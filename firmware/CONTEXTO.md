@@ -17,30 +17,30 @@ Cada hecho lleva `[alias:línea «ancla»]` (`ALIAS` en `ctx.py`), que `ctx.py v
 
 ## Energía y audio
 - Módulo 18650 da 5,0 V a ESP32 VIN, UDA1334A y amplificador [plano:23 «OUT+ (5.0 V)»] [plano:25 «ESP32 5V (o VIN)»]. Hoy ese 5 V está desconectado: solo USB [dec:14 «5 V del módulo»]. Nunca dos fuentes [I].
-- Sin divisor de batería: `bateria_mv` no se mide; el servidor lo tolera [mod:59 «bateria_mv || '?'»].
+- Sin divisor de batería: `bateria_mv` no se mide; el servidor lo tolera [mod:78 «bateria_mv || '?'»].
 - Salida: UDA1334A canal L a PAM8403 y parlante 8 Ω 5 W, no audífono [plano:45 «Canal izquierdo»] [plano:48 «Parlante ZX 8Ω 5W»].
 - Capta solo con el botón apretado [claude:27 «solo capta mientras se aprieta»]. Nunca transmite por radio [claude:31 «El módulo no transmite por radio»].
 
 ## Protocolo (v1) y servidor
 - Trama binaria con CRC16, igual por USB serie (921.600 baudios) y por WebSocket [proto:3 «921.600 baudios»] [proto:20 «CRC-16/CCITT-FALSE»].
 - Audio PCM s16, 16 kHz, mono, hasta 960 bytes (30 ms) por trama, en los dos sentidos [proto:36 «PCM s16 little-endian, 16 kHz, mono»] [proto:51 «2 a 960 bytes»].
-- Servidor: `POST /modulo/evento`, puerto 8790 [cfg:44 «8790»]; sin token solo desde loopback o con `DEMO_TOKEN` [srv:77 «export function esLocal»]. Por USB, el puente del PC une ESP32 y servidor.
-- Eventos: `hola`, `estado`, `error`, `tarjeta`, `boton`, `audio_fin`, `consulta` [mod:54 «case 'hola'»]. Responde `mensajes[]` (`rol`, `led`, `acuse`) y `voz`.
+- Servidor: `POST /modulo/evento`, puerto 8790 [cfg:44 «8790»]; sin token solo desde loopback o con `DEMO_TOKEN` [srv:117 «export function esLocal»]. Por USB, el puente del PC une ESP32 y servidor.
+- Eventos: `hola`, `estado`, `error`, `tarjeta`, `boton`, `audio_fin`, `consulta` [mod:73 «case 'hola'»]. Responde `mensajes[]` (`rol`, `led`, `acuse`) y `voz`.
 - `audio_fin` devuelve «Todavía no transcribo audio» [mod:24 «return null»]: el puente transcribe (ElevenLabs) y manda `consulta` con `texto`.
 - UID: el servidor ignora mayúsculas y separadores [pas:5 «normalizarUid»]. Por USB, alias de tarjetas reales en el puente, fuera de git.
-- Sin turno responde «Pasa tu tarjeta primero.» [mod:90 «Pasa tu tarjeta primero.»]. El turno vence a los 30 min [mod:10 «TURNO_MS»].
+- Sin turno responde «Pasa tu tarjeta primero.» [mod:110 «Pasa tu tarjeta primero.»]. El turno vence a los 30 min [mod:11 «TURNO_MS»].
 - Un solo LED: azul fijo = habilitado, naranjo = parpadeo rápido, parpadeo lento = sin conexión [I].
 
 ## Modo wifi (entorno `modulo_wifi`, sin PC ni puente)
 - Directo al servidor con `Authorization: Bearer <token del módulo>` [fsrv:33 «Authorization: Bearer»]; fuera del laboratorio solo https con certificado raíz [fsrv:11 «HTTPS fuera del laboratorio»].
-- Un módulo rechaza tarjetas no asignadas a él [fsrv:38 «MODULOS_TARJETAS»]. No hay OTA todavía [fsrv:210 «No hay OTA»].
+- Un módulo rechaza tarjetas no asignadas a él [fsrv:38 «MODULOS_TARJETAS»]. OTA firmada (`lib/ota`), sin probar en la placa [fsrv:219 «Actualización remota (OTA)»].
 - `lib/enlace_wifi` traduce tramas v1 a JSON; ESTADO va como telemetría. El UID real viaja al servidor, que lo cambia por el ficticio con `MODULOS_TARJETAS=REAL>FICTICIO` [fsrv:40 «UID real y alias»].
 - Vigilante: sin respuesta del servidor y en reposo, reinicia a los 60 s (o `plazo_reinicio_s`); tras 5 seguidos, 5 min [I].
 - La web cambia volumen y plazo y manda ping, led, sonido o reiniciar en la respuesta a la telemetría [fsrv:110 «Control remoto»].
 
 ## Tiempos
 - Acuse en menos de 1 s [claude:35 «Acuse en menos de 1 s»]. Botón suelto a primera palabra ≤ 6 s en 18 de 20 [arq:128 «≤ 6 s»].
-- El servidor corta a los 5 s con «Lo busco y te llega al WhatsApp.»; CLAUDE.md dice 4 s [mod:94 «5000»].
+- El servidor corta a los 5 s con «Lo busco y te llega al WhatsApp.»; CLAUDE.md dice 4 s [mod:114 «5000»].
 - Paso que no llega en 8 s: se dispara a mano desde el panel [demo:15 «8 s»]. Voz de 15 palabras o menos [claude:61 «15 palabras o menos»].
 
 ## Sin red (MicroSD)
@@ -49,4 +49,4 @@ Cada hecho lleva `[alias:línea «ancla»]` (`ALIAS` en `ctx.py`), que `ctx.py v
 
 ## Abierto
 - Oyente de canal (prueba 3): después del módulo [demo:34 «canal de prevención»]. Entrada de audio sin definir.
-- La plataforma web será el único contacto del módulo: configuración, comandos y OTA por ahí, aún sin construir [I].
+- La plataforma web es el único contacto del módulo [I].
