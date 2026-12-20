@@ -593,3 +593,30 @@ body.g-app { font-family: var(--g-font); }
 .mon-acc .boton { font-size: 13px; padding: 6px 14px; text-decoration: none; border-width: 1px; }
 .mon-marco { width: 100%; height: 100%; min-height: 420px; border: 1px solid var(--linea); border-radius: var(--radio); background: var(--g-panel-solid, #fff); }
 .mon .mc-vacio { align-self: start; }
+
+/* ── Organigrama · colores por estado (20-dic) ─────────────────────────────── */
+.org-leyenda { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 10px; padding: 0; list-style: none; }
+.org-leyenda li { display: inline-flex; align-items: center; gap: 7px; height: 28px; padding: 0 12px; border-radius: 999px; font-size: 12.5px; font-weight: 600;
+  color: var(--g-ink-2); background: var(--g-panel); border: 1px solid var(--g-line); }
+.org-leyenda i { width: 10px; height: 10px; border-radius: 50%; }
+.org-leyenda b { min-width: 20px; height: 20px; display: inline-grid; place-items: center; border-radius: 999px; font-size: 11.5px; color: #fff; background: #1fb85a; }
+.org-leyenda .is-activo i { background: #1fb85a; box-shadow: 0 0 0 3px rgb(31 184 90 / .3); }
+.org-leyenda .is-linea i { background: var(--g-panel-solid, #fff); box-shadow: inset 0 0 0 2px var(--g-ink-2); }
+.org-leyenda .is-aviso i { background: var(--brand, #f26b1d); }
+.org-leyenda .is-off i { background: var(--g-ink-3); }
+.org-persona.org-activo .org-foto { animation: org-enciende .6s cubic-bezier(.2, .7, .2, 1), org-latido 1.6s ease-in-out .6s infinite; }
+@keyframes org-enciende { 0% { transform: scale(.94); box-shadow: 0 0 0 0 #1fb85a; } 60% { transform: scale(1.06); } }
+.org-persona.org-avisado .org-foto { box-shadow: 0 0 0 4px var(--brand, #f26b1d), 0 0 0 10px rgb(242 107 29 / .22); }
+.org-persona.org-avisado .org-nombre { color: var(--brand-ink, #f26b1d); }
+.org-persona.org-sin-senal .org-foto, .org-persona.org-sin-radio .org-foto { opacity: .55; filter: grayscale(.85); }
+.org-persona.org-sin-senal .org-nombre, .org-persona.org-sin-radio .org-nombre { color: var(--g-ink-2); }
+[data-theme="dark"] .org-persona.org-activo .org-nombre { color: #4ade80; }
+.org-fila.org-activo .avatar { box-shadow: 0 0 0 3px #1fb85a; }
+.org-fila.org-activo .org-nombre { color: var(--g-pos, #12823e); }
+.org-fila.org-sin-senal .avatar { filter: grayscale(.85); opacity: .6; }
+.perfil-activo { display: inline-flex; align-items: center; gap: 8px; margin: 8px auto 0; padding: 6px 14px; border-radius: 999px; font-size: 14px; font-weight: 700;
+  color: var(--g-pos, #0a6e35); background: var(--g-pos-bg, #e3f6ea); border: 1px solid var(--g-pos-line, #86cfa2); }
+.perfil-activo i { width: 9px; height: 9px; border-radius: 50%; background: currentColor; }
+.perfil-radio { margin: 8px 0 0; font-size: 15px; color: var(--g-ink-2); }
+.perfil-radio b { color: var(--g-ink); }
+@media (prefers-reduced-motion: reduce) { .org-persona.org-activo .org-foto { animation: none; } }
