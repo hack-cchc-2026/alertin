@@ -19,3 +19,7 @@ test('llama a Martín y dile que…: persona y recado', () => {
   assert.equal(pedidoLlamada('Alertín, llama a Martín').texto, null);
   assert.equal(pedidoLlamada('mándame el plano S01'), null);
 });
+
+test('también en inglés', () => {
+  assert.deepEqual(idiomaDelMensaje('en inglés que venga a mi oficina'), { idioma: 'en', texto: 'venga a mi oficina' });
+});
