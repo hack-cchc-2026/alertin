@@ -320,7 +320,7 @@ async function responderConsulta(ctx, texto, { canal = 'radio', motor, idEvento 
       if (!ado) return fin({ decision: 'sin_fuente', voz: 'Esta obra no tiene administrador de obra cargado.' });
       const llamar = String(ado.nombre).split(' ')[0];
       const laminas = [...new Set(lista.map((x) => x.lamina))];
-      const items = lista.map((x, i) => `${i + 1}. Lámina ${x.lamina}, cruce ${x.eje}: ${x.texto}${x.revision ? ` (rev. ${x.revision})` : ''}`).join('\n');
+      const items = lista.map((x, i) => `${i + 1}. Lámina ${x.lamina}, ${String(x.eje).startsWith('pilar') ? x.eje : `cruce ${x.eje}`}: ${x.texto}${x.revision ? ` (rev. ${x.revision})` : ''}`).join('\n');
       const asunto = `Aprobar nueva revisión ${laminas.join(', ')}: ${lista.length} ${lista.length === 1 ? 'anotación' : 'anotaciones'} de terreno`;
       const cuerpo = `Hola ${llamar}:\n\nEn terreno se identificaron estos cambios, anotados sobre el plano en la plataforma de planos de la obra:\n\n${items}\n\nTe pido revisarlos y aprobar la nueva revisión del plano. Las anotaciones quedan pendientes hasta tu aprobación.\n\n${ctx.nombre} · ${ctx.cargo_nombre}\n(Borrador preparado por Alertín: lo envía una persona.)`;
       const c = await borradorRedactado(ctx, { para: cfg.correoDestino || ado.correo, asunto, cuerpo, base: { contacto: ado.nombre, llamar, contacto_rol: 'Administrador de obra' } });
@@ -427,6 +427,25 @@ async function responderConsulta(ctx, texto, { canal = 'radio', motor, idEvento 
         const mem = await ultimaLamina(ctx);
         const lamCod = a.lamina || mem?.codigo || (a.piso != null && a.piso < 0 ? `S${String(-a.piso).padStart(2, '0')}` : a.piso != null ? `P${String(a.piso).padStart(2, '0')}` : null);
         if (!lamCod) return fin({ decision: 'aclarar', voz: 'Primero pídeme el plano, o dime en qué lámina anoto.' });
+        // «Nubes rojas»: se dibujan sobre pilares REALES de esa planta (copia de la lámina, borrador), máx. 3.
+        if (a.nubes && canal === 'whatsapp' && ctx.obra_id === OBRA_CONECTORES) {
+          const { pilares } = await catalogoBim().catch(() => ({ pilares: {} }));
+          const ps = pilares[lamCod] || [];
+          const its = (a.items || a.cruces).slice(0, 3);
+          if (ps.length >= its.length) {
+            const paso = Math.max(1, Math.floor(ps.length / (its.length + 1)));
+            const nubes = its.map((it, i) => ({ nivel: lamCod, pilar: ps[Math.min(ps.length - 1, paso * (i + 1))].id, nota: it.texto || a.texto || 'Detalle a revisar' }));
+            const m = await marcarNubes(nubes, ctx.cargo_nombre).catch((e) => ({ ok: false, motivo: e.message }));
+            if (m.ok) {
+              const lineas = m.lista.map((n, i) => `${i + 1}. Pilar ${n.pilar}${n.junto_a ? ` (junto a ${n.junto_a})` : ''}: ${n.nota}`).join('\n');
+              base.acciones.push(await whatsappEnviar({ para: ctx.telefono, texto: `Alertín · ${ctx.obra_nombre}: ${m.lista.length} nubes de revisión sobre la lámina ${m.nivel}:\n${lineas}\nQueda como propuesta (copia del plano) hasta que una persona la apruebe. Para mandarla al administrador: «prepara el borrador al administrador de obra con las anotaciones».`.slice(0, 1500), mediaUrl: m.mediaUrl }));
+              for (const n of m.lista) await recordarAnotacion(ctx, { lamina: m.nivel, eje: `pilar ${n.pilar}`, texto: n.nota, revision: null, origen: 'nube', media: m.mediaUrl });
+              await anotarAprendido(ctx, `Nubes de revisión propuestas en ${m.nivel}: ${m.lista.map((n) => `pilar ${n.pilar} (${n.nota})`).join(', ')}`, `copia de la lámina ${m.nivel} (borrador)`, 'anotacion');
+              return fin({ decision: 'propuesta', voz: `${m.lista.length} nubes en ${m.nivel}, sobre pilares reales. Al WhatsApp.`, fuente: `modelo BIM de la sede · ${m.nivel}` });
+            }
+            log('aviso', `Nubes no se dibujaron (${m.motivo}): sigo con anotaciones en la plataforma`, { servicio: 'planos' });
+          }
+        }
         const rs = [];
         for (const c of a.cruces.slice(0, 6)) rs.push(await responderConsulta(ctx, `anota en la lámina ${lamCod} eje ${c.letra} con ${c.numero} que ${c.texto || a.texto}`, { canal, motor: 'reglas', idEvento: idEvento ? `${idEvento}-${c.letra}${c.numero}` : null, unCruce: true }));
         const ok = rs.filter((r) => r.decision === 'propuesta').length;

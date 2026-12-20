@@ -16,7 +16,7 @@ import crypto from 'node:crypto';
 import path from 'node:path';
 import { log } from '../bitacora.mjs';
 import { eventoModulo } from '../modulo.mjs';
-import { moduloDeToken, traeBearer, dentroDeFrecuencia, leerCuerpo, modulosPermitidos, ID_MODULO, tarjetaAsignada } from './modulos.mjs';
+import { moduloDeToken, traeBearer, dentroDeFrecuencia, leerCuerpo, modulosPermitidos, ID_MODULO, tarjetaAsignada, aliasTarjeta } from './modulos.mjs';
 import { estadoCuota } from '../cuota-elevenlabs.mjs';
 import { registrarMuestra, resumen, estadoVersion, listarVersiones, UMBRAL_SIN_SENAL_MS, fijarIntervalo, intervaloDe } from './telemetria.mjs';
 import { leerLab, labActivo, LAB_MS } from './lab.mjs';
@@ -104,7 +104,8 @@ export async function rutaFirmware(req, res, url, { esLocal, leerJson }) {
     if (!lim(`ev:${q.modulo}`, { ventanaMs: 60_000, max: 120 })) return true;
     if (ev?.tipo === 'consulta' && !lim(`consulta:${q.modulo}`, { ventanaMs: 60_000, max: 10 })) return true;
     if (ev?.tipo === 'tarjeta') {
-      const uid = String(ev.uid || '').toUpperCase().slice(0, 20);
+      const uid = aliasTarjeta(q.modulo, String(ev.uid || '').toUpperCase().slice(0, 20));
+      if (ev.uid) ev.uid = uid; // la tarjeta física se traduce a su UID de la obra (el real no sigue adelante)
       const vistas = tarjetasVistas.get(q.modulo) || new Map();
       for (const [u, t] of vistas) if (Date.now() - t > 60_000) vistas.delete(u);
       if (!vistas.has(uid) && vistas.size >= 3) return json(res, 429, { error: 'demasiadas tarjetas distintas en un minuto', reintentar_ms: 60_000 }, { 'Retry-After': '60' }), true;
